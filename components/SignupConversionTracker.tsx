@@ -3,9 +3,10 @@
 import { useEffect } from 'react';
 import { useUser } from '@clerk/nextjs';
 import { trackSignupConversion } from '@/lib/google-ads';
+import { trackMetaSignup } from '@/lib/meta-pixel';
 
 /**
- * Respaldo del seguimiento de conversiones de Google Ads.
+ * Respaldo del seguimiento de conversiones de Google Ads y del Píxel de Meta.
  *
  * Clerk redirige a /dashboard apenas termina el registro, y a veces eso pasa
  * antes de que el efecto de /sign-up alcance a disparar la conversión. Este
@@ -28,6 +29,8 @@ export default function SignupConversionTracker() {
       if (listo || intentos >= 10) {
         clearInterval(t);
         if (listo) trackSignupConversion(user.id);
+        // Meta no depende de gtag: se dispara aunque un bloqueador frene a Google.
+        trackMetaSignup(user.id);
       }
     }, 500);
     return () => clearInterval(t);

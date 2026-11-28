@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { SignUp, useUser } from '@clerk/nextjs';
 import { trackSignupConversion } from '@/lib/google-ads';
+import { trackMetaSignup } from '@/lib/meta-pixel';
 
 export default function SignUpPage() {
   const { isSignedIn, user, isLoaded } = useUser();
@@ -22,6 +23,7 @@ export default function SignUpPage() {
 
     firedRef.current = true;
     trackSignupConversion(user.id);
+    trackMetaSignup(user.id);
   }, [isLoaded, isSignedIn, user]);
 
   return (
