@@ -30,6 +30,7 @@ import AuthCtas from "@/components/landing/AuthCtas";
 import PricingPlans from "@/components/landing/PricingPlans";
 import WhyPosib from "@/components/landing/WhyPosib";
 import ProblemsSolved from "@/components/landing/ProblemsSolved";
+import HorizontalSnapRow from "@/components/landing/HorizontalSnapRow";
 import ProcessShowcase from "@/components/landing/process-showcase/ProcessShowcase";
 import FreeMigration from "@/components/landing/FreeMigration";
 import TrustBadges from "@/components/landing/TrustBadges";
@@ -102,13 +103,9 @@ export default function Home() {
               </p>
             </div>
 
-            {/* Siempre en fila horizontal: en celular y tablet se desliza de lado a lado
-                (scroll con imán); desde md se ven las 3 tarjetas juntas. */}
-            <div
-              role="list"
-              aria-label="Antes y después de usar posib.dev"
-              className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 md:mx-auto md:max-w-6xl md:gap-8 md:overflow-visible md:px-0 md:pb-0"
-            >
+            {/* Siempre en fila horizontal. En celular y tablet se avanza con flechas
+                (sin barra de desplazamiento); desde md se ven las 3 juntas. */}
+            <HorizontalSnapRow label="Antes y después de usar posib.dev">
               <div role="listitem" className="lp-card lp-border group relative w-[82%] shrink-0 snap-center overflow-hidden rounded-2xl ring-1 sm:w-[58%] md:w-auto md:flex-1">
                 <div className="relative aspect-[4/5] overflow-hidden">
                   <Image
@@ -183,7 +180,7 @@ export default function Home() {
                   </div>
                 </div>
               </div>
-            </div>
+            </HorizontalSnapRow>
 
             <div className="text-center mt-10">
               <Link href="/sign-up">
