@@ -161,24 +161,15 @@ export default function Home() {
                 role="listitem"
                 className="lp-card group relative w-[82%] shrink-0 snap-center overflow-hidden rounded-2xl ring-1 ring-brand/20 sm:w-[58%] md:w-auto md:flex-1"
               >
-                <div className="relative aspect-[4/5] overflow-hidden bg-[#3a2a1c]">
-                  {/* Fondo: la misma foto difuminada, para no recortar el texto de la imagen */}
-                  <Image
-                    src="/images/homepage_3.jpg"
-                    alt=""
-                    aria-hidden="true"
-                    fill
-                    sizes="(max-width: 768px) 82vw, 400px"
-                    className="scale-125 object-cover opacity-80 blur-2xl"
-                  />
+                <div className="relative aspect-[4/5] overflow-hidden">
                   <Image
                     src="/images/homepage_3.jpg"
                     alt="Tendero con su tablet vendiendo en la tienda online sincronizada con el inventario de posib.dev"
                     fill
                     sizes="(max-width: 768px) 82vw, 400px"
-                    className="object-contain object-top transition-transform duration-500 group-hover:scale-[1.03]"
+                    className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                   />
-                  <div className="absolute inset-0 bg-linear-to-t from-black/85 via-black/10 to-transparent" />
+                  <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/20 to-transparent" />
                   <div className="absolute bottom-0 left-0 right-0 p-6">
                     <span className="inline-block rounded-full bg-white border border-brand/30 text-brand text-xs font-semibold px-3 py-1 mb-3">
                       Tienda online
