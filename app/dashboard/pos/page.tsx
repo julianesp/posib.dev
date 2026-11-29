@@ -1514,6 +1514,20 @@ export default function POSPage() {
         payload,
         tenantId: getSelectedTenantId(),
         createdAt: Date.now(),
+        // Con nombres, para listar lo vendido cuando vuelva el internet.
+        summary: {
+          paymentMethod,
+          total,
+          items: cart.map((cartItem) => {
+            const price = cartItem.effectivePrice || cartItem.product.sale_price;
+            return {
+              name: cartItem.product.name,
+              quantity: cartItem.quantity,
+              unitPrice: price,
+              subtotal: price * cartItem.quantity,
+            };
+          }),
+        },
       });
 
       // Descontar stock localmente y refrescar la caché de productos.

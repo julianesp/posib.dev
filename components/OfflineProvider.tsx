@@ -9,7 +9,15 @@ import {
   getQueuedSales,
   removeQueuedSale,
   countQueuedSales,
+  readCachedCollection,
 } from '@/lib/offline-store';
+import {
+  armarRegistroSincronizado,
+  OFFLINE_SYNCED_EVENT,
+  type OfflineSyncedDetail,
+  type SyncedSaleRecord,
+} from '@/lib/offline-sales-report';
+import { OfflineSyncedSalesHost } from './OfflineSyncedSalesDialog';
 import { createSale, setSelectedTenantId, getSelectedTenantId } from '@/lib/cloudflare-api';
 import type { Sale } from '@/lib/cloudflare-api';
 
@@ -23,8 +31,19 @@ export default function OfflineProvider({ children }: { children: React.ReactNod
     const queued = await getQueuedSales();
     if (queued.length === 0) return;
 
+    // Nombres de producto de la copia local del catálogo, para las ventas
+    // guardadas antes de que se guardara el resumen con nombres.
+    const nombresPorId = new Map<string, string>();
+    try {
+      const catalogo = await readCachedCollection<{ id: string; name: string }>('products');
+      for (const p of catalogo) nombresPorId.set(p.id, p.name);
+    } catch {
+      // sin catálogo local: esas ventas mostrarán «Producto»
+    }
+
     const originalTenant = getSelectedTenantId();
     let synced = 0;
+    const subidas: SyncedSaleRecord[] = [];
 
     for (const sale of queued) {
       try {
@@ -32,6 +51,7 @@ export default function OfflineProvider({ children }: { children: React.ReactNod
         if (sale.tenantId) setSelectedTenantId(sale.tenantId);
         await createSale(sale.payload as Partial<Sale>, getToken);
         await removeQueuedSale(sale.localId);
+        subidas.push(armarRegistroSincronizado(sale, nombresPorId));
         synced++;
       } catch (error) {
         console.error('[offline] Error sincronizando venta encolada:', error);
@@ -44,6 +64,12 @@ export default function OfflineProvider({ children }: { children: React.ReactNod
 
     if (synced > 0) {
       const pending = await countQueuedSales();
+      // Avisa a <OfflineSyncedSalesHost/> para que muestre la lista de lo vendido.
+      window.dispatchEvent(
+        new CustomEvent<OfflineSyncedDetail>(OFFLINE_SYNCED_EVENT, {
+          detail: { records: subidas, pending },
+        }),
+      );
       toast.success(
         `${synced} venta${synced === 1 ? '' : 's'} sincronizada${synced === 1 ? '' : 's'}`,
         {
@@ -82,6 +108,7 @@ export default function OfflineProvider({ children }: { children: React.ReactNod
     <>
       {children}
       <OfflineIndicator />
+      <OfflineSyncedSalesHost />
     </>
   );
 }

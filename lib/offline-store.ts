@@ -27,6 +27,14 @@ export interface QueuedSale {
   payload: unknown;
   tenantId: string | null;
   createdAt: number;
+  // Resumen legible (con nombres de producto) para mostrar la lista de ventas
+  // cuando vuelva el internet. Es opcional: las ventas guardadas antes de que
+  // existiera se arman con el payload y el catálogo local.
+  summary?: {
+    paymentMethod: string;
+    total: number;
+    items: { name: string; quantity: number; unitPrice: number; subtotal: number }[];
+  };
 }
 
 function isBrowser(): boolean {
