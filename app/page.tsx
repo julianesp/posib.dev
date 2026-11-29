@@ -102,14 +102,20 @@ export default function Home() {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 max-w-5xl mx-auto">
-              <div className="lp-card lp-border group relative overflow-hidden rounded-2xl ring-1">
+            {/* Siempre en fila horizontal: en celular y tablet se desliza de lado a lado
+                (scroll con imán); desde md se ven las 3 tarjetas juntas. */}
+            <div
+              role="list"
+              aria-label="Antes y después de usar posib.dev"
+              className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 md:mx-auto md:max-w-6xl md:gap-8 md:overflow-visible md:px-0 md:pb-0"
+            >
+              <div role="listitem" className="lp-card lp-border group relative w-[82%] shrink-0 snap-center overflow-hidden rounded-2xl ring-1 sm:w-[58%] md:w-auto md:flex-1">
                 <div className="relative aspect-[4/5] overflow-hidden">
                   <Image
                     src="https://pub-ea40242d92ce470fbb6e43d46f01cefe.r2.dev/images/homepage_1.jpg"
                     alt="Tendero abrumado entre montañas de ventas y recibos en papel"
                     fill
-                    sizes="(max-width: 768px) 100vw, 480px"
+                    sizes="(max-width: 768px) 82vw, 400px"
                     className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                   />
                   <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/20 to-transparent" />
@@ -127,13 +133,13 @@ export default function Home() {
                 </div>
               </div>
 
-              <div className="lp-card group relative overflow-hidden rounded-2xl ring-1 ring-brand/20">
+              <div role="listitem" className="lp-card group relative w-[82%] shrink-0 snap-center overflow-hidden rounded-2xl ring-1 ring-brand/20 sm:w-[58%] md:w-auto md:flex-1">
                 <div className="relative aspect-4/5 overflow-hidden">
                   <Image
                     src="https://pub-ea40242d92ce470fbb6e43d46f01cefe.r2.dev/images/homepage_2.jpg"
                     alt="Panel de control mostrando ventas y tendencias de la tienda"
                     fill
-                    sizes="(max-width: 768px) 100vw, 480px"
+                    sizes="(max-width: 768px) 82vw, 400px"
                     className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                   />
                   <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/20 to-transparent" />
@@ -146,6 +152,42 @@ export default function Home() {
                     </h3>
                     <p className="text-sm !text-white mt-1 dark:!text-white">
                       La IA te muestra qué vender más y qué reponer
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div
+                role="listitem"
+                className="lp-card group relative w-[82%] shrink-0 snap-center overflow-hidden rounded-2xl ring-1 ring-brand/20 sm:w-[58%] md:w-auto md:flex-1"
+              >
+                <div className="relative aspect-[4/5] overflow-hidden bg-[#3a2a1c]">
+                  {/* Fondo: la misma foto difuminada, para no recortar el texto de la imagen */}
+                  <Image
+                    src="/images/homepage_3.jpg"
+                    alt=""
+                    aria-hidden="true"
+                    fill
+                    sizes="(max-width: 768px) 82vw, 400px"
+                    className="scale-125 object-cover opacity-80 blur-2xl"
+                  />
+                  <Image
+                    src="/images/homepage_3.jpg"
+                    alt="Tendero con su tablet vendiendo en la tienda online sincronizada con el inventario de posib.dev"
+                    fill
+                    sizes="(max-width: 768px) 82vw, 400px"
+                    className="object-contain object-top transition-transform duration-500 group-hover:scale-[1.03]"
+                  />
+                  <div className="absolute inset-0 bg-linear-to-t from-black/85 via-black/10 to-transparent" />
+                  <div className="absolute bottom-0 left-0 right-0 p-6">
+                    <span className="inline-block rounded-full bg-white border border-brand/30 text-brand text-xs font-semibold px-3 py-1 mb-3">
+                      Tienda online
+                    </span>
+                    <h3 className="text-xl font-bold !text-white dark:!text-white">
+                      Tus clientes piden desde el celular
+                    </h3>
+                    <p className="text-sm !text-white mt-1 dark:!text-white">
+                      Confirmas el pago y el stock se descuenta solo
                     </p>
                   </div>
                 </div>
