@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Download, Copy } from 'lucide-react';
 import { toast } from 'sonner';
+import { getStoreQrUrl } from '@/lib/qr-redirect';
 
 interface StoreQRGeneratorProps {
   storeSlug: string;
@@ -17,12 +18,15 @@ export function StoreQRGenerator({ storeSlug, storeName }: StoreQRGeneratorProps
   const [qrGenerated, setQrGenerated] = useState(false);
 
   const storeUrl = `https://posib.dev/store/${storeSlug}`;
+  // El QR pasa por una redirección propia: la cámara de Xiaomi no abre enlaces .dev
+  const qrUrl = getStoreQrUrl(storeSlug);
 
   useEffect(() => {
     if (canvasRef.current) {
-      QRCode.toCanvas(canvasRef.current, storeUrl, {
+      QRCode.toCanvas(canvasRef.current, qrUrl, {
         width: 256,
         margin: 2,
+        errorCorrectionLevel: 'M',
         color: {
           dark: '#000000',
           light: '#FFFFFF',
@@ -34,7 +38,7 @@ export function StoreQRGenerator({ storeSlug, storeName }: StoreQRGeneratorProps
         toast.error('Error al generar el QR');
       });
     }
-  }, [storeUrl]);
+  }, [qrUrl]);
 
   const downloadQR = () => {
     const canvas = canvasRef.current;
