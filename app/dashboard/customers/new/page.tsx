@@ -12,6 +12,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { createCustomer } from '@/lib/cloudflare-api';
 import { toast } from 'sonner';
+import { WhatsAppOptInField } from '@/components/customers/whatsapp-opt-in-field';
 
 const customerSchema = z.object({
   name: z.string().min(1, 'El nombre es requerido'),
@@ -29,6 +30,7 @@ export default function NewCustomerPage() {
 
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [whatsappOptIn, setWhatsappOptIn] = useState(false);
 
   const {
     register,
@@ -44,6 +46,7 @@ export default function NewCustomerPage() {
       await createCustomer({
         ...data,
         loyalty_points: 0,
+        whatsapp_opt_in: whatsappOptIn ? 1 : 0,
       }, getToken);
       toast.success('Cliente creado correctamente');
       router.push('/dashboard/customers');
@@ -122,6 +125,8 @@ export default function NewCustomerPage() {
                 )}
               </div>
             </div>
+
+            <WhatsAppOptInField checked={whatsappOptIn} onChange={setWhatsappOptIn} />
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">

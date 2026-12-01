@@ -26,6 +26,7 @@ const MIGRATIONS = [
   'migrations/034_cash_sessions.sql',
   'migrations/035_fe_config.sql',
   'migrations/036_fe_pruebas.sql',
+  'migrations/037_whatsapp_reminders.sql',
   'migrations/016_reviews_require_approval.sql',
 ];
 

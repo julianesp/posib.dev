@@ -226,6 +226,8 @@ export interface Customer {
   // Campos para sistema de crédito
   credit_limit?: number; // Límite de crédito autorizado
   current_debt?: number; // Deuda actual
+  whatsapp_opt_in?: number; // 1 = aceptó recordatorios de fiado por WhatsApp
+  whatsapp_opt_in_at?: string | null;
   created_at: string;
   updated_at: string;
 }

@@ -9,10 +9,19 @@ import { getTenantChatIds, sendToChats } from '../utils/telegram';
 import {
   buildOwnerEmail,
   buildOwnerTelegramMessage,
+  colombiaDate,
   daysUntilDue,
   shouldRemindCustomer,
   type DueDebtor,
 } from '../utils/debt-reminders';
+import {
+  buildReminderParams,
+  colombiaWeekday,
+  decryptSecret,
+  normalizeWhatsAppPhone,
+  sendReminderTemplate,
+  shouldSendWhatsAppReminder,
+} from '../utils/whatsapp';
 import {
   subscriptionReminderTemplate,
   dailyReportTemplate,
@@ -1022,13 +1031,16 @@ app.post('/debt-reminders', async (c) => {
     let customerEmailsFailed = 0;
     let ownerEmailsSent = 0;
     let telegramSent = 0;
+    let whatsappSent = 0;
+    let whatsappFailed = 0;
 
     for (const store of (stores.results as any[]) || []) {
       try {
         // Vencimiento más cercano entre los fiados pendientes de cada cliente
         const rows = await db
           .prepare(
-            `SELECT c.id, c.name, c.email, c.phone, c.current_debt,
+            // c.*: whatsapp_opt_in (migración 037) se lee si existe, sin romper si aún no.
+            `SELECT c.*,
                     (SELECT MIN(s.due_date) FROM sales s
                      WHERE s.tenant_id = c.tenant_id
                        AND s.customer_id = c.id
@@ -1041,7 +1053,7 @@ app.post('/debt-reminders', async (c) => {
           .bind(store.id)
           .all();
 
-        const debtors: Array<DueDebtor & { id: string; email: string | null }> = [];
+        const debtors: Array<DueDebtor & { id: string; email: string | null; whatsappOptIn: boolean }> = [];
         for (const row of (rows.results as any[]) || []) {
           if (!row.due_date) continue;
           const days = daysUntilDue(row.due_date, now);
@@ -1053,6 +1065,7 @@ app.post('/debt-reminders', async (c) => {
             phone: row.phone,
             debt: row.current_debt,
             days,
+            whatsappOptIn: row.whatsapp_opt_in === 1,
           });
         }
         if (debtors.length === 0) continue;
@@ -1103,6 +1116,11 @@ app.post('/debt-reminders', async (c) => {
           }
         }
 
+        // 1b) WhatsApp a cada cliente que aceptó, desde el número del tendero
+        const wa = await sendWhatsAppReminders(c.env, store.id, storeName, debtors, now);
+        whatsappSent += wa.sent;
+        whatsappFailed += wa.failed;
+
         // 2) Aviso al tendero por correo
         const ownerEmail = buildOwnerEmail(debtors, storeName);
         if (ownerEmail && store.email) {
@@ -1139,7 +1157,7 @@ app.post('/debt-reminders', async (c) => {
     }
 
     console.log(
-      `Recordatorios de fiado: ${customerEmailsSent} a clientes (${customerEmailsFailed} fallidos), ${ownerEmailsSent} a tenderos, ${telegramSent} por Telegram`
+      `Recordatorios de fiado: ${customerEmailsSent} a clientes (${customerEmailsFailed} fallidos), ${ownerEmailsSent} a tenderos, ${telegramSent} por Telegram, ${whatsappSent} por WhatsApp (${whatsappFailed} fallidos)`
     );
 
     return c.json({
@@ -1148,6 +1166,8 @@ app.post('/debt-reminders', async (c) => {
       customerEmailsFailed,
       ownerEmailsSent,
       telegramSent,
+      whatsappSent,
+      whatsappFailed,
     });
   } catch (error) {
     console.error('Error en cron de recordatorios de deudas:', error);
@@ -1160,6 +1180,96 @@ app.post('/debt-reminders', async (c) => {
     );
   }
 });
+
+/**
+ * Recordatorios de fiado por WhatsApp de UNA tienda, desde el número que el
+ * tendero conectó (routes/whatsapp.ts). Solo a clientes que aceptaron
+ * (whatsapp_opt_in), con plantilla aprobada, nunca en domingo, y como máximo
+ * uno por cliente y día (UNIQUE en whatsapp_reminder_log). Cualquier fallo se
+ * queda en esta tienda: no corta los correos ni las demás tiendas.
+ */
+export async function sendWhatsAppReminders(
+  env: Env,
+  tenantId: string,
+  storeName: string,
+  debtors: Array<DueDebtor & { id: string; whatsappOptIn: boolean }>,
+  now: Date
+): Promise<{ sent: number; failed: number }> {
+  const result = { sent: 0, failed: 0 };
+  if (colombiaWeekday(now) === 0) return result;
+
+  const targets = debtors.filter(
+    (d) => d.whatsappOptIn && d.debt > 0 && shouldSendWhatsAppReminder(d.days, now)
+  );
+  if (targets.length === 0) return result;
+
+  let conn: any;
+  try {
+    conn = await env.DB
+      .prepare(
+        `SELECT * FROM whatsapp_connections
+         WHERE user_profile_id = ? AND enabled = 1 AND template_status = 'APPROVED'`
+      )
+      .bind(tenantId)
+      .first();
+  } catch (err) {
+    // Tabla aún no creada (migración 037 sin aplicar): no hay WhatsApp que enviar.
+    return result;
+  }
+  if (!conn) return result;
+
+  let token: string;
+  try {
+    token = await decryptSecret(conn.access_token_enc, env.WHATSAPP_TOKEN_KEY);
+  } catch (err) {
+    console.error(`WhatsApp: no se pudo descifrar el token de ${tenantId}`, err);
+    return result;
+  }
+
+  const sentOn = colombiaDate(now);
+  for (const debtor of targets) {
+    const to = normalizeWhatsAppPhone(debtor.phone);
+    if (!to) continue;
+
+    // Reserva el envío del día antes de llamar a Meta: si ya existe, no se repite.
+    const logId = crypto.randomUUID();
+    const reserved = await env.DB
+      .prepare(
+        `INSERT OR IGNORE INTO whatsapp_reminder_log
+           (id, tenant_id, customer_id, sent_on, days_until_due, status)
+         VALUES (?, ?, ?, ?, ?, 'pending')`
+      )
+      .bind(logId, tenantId, debtor.id, sentOn, debtor.days)
+      .run();
+    if (!reserved.meta?.changes) continue;
+
+    try {
+      const messageId = await sendReminderTemplate(
+        conn.phone_number_id,
+        token,
+        to,
+        buildReminderParams({ customerName: debtor.name, storeName, debt: debtor.debt, days: debtor.days, now })
+      );
+      await env.DB
+        .prepare(`UPDATE whatsapp_reminder_log SET status = 'sent', wa_message_id = ? WHERE id = ?`)
+        .bind(messageId, logId)
+        .run();
+      result.sent++;
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      await env.DB
+        .prepare(`UPDATE whatsapp_reminder_log SET status = 'failed', error = ? WHERE id = ?`)
+        .bind(message.slice(0, 500), logId)
+        .run();
+      await env.DB
+        .prepare(`UPDATE whatsapp_connections SET last_error = ?, updated_at = datetime('now') WHERE user_profile_id = ?`)
+        .bind(message.slice(0, 500), tenantId)
+        .run();
+      result.failed++;
+    }
+  }
+  return result;
+}
 
 /**
  * email_logs.email_type tiene un CHECK sin 'debt_reminder' (migración 005), así

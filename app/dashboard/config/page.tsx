@@ -36,6 +36,7 @@ import { AutoReportsConfig } from "@/components/config/auto-reports-config";
 import { PaymentQrConfig } from "@/components/config/payment-qr-config";
 import { TelegramConfig } from "@/components/config/telegram-config";
 import { DebtRemindersConfig } from "@/components/config/debt-reminders-config";
+import { WhatsAppConfig } from "@/components/config/whatsapp-config";
 import { PartnershipConfig } from "@/components/config/partnership-config";
 import { FacturacionElectronicaConfig } from "@/components/config/facturacion-electronica-config";
 import { GoogleDriveBackupConfig } from "@/components/config/google-drive-backup-config";
@@ -291,6 +292,9 @@ export default function ConfigPage() {
 
       {/* Recordatorios de fiado (clientes por correo; aviso al tendero siempre) */}
       <DebtRemindersConfig />
+
+      {/* Recordatorios de fiado por WhatsApp desde el número del tendero */}
+      <WhatsAppConfig />
 
       {/* Negocio de varios socios: reparto de la ganancia en Rentabilidad */}
       <PartnershipConfig />

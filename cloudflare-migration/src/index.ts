@@ -44,6 +44,7 @@ import marketTrendsRoutes from './routes/market-trends';
 import posReviewsRoutes from './routes/pos-reviews';
 import telegramRoutes from './routes/telegram';
 import telegramRecipientsRoutes from './routes/telegram-recipients';
+import whatsappRoutes from './routes/whatsapp';
 import businessTypePricesRoutes from './routes/business-type-prices';
 import { backupAuth, backupPublic } from './routes/backup';
 import { siteVisitsPublic, siteVisitsAdmin } from './routes/site-visits';
@@ -348,6 +349,7 @@ app.route('/api/facturas', facturasRoutes);
 app.route('/api/market', marketTrendsRoutes);
 app.route('/api/pos-reviews', posReviewsRoutes);
 app.route('/api/telegram-recipients', telegramRecipientsRoutes);
+app.route('/api/whatsapp', whatsappRoutes);
 app.route('/api/business-type-prices', businessTypePricesRoutes);
 // Respaldo a Drive - rutas del tendero (autenticadas)
 app.route('/api/backup', backupAuth);

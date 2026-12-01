@@ -427,6 +427,9 @@ export interface Customer {
   loyalty_points: number;
   current_debt?: number;
   credit_limit?: number;
+  /** 1 = aceptó recordatorios de fiado por WhatsApp (el Worker pone la fecha). */
+  whatsapp_opt_in?: number;
+  whatsapp_opt_in_at?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -1625,4 +1628,51 @@ export async function setDebtRemindersEnabled(enabled: boolean, getToken: GetTok
     method: 'PUT',
     body: JSON.stringify({ enabled }),
   });
+}
+
+// ---------------------------------------------------------------------------
+// WhatsApp del tendero (recordatorios de fiado desde su propio número)
+// ---------------------------------------------------------------------------
+
+export interface WhatsAppConnection {
+  phone_number_id: string;
+  display_phone_number: string | null;
+  verified_name: string | null;
+  coexistence: boolean;
+  /** Estado de la plantilla en Meta: APPROVED, PENDING, REJECTED... */
+  template_status: string | null;
+  enabled: boolean;
+  last_error: string | null;
+  connected_at: string;
+}
+
+export interface WhatsAppStatus {
+  /** false mientras el Worker no tenga las llaves de Meta configuradas. */
+  available: boolean;
+  connection: WhatsAppConnection | null;
+}
+
+export function getWhatsAppStatus(getToken: GetTokenFn): Promise<WhatsAppStatus> {
+  return fetchAPI<WhatsAppStatus>('/api/whatsapp/status', getToken);
+}
+
+export function connectWhatsApp(
+  input: { code: string; waba_id: string; phone_number_id: string; coexistence: boolean },
+  getToken: GetTokenFn
+): Promise<WhatsAppConnection> {
+  return fetchAPI<WhatsAppConnection>('/api/whatsapp/connect', getToken, {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+}
+
+export async function setWhatsAppRemindersEnabled(enabled: boolean, getToken: GetTokenFn): Promise<void> {
+  await fetchAPI('/api/whatsapp/settings', getToken, {
+    method: 'PATCH',
+    body: JSON.stringify({ enabled }),
+  });
+}
+
+export async function disconnectWhatsApp(getToken: GetTokenFn): Promise<void> {
+  await fetchAPI('/api/whatsapp', getToken, { method: 'DELETE' });
 }

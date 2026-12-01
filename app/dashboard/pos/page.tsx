@@ -203,6 +203,7 @@ export default function POSPage() {
     name: "",
     phone: "",
     email: "",
+    whatsappOptIn: false,
   });
   const [scanSuccess, setScanSuccess] = useState(false);
   const [showCameraScanner, setShowCameraScanner] = useState(false);
@@ -628,6 +629,7 @@ export default function POSPage() {
         phone: newCustomerData.phone.trim(),
         email: newCustomerData.email.trim(),
         loyalty_points: 0,
+        whatsapp_opt_in: newCustomerData.whatsappOptIn ? 1 : 0,
       };
 
       const newCustomer = await createCustomer(customerData, getToken);
@@ -641,7 +643,7 @@ export default function POSPage() {
       setSelectedCustomer(newCustomer);
 
       // Limpiar el formulario y cerrarlo
-      setNewCustomerData({ name: "", phone: "", email: "" });
+      setNewCustomerData({ name: "", phone: "", email: "", whatsappOptIn: false });
       setShowNewCustomerForm(false);
       setShowCustomerSearch(false);
 
@@ -3196,6 +3198,7 @@ export default function POSPage() {
                                     name: "",
                                     phone: "",
                                     email: "",
+                                    whatsappOptIn: false,
                                   });
                                 }}
                                 className="h-6 w-6 p-0"
@@ -3241,6 +3244,21 @@ export default function POSPage() {
                               className="text-xs h-8"
                               required
                             />
+                            {/* Permiso para recordatorios de fiado por WhatsApp (Meta y la ley lo exigen) */}
+                            <label className="flex cursor-pointer items-start gap-2 text-xs">
+                              <input
+                                type="checkbox"
+                                className="mt-0.5 h-4 w-4 accent-[#25D366]"
+                                checked={newCustomerData.whatsappOptIn}
+                                onChange={(e) =>
+                                  setNewCustomerData({
+                                    ...newCustomerData,
+                                    whatsappOptIn: e.target.checked,
+                                  })
+                                }
+                              />
+                              <span>Acepta recordatorios de fiado por WhatsApp</span>
+                            </label>
                             <Button
                               size="sm"
                               className="w-full text-xs h-8"

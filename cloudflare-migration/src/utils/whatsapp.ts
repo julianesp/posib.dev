@@ -1,0 +1,273 @@
+/**
+ * WhatsApp Cloud API (Meta) para los recordatorios de fiado.
+ *
+ * Cada tendero conecta SU número con el Embedded Signup de Meta (la app de
+ * neurai es el Tech Provider). Al conectar, el front recibe un `code` que aquí
+ * se cambia por un token de negocio de esa cuenta; el token se guarda cifrado
+ * (AES-GCM con WHATSAPP_TOKEN_KEY) y el cron lo usa para enviar la plantilla
+ * 'recordatorio_fiado' desde el número del tendero.
+ *
+ * La lógica pura (teléfono, texto de vencimiento, días de envío) no toca la
+ * red ni la base de datos para poder probarla sola.
+ */
+
+import { colombiaDate, shouldRemindCustomer } from './debt-reminders';
+
+export const GRAPH_VERSION = 'v23.0';
+const GRAPH = `https://graph.facebook.com/${GRAPH_VERSION}`;
+
+export const REMINDER_TEMPLATE_NAME = 'recordatorio_fiado';
+export const REMINDER_TEMPLATE_LANGUAGE = 'es';
+/** Cuerpo de la plantilla. {{1}} cliente, {{2}} tienda, {{3}} saldo, {{4}} vencimiento. */
+export const REMINDER_TEMPLATE_BODY =
+  'Hola {{1}}, te escribimos de {{2}}. Te recordamos que tienes un saldo pendiente de {{3}}, {{4}}. ' +
+  'Puedes acercarte a la tienda a pagar cuando quieras. Si ya pagaste, por favor ignora este mensaje.';
+export const REMINDER_TEMPLATE_EXAMPLE = ['María', 'Tienda Don José', '$45.000', 'que vence el 5 de diciembre'];
+
+// ---------------------------------------------------------------------------
+// Lógica pura
+// ---------------------------------------------------------------------------
+
+/**
+ * Teléfono en formato internacional sin '+', como lo pide la API (57XXXXXXXXXX).
+ * Acepta celulares colombianos de 10 dígitos (3xx...) con o sin indicativo.
+ * Devuelve null si no parece un celular válido.
+ */
+export function normalizeWhatsAppPhone(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  let digits = String(raw).replace(/\D/g, '');
+  if (digits.startsWith('00')) digits = digits.slice(2);
+  if (/^3\d{9}$/.test(digits)) return `57${digits}`;
+  if (/^573\d{9}$/.test(digits)) return digits;
+  // Otros países: se acepta si ya trae indicativo (11 a 15 dígitos), salvo Colombia mal formado.
+  if (!digits.startsWith('57') && digits.length >= 11 && digits.length <= 15) return digits;
+  return null;
+}
+
+const MONTHS = [
+  'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
+  'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre',
+];
+
+/** "que vence hoy" / "que vence el 5 de diciembre" / "que venció el 28 de noviembre". */
+export function dueDatePhrase(days: number, now: Date = new Date()): string {
+  if (days === 0) return 'que vence hoy';
+  const today = colombiaDate(now);
+  const due = new Date(Date.parse(`${today}T12:00:00Z`) + days * 24 * 60 * 60 * 1000);
+  const text = `${due.getUTCDate()} de ${MONTHS[due.getUTCMonth()]}`;
+  return days > 0 ? `que vence el ${text}` : `que venció el ${text}`;
+}
+
+/** Día de la semana en Colombia (0 = domingo). */
+export function colombiaWeekday(now: Date = new Date()): number {
+  return new Date(`${colombiaDate(now)}T12:00:00Z`).getUTCDay();
+}
+
+/**
+ * ¿Hoy se le manda WhatsApp a este cliente? Mismas fechas que el correo
+ * (3 días antes, el día que vence y cada 7 días vencido), pero nunca en
+ * domingo: lo que caía en domingo se manda el lunes.
+ */
+export function shouldSendWhatsAppReminder(days: number, now: Date = new Date()): boolean {
+  const weekday = colombiaWeekday(now);
+  if (weekday === 0) return false;
+  if (shouldRemindCustomer(days)) return true;
+  // Lunes: lo que tocaba ayer domingo (ayer faltaba un día más).
+  return weekday === 1 && shouldRemindCustomer(days + 1);
+}
+
+export function formatCOP(n: number): string {
+  return `$${Math.round(n).toLocaleString('es-CO')}`;
+}
+
+/** Valores de la plantilla, en orden. WhatsApp no acepta saltos de línea en ellos. */
+export function buildReminderParams(input: {
+  customerName: string;
+  storeName: string;
+  debt: number;
+  days: number;
+  now?: Date;
+}): string[] {
+  const clean = (s: string) => s.replace(/[\r\n\t]+/g, ' ').replace(/ {4,}/g, '   ').trim();
+  const firstName = clean(input.customerName).split(' ')[0] || 'cliente';
+  return [
+    firstName,
+    clean(input.storeName) || 'tu tienda',
+    formatCOP(input.debt),
+    dueDatePhrase(input.days, input.now),
+  ];
+}
+
+// ---------------------------------------------------------------------------
+// Cifrado del token (AES-GCM)
+// ---------------------------------------------------------------------------
+
+function b64ToBytes(b64: string): Uint8Array {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+function bytesToB64(bytes: Uint8Array): string {
+  let bin = '';
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin);
+}
+
+async function importKey(keyB64: string | undefined): Promise<CryptoKey> {
+  if (!keyB64) throw new Error('Falta WHATSAPP_TOKEN_KEY en el Worker');
+  const raw = b64ToBytes(keyB64);
+  if (raw.length !== 32) throw new Error('WHATSAPP_TOKEN_KEY debe ser de 32 bytes en base64');
+  return crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']);
+}
+
+export async function encryptSecret(plain: string, keyB64: string | undefined): Promise<string> {
+  const key = await importKey(keyB64);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(
+    await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(plain))
+  );
+  return `v1:${bytesToB64(iv)}:${bytesToB64(ct)}`;
+}
+
+export async function decryptSecret(enc: string, keyB64: string | undefined): Promise<string> {
+  const [version, ivB64, ctB64] = enc.split(':');
+  if (version !== 'v1' || !ivB64 || !ctB64) throw new Error('Formato de secreto cifrado desconocido');
+  const key = await importKey(keyB64);
+  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64ToBytes(ivB64) }, key, b64ToBytes(ctB64));
+  return new TextDecoder().decode(plain);
+}
+
+// ---------------------------------------------------------------------------
+// Graph API
+// ---------------------------------------------------------------------------
+
+export class GraphError extends Error {
+  constructor(message: string, public status: number, public code?: number, public subcode?: number) {
+    super(message);
+  }
+}
+
+async function graph<T = any>(
+  path: string,
+  token: string,
+  init: { method?: string; body?: unknown } = {}
+): Promise<T> {
+  const res = await fetch(`${GRAPH}/${path}`, {
+    method: init.method || 'GET',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      ...(init.body ? { 'Content-Type': 'application/json' } : {}),
+    },
+    body: init.body ? JSON.stringify(init.body) : undefined,
+  });
+  const data: any = await res.json().catch(() => ({}));
+  if (!res.ok || data?.error) {
+    const e = data?.error || {};
+    throw new GraphError(
+      e.error_user_msg || e.message || `Meta respondió ${res.status}`,
+      res.status,
+      e.code,
+      e.error_subcode
+    );
+  }
+  return data as T;
+}
+
+/** Cambia el `code` del Embedded Signup por el token de negocio del tendero. */
+export async function exchangeCodeForToken(
+  code: string,
+  appId: string | undefined,
+  appSecret: string | undefined
+): Promise<string> {
+  if (!appId || !appSecret) throw new Error('Faltan META_APP_ID / META_APP_SECRET en el Worker');
+  const url =
+    `${GRAPH}/oauth/access_token?client_id=${encodeURIComponent(appId)}` +
+    `&client_secret=${encodeURIComponent(appSecret)}&code=${encodeURIComponent(code)}`;
+  const res = await fetch(url);
+  const data: any = await res.json().catch(() => ({}));
+  if (!res.ok || !data?.access_token) {
+    throw new GraphError(data?.error?.message || 'No se pudo validar la conexión con Meta', res.status);
+  }
+  return data.access_token as string;
+}
+
+/** Suscribe la app de neurai a la cuenta del tendero (webhooks de estado). */
+export function subscribeAppToWaba(wabaId: string, token: string) {
+  return graph(`${wabaId}/subscribed_apps`, token, { method: 'POST' });
+}
+
+/** Registra un número NUEVO en la Cloud API (no se usa con coexistencia). */
+export function registerPhoneNumber(phoneNumberId: string, token: string, pin: string) {
+  return graph(`${phoneNumberId}/register`, token, {
+    method: 'POST',
+    body: { messaging_product: 'whatsapp', pin },
+  });
+}
+
+export function getPhoneNumberInfo(phoneNumberId: string, token: string) {
+  return graph<{ display_phone_number?: string; verified_name?: string }>(
+    `${phoneNumberId}?fields=display_phone_number,verified_name`,
+    token
+  );
+}
+
+/** Estado de la plantilla en la cuenta del tendero (null si no existe). */
+export async function getReminderTemplateStatus(wabaId: string, token: string): Promise<string | null> {
+  const data = await graph<{ data?: Array<{ name: string; language: string; status: string }> }>(
+    `${wabaId}/message_templates?name=${REMINDER_TEMPLATE_NAME}&fields=name,language,status`,
+    token
+  );
+  const found = (data.data || []).find(
+    (t) => t.name === REMINDER_TEMPLATE_NAME && t.language === REMINDER_TEMPLATE_LANGUAGE
+  );
+  return found?.status ?? null;
+}
+
+/** Crea la plantilla en la cuenta del tendero si no existe y devuelve su estado. */
+export async function ensureReminderTemplate(wabaId: string, token: string): Promise<string> {
+  const existing = await getReminderTemplateStatus(wabaId, token);
+  if (existing) return existing;
+  const created = await graph<{ status?: string }>(`${wabaId}/message_templates`, token, {
+    method: 'POST',
+    body: {
+      name: REMINDER_TEMPLATE_NAME,
+      language: REMINDER_TEMPLATE_LANGUAGE,
+      category: 'UTILITY',
+      components: [
+        {
+          type: 'BODY',
+          text: REMINDER_TEMPLATE_BODY,
+          example: { body_text: [REMINDER_TEMPLATE_EXAMPLE] },
+        },
+      ],
+    },
+  });
+  return created.status || 'PENDING';
+}
+
+/** Envía el recordatorio. Devuelve el id del mensaje de WhatsApp. */
+export async function sendReminderTemplate(
+  phoneNumberId: string,
+  token: string,
+  to: string,
+  params: string[]
+): Promise<string | null> {
+  const data = await graph<{ messages?: Array<{ id: string }> }>(`${phoneNumberId}/messages`, token, {
+    method: 'POST',
+    body: {
+      messaging_product: 'whatsapp',
+      to,
+      type: 'template',
+      template: {
+        name: REMINDER_TEMPLATE_NAME,
+        language: { code: REMINDER_TEMPLATE_LANGUAGE },
+        components: [
+          { type: 'body', parameters: params.map((text) => ({ type: 'text', text })) },
+        ],
+      },
+    },
+  });
+  return data.messages?.[0]?.id ?? null;
+}

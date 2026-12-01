@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { getCustomerById, updateCustomer } from '@/lib/cloudflare-api';
+import { WhatsAppOptInField } from '@/components/customers/whatsapp-opt-in-field';
 import { getCustomerPurchaseHistory } from '@/lib/loyalty-helpers';
 import { Customer, CustomerPurchaseHistory, Sale, SaleItemWithProduct, UserProfile } from '@/lib/types';
 import { formatCurrency } from '@/lib/utils';
@@ -42,6 +43,7 @@ export default function CustomerDetailPage() {
     address: '',
     city: '',
     id_number: '',
+    whatsapp_opt_in: false,
   });
   const [saving, setSaving] = useState(false);
 
@@ -79,6 +81,7 @@ export default function CustomerDetailPage() {
       address: customer.address || '',
       city: customer.city || '',
       id_number: customer.id_number || '',
+      whatsapp_opt_in: customer.whatsapp_opt_in === 1,
     });
     setEditModalOpen(true);
   };
@@ -99,6 +102,7 @@ export default function CustomerDetailPage() {
           address: editForm.address || undefined,
           city: editForm.city || undefined,
           id_number: editForm.id_number || undefined,
+          whatsapp_opt_in: editForm.whatsapp_opt_in ? 1 : 0,
         },
         getToken
       );
@@ -417,6 +421,11 @@ export default function CustomerDetailPage() {
                 placeholder="3001234567"
               />
             </div>
+            <WhatsAppOptInField
+              id="edit_whatsapp_opt_in"
+              checked={editForm.whatsapp_opt_in}
+              onChange={(checked) => setEditForm({ ...editForm, whatsapp_opt_in: checked })}
+            />
             <div className="grid gap-2">
               <Label htmlFor="id_number">Número de Identificación</Label>
               <Input

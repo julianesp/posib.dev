@@ -35,6 +35,12 @@ export interface Env {
   // Drive (ExcelJS y el SDK OAuth de Google viven en Next.js, no en el Worker).
   APP_URL?: string;
 
+  // WhatsApp Cloud API (app de neurai como Tech Provider; ver routes/whatsapp.ts).
+  // META_APP_SECRET y WHATSAPP_TOKEN_KEY (32 bytes en base64) van con `wrangler secret put`.
+  META_APP_ID?: string;
+  META_APP_SECRET?: string;
+  WHATSAPP_TOKEN_KEY?: string;
+
   // D1 shared database
   DB: D1Database;
 

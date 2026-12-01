@@ -131,6 +131,8 @@ app.post('/', async (c) => {
       city: body.city || null,
       id_number: body.id_number || null,
       loyalty_points: body.loyalty_points || 0,
+      // Permiso para recordatorios de fiado por WhatsApp (migración 037).
+      ...(whatsappOptInFields(body.whatsapp_opt_in) ?? {}),
     };
 
     await tenantDB.insert('customers', customerData);
@@ -150,6 +152,22 @@ app.post('/', async (c) => {
   }
 });
 
+/**
+ * Campos del permiso de WhatsApp a guardar, o null si no viene en el body.
+ * La fecha del permiso la pone el servidor (no el cliente) y solo cambia
+ * cuando el permiso pasa de no a sí.
+ */
+function whatsappOptInFields(
+  value: unknown,
+  existing?: { whatsapp_opt_in?: number | null }
+): { whatsapp_opt_in: number; whatsapp_opt_in_at?: string | null } | null {
+  if (value === undefined || value === null) return null;
+  const on = value === true || value === 1 || value === '1';
+  if (!on) return { whatsapp_opt_in: 0, whatsapp_opt_in_at: null };
+  if (existing?.whatsapp_opt_in === 1) return { whatsapp_opt_in: 1 };
+  return { whatsapp_opt_in: 1, whatsapp_opt_in_at: new Date().toISOString() };
+}
+
 // PUT /api/customers/:id - Update customer
 app.put('/:id', async (c) => {
   const tenant: Tenant = c.get('tenant');
@@ -167,7 +185,9 @@ app.put('/:id', async (c) => {
       }, 404);
     }
 
-    await tenantDB.update('customers', customerId, body);
+    const { whatsapp_opt_in, whatsapp_opt_in_at: _ignored, ...rest } = body ?? {};
+    const update = { ...rest, ...(whatsappOptInFields(whatsapp_opt_in, existing as any) ?? {}) };
+    await tenantDB.update('customers', customerId, update);
     const customer = await tenantDB.getById<Customer>('customers', customerId);
 
     return c.json<APIResponse<Customer>>({
