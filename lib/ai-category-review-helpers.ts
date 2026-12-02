@@ -2,7 +2,7 @@
 // categoría que no les corresponde (ej. "Monster energy" en "Frutas y verduras").
 // Misma key (del tendero o del sistema) y modelo que lib/ai-product-name-helpers.ts.
 
-import { fetchGemini } from './gemini-model';
+import { fetchGemini, GeminiTimeoutError } from './gemini-model';
 
 const SYSTEM_GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 
@@ -77,8 +77,11 @@ Devuelve ÚNICAMENTE un JSON válido (sin markdown) con esta forma exacta:
           thinkingConfig: { thinkingLevel: 'low' },
         },
       }),
-    });
+    },
+    // La ruta tiene maxDuration = 60: dejar margen para cargar el perfil y responder.
+    { perModelTimeoutMs: 18_000, totalTimeoutMs: 50_000 });
   } catch (error) {
+    if (error instanceof GeminiTimeoutError) throw error;
     console.error('Error llamando a Gemini (categorías):', error);
     throw new Error('No se pudo conectar con la IA. Intenta de nuevo.');
   }

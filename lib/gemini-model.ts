@@ -20,17 +20,60 @@ function geminiUrl(model: string): string {
   return `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
 }
 
+export interface FetchGeminiOptions {
+  /**
+   * Tope por modelo. Saturado, un modelo a veces se queda colgado en lugar de
+   * responder 503; sin tope, la función se pasa de su maxDuration y la
+   * plataforma corta con 504. Al vencerse se prueba el siguiente modelo.
+   */
+  perModelTimeoutMs?: number;
+  /** Tope total para todos los intentos (debe caber en el maxDuration de la ruta). */
+  totalTimeoutMs?: number;
+}
+
+/** Ningún modelo respondió a tiempo: el llamador lo trata como "IA saturada". */
+export class GeminiTimeoutError extends Error {
+  constructor() {
+    super('La IA está saturada en este momento. Intenta de nuevo en unos segundos.');
+    this.name = 'GeminiTimeoutError';
+  }
+}
+
 /**
  * POST a generateContent probando GEMINI_MODELS en orden. Devuelve la primera
  * respuesta OK, o la del último modelo si todos fallan (para que el llamador
- * muestre el error como antes). Los errores de red se propagan.
+ * muestre el error como antes). Los errores de red se propagan; si se pasan
+ * los topes de `options`, lanza GeminiTimeoutError.
  */
-export async function fetchGemini(apiKey: string, init: RequestInit): Promise<Response> {
+export async function fetchGemini(
+  apiKey: string,
+  init: RequestInit,
+  options: FetchGeminiOptions = {},
+): Promise<Response> {
+  const { perModelTimeoutMs, totalTimeoutMs } = options;
+  const deadline = totalTimeoutMs ? Date.now() + totalTimeoutMs : Infinity;
   let response: Response | undefined;
   for (const model of GEMINI_MODELS) {
-    response = await fetch(`${geminiUrl(model)}?key=${apiKey}`, init);
+    const remaining = deadline - Date.now();
+    if (remaining <= 1000) break;
+    const limit = Math.min(perModelTimeoutMs ?? Infinity, remaining);
+    try {
+      response = await fetch(`${geminiUrl(model)}?key=${apiKey}`, {
+        ...init,
+        ...(Number.isFinite(limit) ? { signal: AbortSignal.timeout(limit) } : {}),
+      });
+    } catch (error) {
+      // AbortSignal.timeout rechaza con un DOMException (no siempre instanceof Error).
+      if ((error as { name?: string } | null)?.name === 'TimeoutError') {
+        console.warn(`Gemini ${model} no respondió en ${Math.round(limit / 1000)} s; probando el siguiente modelo`);
+        response = undefined;
+        continue;
+      }
+      throw error;
+    }
     if (response.ok || !RETRY_WITH_NEXT_MODEL.has(response.status)) return response;
     console.warn(`Gemini ${model} respondió ${response.status}; probando el siguiente modelo`);
   }
-  return response!;
+  if (!response) throw new GeminiTimeoutError();
+  return response;
 }

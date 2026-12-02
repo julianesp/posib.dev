@@ -66,12 +66,20 @@ export function CatalogReviewReport({ review: baseReview }: Props) {
             body: JSON.stringify({ items: batch.map((i) => ({ n: i.name, c: i.category })) }),
           });
           data = await res.json().catch(() => ({}));
-          if (res.status !== 503 || attempt === AI_RETRIES) break;
+          // 503 = IA saturada; 504 = la plataforma cortó la función por tiempo.
+          if ((res.status !== 503 && res.status !== 504) || attempt === AI_RETRIES) break;
           setAiWaiting(true);
           await new Promise((resolve) => setTimeout(resolve, AI_RETRY_WAIT_MS));
           setAiWaiting(false);
         }
-        if (!res?.ok) throw new Error(data.error || "No se pudo revisar las categorías.");
+        if (!res?.ok) {
+          throw new Error(
+            data.error ||
+              (res?.status === 504
+                ? "La IA tardó demasiado en responder. Intenta de nuevo en unos minutos."
+                : "No se pudo revisar las categorías."),
+          );
+        }
         for (const f of (data.findings ?? []) as Array<{ i: number; suggested: string }>) {
           const item = batch[f.i];
           if (item) found.push({ name: item.name, current: item.category ?? "", suggested: f.suggested });
