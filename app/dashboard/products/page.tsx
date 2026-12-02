@@ -21,6 +21,7 @@ import { DuplicatesReviewModal } from '@/components/products/duplicates-review-m
 import { RepeatedNamesModal } from '@/components/products/repeated-names-modal';
 import { findDuplicateGroups, findRepeatedNameGroups } from '@/lib/duplicate-helpers';
 import { exportProductsToExcel, exportProductsToCSV } from '@/lib/excel-export';
+import { formatStock } from '@/lib/stock-format';
 import { MoreActions } from '@/components/products/more-actions';
 import { useBusinessType } from '@/hooks/useBusinessType';
 import { normalizeBarcode } from '@/lib/barcode-utils';
@@ -155,35 +156,6 @@ export default function ProductsPage() {
     }
   };
 
-  // Función para formatear stock de huevos
-  const formatEggStock = (stock: number, productName: string) => {
-    // Detectar si es un producto de huevos
-    const isEgg = productName.toLowerCase().includes('huevo');
-
-    if (!isEgg) {
-      // Para productos normales, redondear y mostrar solo el número
-      return Math.round(stock);
-    }
-
-    // Para huevos, calcular cubetas y unidades
-    const roundedStock = Math.round(stock);
-
-    if (roundedStock === 0) {
-      return 0;
-    }
-
-    const EGGS_PER_TRAY = 30;
-    const trays = Math.floor(roundedStock / EGGS_PER_TRAY);
-    const units = roundedStock % EGGS_PER_TRAY;
-
-    if (trays === 0) {
-      return `${units} ${units === 1 ? 'unidad' : 'unidades'}`;
-    } else if (units === 0) {
-      return `${trays} ${trays === 1 ? 'cubeta' : 'cubetas'}`;
-    } else {
-      return `${trays} ${trays === 1 ? 'cubeta' : 'cubetas'} + ${units} ${units === 1 ? 'unidad' : 'unidades'}`;
-    }
-  };
 
   const handleExportExcel = async () => {
     if (products.length === 0) {
@@ -758,7 +730,7 @@ export default function ProductsPage() {
                             }`}
                             title={!tracksInventory(product) ? 'Se vende sin controlar unidades' : undefined}
                           >
-                            {!tracksInventory(product) ? 'Sin control' : formatEggStock(product.stock, product.name)}
+                            {!tracksInventory(product) ? 'Sin control' : formatStock(product)}
                           </span>
                         </td>
                         <td className="py-3 px-4">
@@ -827,20 +799,7 @@ export default function ProductsPage() {
                                       : 'bg-green-100 text-green-800'
                                   }`}
                                 >
-                                  {product.sell_by_unit
-                                    ? (() => {
-                                        const unitsPerPackage = product.units_per_package || 1;
-                                        const totalUnits = Math.floor(product.stock * unitsPerPackage);
-                                        const fullPackages = Math.floor(product.stock);
-                                        const remainingUnits = totalUnits - (fullPackages * unitsPerPackage);
-                                        const packageName = product.package_name || 'paquete';
-                                        const packageNamePlural = fullPackages === 1 ? packageName : `${packageName}s`;
-                                        const unitName = product.unit_name || 'unidad';
-                                        const unitNamePlural = remainingUnits === 1 ? unitName : `${unitName}es`;
-
-                                        return `${totalUnits} ${unitName}${totalUnits === 1 ? '' : 'es'} (${fullPackages} ${packageNamePlural}${remainingUnits > 0 ? ` + ${remainingUnits} ${unitNamePlural}` : ''})`;
-                                      })()
-                                    : formatEggStock(product.stock, product.name)
+                                  {formatStock(product)
                                   }
                                 </span>
                               </p>

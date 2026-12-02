@@ -4,6 +4,7 @@ import { es } from 'date-fns/locale';
 import { SaleWithRelations, ProductWithRelations, Customer, SaleItem } from './types';
 import { ProductAnalytics } from './analytics-helpers';
 import { toJsDate, type LegacyTimestamp } from './utils';
+import { formatStock } from './stock-format';
 
 // Fila genérica lista para exportar: claves = encabezados, valores = celdas.
 type ExportRow = Record<string, string | number | boolean | null | undefined>;
@@ -455,7 +456,9 @@ function productToRow(product: ProductWithRelations) {
     'Proveedor': product.supplier?.name || '',
     'Precio de Costo': product.cost_price,
     'Precio de Venta': product.sale_price,
-    'Stock': product.stock,
+    // Stock en paquetes: con venta por unidad queda con decimales (1 huevo = 1/30 de cubeta).
+    'Stock': Math.round(product.stock * 100) / 100,
+    'Stock (detalle)': product.sell_by_unit ? formatStock(product) : '',
     'Stock Mínimo': product.min_stock,
     'Fecha de Vencimiento': product.expiration_date
       ? format(new Date(product.expiration_date), 'yyyy-MM-dd')

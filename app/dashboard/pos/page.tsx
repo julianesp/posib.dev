@@ -78,6 +78,7 @@ import {
   queueSale,
 } from "@/lib/offline-store";
 import { OfflineReadyButton } from "@/components/pos/offline-ready-button";
+import { formatStock } from "@/lib/stock-format";
 import {
   cachePosPageForOffline,
   isOfflineMode,
@@ -2814,36 +2815,8 @@ export default function POSPage() {
                             </div>
                             <p className="text-[11px] md:text-xs leading-tight font-medium text-gray-900">
                               Disponible:{" "}
-                              {!!product.sell_by_unit
-                                ? (() => {
-                                    // IMPORTANTE: El stock está en PAQUETES para TODOS los productos
-                                    const unitsPerPackage =
-                                      product.units_per_package || 1;
-                                    const packageName =
-                                      product.package_name || "paquete";
-                                    const unitName =
-                                      product.unit_name || "unidad";
-
-                                    // Calcular unidades totales y desglosar
-                                    const totalUnits = Math.floor(
-                                      product.stock * unitsPerPackage,
-                                    );
-                                    const fullPackages = Math.floor(
-                                      product.stock,
-                                    );
-                                    const remainingUnits =
-                                      totalUnits - fullPackages * unitsPerPackage;
-                                    const packageNamePlural =
-                                      fullPackages === 1
-                                        ? packageName
-                                        : `${packageName}s`;
-                                    const unitNamePlural =
-                                      remainingUnits === 1
-                                        ? unitName
-                                        : `${unitName}es`;
-
-                                    return `${totalUnits} ${unitName}${totalUnits === 1 ? "" : "es"} (${fullPackages} ${packageNamePlural}${remainingUnits > 0 ? ` + ${remainingUnits} ${unitNamePlural}` : ""})`;
-                                  })()
+                              {product.sell_by_unit
+                                ? formatStock(product)
                                 : `${Math.round(product.stock)} ${product.package_name || "unidades"}`}
                             </p>
                           </div>

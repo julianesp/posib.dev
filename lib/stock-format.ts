@@ -1,0 +1,60 @@
+// Cómo se muestra el stock de un producto (un solo lugar).
+//
+// IMPORTANTE: el stock se guarda en PAQUETES para todos los productos. Si el
+// producto se vende también por unidad suelta (sell_by_unit, ej. huevos de una
+// cubeta de 30), cada unidad vendida descuenta 1/30 de paquete, así que el
+// stock queda con decimales (ej. -3.8333 cubetas = -115 huevos). Para mostrarlo
+// se pasa a unidades enteras.
+
+export interface StockProduct {
+  stock: number;
+  sell_by_unit?: boolean | number | null;
+  units_per_package?: number | null;
+  unit_name?: string | null;
+  package_name?: string | null;
+}
+
+function sellsByUnit(p: StockProduct): boolean {
+  return !!p.sell_by_unit && (p.units_per_package ?? 0) > 1;
+}
+
+/** Plural sencillo en español; en nombres de varias palabras cambia solo la primera ("Cubeta huevos" → "Cubetas huevos"). */
+function plural(name: string, n: number): string {
+  if (Math.abs(n) === 1) return name;
+  const [first, ...rest] = name.split(' ');
+  const pl = /[aeiouáéó]$/i.test(first) ? `${first}s` : `${first}es`;
+  return [pl, ...rest].join(' ');
+}
+
+/** Stock expresado en unidades enteras (para productos que no se venden por unidad, en paquetes). */
+export function stockInUnits(p: StockProduct): number {
+  if (!sellsByUnit(p)) return Math.round(p.stock);
+  // Math.round y no floor: -3.8333 * 30 da -114.99999999999999.
+  return Math.round(p.stock * (p.units_per_package as number));
+}
+
+/**
+ * Texto del stock. Venta por unidad: "115 huevos (3 cubetas + 25 huevos)";
+ * negativo: "-115 huevos (-3 cubetas - 25 huevos)". Si no, el número de paquetes.
+ */
+export function formatStock(p: StockProduct): string {
+  if (!sellsByUnit(p)) return String(Math.round(p.stock));
+
+  const perPackage = p.units_per_package as number;
+  const unitName = p.unit_name?.trim() || 'unidad';
+  const packageName = p.package_name?.trim() || 'paquete';
+
+  const total = stockInUnits(p);
+  const sign = total < 0 ? '-' : '';
+  const abs = Math.abs(total);
+  const packages = Math.floor(abs / perPackage);
+  const rest = abs % perPackage;
+
+  const parts: string[] = [];
+  if (packages > 0) parts.push(`${sign}${packages} ${plural(packageName, packages)}`);
+  if (rest > 0) parts.push(`${packages > 0 ? '' : sign}${rest} ${plural(unitName, rest)}`);
+  const detail = parts.join(sign ? ' - ' : ' + ');
+
+  const head = `${total} ${plural(unitName, total)}`;
+  return packages > 0 ? `${head} (${detail})` : head;
+}

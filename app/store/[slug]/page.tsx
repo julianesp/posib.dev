@@ -190,34 +190,6 @@ export default function StorefrontPage() {
   const visibleProducts = filteredProducts.slice(0, visibleCount);
   const hasMoreProducts = visibleCount < filteredProducts.length;
 
-  // Función para formatear stock de huevos
-  const formatEggStock = (stock: number, productName: string) => {
-    // Detectar si es un producto de huevos
-    const isEgg = productName.toLowerCase().includes('huevo');
-
-    if (!isEgg) {
-      return `${Math.round(stock)} disponibles`;
-    }
-
-    // Redondear el stock para evitar decimales raros
-    const roundedStock = Math.round(stock);
-
-    if (roundedStock === 0) {
-      return 'Agotado';
-    }
-
-    const EGGS_PER_TRAY = 30;
-    const trays = Math.floor(roundedStock / EGGS_PER_TRAY);
-    const units = roundedStock % EGGS_PER_TRAY;
-
-    if (trays === 0) {
-      return `${units} ${units === 1 ? 'unidad' : 'unidades'}`;
-    } else if (units === 0) {
-      return `${trays} ${trays === 1 ? 'cubeta' : 'cubetas'}`;
-    } else {
-      return `${trays} ${trays === 1 ? 'cubeta' : 'cubetas'} + ${units} ${units === 1 ? 'unidad' : 'unidades'}`;
-    }
-  };
 
   if (loading) {
     return (
@@ -579,7 +551,8 @@ export default function StorefrontPage() {
                                 <div className="flex items-center gap-1.5 text-xs">
                                   <div className={`w-2 h-2 rounded-full ${isLowStock ? 'bg-orange-400' : 'bg-green-400'}`} />
                                   <span className={isLowStock ? 'text-orange-600 font-medium' : 'text-green-600'}>
-                                    {formatEggStock(product.stock, product.name)}
+                                    {/* El stock está en paquetes; la tienda vende paquetes completos. */}
+                                    {Math.floor(product.stock)} disponibles
                                   </span>
                                 </div>
                               ) : (
