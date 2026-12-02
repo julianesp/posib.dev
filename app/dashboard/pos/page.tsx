@@ -2701,21 +2701,33 @@ export default function POSPage() {
                   const initials = categoryInitials(
                     categories.map((c) => c.name),
                   );
-                  return categories.map((category, i) => (
+                  // Categorías con al menos un producto en el POS: las demás
+                  // se ven tenues para no hacer clic en una letra vacía.
+                  const withProducts = new Set(
+                    products.map((p) => p.category_id),
+                  );
+                  return categories.map((category, i) => {
+                    const empty = !withProducts.has(category.id);
+                    return (
                     <button
                       key={category.id}
                       onClick={() => setSelectedCategory(category.id)}
-                      title={category.name}
+                      title={
+                        empty
+                          ? `${category.name} (sin productos)`
+                          : category.name
+                      }
                       aria-label={category.name}
                       className={`shrink-0 h-8 min-w-8 px-2 inline-flex items-center justify-center cursor-pointer rounded-full text-xs md:text-sm font-semibold transition-colors ${
                         selectedCategory === category.id
                           ? "bg-brand text-white"
                           : "bg-gray-100 text-gray-900 hover:bg-brand hover:text-white"
-                      }`}
+                      } ${empty && selectedCategory !== category.id ? "opacity-40" : ""}`}
                     >
                       {initials[i]}
                     </button>
-                  ));
+                    );
+                  });
                 })()}
               </div>
 
