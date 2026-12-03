@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
-import { Accessibility, Minus, Plus, RotateCcw, Square, Volume2 } from "lucide-react";
+import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
+import { Accessibility, Minus, Plus, RotateCcw, Square, Volume2, X } from "lucide-react";
 import {
   A11Y_EVENT,
   DEFAULT_A11Y,
@@ -21,7 +21,7 @@ interface Props {
 
 function Toggle({ label, hint, checked, onChange }: { label: string; hint?: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
-      <label className="flex cursor-pointer items-start justify-between gap-3 rounded-lg px-2 py-2 hover:bg-gray-50">
+      <label className="flex min-h-[48px] cursor-pointer items-center justify-between gap-3 rounded-lg px-2 py-2 hover:bg-gray-50">
       <span className="min-w-0">
         <span className="block text-sm font-medium text-gray-900">{label}</span>
         {hint && <span className="block text-xs text-gray-600">{hint}</span>}
@@ -31,7 +31,7 @@ function Toggle({ label, hint, checked, onChange }: { label: string; hint?: stri
         role="switch"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
-        className="mt-1 h-4 w-4 shrink-0 accent-[var(--brand,#007c80)]"
+        className="h-5 w-5 shrink-0 accent-[var(--brand,#007c80)]"
       />
     </label>
   );
@@ -46,7 +46,11 @@ export function AccessibilityMenu({ className, showPosOptions = false }: Props) 
   const [open, setOpen] = useState(false);
   const [prefs, setPrefs] = useState<A11yPrefs>(DEFAULT_A11Y);
   const [reading, setReading] = useState(false);
+  // Celular: el panel va fijo, de lado a lado, justo bajo el botón (no depende de
+  // dónde esté el botón en la barra: antes se salía por la izquierda de la pantalla).
+  const [panelTop, setPanelTop] = useState(64);
   const panelId = useId();
+  const closeRef = useRef<HTMLButtonElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
@@ -56,6 +60,22 @@ export function AccessibilityMenu({ className, showPosOptions = false }: Props) 
     window.addEventListener(A11Y_EVENT, sync);
     return () => window.removeEventListener(A11Y_EVENT, sync);
   }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const place = () => {
+      const r = buttonRef.current?.getBoundingClientRect();
+      if (r) setPanelTop(Math.round(r.bottom) + 8);
+    };
+    place();
+    window.addEventListener("resize", place);
+    window.addEventListener("scroll", place, { passive: true });
+    closeRef.current?.focus();
+    return () => {
+      window.removeEventListener("resize", place);
+      window.removeEventListener("scroll", place);
+    };
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -121,9 +141,24 @@ export function AccessibilityMenu({ className, showPosOptions = false }: Props) 
           id={panelId}
           role="dialog"
           aria-label="Opciones de accesibilidad"
-          className="absolute right-0 top-full z-[80] mt-2 w-[min(20rem,calc(100vw-2rem))] rounded-xl border border-gray-200 bg-white p-3 text-left shadow-xl"
+          style={{ "--a11y-top": `${panelTop}px` } as CSSProperties}
+          className="fixed inset-x-3 top-[var(--a11y-top)] z-[80] max-h-[calc(100dvh-var(--a11y-top)-0.75rem)] overflow-y-auto overscroll-contain rounded-xl border border-gray-200 bg-white p-3 text-left shadow-xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:max-h-[80vh] sm:w-80"
         >
-          <p className="mb-2 px-2 text-sm font-bold text-gray-900">Accesibilidad</p>
+          <div className="mb-1 flex items-center justify-between px-2">
+            <p className="text-sm font-bold text-gray-900">Accesibilidad</p>
+            <button
+              ref={closeRef}
+              type="button"
+              onClick={() => {
+                setOpen(false);
+                buttonRef.current?.focus();
+              }}
+              aria-label="Cerrar accesibilidad"
+              className="flex h-11 w-11 items-center justify-center rounded-lg text-gray-700 hover:bg-gray-100"
+            >
+              <X className="h-5 w-5" aria-hidden="true" />
+            </button>
+          </div>
 
           {/* Tamaño de letra */}
           <div className="flex items-center justify-between gap-2 rounded-lg px-2 py-2">
@@ -134,7 +169,7 @@ export function AccessibilityMenu({ className, showPosOptions = false }: Props) 
                 onClick={() => update({ fontStep: Math.max(0, prefs.fontStep - 1) })}
                 disabled={prefs.fontStep === 0}
                 aria-label="Letra más pequeña"
-                className="flex h-8 w-8 items-center justify-center rounded-lg border border-gray-300 text-gray-900 hover:bg-gray-100 disabled:opacity-40"
+                className="flex h-11 w-11 items-center justify-center rounded-lg border border-gray-300 text-gray-900 hover:bg-gray-100 disabled:opacity-40"
               >
                 <Minus className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -146,7 +181,7 @@ export function AccessibilityMenu({ className, showPosOptions = false }: Props) 
                 onClick={() => update({ fontStep: Math.min(FONT_STEPS.length - 1, prefs.fontStep + 1) })}
                 disabled={prefs.fontStep === FONT_STEPS.length - 1}
                 aria-label="Letra más grande"
-                className="flex h-8 w-8 items-center justify-center rounded-lg border border-gray-300 text-gray-900 hover:bg-gray-100 disabled:opacity-40"
+                className="flex h-11 w-11 items-center justify-center rounded-lg border border-gray-300 text-gray-900 hover:bg-gray-100 disabled:opacity-40"
               >
                 <Plus className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -185,7 +220,7 @@ export function AccessibilityMenu({ className, showPosOptions = false }: Props) 
               <button
                 type="button"
                 onClick={toggleRead}
-                className="flex w-full items-center justify-center gap-2 rounded-lg bg-[var(--brand,#007c80)] px-3 py-2 text-sm font-semibold text-white hover:opacity-90"
+                className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-lg bg-brand px-3 py-2 text-sm font-semibold text-white hover:bg-brand-hover"
               >
                 {reading ? <Square className="h-4 w-4" aria-hidden="true" /> : <Volume2 className="h-4 w-4" aria-hidden="true" />}
                 {reading ? "Detener lectura" : "Leer en voz alta"}
@@ -199,7 +234,7 @@ export function AccessibilityMenu({ className, showPosOptions = false }: Props) 
           <button
             type="button"
             onClick={() => update(DEFAULT_A11Y)}
-            className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-100"
+            className="mt-2 flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-100"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             Restablecer
