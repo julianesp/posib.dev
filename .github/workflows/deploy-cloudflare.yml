@@ -1,0 +1,53 @@
+# Publica posib.dev en Cloudflare Workers (reemplaza el despliegue de Vercel).
+# Por ahora solo se lanza a mano (Actions → "Publicar en Cloudflare" → Run
+# workflow). Cuando posib.dev apunte al Worker, se agrega `push: branches: [main]`.
+#
+# Secretos de GitHub necesarios:
+#   CLOUDFLARE_API_TOKEN  token con permiso "Workers Scripts: Edit" (+ Workers Routes/DNS si se usan dominios)
+#   ENV_PUBLICAS          contenido de .env.cf-publicas (las NEXT_PUBLIC_* de producción)
+# Los secretos de servidor ya viven en el Worker (se suben una vez con
+# `cf deploy --secrets-file .env.cf-secretos`) y no pasan por aquí.
+name: Publicar en Cloudflare
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-cloudflare
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Instalar dependencias
+        run: pnpm install --frozen-lockfile
+
+      - name: Pruebas
+        run: pnpm test
+
+      # Las NEXT_PUBLIC_* se incrustan en el build. .env.production.local tiene
+      # prioridad sobre .env.production (que trae llaves de desarrollo).
+      - name: Variables públicas del build
+        run: printf '%s\n' "$ENV_PUBLICAS" > .env.production.local
+        env:
+          ENV_PUBLICAS: ${{ secrets.ENV_PUBLICAS }}
+
+      - name: Build (vinext)
+        run: pnpm run build:cf
+
+      - name: Publicar en Cloudflare
+        run: npx cf deploy --prebuilt --message "GitHub ${GITHUB_SHA::7}"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: b85347650ec6de9ad5b2873c3389d0e6
