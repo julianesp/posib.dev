@@ -22,7 +22,9 @@ export const clerkAppearance: Appearance = {
     // cuadrícula de dos columnas va en la raíz y no en cada grupo.
     socialButtonsRoot: {
       display: 'grid',
-      gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+      // auto-fit: con un solo proveedor (producción solo tiene Google) ocupa todo
+      // el ancho; con dos quedan lado a lado.
+      gridTemplateColumns: 'repeat(auto-fit, minmax(8rem, 1fr))',
       gap: '0.75rem',
     },
     socialButtons: { display: 'contents' },

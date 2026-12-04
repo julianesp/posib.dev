@@ -30,6 +30,8 @@ export default defineConfig({
   worker: defineWorker({
     ...cache,
     name: "posib",
+    // prueba.posib.dev: pruebas con las llaves de producción antes del corte
+    domains: ["prueba.posib.dev"],
     entrypoint: "vinext/server/fetch-handler",
     compatibilityDate: "2026-11-27",
     // Clerk, node-forge/xml-crypto (DIAN), ExcelJS, Buffer y crypto usan APIs de Node
