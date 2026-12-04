@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import { SignUp, useUser } from '@clerk/nextjs';
 import { trackSignupConversion } from '@/lib/google-ads';
 import { trackMetaSignup } from '@/lib/meta-pixel';
+import { clerkAppearance } from '@/lib/clerk-appearance';
 
 export default function SignUpPage() {
   const { isSignedIn, user, isLoaded } = useUser();
@@ -29,12 +30,7 @@ export default function SignUpPage() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-900 to-gray-800">
       <SignUp
-        appearance={{
-          elements: {
-            formButtonPrimary:
-              'bg-brand hover:bg-brand-hover text-sm normal-case',
-          },
-        }}
+        appearance={clerkAppearance}
       />
     </div>
   );
