@@ -26,6 +26,8 @@ jobs:
       - uses: actions/checkout@v4
 
       - uses: pnpm/action-setup@v4
+        with:
+          version: 12
 
       - uses: actions/setup-node@v4
         with:
@@ -35,8 +37,11 @@ jobs:
       - name: Instalar dependencias
         run: pnpm install --frozen-lockfile
 
+      # Las pruebas de rutas del Worker usan Hono, que es dependencia de cloudflare-migration.
       - name: Pruebas
-        run: pnpm test
+        run: |
+          npm ci --prefix cloudflare-migration --ignore-scripts
+          pnpm test --ci
 
       # Las NEXT_PUBLIC_* se incrustan en el build. .env.production.local tiene
       # prioridad sobre .env.production (que trae llaves de desarrollo).
