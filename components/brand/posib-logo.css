@@ -151,6 +151,7 @@ html[data-theme="dark"] .posib-logo--auto {
 }
 
 /* "Sibundoy" se despliega del "sib" de posib: [po][s→S]ib[undoy][.dev].
+   ".dev" está recogido toda la presentación (is-nodev) y aparece al final.
    Los tramos que entran y salen cambian de ancho (max-width) y opacidad;
    overflow-x: clip recorta a lo ancho sin cortar la cola de la "y". */
 .posib-logo__fold,
@@ -174,7 +175,7 @@ html[data-theme="dark"] .posib-logo--auto {
 }
 
 .posib-logo.is-valle .posib-logo__po,
-.posib-logo.is-valle .posib-logo__dev {
+.posib-logo.is-nodev .posib-logo__dev {
   max-width: 0;
   opacity: 0;
 }

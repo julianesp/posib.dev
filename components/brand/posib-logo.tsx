@@ -5,18 +5,28 @@ import { introPlayed, markIntroPlayed } from "./intro-once";
 import "./posib-logo.css";
 
 /**
- * "Sibundoy" (por el Valle de Sibundoy) se despliega desde el "sib" de posib:
- * la "s" se vuelve "S", se recogen "po" y ".dev" y aparece "undoy". A los 3 s
- * se recoge de nuevo y la "S" vuelve a minúscula.
+ * Presentación con "Sibundoy" (por el Valle de Sibundoy), por etapas:
+ *   posib    se arma el logo y se lee "posib" (sin ".dev")
+ *   S        la "s" se vuelve "S"
+ *   valle    se recoge "po" y crece "undoy": "Sibundoy" (3 s)
+ *   back     se contrae: vuelve "po", se va "undoy", la "S" vuelve a "s"
+ *   done     recién ahí aparece ".dev"
  */
-/** Momento (desde el montaje) en que "sib" empieza a desplegarse. */
-const UNFOLD_AT_MS = 1700;
-/** Cuánto se queda "Sibundoy" antes de volver a "posib". */
+type Stage = "posib" | "S" | "valle" | "back" | "done";
+
+/** Momento (desde el montaje) en que la "s" pasa a "S". */
+const UPPER_AT_MS = 1800;
+/** Pausa entre la "S" y el despliegue de "undoy". */
+const UPPER_MS = 450;
+/** Cuánto se queda "Sibundoy" antes de contraerse. */
 export const SIBUNDOY_MS = 3000;
 /** Duración del despliegue / repliegue (igual que la transición en el CSS). */
 const FOLD_MS = 600;
-/** Duración total de la presentación con "Sibundoy" (hasta que "posib" queda quieto). */
-export const SIBUNDOY_TOTAL_MS = UNFOLD_AT_MS + SIBUNDOY_MS + FOLD_MS;
+const VALLE_AT_MS = UPPER_AT_MS + UPPER_MS;
+const BACK_AT_MS = VALLE_AT_MS + SIBUNDOY_MS;
+const DONE_AT_MS = BACK_AT_MS + FOLD_MS;
+/** Duración total de la presentación (hasta que ".dev" queda puesto). */
+export const SIBUNDOY_TOTAL_MS = DONE_AT_MS + FOLD_MS;
 
 type PosibLogoProps = {
   /** Alto del ícono en px (el texto y los espacios escalan con él). */
@@ -82,17 +92,21 @@ export default function PosibLogo({
   // La palabra se destapa aparte (si dependiera de is-entering, se cortaría
   // cuando cae el punto).
   const [wordEntering, setWordEntering] = useState(enter);
-  const [valle, setValle] = useState(false);
+  const [stage, setStage] = useState<Stage>(sibundoy ? "posib" : "done");
 
   useEffect(() => {
     if (!sibundoy) return;
-    const t1 = setTimeout(() => setValle(true), UNFOLD_AT_MS);
-    const t2 = setTimeout(() => setValle(false), UNFOLD_AT_MS + SIBUNDOY_MS);
-    return () => {
-      clearTimeout(t1);
-      clearTimeout(t2);
-    };
+    const steps: [Stage, number][] = [
+      ["S", UPPER_AT_MS],
+      ["valle", VALLE_AT_MS],
+      ["back", BACK_AT_MS],
+      ["done", DONE_AT_MS],
+    ];
+    const timers = steps.map(([next, ms]) => setTimeout(() => setStage(next), ms));
+    return () => timers.forEach(clearTimeout);
   }, [sibundoy]);
+
+  const upper = stage === "S" || stage === "valle";
 
   const onAnimationEnd = (e: AnimationEvent<HTMLElement>) => {
     const el = e.target as HTMLElement;
@@ -107,7 +121,8 @@ export default function PosibLogo({
     tone === "auto" && "posib-logo--auto",
     tone === "dark" && "posib-logo--dark",
     entering && "is-entering",
-    valle && "is-valle",
+    stage === "valle" && "is-valle",
+    stage !== "done" && "is-nodev",
     pulse && "is-pulsing",
     loading && "is-loading",
     className,
@@ -138,8 +153,8 @@ export default function PosibLogo({
           // [po][s→S]ib[undoy][.dev]
           <>
             <span className="posib-logo__fold posib-logo__po">{joined ? "o" : "po"}</span>
-            <span className="posib-logo__s" key={valle ? "S" : "s"}>
-              {valle ? "S" : "s"}
+            <span className="posib-logo__s" key={upper ? "S" : "s"}>
+              {upper ? "S" : "s"}
             </span>
             ib
             <span className="posib-logo__fold posib-logo__undoy">undoy</span>
