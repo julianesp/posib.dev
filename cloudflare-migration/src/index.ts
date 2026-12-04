@@ -60,6 +60,10 @@ app.use('/*', cors({
     if (origin?.endsWith('.vercel.app')) return origin;
     // Allow specific production domain if needed
     if (origin === 'https://posib.dev') return origin;
+    // Front en Cloudflare Workers (mudanza desde Vercel): URL de prueba y
+    // subdominio de prueba. Orígenes exactos, sin comodines.
+    if (origin === 'https://posib.julii1295.workers.dev') return origin;
+    if (origin === 'https://prueba.posib.dev') return origin;
     return 'http://localhost:3000'; // fallback
   },
   allowMethods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],

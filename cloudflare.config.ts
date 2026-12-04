@@ -33,7 +33,11 @@ export default defineConfig({
     entrypoint: "vinext/server/fetch-handler",
     compatibilityDate: "2026-11-27",
     // Clerk, node-forge/xml-crypto (DIAN), ExcelJS, Buffer y crypto usan APIs de Node
-    compatibilityFlags: ["nodejs_compat"],
+    // global_fetch_strictly_public: las rutas /api de Next llaman a la API
+    // (tienda-pos-api.julii1295.workers.dev) desde el servidor; sin este flag
+    // un Worker no puede hacer fetch a otro *.workers.dev de la misma cuenta
+    // y Cloudflare responde 404 (error 1042).
+    compatibilityFlags: ["nodejs_compat", "global_fetch_strictly_public"],
     assets: {
       htmlHandling: "none",
       notFoundHandling: "none",
