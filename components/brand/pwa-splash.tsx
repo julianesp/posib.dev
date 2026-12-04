@@ -19,7 +19,7 @@ const FADE_MS = 350;
 /**
  * Splash animado al abrir la app instalada. El sistema operativo muestra
  * primero su imagen fija (ícono sobre background_color del manifest); en
- * cuanto carga la página, este splash —mismo fondo blanco— toma el relevo:
+ * cuanto carga la página, este splash —mismo fondo verde de la marca— toma el relevo:
  * el logo hace su presentación de 3 s ("posib" → "poSibundoy" → "posib.dev").
  * En el navegador normal no se muestra (lo oculta el CSS sin data-pwa).
  * Tocarlo lo cierra antes.
@@ -50,7 +50,7 @@ export default function PwaSplash() {
       data-fade={state === "fade" ? "" : undefined}
       onClick={() => setState("fade")}
     >
-      <PosibLogo size={64} enter sibundoy tone="light" />
+      <PosibLogo size={64} enter sibundoy tone="dark" className="posib-logo--on-brand" />
     </div>
   );
 }

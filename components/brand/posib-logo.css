@@ -114,6 +114,13 @@
   transition: gap 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
+/* Sobre el verde de la marca (splash de la PWA): el cuadro se vuelve blanco
+   y la "p" verde, para que el ícono no se pierda en el fondo. */
+.posib-logo.posib-logo--on-brand {
+  --posib-brand: #ffffff;
+  --posib-on-brand: #007c80;
+}
+
 .posib-logo--dark,
 html[data-theme="dark"] .posib-logo--auto {
   --posib-word: #ffffff;
@@ -335,8 +342,9 @@ a:focus-visible .posib-logo .posib-logo__dot {
   display: none;
   align-items: center;
   justify-content: center;
-  /* igual que background_color del manifest: empalma con el splash del sistema */
-  background: #ffffff;
+  /* verde de la marca, igual que background_color del manifest: empalma con
+     el splash del sistema */
+  background: #007c80;
   transition: opacity 0.35s ease;
 }
 

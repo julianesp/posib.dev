@@ -7,7 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
     description: 'Sistema POS de punto de venta, inventario y facturación para tiendas y negocios en Colombia',
     start_url: '/',
     display: 'standalone',
-    background_color: '#ffffff',
+    background_color: '#007C80',
     theme_color: '#007C80',
     orientation: 'portrait',
     icons: [
