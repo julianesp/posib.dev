@@ -13,6 +13,7 @@ import SiteVisitTracker from '@/components/SiteVisitTracker';
 import { THEME_INIT_SCRIPT } from '@/lib/theme';
 import { ACCENT_INIT_SCRIPT } from '@/lib/accent';
 import { A11Y_INIT_SCRIPT } from '@/lib/a11y';
+import PwaSplash, { PWA_INIT_SCRIPT } from '@/components/brand/pwa-splash';
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -196,6 +197,7 @@ export default function RootLayout({
           <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
           <script dangerouslySetInnerHTML={{ __html: ACCENT_INIT_SCRIPT }} />
           <script dangerouslySetInnerHTML={{ __html: A11Y_INIT_SCRIPT }} />
+          <script dangerouslySetInnerHTML={{ __html: PWA_INIT_SCRIPT }} />
         </head>
         <body
           className={`${geistSans.variable} ${geistMono.variable} ${instrumentSans.variable} ${bricolage.variable} ${outfit.variable} antialiased`}
@@ -227,6 +229,8 @@ export default function RootLayout({
               gtag('config', 'AW-17995545981');
             `}
           </Script>
+          {/* Splash animado al abrir la app instalada (oculto en el navegador). */}
+          <PwaSplash />
           {children}
           <Analytics />
           <HourTheme />

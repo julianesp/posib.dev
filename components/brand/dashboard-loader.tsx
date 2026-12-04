@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import PosibLogo from "./posib-logo";
+import PosibLogo, { SIBUNDOY_TOTAL_MS } from "./posib-logo";
+import { introPlayed, markIntroPlayed } from "./intro-once";
 
 /** Tiempo mínimo en pantalla para que se alcance a ver cómo se arma el logo. */
 const MIN_MS = 800;
@@ -9,8 +10,12 @@ const MIN_MS = 800;
 /**
  * Pantalla de carga del dashboard: el logo se arma y, mientras se verifica la
  * sesión y la suscripción, el aro gira. Al terminar se desvanece.
+ * En una carga completa (abrir la app, recargar) dice primero "Sibundoy" y
+ * vuelve a "posib" a los 3 s; si se llega navegando desde el inicio, donde ya
+ * se vio, solo se arma el logo.
  */
 export default function DashboardLoader({ show }: { show: boolean }) {
+  const [intro] = useState(() => !introPlayed());
   const [minDone, setMinDone] = useState(false);
   const [spin, setSpin] = useState(false);
   const [gone, setGone] = useState(false);
@@ -18,13 +23,14 @@ export default function DashboardLoader({ show }: { show: boolean }) {
   const visible = show || !minDone;
 
   useEffect(() => {
-    const t1 = setTimeout(() => setMinDone(true), MIN_MS);
+    if (intro) markIntroPlayed();
+    const t1 = setTimeout(() => setMinDone(true), intro ? SIBUNDOY_TOTAL_MS : MIN_MS);
     const t2 = setTimeout(() => setSpin(true), 1200);
     return () => {
       clearTimeout(t1);
       clearTimeout(t2);
     };
-  }, []);
+  }, [intro]);
 
   useEffect(() => {
     if (visible) return;
@@ -46,7 +52,7 @@ export default function DashboardLoader({ show }: { show: boolean }) {
         pointerEvents: visible ? "auto" : "none",
       }}
     >
-      <PosibLogo size={64} enter loading={spin} />
+      <PosibLogo size={64} enter sibundoy={intro} loading={spin} />
     </div>
   );
 }

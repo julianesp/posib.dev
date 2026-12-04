@@ -109,6 +109,11 @@
   gap: calc(var(--u) * 5);
 }
 
+/* Al pasar de "Sibundoy" a "osib.dev" el texto se arrima a la "p". */
+.posib-logo {
+  transition: gap 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
 .posib-logo--dark,
 html[data-theme="dark"] .posib-logo--auto {
   --posib-word: #ffffff;
@@ -134,8 +139,21 @@ html[data-theme="dark"] .posib-logo--auto {
   animation: posib-pop-in 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.6) 0.8s both;
 }
 
-.posib-logo.is-entering .posib-logo__word {
+/* El texto va por su cuenta (clases en .posib-logo__word, no en is-entering),
+   porque is-entering se quita cuando cae el punto y cortaría la palabra. */
+.posib-logo__word--posib-late,
+.posib-logo__word--valle-in {
   animation: posib-word-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 1s both;
+}
+
+/* "Sibundoy" → "posib": la palabra se tapa de derecha a izquierda y la nueva
+   se destapa enseguida. */
+.posib-logo__word--valle-out {
+  animation: posib-word-out 0.3s cubic-bezier(0.6, 0, 0.8, 0.4) both;
+}
+
+.posib-logo__word--posib-in {
+  animation: posib-word-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
 @keyframes posib-icon-in {
@@ -157,6 +175,11 @@ html[data-theme="dark"] .posib-logo--auto {
 @keyframes posib-word-in {
   from { opacity: 0; transform: translateX(-0.4em); clip-path: inset(-15% 100% -15% 0); }
   to   { opacity: 1; transform: translateX(0);      clip-path: inset(-15% -10% -15% 0); }
+}
+
+@keyframes posib-word-out {
+  from { opacity: 1; transform: translateX(0);      clip-path: inset(-15% -10% -15% 0); }
+  to   { opacity: 0; transform: translateX(0.2em);  clip-path: inset(-15% 100% -15% 0); }
 }
 
 /* Latido: el punto pulsa (venta registrada, sistema activo) */
@@ -256,5 +279,27 @@ a:focus-visible .posib-logo .posib-logo__dot {
 }
 
 .swal-posib-icon .posib-logo {
+  pointer-events: none;
+}
+
+/* ---------- Splash de la app instalada (components/brand/pwa-splash.tsx) ---------- */
+.pwa-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  /* igual que background_color del manifest: empalma con el splash del sistema */
+  background: #ffffff;
+  transition: opacity 0.35s ease;
+}
+
+html[data-pwa] .pwa-splash {
+  display: flex;
+}
+
+.pwa-splash[data-fade] {
+  opacity: 0;
   pointer-events: none;
 }

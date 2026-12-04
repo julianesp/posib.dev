@@ -144,11 +144,12 @@ export default function NavbarRueda() {
     <nav className={`top-0 z-50 ${styles.navbar}`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="relative flex items-center justify-center h-16">
-          {/* Logo a la izquierda: se arma la "p" (palo, aro, punto) y a
-              continuación aparece "osib.dev", que completa "posib.dev". */}
+          {/* Logo a la izquierda: solo al cargar la página se arma la "p"
+              (palo, aro, punto), dice "Sibundoy" y a los 3 s cambia a
+              "osib.dev", que completa "posib.dev". */}
           <div className="absolute left-0 z-[70]">
             <Link href="/" aria-label="posib.dev — inicio" className={styles.logoLink}>
-              <PosibLogo size={36} enter joined />
+              <PosibLogo size={36} intro joined />
             </Link>
           </div>
 
