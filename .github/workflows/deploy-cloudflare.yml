@@ -1,6 +1,6 @@
 # Publica posib.dev en Cloudflare Workers (reemplaza el despliegue de Vercel).
-# Por ahora solo se lanza a mano (Actions → "Publicar en Cloudflare" → Run
-# workflow). Cuando posib.dev apunte al Worker, se agrega `push: branches: [main]`.
+# Corre en cada push a main (desde 2026-12-04 posib.dev sirve desde el Worker)
+# y también a mano (Actions → "Publicar en Cloudflare" → Run workflow).
 #
 # Secretos de GitHub necesarios:
 #   CLOUDFLARE_API_TOKEN  token con permiso "Workers Scripts: Edit" (+ Workers Routes/DNS si se usan dominios)
@@ -10,6 +10,8 @@
 name: Publicar en Cloudflare
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 concurrency:

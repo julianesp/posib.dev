@@ -15,6 +15,17 @@ const withPWA = process.env.POSIB_CF
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   turbopack: {},
+  async redirects() {
+    return [
+      // www → dominio principal; .well-known queda fuera
+      {
+        source: '/:path((?!\\.well-known/).*)',
+        has: [{ type: 'host', value: 'www.posib.dev' }],
+        destination: 'https://posib.dev/:path',
+        permanent: true,
+      },
+    ];
+  },
   serverExternalPackages: [
     'exceljs',
     'jspdf',
