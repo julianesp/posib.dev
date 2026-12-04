@@ -7,22 +7,20 @@ import "./posib-logo.css";
 /**
  * Presentación con "Sibundoy" (por el Valle de Sibundoy), por etapas:
  *   posib    se arma el logo y se lee "posib" (sin ".dev")
- *   S        la "s" se vuelve "S"
- *   valle    se recoge "po" y crece "undoy": "Sibundoy" (3 s)
- *   back     se contrae: vuelve "po", se va "undoy", la "S" vuelve a "s"
+ *   valle    en el mismo instante la "s" pasa a "S" y crece "undoy":
+ *            "poSibundoy" ("po" no se esconde nunca); se queda 3 s
+ *   back     se contrae "undoy" y la "S" vuelve a "s"
  *   done     recién ahí aparece ".dev"
+ * La letra cambia sin animación propia, para que no parpadee.
  */
-type Stage = "posib" | "S" | "valle" | "back" | "done";
+type Stage = "posib" | "valle" | "back" | "done";
 
-/** Momento (desde el montaje) en que la "s" pasa a "S". */
-const UPPER_AT_MS = 1800;
-/** Pausa entre la "S" y el despliegue de "undoy". */
-const UPPER_MS = 450;
+/** Momento (desde el montaje) en que se despliega "Sibundoy". */
+const VALLE_AT_MS = 1900;
 /** Cuánto se queda "Sibundoy" antes de contraerse. */
 export const SIBUNDOY_MS = 3000;
 /** Duración del despliegue / repliegue (igual que la transición en el CSS). */
 const FOLD_MS = 600;
-const VALLE_AT_MS = UPPER_AT_MS + UPPER_MS;
 const BACK_AT_MS = VALLE_AT_MS + SIBUNDOY_MS;
 const DONE_AT_MS = BACK_AT_MS + FOLD_MS;
 /** Duración total de la presentación (hasta que ".dev" queda puesto). */
@@ -97,7 +95,6 @@ export default function PosibLogo({
   useEffect(() => {
     if (!sibundoy) return;
     const steps: [Stage, number][] = [
-      ["S", UPPER_AT_MS],
       ["valle", VALLE_AT_MS],
       ["back", BACK_AT_MS],
       ["done", DONE_AT_MS],
@@ -106,7 +103,7 @@ export default function PosibLogo({
     return () => timers.forEach(clearTimeout);
   }, [sibundoy]);
 
-  const upper = stage === "S" || stage === "valle";
+  const upper = stage === "valle";
 
   const onAnimationEnd = (e: AnimationEvent<HTMLElement>) => {
     const el = e.target as HTMLElement;
@@ -150,12 +147,10 @@ export default function PosibLogo({
       >
         {sibundoy ? (
           // Por partes, para que "Sibundoy" salga del "sib":
-          // [po][s→S]ib[undoy][.dev]
+          // po + s/S + ib + [undoy] + [.dev]
           <>
-            <span className="posib-logo__fold posib-logo__po">{joined ? "o" : "po"}</span>
-            <span className="posib-logo__s" key={upper ? "S" : "s"}>
-              {upper ? "S" : "s"}
-            </span>
+            {joined ? "o" : "po"}
+            {upper ? "S" : "s"}
             ib
             <span className="posib-logo__fold posib-logo__undoy">undoy</span>
             <span className="posib-logo__fold posib-logo__dev">
