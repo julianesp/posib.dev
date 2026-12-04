@@ -1,6 +1,5 @@
 import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
-import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { LoyaltySettings, LoyaltyTier } from "@/lib/types";
 
 const API_URL = process.env.NEXT_PUBLIC_CLOUDFLARE_API_URL;

@@ -1,12 +1,19 @@
-import type { NextConfig } from "next";
-import withPWAInit from '@ducanh2912/next-pwa';
+// En el build de Cloudflare (vinext, POSIB_CF=1) next-pwa no aplica: solo
+// envuelve la config de webpack, que vinext ignora, y al ser CommonJS rompe la
+// carga de cloudflare.config.ts. La app registra su propio
+// public/service-worker.js (lib/register-sw.ts).
+// En .js (no .ts): vinext cargaba next.config.ts con el module runner de Vite
+// y rompía la carga de módulos CommonJS (ERR_INVALID_RETURN_PROPERTY_VALUE).
+/** @type {(config: import('next').NextConfig) => import('next').NextConfig} */
+const withPWA = process.env.POSIB_CF
+  ? (config) => config
+  : (await import('@ducanh2912/next-pwa')).default({
+      dest: 'public',
+      disable: process.env.NODE_ENV === 'development',
+    });
 
-const withPWA = withPWAInit({
-  dest: 'public',
-  disable: process.env.NODE_ENV === 'development',
-});
-
-const nextConfig: NextConfig = {
+/** @type {import('next').NextConfig} */
+const nextConfig = {
   turbopack: {},
   serverExternalPackages: [
     'exceljs',

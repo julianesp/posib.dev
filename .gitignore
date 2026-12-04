@@ -78,3 +78,9 @@ public/worker-*.js.map
 *.p12
 *.pfx
 !.env.fe-dian.example
+
+# Cloudflare Workers (vinext)
+.vinext/
+.cloudflare/
+.dev.vars
+/dist/
