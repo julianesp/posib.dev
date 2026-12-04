@@ -10,8 +10,8 @@ const MIN_MS = 800;
 /**
  * Pantalla de carga del dashboard: el logo se arma y, mientras se verifica la
  * sesión y la suscripción, el aro gira. Al terminar se desvanece.
- * En una carga completa (abrir la app, recargar) dice primero "Sibundoy" y
- * vuelve a "posib" a los 3 s; si se llega navegando desde el inicio, donde ya
+ * En una carga completa (abrir la app, recargar) hace la presentación de 3 s
+ * ("posib" → "poSibundoy" → "posib.dev"); si se llega navegando desde el inicio, donde ya
  * se vio, solo se arma el logo.
  */
 export default function DashboardLoader({ show }: { show: boolean }) {

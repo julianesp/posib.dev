@@ -177,6 +177,35 @@ html[data-theme="dark"] .posib-logo--auto {
   opacity: 1;
 }
 
+/* Presentación con "Sibundoy" (is-quick): todo cabe en 3 s. */
+.posib-logo.is-quick.is-entering .posib-logo__icon {
+  animation-duration: 0.35s;
+}
+
+.posib-logo.is-quick.is-entering .posib-logo__stem {
+  animation-duration: 0.3s;
+  animation-delay: 0.15s;
+}
+
+.posib-logo.is-quick.is-entering .posib-logo__ring {
+  animation-duration: 0.3s;
+  animation-delay: 0.3s;
+}
+
+.posib-logo.is-quick.is-entering .posib-logo__dot {
+  animation-duration: 0.25s;
+  animation-delay: 0.5s;
+}
+
+.posib-logo.is-quick .posib-logo__word.is-word-entering {
+  animation-duration: 0.4s;
+  animation-delay: 0.6s;
+}
+
+.posib-logo.is-quick .posib-logo__fold {
+  transition-duration: 0.4s, 0.3s;
+}
+
 @keyframes posib-icon-in {
   from { opacity: 0; transform: scale(0.6); }
   to   { opacity: 1; transform: scale(1); }

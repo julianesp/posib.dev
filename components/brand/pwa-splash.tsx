@@ -14,15 +14,13 @@ var q=["standalone","fullscreen","minimal-ui","window-controls-overlay"].some(fu
 if(q||navigator.standalone===true)document.documentElement.setAttribute("data-pwa","");
 }catch(e){}})();`;
 
-/** Lo que se queda en pantalla después de que "posib" queda quieto. */
-const HOLD_MS = 300;
 const FADE_MS = 350;
 
 /**
  * Splash animado al abrir la app instalada. El sistema operativo muestra
  * primero su imagen fija (ícono sobre background_color del manifest); en
  * cuanto carga la página, este splash —mismo fondo blanco— toma el relevo:
- * el logo se arma, dice "Sibundoy" y a los 3 s vuelve a "posib".
+ * el logo hace su presentación de 3 s ("posib" → "poSibundoy" → "posib.dev").
  * En el navegador normal no se muestra (lo oculta el CSS sin data-pwa).
  * Tocarlo lo cierra antes.
  */
@@ -32,7 +30,7 @@ export default function PwaSplash() {
   useEffect(() => {
     // En el navegador normal el CSS ya lo tiene oculto; no hay nada que hacer.
     if (!document.documentElement.hasAttribute("data-pwa")) return;
-    const t = setTimeout(() => setState("fade"), SIBUNDOY_TOTAL_MS + HOLD_MS);
+    const t = setTimeout(() => setState("fade"), SIBUNDOY_TOTAL_MS);
     return () => clearTimeout(t);
   }, []);
 

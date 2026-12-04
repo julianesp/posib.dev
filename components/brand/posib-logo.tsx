@@ -15,16 +15,24 @@ import "./posib-logo.css";
  */
 type Stage = "posib" | "valle" | "back" | "done";
 
+/*
+ * Todo en 3 s (con la clase is-quick el armado del ícono también se acelera):
+ *   0,00–1,00  se arma el ícono y se destapa "posib"
+ *   1,05–1,45  "s" → "S" y crece "undoy"
+ *   1,45–2,05  "poSibundoy" quieto
+ *   2,05–2,45  se contrae a "posib"
+ *   2,45–2,85  aparece ".dev"
+ */
 /** Momento (desde el montaje) en que se despliega "Sibundoy". */
-const VALLE_AT_MS = 1900;
-/** Cuánto se queda "Sibundoy" antes de contraerse. */
-export const SIBUNDOY_MS = 3000;
-/** Duración del despliegue / repliegue (igual que la transición en el CSS). */
-const FOLD_MS = 600;
+const VALLE_AT_MS = 1050;
+/** Desde que empieza a desplegarse hasta que empieza a contraerse. */
+export const SIBUNDOY_MS = 1000;
+/** Duración del despliegue / repliegue (igual que la transición en el CSS de is-quick). */
+const FOLD_MS = 400;
 const BACK_AT_MS = VALLE_AT_MS + SIBUNDOY_MS;
 const DONE_AT_MS = BACK_AT_MS + FOLD_MS;
-/** Duración total de la presentación (hasta que ".dev" queda puesto). */
-export const SIBUNDOY_TOTAL_MS = DONE_AT_MS + FOLD_MS;
+/** Duración total de la presentación: 3 s. */
+export const SIBUNDOY_TOTAL_MS = 3000;
 
 type PosibLogoProps = {
   /** Alto del ícono en px (el texto y los espacios escalan con él). */
@@ -118,6 +126,7 @@ export default function PosibLogo({
     tone === "auto" && "posib-logo--auto",
     tone === "dark" && "posib-logo--dark",
     entering && "is-entering",
+    sibundoy && "is-quick",
     stage === "valle" && "is-valle",
     stage !== "done" && "is-nodev",
     pulse && "is-pulsing",
