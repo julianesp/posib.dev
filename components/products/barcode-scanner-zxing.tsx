@@ -1,10 +1,20 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { BrowserMultiFormatReader, NotFoundException, ChecksumException, FormatException } from '@zxing/library';
+import {
+  BarcodeFormat,
+  BrowserMultiFormatReader,
+  ChecksumException,
+  DecodeHintType,
+  FormatException,
+  NotFoundException,
+} from '@zxing/library';
 import { Camera, X, Zap, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+
+const BEEP_SRC =
+  'data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuBzvLZiTYHGGS57OihUBELTKXh8bllHgU2kdb0z4IuCR1ywfDdkkEKF2a77OujUhELTqXi8bllHQU4kdXyz38qCiJ1wvDck0UJHGG56+6lUREMUKjj8r5sHgY8ldz00YMvCiZ4x/LajUIKH2W96+2nUxALTqrj8rxrHwU6lNv0z4QtCSF2wfHajEAPG2O56+qjURIMUKrk871rIAU7ldz00IMuCiR3xPDajEELG2K46+ykTxELTarg8r1sIAU6ltzzz4QuCiF1xvHYjUEPGl656+qkTxELTarg8r1sIAU5ltzzz4QuCiF1xvHYjUEPGl656+qkTxELTarg8r1sIAU5ltzzz4QuCiF1xvHYjUEPGl656+qkTxELTarg8r1sIAU5ltzzz4QuCiF1xvHYjUEPGl656+qkTxELTarg8r1sIAU5ltzzz4QuCiF1xvHYjUEPGl656+qkTxELTarg8r1sIAU5ltzzz4QuCiF1xvHYjUEPGl656+qkTxEL';
 
 interface BarcodeScannerZXingProps {
   onDetected: (barcode: string) => void;
@@ -93,88 +103,128 @@ export function BarcodeScannerZXing({ onDetected, onClose }: BarcodeScannerZXing
     }
   };
 
-  // Iniciar escaneo continuo
+  // Siempre la última función del padre, sin reiniciar la cámara cuando cambia.
+  const onDetectedRef = useRef(onDetected);
   useEffect(() => {
-    if (isScanning && videoRef.current && codeReaderRef.current && videoDeviceId) {
-      console.log('🎥 Iniciando escaneo continuo con ZXing...');
+    onDetectedRef.current = onDetected;
+  }, [onDetected]);
 
-      // Configurar constraints para mejor rendimiento en móvil
-      const constraints = {
-        video: {
-          deviceId: videoDeviceId,
-          facingMode: 'environment',
-          width: { min: 640, ideal: 1280, max: 1920 },
-          height: { min: 480, ideal: 720, max: 1080 },
+  // Evita leer el mismo código varias veces seguidas.
+  const lastReadRef = useRef<{ code: string; at: number }>({ code: '', at: 0 });
+
+  const handleCode = (rawCode: string, format: string) => {
+    const code = rawCode.trim();
+    const now = Date.now();
+    if (!code) return;
+    if (lastReadRef.current.code === code && now - lastReadRef.current.at < 2000) return;
+    lastReadRef.current = { code, at: now };
+
+    console.log('✅ Código detectado:', { codigo: code, formato: format });
+    setLastScanned(code);
+    window.setTimeout(() => setLastScanned(''), 2000);
+
+    if (navigator.vibrate) navigator.vibrate(200);
+    try {
+      const audio = new Audio(BEEP_SRC);
+      audio.volume = 0.3;
+      audio.play().catch(() => {});
+    } catch {
+      // sin audio: no es grave
+    }
+    onDetectedRef.current(code);
+  };
+
+  // Escaneo continuo. Solo formatos de productos (EAN/UPC/Code 128...): leer
+  // también QR, PDF417, etc. lo hacía más lento y daba lecturas falsas.
+  useEffect(() => {
+    if (!isScanning || !videoRef.current) return;
+    const video = videoRef.current;
+
+    const hints = new Map<DecodeHintType, unknown>();
+    hints.set(DecodeHintType.POSSIBLE_FORMATS, [
+      BarcodeFormat.EAN_13,
+      BarcodeFormat.EAN_8,
+      BarcodeFormat.UPC_A,
+      BarcodeFormat.UPC_E,
+      BarcodeFormat.CODE_128,
+      BarcodeFormat.CODE_39,
+      BarcodeFormat.ITF,
+      BarcodeFormat.CODABAR,
+    ]);
+    hints.set(DecodeHintType.TRY_HARDER, true);
+
+    const reader = new BrowserMultiFormatReader(hints, 150);
+    codeReaderRef.current = reader;
+    let stopped = false;
+    let nativeTimer: number | undefined;
+
+    // Cámara trasera principal, a la mayor resolución: los códigos pequeños
+    // de los empaques necesitan más píxeles que 720p.
+    const constraints: MediaStreamConstraints = {
+      video: {
+        facingMode: { ideal: 'environment' },
+        width: { ideal: 1920 },
+        height: { ideal: 1080 },
+      },
+    };
+
+    reader
+      .decodeFromConstraints(constraints, video, (result, error) => {
+        if (result) {
+          handleCode(result.getText(), String(result.getBarcodeFormat()));
+        } else if (error && !(error instanceof NotFoundException || error instanceof ChecksumException || error instanceof FormatException)) {
+          console.warn('Error de escaneo:', error);
         }
-      };
+      })
+      .then(() => {
+        if (stopped) return;
+        const stream = video.srcObject as MediaStream | null;
+        const track = stream?.getVideoTracks?.()[0];
+        // Enfoque continuo: sin esto muchos celulares dejan el código borroso.
+        track
+          ?.applyConstraints({ advanced: [{ focusMode: 'continuous' } as MediaTrackConstraintSet] })
+          .catch(() => {});
+      })
+      .catch((err) => {
+        if (!stopped) handleCameraError(err);
+      });
 
-      // Decodificar continuamente
-      codeReaderRef.current.decodeFromConstraints(
-        constraints,
-        videoRef.current,
-        (result, error) => {
-          if (result) {
-            const code = result.getText();
-
-            // Evitar duplicados rápidos
-            if (code && code !== lastScanned && !isProcessing) {
-              setIsProcessing(true);
-              setLastScanned(code);
-
-              console.log('✅ Código detectado:', {
-                codigo: code,
-                formato: result.getBarcodeFormat(),
-              });
-
-              // Vibración (si el dispositivo lo soporta)
-              if (navigator.vibrate) {
-                navigator.vibrate(200);
-              }
-
-              // Sonido de confirmación
-              try {
-                const audio = new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuBzvLZiTYHGGS57OihUBELTKXh8bllHgU2kdb0z4IuCR1ywfDdkkEKF2a77OujUhELTqXi8bllHQU4kdXyz38qCiJ1wvDck0UJHGG56+6lUREMUKjj8r5sHgY8ldz00YMvCiZ4x/LajUIKH2W96+2nUxALTqrj8rxrHwU6lNv0z4QtCSF2wfHajEAPG2O56+qjURIMUKrk871rIAU7ldz00IMuCiR3xPDajEELG2K46+ykTxELTarg8r1sIAU6ltzzz4QuCiF1xvHYjUEPGl656+qkTxELTarg8r1sIAU5ltzzz4QuCiF1xvHYjUEPGl656+qkTxELTarg8r1sIAU5ltzzz4QuCiF1xvHYjUEPGl656+qkTxELTarg8r1sIAU5ltzzz4QuCiF1xvHYjUEPGl656+qkTxELTarg8r1sIAU5ltzzz4QuCiF1xvHYjUEPGl656+qkTxELTarg8r1sIAU5ltzzz4QuCiF1xvHYjUEPGl656+qkTxEL');
-                audio.volume = 0.3;
-                audio.play().catch(() => {});
-              } catch (e) {
-                // Ignorar errores de audio
-              }
-
-              // Llamar al callback
-              onDetected(code);
-
-              // Resetear después de 2 segundos
-              setTimeout(() => {
-                setLastScanned('');
-                setIsProcessing(false);
-              }, 2000);
-            }
+    // Detector nativo del navegador (Chrome en Android): mucho más preciso y
+    // rápido con códigos de barras que la decodificación en JavaScript.
+    type NativeDetector = { detect: (v: HTMLVideoElement) => Promise<{ rawValue: string; format: string }[]> };
+    const NativeCtor = (window as unknown as {
+      BarcodeDetector?: new (o: { formats: string[] }) => NativeDetector;
+    }).BarcodeDetector;
+    if (NativeCtor) {
+      try {
+        const detector = new NativeCtor({
+          formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'itf', 'codabar'],
+        });
+        let busy = false;
+        nativeTimer = window.setInterval(async () => {
+          if (busy || video.readyState < 2) return;
+          busy = true;
+          try {
+            const found = await detector.detect(video);
+            if (!stopped && found[0]?.rawValue) handleCode(found[0].rawValue, found[0].format);
+          } catch {
+            // frame no listo: se reintenta en el siguiente ciclo
+          } finally {
+            busy = false;
           }
-
-          // Manejar errores silenciosamente (excepto los críticos)
-          if (error) {
-            // Solo loggear errores que NO son de "no encontrado"
-            if (!(error instanceof NotFoundException)) {
-              if (error instanceof ChecksumException) {
-                console.debug('Checksum error (ignorado)');
-              } else if (error instanceof FormatException) {
-                console.debug('Format error (ignorado)');
-              } else {
-                console.warn('Error de escaneo:', error);
-              }
-            }
-          }
-        }
-      );
+        }, 150);
+      } catch {
+        // formatos no soportados: queda ZXing
+      }
     }
 
-    // Cleanup
     return () => {
-      if (codeReaderRef.current) {
-        codeReaderRef.current.reset();
-      }
+      stopped = true;
+      if (nativeTimer) window.clearInterval(nativeTimer);
+      reader.reset();
     };
-  }, [isScanning, videoDeviceId, lastScanned, isProcessing, onDetected]);
+    // handleCode y handleCameraError usan solo refs/setters estables.
+  }, [isScanning, videoDeviceId]);
 
   const startScanning = async () => {
     setError('');
