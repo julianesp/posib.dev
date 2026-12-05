@@ -22,7 +22,9 @@ app.get('/active-stores', async (c) => {
         `SELECT COUNT(*) as count
          FROM user_profiles
          WHERE subscription_status IN ('active', 'trial')
-         AND deleted_at IS NULL`
+           AND COALESCE(is_superadmin, 0) = 0`
+        // Sin deleted_at: esa columna no existe en producción y la consulta
+        // fallaba, así que el contador siempre mostraba 1.
       )
       .first<{ count: number }>();
 

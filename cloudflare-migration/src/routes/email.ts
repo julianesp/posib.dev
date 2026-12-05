@@ -1021,8 +1021,9 @@ app.post('/debt-reminders', async (c) => {
                 ep.debt_reminders_enabled
          FROM user_profiles up
          LEFT JOIN email_preferences ep ON ep.user_profile_id = up.id
-         WHERE up.subscription_status IN ('active', 'trial')
-           AND up.deleted_at IS NULL`
+         WHERE up.subscription_status IN ('active', 'trial')`
+        // OJO: user_profiles NO tiene deleted_at en producción (solo en
+        // schema-shared.sql de pruebas). Filtrar por ella rompía esta consulta.
       )
       .all();
 
