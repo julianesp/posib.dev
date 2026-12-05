@@ -207,9 +207,10 @@ export function ProductForm({ initialData, productId }: ProductFormProps) {
     try {
       setIsScanning(true);
 
-      if (!scannerRef.current) {
-        scannerRef.current = new Html5Qrcode(scannerElementId);
-      }
+      // Siempre una instancia nueva: el contenedor #barcode-scanner se destruye
+      // al cerrar el modal, y una instancia vieja apunta a un elemento que ya no existe.
+      await releaseScanner();
+      scannerRef.current = new Html5Qrcode(scannerElementId);
 
       // Configuración optimizada para detección rápida
       const config = {
@@ -275,18 +276,32 @@ export function ProductForm({ initialData, productId }: ProductFormProps) {
     } catch (err) {
       console.error("Error starting scanner:", err);
       toast.error("No se pudo iniciar la cámara. Verifica los permisos.");
+      await releaseScanner();
       setIsScanning(false);
+    }
+  };
+
+  // Detiene la cámara y descarta la instancia. No depende del estado de React
+  // (`isScanning`): el callback de lectura guarda una versión vieja de esa variable.
+  const releaseScanner = async () => {
+    const instance = scannerRef.current;
+    scannerRef.current = null;
+    if (!instance) return;
+    try {
+      await instance.stop();
+    } catch {
+      // ya estaba detenido
+    }
+    try {
+      instance.clear();
+    } catch {
+      // el contenedor ya no está en el DOM
     }
   };
 
   const stopScanner = async () => {
     try {
-      if (scannerRef.current && isScanning) {
-        await scannerRef.current.stop();
-        scannerRef.current.clear();
-      }
-    } catch (err) {
-      console.error("Error stopping scanner:", err);
+      await releaseScanner();
     } finally {
       setIsScanning(false);
       setShowScanner(false);
@@ -296,9 +311,9 @@ export function ProductForm({ initialData, productId }: ProductFormProps) {
   // Cleanup al desmontar el componente
   useEffect(() => {
     return () => {
-      if (scannerRef.current) {
-        scannerRef.current.stop().catch(console.error);
-      }
+      const instance = scannerRef.current;
+      scannerRef.current = null;
+      instance?.stop().then(() => instance.clear()).catch(() => {});
     };
   }, []);
 
