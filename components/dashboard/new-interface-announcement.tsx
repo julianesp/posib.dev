@@ -158,11 +158,7 @@ export function NewInterfaceAnnouncement() {
           <h2 id="anuncio-interfaz-titulo" className="mt-1 pr-8 text-2xl font-semibold text-gray-900">
             posib estrena interfaz
           </h2>
-          <p className="mt-2 text-sm leading-relaxed text-gray-600">
-            Rediseñamos el sistema para que trabajar en tu mostrador sea más claro y cómodo,
-            de día y de noche. Y ahora puedes elegir el color de tu tienda: se aplica en todo
-            el sistema y lo ve todo tu equipo.
-          </p>
+          <p className="mt-2 text-sm leading-relaxed text-gray-600">Elige el color para tu sistema</p>
 
           <div className="mt-5 rounded-xl border border-dashed border-gray-300 p-4">
             <p className="mb-3 flex items-center gap-2 text-sm font-medium text-gray-900">
