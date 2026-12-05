@@ -16,8 +16,13 @@ import { WhatsAppOptInField } from '@/components/customers/whatsapp-opt-in-field
 
 const customerSchema = z.object({
   name: z.string().min(1, 'El nombre es requerido'),
-  email: z.string().min(1, 'El email es requerido').email('Email inválido'),
-  phone: z.string().min(1, 'El teléfono es requerido').min(7, 'El teléfono debe tener al menos 7 dígitos'),
+  // Email y teléfono opcionales: hay clientes que no tienen ni celular.
+  email: z.string().trim().email('Email inválido').optional().or(z.literal('')),
+  phone: z
+    .string()
+    .trim()
+    .refine((v) => v === '' || v.replace(/\D/g, '').length >= 7, 'El teléfono debe tener al menos 7 dígitos')
+    .optional(),
   address: z.string().optional(),
   city: z.string().optional(),
   id_number: z.string().optional(),
@@ -45,6 +50,8 @@ export default function NewCustomerPage() {
     try {
       await createCustomer({
         ...data,
+        email: data.email || undefined,
+        phone: data.phone || undefined,
         loyalty_points: 0,
         whatsapp_opt_in: whatsappOptIn ? 1 : 0,
       }, getToken);
@@ -97,13 +104,12 @@ export default function NewCustomerPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="email">Email *</Label>
+                <Label htmlFor="email">Email (opcional)</Label>
                 <Input
                   id="email"
                   type="email"
                   {...register('email')}
                   placeholder="cliente@ejemplo.com"
-                  required
                 />
                 {errors.email && (
                   <p className="text-sm text-red-600">{errors.email.message}</p>
@@ -111,14 +117,13 @@ export default function NewCustomerPage() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="phone">Teléfono *</Label>
+                <Label htmlFor="phone">Teléfono (opcional)</Label>
                 <Input
                   id="phone"
                   type="tel"
                   inputMode="numeric"
                   {...register('phone')}
                   placeholder="3001234567"
-                  required
                 />
                 {errors.phone && (
                   <p className="text-sm text-red-600">{errors.phone.message}</p>

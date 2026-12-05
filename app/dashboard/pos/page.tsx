@@ -589,34 +589,17 @@ export default function POSPage() {
       return;
     }
 
-    // Validar email
-    if (!newCustomerData.email.trim()) {
-      Swal.warning(
-        "Email requerido",
-        "El email es necesario para enviar recordatorios de pago",
-      );
-      return;
-    }
-
-    // Validar formato de email
+    // Email y teléfono son opcionales (hay clientes sin celular);
+    // si se escriben, se revisa el formato.
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(newCustomerData.email.trim())) {
+    if (newCustomerData.email.trim() && !emailRegex.test(newCustomerData.email.trim())) {
       Swal.warning("Email inválido", "Por favor ingresa un email válido");
-      return;
-    }
-
-    // Validar teléfono
-    if (!newCustomerData.phone.trim()) {
-      Swal.warning(
-        "Teléfono requerido",
-        "El teléfono es necesario para enviar recordatorios de pago",
-      );
       return;
     }
 
     // Validar que el teléfono tenga al menos 7 dígitos
     const phoneDigits = newCustomerData.phone.replace(/\D/g, "");
-    if (phoneDigits.length < 7) {
+    if (newCustomerData.phone.trim() && phoneDigits.length < 7) {
       Swal.warning(
         "Teléfono inválido",
         "El teléfono debe tener al menos 7 dígitos",
@@ -627,8 +610,8 @@ export default function POSPage() {
     try {
       const customerData: Partial<Customer> = {
         name: newCustomerData.name.trim(),
-        phone: newCustomerData.phone.trim(),
-        email: newCustomerData.email.trim(),
+        phone: newCustomerData.phone.trim() || undefined,
+        email: newCustomerData.email.trim() || undefined,
         loyalty_points: 0,
         whatsapp_opt_in: newCustomerData.whatsappOptIn ? 1 : 0,
       };
@@ -3203,7 +3186,7 @@ export default function POSPage() {
                               className="text-xs h-8"
                             />
                             <Input
-                              placeholder="Teléfono *"
+                              placeholder="Teléfono (opcional)"
                               type="tel"
                               inputMode="numeric"
                               value={newCustomerData.phone}
@@ -3214,10 +3197,9 @@ export default function POSPage() {
                                 })
                               }
                               className="text-xs h-8"
-                              required
                             />
                             <Input
-                              placeholder="Email *"
+                              placeholder="Email (opcional)"
                               type="email"
                               value={newCustomerData.email}
                               onChange={(e) =>
@@ -3227,7 +3209,6 @@ export default function POSPage() {
                                 })
                               }
                               className="text-xs h-8"
-                              required
                             />
                             {/* Permiso para recordatorios de fiado por WhatsApp (Meta y la ley lo exigen) */}
                             <label className="flex cursor-pointer items-start gap-2 text-xs">

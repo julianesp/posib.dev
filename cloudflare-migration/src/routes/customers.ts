@@ -13,8 +13,8 @@ interface Customer {
   id: string;
   tenant_id: string;
   name: string;
-  email: string; // Obligatorio para recordatorios de pago
-  phone: string; // Obligatorio para recordatorios de pago
+  email: string | null; // Opcional (hay clientes sin celular ni correo)
+  phone: string | null; // Opcional
   address?: string;
   city?: string;
   id_number?: string;
@@ -88,23 +88,14 @@ app.post('/', async (c) => {
       }, 400);
     }
 
-    if (!body.email || body.email.trim() === '') {
-      return c.json<APIResponse>({
-        success: false,
-        error: 'El email es requerido para enviar recordatorios de pago',
-      }, 400);
-    }
-
-    if (!body.phone || body.phone.trim() === '') {
-      return c.json<APIResponse>({
-        success: false,
-        error: 'El teléfono es requerido para enviar recordatorios de pago',
-      }, 400);
-    }
+    // Email y teléfono son OPCIONALES: hay clientes (personas mayores) que no
+    // tienen ni celular. Si vienen, se valida el formato.
+    const email = typeof body.email === 'string' ? body.email.trim() : '';
+    const phone = typeof body.phone === 'string' ? body.phone.trim() : '';
 
     // Validar formato de email
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(body.email)) {
+    if (email && !emailRegex.test(email)) {
       return c.json<APIResponse>({
         success: false,
         error: 'El email no tiene un formato válido',
@@ -112,8 +103,8 @@ app.post('/', async (c) => {
     }
 
     // Validar que el teléfono tenga al menos 7 dígitos
-    const phoneDigits = body.phone.replace(/\D/g, '');
-    if (phoneDigits.length < 7) {
+    const phoneDigits = phone.replace(/\D/g, '');
+    if (phone && phoneDigits.length < 7) {
       return c.json<APIResponse>({
         success: false,
         error: 'El teléfono debe tener al menos 7 dígitos',
@@ -125,8 +116,8 @@ app.post('/', async (c) => {
     const customerData = {
       id: generateId('cust'),
       name: body.name,
-      email: body.email.trim(),
-      phone: body.phone.trim(),
+      email: email || null,
+      phone: phone || null,
       address: body.address || null,
       city: body.city || null,
       id_number: body.id_number || null,
