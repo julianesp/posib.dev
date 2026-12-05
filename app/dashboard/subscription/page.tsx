@@ -28,6 +28,7 @@ import { UserProfile } from "@/lib/types";
 import { useTenant } from "@/lib/tenant-context";
 import { toast } from "sonner";
 import { formatCurrency } from "@/lib/utils";
+import { storeAddonPrice, STORE_ADDON_PRICE } from "@/lib/store-addon-price";
 import { BUSINESS_TYPES, getBusinessType } from "@/lib/business-types";
 
 interface EpaycoWindow {
@@ -621,9 +622,17 @@ export default function SubscriptionPage() {
               <CardTitle className="text-xl">Tienda Online</CardTitle>
             </div>
             <div className="mt-4 flex items-baseline gap-1">
-              <span className="text-3xl font-bold">{formatCurrency(14900)}</span>
+              {storeAddonPrice(profile) < STORE_ADDON_PRICE && (
+                <span className="text-lg text-gray-500 line-through mr-1">{formatCurrency(STORE_ADDON_PRICE)}</span>
+              )}
+              <span className="text-3xl font-bold">{formatCurrency(storeAddonPrice(profile))}</span>
               <span className="text-sm text-gray-600">/mes</span>
             </div>
+            {storeAddonPrice(profile) < STORE_ADDON_PRICE && (
+              <p className="mt-1 text-sm font-medium text-green-700">
+                Precio especial porque tienes facturación electrónica.
+              </p>
+            )}
             <CardDescription>
               {profile?.subscription_status === "trial"
                 ? "Incluida gratis durante tu prueba. Al terminar, actívala por este valor."
@@ -677,7 +686,7 @@ export default function SubscriptionPage() {
                     ) : (
                       <>
                         <Store className="mr-2 h-4 w-4" />
-                        Renovar Tienda Online — {formatCurrency(14900)}/mes
+                        Renovar Tienda Online — {formatCurrency(storeAddonPrice(profile))}/mes
                       </>
                     )}
                   </Button>

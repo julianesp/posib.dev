@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@clerk/nextjs/server';
-import { createEPaycoCheckout, SUBSCRIPTION_PLANS } from '@/lib/epayco';
+import { createEPaycoCheckout, SUBSCRIPTION_PLANS, storeAddonPrice } from '@/lib/epayco';
 import { getBusinessTypeByPlanId } from '@/lib/business-types';
 
 export async function POST(req: NextRequest) {
@@ -119,6 +119,12 @@ export async function POST(req: NextRequest) {
       } catch (err) {
         console.error('[create-payment] error fetching live prices:', err);
       }
+    }
+
+    // Tienda Online con descuento si la tienda también paga facturación
+    // electrónica ($10.000 en vez de $14.900). Se decide aquí, en el servidor.
+    if (planId === 'addon-store-monthly') {
+      livePrice = storeAddonPrice(userProfile);
     }
 
     // Crear checkout en ePayco

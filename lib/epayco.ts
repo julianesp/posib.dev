@@ -1,5 +1,8 @@
 import crypto from 'crypto';
 import { BUSINESS_TYPES } from './business-types';
+import { STORE_ADDON_PRICE } from './store-addon-price';
+
+export { STORE_ADDON_PRICE, STORE_ADDON_PRICE_WITH_FE, storeAddonPrice } from './store-addon-price';
 
 // Funcionalidades incluidas en todo plan de tipo de negocio (todo incluido).
 const INCLUDED_FEATURES = [
@@ -55,7 +58,7 @@ export const SUBSCRIPTION_PLANS = [
     // incluidos en el plan base. El webhook activa has_store_addon al pagar.
     id: 'addon-store-monthly',
     name: 'Tienda Online',
-    price: 14900,
+    price: STORE_ADDON_PRICE, // con facturación electrónica: storeAddonPrice()
     isAddon: true,
     features: [
       'Tienda online personalizable (vende 24/7)',

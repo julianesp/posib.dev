@@ -109,7 +109,7 @@ export async function POST(request: NextRequest) {
     const updates: Record<string, unknown> = {};
     let addonType = '';
 
-    if (planId === 'addon-store-monthly' || amountCOP === 14900) {
+    if (planId === 'addon-store-monthly' || amountCOP === 14900 || amountCOP === 10000) {
       addonType = 'Store';
     } else if (planId === 'ai-addon-monthly') {
       addonType = 'AI';
