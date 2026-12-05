@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import PosibLogo, { SIBUNDOY_TOTAL_MS } from "./posib-logo";
+import PosibLogo from "./posib-logo";
 
 /**
  * Marca <html data-pwa> cuando la app corre instalada (PWA), antes de pintar,
@@ -15,12 +15,14 @@ if(q||navigator.standalone===true)document.documentElement.setAttribute("data-pw
 }catch(e){}})();`;
 
 const FADE_MS = 350;
+// Sin presentación de "Sibundoy": el logo se arma y el splash se va enseguida.
+const SHOW_MS = 900;
 
 /**
  * Splash animado al abrir la app instalada. El sistema operativo muestra
  * primero su imagen fija (ícono sobre background_color del manifest); en
  * cuanto carga la página, este splash —mismo fondo verde de la marca— toma el relevo:
- * el logo hace su presentación de 3 s ("posib" → "poSibundoy" → "posib.dev").
+ * el logo se arma y se va en menos de un segundo.
  * En el navegador normal no se muestra (lo oculta el CSS sin data-pwa).
  * Tocarlo lo cierra antes.
  */
@@ -30,7 +32,7 @@ export default function PwaSplash() {
   useEffect(() => {
     // En el navegador normal el CSS ya lo tiene oculto; no hay nada que hacer.
     if (!document.documentElement.hasAttribute("data-pwa")) return;
-    const t = setTimeout(() => setState("fade"), SIBUNDOY_TOTAL_MS);
+    const t = setTimeout(() => setState("fade"), SHOW_MS);
     return () => clearTimeout(t);
   }, []);
 
@@ -50,7 +52,7 @@ export default function PwaSplash() {
       data-fade={state === "fade" ? "" : undefined}
       onClick={() => setState("fade")}
     >
-      <PosibLogo size={64} enter sibundoy tone="dark" className="posib-logo--on-brand" />
+      <PosibLogo size={64} enter tone="dark" className="posib-logo--on-brand" />
     </div>
   );
 }

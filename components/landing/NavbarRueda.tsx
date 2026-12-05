@@ -149,7 +149,7 @@ export default function NavbarRueda() {
               "osib.dev", que completa "posib.dev". */}
           <div className="absolute left-0 z-[70]">
             <Link href="/" aria-label="posib.dev — inicio" className={styles.logoLink}>
-              <PosibLogo size={36} intro joined />
+              <PosibLogo size={36} joined />
             </Link>
           </div>
 
