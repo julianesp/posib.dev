@@ -10,6 +10,8 @@ import {
   Mail,
   Store,
   AlertCircle,
+  ChevronDown,
+  ShieldCheck,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -52,7 +54,16 @@ const PLAN_FEATURES = [
   "Actualizaciones automáticas",
 ];
 
-// Addons disponibles
+const STORE_FEATURES = [
+  "Tienda online personalizable (vende 24/7)",
+  "Catálogo público con búsqueda y categorías",
+  "Carrito y checkout para tus clientes",
+  "Pago por Nequi (QR) con comprobante en PDF",
+  "Pedidos recibidos por WhatsApp y Telegram",
+  "Zonas de envío configurables",
+];
+
+// Funcionalidades incluidas sin costo (antes eran addons de pago)
 const ADDONS = [
   {
     id: "ai-addon-monthly",
@@ -60,7 +71,6 @@ const ADDONS = [
     name: "Análisis con IA",
     icon: Sparkles,
     price: 5000,
-    color: "purple",
     features: [
       "Predicciones de ventas automáticas",
       "Análisis de tendencias y patrones",
@@ -75,7 +85,6 @@ const ADDONS = [
     name: "Email Marketing",
     icon: Mail,
     price: 5000,
-    color: "green",
     features: [
       "Carritos abandonados (3 emails automáticos)",
       "Reportes diarios por email",
@@ -86,6 +95,37 @@ const ADDONS = [
     ],
   },
 ];
+
+/**
+ * Botón con flecha que despliega la descripción de un plan o complemento.
+ * Así la página no muestra todo de una vez (pedido del usuario, 2026-12-05).
+ */
+function FeatureToggle({ items, label = "Ver qué incluye" }: { items: string[]; label?: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div>
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-brand/30 py-2 text-sm font-medium text-brand hover:bg-brand-light/60 cursor-pointer"
+      >
+        {open ? "Ocultar" : label}
+        <ChevronDown className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+      {open && (
+        <ul className="mt-3 grid gap-x-6 gap-y-2 sm:grid-cols-2">
+          {items.map((item) => (
+            <li key={item} className="flex items-start gap-2">
+              <Check className="mt-0.5 h-4 w-4 flex-shrink-0 text-brand" />
+              <span className="text-sm text-gray-700">{item}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
 
 export default function SubscriptionPage() {
   const { user } = useUser();
@@ -325,32 +365,6 @@ export default function SubscriptionPage() {
       })
     : null;
 
-  const getColorClasses = (color: string) => {
-    const colors: Record<
-      string,
-      { border: string; bg: string; text: string; button: string }
-    > = {
-      purple: {
-        border: "border-purple-200",
-        bg: "bg-purple-50",
-        text: "text-purple-700",
-        button: "bg-purple-600 hover:bg-purple-700",
-      },
-      blue: {
-        border: "border-brand/40",
-        bg: "bg-brand-light/50",
-        text: "text-brand",
-        button: "bg-brand hover:bg-brand-hover",
-      },
-      green: {
-        border: "border-green-200",
-        bg: "bg-green-50",
-        text: "text-green-700",
-        button: "bg-green-600 hover:bg-green-700",
-      },
-    };
-    return colors[color] || colors.purple;
-  };
 
   // La Tienda Online es un complemento del plan base. Solo se puede comprar si la
   // suscripción está activa, o gratis durante el trial (donde ya viene incluida).
@@ -362,162 +376,74 @@ export default function SubscriptionPage() {
     profile.subscription_status !== "active" &&
     profile.subscription_status !== "trial";
 
+  const statusLabel =
+    subscriptionStatus?.status === "trial"
+      ? "Prueba gratuita"
+      : subscriptionStatus?.status === "active"
+        ? "Activa"
+        : subscriptionStatus?.status === "expired"
+          ? "Expirada"
+          : null;
+
   return (
-    <div className="">
+    <div className="mx-auto max-w-3xl space-y-6">
       {/* Soporte por WhatsApp: abajo a la izquierda (a la derecha está el acceso a la tienda) */}
       <SupportWhatsAppButton message="Hola, tengo una pregunta sobre los planes de suscripción" />
 
       <div className="text-center">
         <h1 className="text-3xl font-bold">
-          {hasActiveSubscription ? "Tu Suscripción" : "Planes y Addons"}
+          {hasActiveSubscription ? "Tu suscripción" : "Planes"}
         </h1>
-        <p className="text-gray-500 mt-2">
+        <p className="text-gray-600 mt-2">
           {hasActiveSubscription
-            ? "Tu plan está activo. Aquí puedes ver el estado de tu suscripción y tus complementos."
-            : "Elige el plan base y agrega las funcionalidades que necesites"}
+            ? "Tu plan está activo. Aquí ves cuándo vence y tus complementos."
+            : "Un solo plan con todo incluido. Pruébalo gratis 30 días."}
         </p>
-        {/* El banner de prueba gratis solo tiene sentido para quien aún no ha pagado */}
-        {!hasActiveSubscription && (
-          <div className="mt-4 inline-block bg-gradient-to-r from-purple-100 to-pink-100 border border-purple-300 rounded-lg px-6 py-3">
-            <p className="text-sm font-medium text-purple-900">
-              ✨ <strong>Prueba Gratis por 30 Días:</strong> Acceso completo a
-              todos los complementos
-            </p>
-          </div>
-        )}
       </div>
 
       {/* Estado actual de suscripción */}
       {subscriptionStatus && (
-        <Card className="border-brand/40 bg-brand-light/50">
-          <CardContent className="pt-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="font-medium text-brand">
-                  Estado de tu suscripción
-                </p>
-                <p className="text-sm text-brand mt-1">
-                  {subscriptionStatus.status === "trial" && (
-                    <>
-                      Período de prueba - {subscriptionStatus.daysLeft} días
-                      restantes
-                    </>
-                  )}
-                  {subscriptionStatus.status === "active" && planCanRenew && (
-                    <>
-                      Tu plan vence el {formattedNextBilling}. Puedes renovarlo
-                      ahora abajo: el nuevo mes se suma a partir de esa fecha.
-                    </>
-                  )}
-                  {subscriptionStatus.status === "active" && !planCanRenew && (
-                    <>
-                      ✅ Tu plan está al día. No necesitas hacer nada más.
-                      {formattedNextBilling && (
-                        <> Tu próxima renovación es el {formattedNextBilling}.</>
-                      )}
-                    </>
-                  )}
-                  {subscriptionStatus.status === "expired" && (
-                    <>Suscripción expirada - Renueva tu plan</>
-                  )}
-                </p>
-              </div>
-              <div
-                className={`px-3 py-1 rounded-full text-sm font-medium ${
-                  subscriptionStatus.status === "active"
-                    ? "bg-green-100 text-green-800"
-                    : subscriptionStatus.status === "trial"
-                      ? "bg-yellow-100 text-yellow-800"
-                      : "bg-red-100 text-red-800"
-                }`}
-              >
-                {subscriptionStatus.status === "trial" && "Prueba Gratuita"}
-                {subscriptionStatus.status === "active" && "Activa"}
-                {subscriptionStatus.status === "expired" && "Expirada"}
-              </div>
+        <Card className="border-brand/30">
+          <CardContent className="flex items-start justify-between gap-3 pt-6">
+            <div>
+              <p className="font-semibold">Estado de tu suscripción</p>
+              <p className="text-sm text-gray-600 mt-1">
+                {subscriptionStatus.status === "trial" && (
+                  <>Te quedan {subscriptionStatus.daysLeft} días de prueba.</>
+                )}
+                {subscriptionStatus.status === "active" && planCanRenew && (
+                  <>
+                    Tu plan vence el {formattedNextBilling}. Si renuevas ahora, el
+                    nuevo mes se suma desde esa fecha.
+                  </>
+                )}
+                {subscriptionStatus.status === "active" && !planCanRenew && (
+                  <>
+                    Tu plan está al día.
+                    {formattedNextBilling && <> Se renueva el {formattedNextBilling}.</>}
+                  </>
+                )}
+                {subscriptionStatus.status === "expired" && <>Tu suscripción venció. Renueva tu plan abajo.</>}
+              </p>
             </div>
+            {statusLabel && (
+              <span className="shrink-0 rounded-full bg-brand-light px-3 py-1 text-sm font-medium text-brand">
+                {statusLabel}
+              </span>
+            )}
           </CardContent>
         </Card>
       )}
 
-      {/* Método de pago aceptado */}
-      <Card data-guide="sub-payments">
-        <CardHeader>
-          <CardTitle className="text-lg">Métodos de pago aceptados</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="flex flex-wrap gap-4 items-center justify-center">
-            <div className="flex items-center gap-3 bg-brand-light/50 border border-brand/40 rounded-lg px-6 py-4">
-              <CreditCard className="h-8 w-8 text-brand" />
-              <div>
-                <p className="font-bold text-lg text-brand">Tarjeta crédito / débito</p>
-                <p className="text-sm text-brand">Visa, Mastercard, Amex</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-3 bg-green-50 border border-green-200 rounded-lg px-6 py-4">
-              <CreditCard className="h-8 w-8 text-green-600" />
-              <div>
-                <p className="font-bold text-lg text-green-900">PSE</p>
-                <p className="text-sm text-green-700">Débito desde tu banco</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-3 bg-purple-50 border border-purple-200 rounded-lg px-6 py-4">
-              <CreditCard className="h-8 w-8 text-purple-600" />
-              <div>
-                <p className="font-bold text-lg text-purple-900">Nequi / Daviplata</p>
-                <p className="text-sm text-purple-700">Billeteras digitales</p>
-              </div>
-            </div>
-          </div>
-          <div className="mt-4 bg-brand-light/50 border border-brand/40 rounded-lg p-4">
-            <p className="text-sm text-brand text-center">
-              {hasActiveSubscription ? (
-                <>
-                  🔒 <strong>Pago seguro con ePayco:</strong> Estos son los
-                  métodos con los que se cobra tu renovación mensual.
-                </>
-              ) : (
-                <>
-                  🔒 <strong>Pago seguro con ePayco:</strong> Al hacer clic en un
-                  plan se abrirá la pasarela de pago donde puedes elegir tu
-                  método preferido.
-                </>
-              )}
-            </p>
-          </div>
-        </CardContent>
-      </Card>
-
       {/* Plan */}
-      <Card id="plan-basico" data-guide="sub-plan" className="border-brand/40 border-2 scroll-mt-24">
+      <Card id="plan-basico" data-guide="sub-plan" className="border-2 border-brand/40 scroll-mt-24">
         <CardHeader className="pb-3">
-          <div className="flex items-center justify-between">
-            <CardTitle className="text-xl flex items-center gap-2">
-              🛒 Plan Tienda / Minimercado
-            </CardTitle>
-            <div className="text-right">
-              <span className="text-3xl font-bold">
-                {formatCurrency(getPrice('abarrotes'))}
-              </span>
-              <span className="text-gray-500 text-sm ml-1">/mes</span>
-            </div>
-          </div>
+          <CardTitle className="text-xl">Plan Tienda / Minimercado</CardTitle>
+          <CardDescription>Todo lo que necesitas para vender, en un solo precio.</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
-          <ul className="grid sm:grid-cols-2 gap-x-6 gap-y-2">
-            {PLAN_FEATURES.map((feature, index) => (
-              <li key={index} className="flex items-start gap-2">
-                <Check className="h-4 w-4 text-green-600 mt-0.5 flex-shrink-0" />
-                <span className="text-sm">{feature}</span>
-              </li>
-            ))}
-          </ul>
+        <CardContent className="space-y-3">
           <Button
-            className={`w-full ${
-              hasActiveSubscription && !planCanRenew
-                ? "bg-green-600 hover:bg-green-600"
-                : "bg-gray-800 hover:bg-gray-900"
-            }`}
+            className="w-full bg-brand hover:bg-brand-hover text-white"
             size="lg"
             onClick={() => handleSubscribe('plan-abarrotes-monthly')}
             disabled={
@@ -535,69 +461,45 @@ export default function SubscriptionPage() {
             ) : hasActiveSubscription ? (
               <>
                 <Check className="mr-2 h-5 w-5" />
-                Plan Activo
+                Plan activo
               </>
             ) : (
-              "Activar plan — $24.900/mes"
+              `Activar plan — ${formatCurrency(getPrice('abarrotes'))}/mes`
             )}
           </Button>
           {planCanRenew && (
             <p className="text-xs text-gray-500 text-center">
-              Vence el {formattedNextBilling}. Si pagas ahora, el nuevo mes se
-              suma a partir de esa fecha: no pierdes ningún día.
+              Si pagas ahora no pierdes ningún día: el nuevo mes empieza el {formattedNextBilling}.
             </p>
           )}
+          <FeatureToggle items={PLAN_FEATURES} />
         </CardContent>
       </Card>
 
       {/* Funcionalidades incluidas (antes eran addons de pago) */}
       <div>
-        <h2 className="text-2xl font-bold mb-4">Funcionalidades Incluidas</h2>
-        <p className="text-gray-600 mb-6">
-          Estas funcionalidades ya vienen con tu Plan Básico, sin costo adicional
-        </p>
-
-        <div className="grid md:grid-cols-3 gap-6">
+        <h2 className="text-xl font-bold">Incluido sin costo</h2>
+        <p className="text-sm text-gray-600 mb-4">Ya viene con tu plan, no pagas nada extra.</p>
+        <div className="grid gap-4 md:grid-cols-2">
           {ADDONS.map((addon) => {
-            const colors = getColorClasses(addon.color);
             const Icon = addon.icon;
-
             return (
-              <Card
-                key={addon.id}
-                className={`relative border-2 ${colors.border}`}
-              >
-                <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
-                  <span className="bg-green-500 text-white px-3 py-1 rounded-full text-xs font-medium">
-                    ✓ Incluido
-                  </span>
-                </div>
-
-                <CardHeader>
-                  <div className="flex items-center gap-2">
-                    <div className={`p-2 rounded-lg ${colors.bg}`}>
-                      <Icon className={`h-6 w-6 ${colors.text}`} />
+              <Card key={addon.id}>
+                <CardHeader className="pb-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <div className="rounded-lg bg-brand-light p-2">
+                        <Icon className="h-5 w-5 text-brand" />
+                      </div>
+                      <CardTitle className="text-lg">{addon.name}</CardTitle>
                     </div>
-                    <CardTitle className="text-xl">{addon.name}</CardTitle>
-                  </div>
-                  <div className="mt-4">
-                    <span className="inline-flex items-center gap-1 rounded-full bg-green-100 px-3 py-1 text-sm font-semibold text-green-700">
-                      <Check className="h-4 w-4" />
-                      Incluido en tu plan
+                    <span className="rounded-full bg-brand-light px-2.5 py-0.5 text-xs font-medium text-brand">
+                      Incluido
                     </span>
                   </div>
                 </CardHeader>
-
-                <CardContent className="space-y-4">
-                  <ul className="space-y-2">
-                    {addon.features.map((feature, index) => (
-                      <li key={index} className="flex items-start gap-2">
-                        <Check className="h-4 w-4 text-green-600 mt-0.5 flex-shrink-0" />
-                        <span className="text-sm">{feature}</span>
-                      </li>
-                    ))}
-                  </ul>
-
+                <CardContent>
+                  <FeatureToggle items={addon.features} />
                 </CardContent>
               </Card>
             );
@@ -606,61 +508,42 @@ export default function SubscriptionPage() {
       </div>
 
       {/* Complemento de pago: Tienda Online (único addon que se cobra aparte) */}
-      <div data-guide="sub-addons" className="mt-10">
-        <h2 className="text-2xl font-bold mb-4">Complemento Opcional</h2>
-        <p className="text-gray-600 mb-6">
-          La Tienda Online es el único complemento que se paga aparte. Actívala
-          para vender en internet las 24 horas.
+      <div data-guide="sub-addons">
+        <h2 className="text-xl font-bold">Complemento opcional</h2>
+        <p className="text-sm text-gray-600 mb-4">
+          La Tienda Online se paga aparte. Úsala para vender por internet las 24 horas.
         </p>
 
-        <Card className="max-w-2xl mx-auto relative border-2 border-brand/40">
-          <CardHeader>
+        <Card className="border-2 border-brand/40">
+          <CardHeader className="pb-3">
             <div className="flex items-center gap-2">
-              <div className="p-2 rounded-lg bg-brand-light/50">
-                <Store className="h-6 w-6 text-brand" />
+              <div className="rounded-lg bg-brand-light p-2">
+                <Store className="h-5 w-5 text-brand" />
               </div>
-              <CardTitle className="text-xl">Tienda Online</CardTitle>
+              <CardTitle className="text-lg">Tienda Online</CardTitle>
             </div>
-            <div className="mt-4 flex items-baseline gap-1">
+            <div className="mt-3 flex items-baseline gap-1">
               {storeAddonPrice(profile) < STORE_ADDON_PRICE && (
-                <span className="text-lg text-gray-500 line-through mr-1">{formatCurrency(STORE_ADDON_PRICE)}</span>
+                <span className="mr-1 text-base text-gray-500 line-through">{formatCurrency(STORE_ADDON_PRICE)}</span>
               )}
-              <span className="text-3xl font-bold">{formatCurrency(storeAddonPrice(profile))}</span>
+              <span className="text-2xl font-bold">{formatCurrency(storeAddonPrice(profile))}</span>
               <span className="text-sm text-gray-600">/mes</span>
             </div>
             {storeAddonPrice(profile) < STORE_ADDON_PRICE && (
-              <p className="mt-1 text-sm font-medium text-green-700">
-                Precio especial porque tienes facturación electrónica.
-              </p>
+              <p className="text-sm font-medium text-brand">Precio especial porque tienes facturación electrónica.</p>
             )}
             <CardDescription>
               {profile?.subscription_status === "trial"
-                ? "Incluida gratis durante tu prueba. Al terminar, actívala por este valor."
+                ? "Gratis durante tu prueba. Al terminar, actívala por este valor."
                 : "Se suma a tu plan mensual."}
             </CardDescription>
           </CardHeader>
 
-          <CardContent className="space-y-4">
-            <ul className="space-y-2">
-              {[
-                "Tienda online personalizable (vende 24/7)",
-                "Catálogo público con búsqueda y categorías",
-                "Carrito y checkout para tus clientes",
-                "Pago por Nequi (QR) con comprobante en PDF",
-                "Pedidos recibidos por WhatsApp y Telegram",
-                "Zonas de envío configurables",
-              ].map((feature, index) => (
-                <li key={index} className="flex items-start gap-2">
-                  <Check className="h-4 w-4 text-brand mt-0.5 flex-shrink-0" />
-                  <span className="text-sm">{feature}</span>
-                </li>
-              ))}
-            </ul>
-
+          <CardContent className="space-y-3">
             {profile?.has_store_addon && !storeAddonExpired ? (
               <div className="space-y-3">
                 <div className="space-y-1">
-                  <span className="inline-flex items-center gap-1 rounded-full bg-green-100 px-3 py-1 text-sm font-semibold text-green-700">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-brand-light px-3 py-1 text-sm font-semibold text-brand">
                     <Check className="h-4 w-4" />
                     Complemento activo
                   </span>
@@ -674,7 +557,7 @@ export default function SubscriptionPage() {
                 </div>
                 {storeAddonCanRenew && (
                   <Button
-                    className="w-full"
+                    className="w-full bg-brand hover:bg-brand-hover text-white"
                     onClick={() => handleSubscribe("addon-store-monthly")}
                     disabled={loading}
                   >
@@ -684,10 +567,7 @@ export default function SubscriptionPage() {
                         Procesando…
                       </>
                     ) : (
-                      <>
-                        <Store className="mr-2 h-4 w-4" />
-                        Renovar Tienda Online — {formatCurrency(storeAddonPrice(profile))}/mes
-                      </>
+                      <>Renovar Tienda Online — {formatCurrency(storeAddonPrice(profile))}/mes</>
                     )}
                   </Button>
                 )}
@@ -696,14 +576,12 @@ export default function SubscriptionPage() {
               // La Tienda Online es un complemento del plan base: solo funciona si
               // la suscripción está activa (o gratis durante el trial). Si la
               // cuenta está expirada/cancelada, NO dejamos comprar el add-on solo
-              // — de lo contrario el cliente paga $14.900 por algo que no puede
-              // usar (fue exactamente el problema que motivó este bloqueo).
+              // — de lo contrario el cliente paga por algo que no puede usar.
               <div className="space-y-3">
-                <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3">
-                  <AlertCircle className="h-5 w-5 flex-shrink-0 text-amber-600 mt-0.5" />
-                  <p className="text-sm text-amber-800">
-                    La Tienda Online es un complemento de tu plan. Primero activa
-                    tu <strong>Plan Básico</strong> y luego podrás agregarla.
+                <div className="flex items-start gap-2 rounded-lg border border-brand/30 bg-brand-light/50 p-3">
+                  <AlertCircle className="mt-0.5 h-5 w-5 flex-shrink-0 text-brand" />
+                  <p className="text-sm text-gray-800">
+                    Primero activa tu <strong>plan</strong> y luego podrás agregar la Tienda Online.
                   </p>
                 </div>
                 <Button
@@ -714,12 +592,12 @@ export default function SubscriptionPage() {
                     if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
                   }}
                 >
-                  Ver Plan Básico
+                  Ver el plan
                 </Button>
               </div>
             ) : (
               <Button
-                className="w-full"
+                className="w-full bg-brand hover:bg-brand-hover text-white"
                 onClick={() => handleSubscribe("addon-store-monthly")}
                 disabled={loading}
               >
@@ -728,76 +606,68 @@ export default function SubscriptionPage() {
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                     Procesando…
                   </>
+                ) : storeAddonExpired ? (
+                  "Renovar Tienda Online"
                 ) : (
-                  <>
-                    <Store className="mr-2 h-4 w-4" />
-                    {storeAddonExpired ? "Renovar Tienda Online" : "Activar Tienda Online"}
-                  </>
+                  "Activar Tienda Online"
                 )}
               </Button>
             )}
+            <FeatureToggle items={STORE_FEATURES} />
           </CardContent>
         </Card>
       </div>
 
-      {/* Información adicional */}
-      <Card className="max-w-4xl mx-auto">
-        <CardContent className="pt-6">
-          <div className="space-y-3 text-sm text-gray-600">
-            <p>
-              ✓ <strong>Pago seguro</strong> procesado por ePayco
-            </p>
-            <p>
-              ✓ <strong>Activación automática</strong> - Tu plan se activa inmediatamente tras confirmar el pago
-            </p>
-            <p>
-              ✓ <strong>Todo incluido</strong> - Un solo precio con IA y Email Marketing sin costo extra
-            </p>
-            <p>
-              ✓ <strong>Cancela cuando quieras</strong> - Sin penalizaciones ni compromisos largos
-            </p>
-            <p>
-              ✓ <strong>Soporte técnico incluido</strong> - Escríbenos por WhatsApp
-            </p>
-            <p className="text-xs text-gray-500 mt-4 pt-4 border-t">
-              Los pagos se procesan automáticamente a través de ePayco. El Análisis con IA y el
-              Email Marketing vienen incluidos en tu Plan Básico, sin cargos adicionales.
-            </p>
+      {/* Cómo se paga: una sola tarjeta sobria */}
+      <Card data-guide="sub-payments">
+        <CardContent className="space-y-3 pt-6 text-sm text-gray-700">
+          <p className="flex items-center gap-2 font-semibold text-gray-900">
+            <ShieldCheck className="h-5 w-5 text-brand" />
+            Pago seguro con ePayco
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {["Tarjeta crédito / débito", "PSE", "Nequi / Daviplata"].map((m) => (
+              <span key={m} className="inline-flex items-center gap-1.5 rounded-full border border-gray-200 px-3 py-1">
+                <CreditCard className="h-4 w-4 text-brand" />
+                {m}
+              </span>
+            ))}
           </div>
+          <p className="text-gray-600">
+            Al tocar un botón de pago se abre ePayco para elegir cómo pagar. El plan se activa
+            apenas se confirma el pago. Cancela cuando quieras, sin penalizaciones.
+          </p>
         </CardContent>
       </Card>
 
       {/* Costo mensual: un solo precio, con todo incluido */}
       {profile && subscriptionStatus?.status === "active" && (
-        <Card className="max-w-2xl mx-auto bg-gradient-to-br from-purple-50 to-pink-50 border-purple-200">
-          <CardHeader>
-            <CardTitle className="text-center">Tu Costo Mensual</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-2">
-              <div className="flex justify-between items-center">
-                <span>
-                  Plan {getBusinessType(profile.business_type).name} (todo
-                  incluido)
-                </span>
-                <span className="font-bold">
-                  {formatCurrency(getPrice(profile.business_type))}
-                </span>
+        <Card>
+          <CardContent className="space-y-2 pt-6">
+            <p className="font-semibold">Tu costo mensual</p>
+            <div className="flex items-center justify-between text-sm">
+              <span>Plan {getBusinessType(profile.business_type).name} (todo incluido)</span>
+              <span className="font-semibold">{formatCurrency(getPrice(profile.business_type))}</span>
+            </div>
+            {profile.has_store_addon && !storeAddonExpired && (
+              <div className="flex items-center justify-between text-sm">
+                <span>Tienda Online</span>
+                <span className="font-semibold">{formatCurrency(storeAddonPrice(profile))}</span>
               </div>
-              <div className="border-t pt-2 mt-2 flex justify-between items-center text-lg font-bold">
-                <span>Total</span>
-                <span>
-                  {formatCurrency(getPrice(profile.business_type))}
-                  <span className="text-sm font-normal text-gray-600">
-                    /mes
-                  </span>
-                </span>
-              </div>
+            )}
+            <div className="flex items-center justify-between border-t pt-2 text-base font-bold">
+              <span>Total</span>
+              <span>
+                {formatCurrency(
+                  getPrice(profile.business_type) +
+                    (profile.has_store_addon && !storeAddonExpired ? storeAddonPrice(profile) : 0),
+                )}
+                <span className="text-sm font-normal text-gray-600">/mes</span>
+              </span>
             </div>
           </CardContent>
         </Card>
       )}
-
     </div>
   );
 }
