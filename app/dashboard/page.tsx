@@ -532,22 +532,22 @@ export default function DashboardPage() {
 
       {/* Métricas principales: cada tarjeta lleva a su detalle */}
       {/* Una sola hoja tipo "cuadre de caja": celdas separadas por filetes, no seis tarjetas sueltas. */}
-      <div data-guide="dash-stats" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px overflow-hidden rounded-2xl border border-[var(--shell-line)] bg-[var(--shell-line)] shadow-[var(--shell-shadow)]">
+      <div data-guide="dash-stats" className="grid grid-cols-2 lg:grid-cols-3 gap-px overflow-hidden rounded-2xl border border-[var(--shell-line)] bg-[var(--shell-line)] shadow-[var(--shell-shadow)]">
         <Link href="/dashboard/sales?filter=today" title="Ver las ventas de hoy" className="group block">
           <Card className="h-full rounded-none border-0 shadow-none transition-colors group-hover:bg-gray-50">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-gray-500">Ventas de Hoy</CardTitle>
+            <CardHeader className="flex flex-row items-center justify-between gap-1 space-y-0 p-3 pb-1.5 sm:p-6 sm:pb-2">
+              <CardTitle className="text-xs sm:text-sm font-medium text-gray-500">Ventas de Hoy</CardTitle>
               <DollarSign className="h-4 w-4 text-gray-400 transition-colors group-hover:text-brand" />
             </CardHeader>
-            <CardContent>
-              <div className="font-num text-3xl font-semibold">
+            <CardContent className="p-3 pt-0 sm:p-6 sm:pt-0">
+              <div className="font-num truncate text-xl sm:text-3xl font-semibold">
                 {new Intl.NumberFormat("es-CO", {
                   style: "currency",
                   currency: "COP",
                   minimumFractionDigits: 0,
                 }).format(metrics.dailySales)}
               </div>
-              <p className="text-xs text-gray-500 mt-1 flex items-center justify-between gap-2">
+              <p className="text-[11px] sm:text-xs text-gray-500 mt-1 flex items-center justify-between gap-2">
                 {metrics.dailySales > 0 ? "Ventas del día" : "Sin ventas hoy"}
                 <ArrowRight className="h-3.5 w-3.5 shrink-0 text-gray-400 transition-transform group-hover:translate-x-0.5 group-hover:text-brand" />
               </p>
@@ -557,13 +557,13 @@ export default function DashboardPage() {
 
         <Link href="/dashboard/sales?filter=today" title="Ver las ventas de hoy" className="group block">
           <Card className="h-full rounded-none border-0 shadow-none transition-colors group-hover:bg-gray-50">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-gray-500">Órdenes Hoy</CardTitle>
+            <CardHeader className="flex flex-row items-center justify-between gap-1 space-y-0 p-3 pb-1.5 sm:p-6 sm:pb-2">
+              <CardTitle className="text-xs sm:text-sm font-medium text-gray-500">Órdenes Hoy</CardTitle>
               <ShoppingCart className="h-4 w-4 text-gray-400 transition-colors group-hover:text-brand" />
             </CardHeader>
-            <CardContent>
-              <div className="font-num text-3xl font-semibold">{metrics.todayOrders}</div>
-              <p className="text-xs text-gray-500 mt-1 flex items-center justify-between gap-2">
+            <CardContent className="p-3 pt-0 sm:p-6 sm:pt-0">
+              <div className="font-num truncate text-xl sm:text-3xl font-semibold">{metrics.todayOrders}</div>
+              <p className="text-[11px] sm:text-xs text-gray-500 mt-1 flex items-center justify-between gap-2">
                 {metrics.todayOrders > 0
                   ? "Órdenes completadas"
                   : "Sin órdenes hoy"}
@@ -575,15 +575,15 @@ export default function DashboardPage() {
 
         <Link href="/dashboard/inventory" title="Ver el inventario" className="group block">
           <Card className="h-full rounded-none border-0 shadow-none transition-colors group-hover:bg-gray-50">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-gray-500">
+            <CardHeader className="flex flex-row items-center justify-between gap-1 space-y-0 p-3 pb-1.5 sm:p-6 sm:pb-2">
+              <CardTitle className="text-xs sm:text-sm font-medium text-gray-500">
                 Total Productos
               </CardTitle>
               <Package className="h-4 w-4 text-gray-400 transition-colors group-hover:text-brand" />
             </CardHeader>
-            <CardContent>
-              <div className="font-num text-3xl font-semibold">{metrics.totalProducts}</div>
-              <p className="text-xs text-gray-500 mt-1 flex items-center justify-between gap-2">
+            <CardContent className="p-3 pt-0 sm:p-6 sm:pt-0">
+              <div className="font-num truncate text-xl sm:text-3xl font-semibold">{metrics.totalProducts}</div>
+              <p className="text-[11px] sm:text-xs text-gray-500 mt-1 flex items-center justify-between gap-2">
                 {metrics.lowStockProducts > 0
                   ? `${metrics.lowStockProducts} con cantidad baja`
                   : "Inventario saludable"}
@@ -595,13 +595,13 @@ export default function DashboardPage() {
 
         <Link href="/dashboard/inventory?lowStock=true" title="Ver los productos con cantidad baja" className="group block">
           <Card className="h-full rounded-none border-0 shadow-none transition-colors group-hover:bg-gray-50">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-gray-500">Cantidad Baja</CardTitle>
+            <CardHeader className="flex flex-row items-center justify-between gap-1 space-y-0 p-3 pb-1.5 sm:p-6 sm:pb-2">
+              <CardTitle className="text-xs sm:text-sm font-medium text-gray-500">Cantidad Baja</CardTitle>
               <AlertTriangle className="h-4 w-4 text-gray-400 transition-colors group-hover:text-brand" />
             </CardHeader>
-            <CardContent>
-              <div className="font-num text-3xl font-semibold">{metrics.lowStockProducts}</div>
-              <p className="text-xs text-gray-500 mt-1 flex items-center justify-between gap-2">Requieren reposición  <ArrowRight className="h-3.5 w-3.5 shrink-0 text-gray-400 transition-transform group-hover:translate-x-0.5 group-hover:text-brand" />
+            <CardContent className="p-3 pt-0 sm:p-6 sm:pt-0">
+              <div className="font-num truncate text-xl sm:text-3xl font-semibold">{metrics.lowStockProducts}</div>
+              <p className="text-[11px] sm:text-xs text-gray-500 mt-1 flex items-center justify-between gap-2">Requieren reposición  <ArrowRight className="h-3.5 w-3.5 shrink-0 text-gray-400 transition-transform group-hover:translate-x-0.5 group-hover:text-brand" />
               </p>
             </CardContent>
           </Card>
@@ -609,15 +609,15 @@ export default function DashboardPage() {
 
         <Link href="/dashboard/customers" title="Ver los clientes" className="group block">
           <Card className="h-full rounded-none border-0 shadow-none transition-colors group-hover:bg-gray-50">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-gray-500">
+            <CardHeader className="flex flex-row items-center justify-between gap-1 space-y-0 p-3 pb-1.5 sm:p-6 sm:pb-2">
+              <CardTitle className="text-xs sm:text-sm font-medium text-gray-500">
                 Clientes Activos
               </CardTitle>
               <Users className="h-4 w-4 text-gray-400 transition-colors group-hover:text-brand" />
             </CardHeader>
-            <CardContent>
-              <div className="font-num text-3xl font-semibold">{metrics.activeCustomers}</div>
-              <p className="text-xs text-gray-500 mt-1 flex items-center justify-between gap-2">Este mes  <ArrowRight className="h-3.5 w-3.5 shrink-0 text-gray-400 transition-transform group-hover:translate-x-0.5 group-hover:text-brand" />
+            <CardContent className="p-3 pt-0 sm:p-6 sm:pt-0">
+              <div className="font-num truncate text-xl sm:text-3xl font-semibold">{metrics.activeCustomers}</div>
+              <p className="text-[11px] sm:text-xs text-gray-500 mt-1 flex items-center justify-between gap-2">Este mes  <ArrowRight className="h-3.5 w-3.5 shrink-0 text-gray-400 transition-transform group-hover:translate-x-0.5 group-hover:text-brand" />
               </p>
             </CardContent>
           </Card>
@@ -625,20 +625,20 @@ export default function DashboardPage() {
 
         <Link href="/dashboard/sales?filter=month" title="Ver las ventas de este mes" className="group block">
           <Card className="h-full rounded-none border-0 shadow-none transition-colors group-hover:bg-gray-50">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-gray-500">
+            <CardHeader className="flex flex-row items-center justify-between gap-1 space-y-0 p-3 pb-1.5 sm:p-6 sm:pb-2">
+              <CardTitle className="text-xs sm:text-sm font-medium text-gray-500">
                 Crecimiento Mensual
               </CardTitle>
               <TrendingUp className="h-4 w-4 text-gray-400 transition-colors group-hover:text-brand" />
             </CardHeader>
-            <CardContent>
+            <CardContent className="p-3 pt-0 sm:p-6 sm:pt-0">
               <div
-                className={`font-num text-3xl font-semibold ${metrics.monthlyGrowth >= 0 ? "text-green-600" : "text-red-600"}`}
+                className={`font-num truncate text-xl sm:text-3xl font-semibold ${metrics.monthlyGrowth >= 0 ? "text-green-600" : "text-red-600"}`}
               >
                 {metrics.monthlyGrowth >= 0 ? "+" : ""}
                 {metrics.monthlyGrowth}%
               </div>
-              <p className="text-xs text-gray-500 mt-1 flex items-center justify-between gap-2">
+              <p className="text-[11px] sm:text-xs text-gray-500 mt-1 flex items-center justify-between gap-2">
                 Comparado al mes pasado
                 <ArrowRight className="h-3.5 w-3.5 shrink-0 text-gray-400 transition-transform group-hover:translate-x-0.5 group-hover:text-brand" />
               </p>
@@ -996,7 +996,7 @@ function DashboardSkeleton() {
           <div key={i} className="h-16 bg-gray-100 rounded-xl" />
         ))}
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
         {Array.from({ length: 6 }).map((_, i) => (
           <div key={i} className="h-28 bg-gray-100 rounded-xl border" />
         ))}
