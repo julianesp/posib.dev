@@ -173,6 +173,28 @@ export default function SuperAdminPage() {
     }
   };
 
+  // Al activar a mano (pagó por Nequi u otro medio fuera de ePayco) hay que
+  // guardar también cuándo pagó y cuándo vence, o el panel queda sin fechas y
+  // la cuenta nunca vence. Si aún le quedaba tiempo pagado, se respeta.
+  const activationUpdates = (
+    newStatus: string,
+    store?: { next_billing_date?: string | null; plan_id?: string | null },
+  ): Record<string, string> => {
+    if (newStatus !== "active") return { subscription_status: newStatus };
+    const now = new Date();
+    const stillPaid =
+      store?.next_billing_date && new Date(store.next_billing_date) > now;
+    if (stillPaid) return { subscription_status: "active" };
+    const next = new Date(now);
+    next.setMonth(next.getMonth() + 1);
+    return {
+      subscription_status: "active",
+      last_payment_date: now.toISOString(),
+      next_billing_date: next.toISOString(),
+      ...(store?.plan_id ? {} : { plan_id: "plan-abarrotes-monthly" }),
+    };
+  };
+
   const handleToggleStatus = async (storeId: string, currentStatus: string) => {
     // No permitir cambiar el estado si está en trial
     if (currentStatus === "trial") {
@@ -195,9 +217,7 @@ export default function SuperAdminPage() {
         },
         body: JSON.stringify({
           userId: storeId,
-          updates: {
-            subscription_status: newStatus,
-          },
+          updates: activationUpdates(newStatus, stores.find((s) => s.id === storeId)),
         }),
       });
 
