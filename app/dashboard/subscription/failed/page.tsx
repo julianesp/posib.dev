@@ -10,18 +10,18 @@ function FailedContent() {
   const router = useRouter();
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-red-50 to-orange-50 flex items-center justify-center p-4">
-      <Card className="max-w-2xl w-full shadow-xl border-2 border-red-200">
-        <CardHeader className="bg-gradient-to-r from-red-500 to-red-600 text-white rounded-t-lg">
+    <div className="min-h-screen bg-brand-light/40 flex items-center justify-center p-4">
+      <Card className="max-w-2xl w-full shadow-xl border-2 border-brand/40">
+        <CardHeader className="bg-brand text-white rounded-t-lg">
           <div className="flex items-center justify-center mb-4">
             <div className="h-20 w-20 bg-white rounded-full flex items-center justify-center">
-              <XCircle className="h-12 w-12 text-red-600" />
+              <XCircle className="h-12 w-12 text-brand" />
             </div>
           </div>
           <CardTitle className="text-center text-3xl font-bold">
             Pago Rechazado
           </CardTitle>
-          <p className="text-center text-red-100 mt-2">
+          <p className="text-center text-white/90 mt-2">
             No se pudo procesar tu pago
           </p>
         </CardHeader>
@@ -31,7 +31,7 @@ function FailedContent() {
           <div className="space-y-3">
             <Button
               onClick={() => router.push('/dashboard/subscription')}
-              className="w-full bg-red-600 hover:bg-red-700"
+              className="w-full"
               size="lg"
             >
               <RefreshCw className="mr-2 h-5 w-5" />
