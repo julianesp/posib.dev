@@ -5,6 +5,7 @@ import { Sale, SaleItemWithProduct, Customer, UserProfile } from '@/lib/types';
 import { formatCurrency } from '@/lib/utils';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
+import { isSoldByWeight, formatQuantity } from '@/lib/weight';
 
 interface InvoiceReceiptProps {
   sale: Sale;
@@ -26,6 +27,7 @@ const PAYMENT_METHOD_LABELS: Record<string, string> = {
 
 /** Cantidad legible de un ítem para la tira (paquetes o unidades sueltas) */
 function ticketQuantity(item: SaleItemWithProduct): string {
+  if (isSoldByWeight(item.product)) return formatQuantity(item.quantity, item.product);
   if (item.product?.sell_by_unit && item.product?.units_per_package) {
     const unitsPerPackage = item.product.units_per_package;
     if (item.quantity < 1) {
@@ -301,8 +303,10 @@ export const InvoiceReceipt = forwardRef<HTMLDivElement, InvoiceReceiptProps>(
               }
             }
 
-            // Formatear cantidad: mostrar como entero si es entero, o con máximo 2 decimales
-            const formattedQuantity = Number.isInteger(displayQuantity)
+            // Formatear cantidad: por peso "1,35 kg"; si no, entero o máximo 2 decimales
+            const formattedQuantity = isSoldByWeight(item.product)
+              ? formatQuantity(item.quantity, item.product)
+              : Number.isInteger(displayQuantity)
               ? displayQuantity.toString()
               : displayQuantity.toFixed(2).replace(/\.?0+$/, '');
 

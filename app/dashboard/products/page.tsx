@@ -4,7 +4,7 @@ import { useState, useEffect, useMemo, useRef, useDeferredValue } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
-import { Plus, Search, Edit, Trash2, Package, Tag, Tags, Camera, AlertTriangle, Download, Layers, FileSpreadsheet, ClipboardCheck, ScanBarcode, X } from 'lucide-react';
+import { Plus, Search, Edit, Trash2, Package, Tag, Tags, Camera, AlertTriangle, Download, Layers, FileSpreadsheet, ClipboardCheck, ScanBarcode, X, Scale } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -463,6 +463,12 @@ export default function ProductsPage() {
               </span>
             )}
           </Button>
+          <Link href="/dashboard/products/precios" className="flex-1 sm:flex-none">
+            <Button variant="outline" className="w-full">
+              <Scale className="mr-2 h-4 w-4" />
+              Precios y merma
+            </Button>
+          </Link>
           <Link href="/dashboard/products/quick-add" data-guide="products-quick" className="flex-1 sm:flex-none">
             <Button variant="outline" className="w-full">
               <Camera className="mr-2 h-4 w-4" />

@@ -30,6 +30,9 @@ interface Product {
   unit_name?: string;
   package_name?: string;
   price_per_unit?: number;
+  // Venta por peso (migración 038): precio, costo y stock por kg o lb
+  sold_by_weight?: number;
+  weight_unit?: string;
   // Campos tipo Siigo / facturación electrónica (migración 027)
   tax_rate?: number;
   tax_label?: string;
@@ -139,6 +142,8 @@ app.post('/', async (c) => {
       unit_name: body.unit_name || 'unidad',
       package_name: body.package_name || 'paquete',
       price_per_unit: body.price_per_unit || 0,
+      sold_by_weight: body.sold_by_weight ? 1 : 0,
+      weight_unit: body.weight_unit === 'lb' ? 'lb' : 'kg',
       tax_rate: Number(body.tax_rate) || 0,
       tax_label: body.tax_label || null,
       sale_price_2: body.sale_price_2 ? Number(body.sale_price_2) : null,
@@ -189,10 +194,14 @@ app.put('/:id', async (c) => {
       updateData.images = JSON.stringify(updateData.images);
     }
     // SQLite no acepta boolean, convertir sell_by_unit a integer
-    for (const key of ['sell_by_unit', 'track_inventory', 'is_active']) {
+    for (const key of ['sell_by_unit', 'sold_by_weight', 'track_inventory', 'is_active']) {
       if (typeof updateData[key] === 'boolean') {
         updateData[key] = updateData[key] ? 1 : 0;
       }
+    }
+
+    if ('weight_unit' in updateData) {
+      updateData.weight_unit = updateData.weight_unit === 'lb' ? 'lb' : 'kg';
     }
 
     // Update product

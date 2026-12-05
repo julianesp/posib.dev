@@ -31,13 +31,14 @@ type ProductPayload = Partial<Product> & {
   main_image_index?: number;
 };
 import { toast } from "sonner";
-import { Scan, Camera, X, Plus, Minus, Package } from "lucide-react";
+import { Scan, Camera, X, Plus, Minus, Package, Scale } from "lucide-react";
 import { ImageUploader } from './image-uploader';
 import { SuggestNameFromPhoto } from './suggest-name-from-photo';
 import { Html5Qrcode } from "html5-qrcode";
 import { normalizeBarcode, barcodeEquals } from "@/lib/barcode-utils";
 import { findProductsWithSameName, normalizeName } from "@/lib/duplicate-helpers";
 import { formatCurrency } from "@/lib/utils";
+import { isSoldByWeight, weightUnitOf, weightUnitName, costPerUnitFromBulk, type WeightUnit } from "@/lib/weight";
 import Swal from "@/lib/sweetalert";
 
 const productSchema = z.object({
@@ -48,13 +49,13 @@ const productSchema = z.object({
   supplier_id: z.string().optional().or(z.literal("")),
   cost_price: z.number().min(0, "El precio de compra debe ser mayor a 0"),
   sale_price: z.number().min(0, "El precio de venta debe ser mayor a 0"),
+  // Sin .int(): los productos por peso tienen stock con decimales (12,5 kg).
+  // Para los demás se redondea al enviar.
   stock: z
     .number()
-    .int()
     .min(0, "La cantidad disponible debe ser mayor o igual a 0"),
   min_stock: z
     .number()
-    .int()
     .min(0, "El mínimo disponible debe ser mayor o igual a 0"),
   expiration_date: z.string().optional().or(z.literal("")),
 
@@ -64,6 +65,10 @@ const productSchema = z.object({
   unit_name: z.string().optional().or(z.literal("")),
   package_name: z.string().optional().or(z.literal("")),
   price_per_unit: z.number().min(0).optional().or(z.undefined()),
+
+  // Venta por peso (fruver)
+  sold_by_weight: z.boolean().optional(),
+  weight_unit: z.enum(["kg", "lb"]).optional(),
 
   // Facturación / campos tipo Siigo
   tax_rate: z.number().min(0).max(100).optional(),
@@ -103,6 +108,13 @@ export function ProductForm({ initialData, productId }: ProductFormProps) {
   const [mainImageIndex, setMainImageIndex] = useState<number>(initialData?.main_image_index ?? 0);
   const [doesNotExpire, setDoesNotExpire] = useState(!initialData?.expiration_date);
   const [sellByUnit, setSellByUnit] = useState(Boolean(initialData?.sell_by_unit));
+  // Venta por peso: precio, costo y stock por kilo o libra.
+  const [soldByWeight, setSoldByWeight] = useState(isSoldByWeight(initialData));
+  const [weightUnit, setWeightUnit] = useState<WeightUnit>(weightUnitOf(initialData));
+  // Calculadora "compré un bulto": costo por kilo/libra a partir del bulto.
+  const [bulkCost, setBulkCost] = useState("");
+  const [bulkWeight, setBulkWeight] = useState("");
+  const [bulkLoss, setBulkLoss] = useState("");
   const [showScanner, setShowScanner] = useState(false);
   const [showScannerOptions, setShowScannerOptions] = useState(false); // Modal con opciones de escaneo
   const [showNewCategory, setShowNewCategory] = useState(false);
@@ -130,7 +142,11 @@ export function ProductForm({ initialData, productId }: ProductFormProps) {
       ? {
           ...initialData,
           // El stock siempre debe ser entero (puede llegar con decimales si hubo ventas por unidades)
-          stock: Math.round(initialData.stock || 0),
+          stock: isSoldByWeight(initialData)
+            ? Math.round((initialData.stock || 0) * 1000) / 1000
+            : Math.round(initialData.stock || 0),
+          sold_by_weight: isSoldByWeight(initialData),
+          weight_unit: weightUnitOf(initialData),
           // Limpiar IDs que sean null, undefined o inválidos
           category_id: (initialData.category_id && !initialData.category_id.includes('null')) ? initialData.category_id : "",
           supplier_id: (initialData.supplier_id && !initialData.supplier_id.includes('null')) ? initialData.supplier_id : "",
@@ -149,7 +165,7 @@ export function ProductForm({ initialData, productId }: ProductFormProps) {
           track_inventory: tracksInventory(initialData),
           is_active: isProductActive(initialData),
         }
-      : { tax_rate: 0, track_inventory: true, is_active: true },
+      : { tax_rate: 0, track_inventory: true, is_active: true, sold_by_weight: false, weight_unit: "kg" },
   });
 
   // Log errors when they change
@@ -536,6 +552,18 @@ export function ProductForm({ initialData, productId }: ProductFormProps) {
         productData.factory_reference = null;
       }
 
+      // Venta por peso: stock con hasta 3 decimales; si no, entero.
+      productData.sold_by_weight = soldByWeight;
+      productData.weight_unit = weightUnit;
+      if (soldByWeight) {
+        productData.sell_by_unit = false;
+        productData.stock = Math.round((Number(productData.stock) || 0) * 1000) / 1000;
+        productData.min_stock = Math.round((Number(productData.min_stock) || 0) * 1000) / 1000;
+      } else {
+        productData.stock = Math.round(Number(productData.stock) || 0);
+        productData.min_stock = Math.round(Number(productData.min_stock) || 0);
+      }
+
       // Limpiar campos de venta por unidades si está desactivado
       if (!productData.sell_by_unit) {
         productData.units_per_package = undefined;
@@ -598,7 +626,7 @@ export function ProductForm({ initialData, productId }: ProductFormProps) {
             <div className="space-y-2">
               <Label htmlFor="barcode" className="flex items-center gap-2">
                 <Scan className="h-4 w-4 text-brand" />
-                Código de Barras
+                {soldByWeight ? "Código corto (opcional)" : "Código de Barras"}
               </Label>
               <div className="flex flex-col gap-2">
                 <div className="relative flex-1">
@@ -606,7 +634,7 @@ export function ProductForm({ initialData, productId }: ProductFormProps) {
                     id="barcode"
                     {...barcodeRegisterRest}
                     ref={setBarcodeRef}
-                    placeholder="Escanea o escribe el código"
+                    placeholder={soldByWeight ? "Ej: 101" : "Escanea o escribe el código"}
                     className="pr-10"
                     autoFocus={!productId}
                     onBlur={handleBarcodeBlur}
@@ -628,6 +656,16 @@ export function ProductForm({ initialData, productId }: ProductFormProps) {
                   </span>
                 </Button>
               </div>
+              {soldByWeight ? (
+              <div className="bg-brand-light/50 border border-brand/40 rounded-lg p-2 mt-2">
+                <p className="text-xs text-brand font-medium">
+                  💡 Las frutas y verduras no traen código: ponle uno corto (101 = tomate, 102 = papa…)
+                </p>
+                <p className="text-xs text-brand mt-1">
+                  En la caja lo escribes y el producto aparece al instante. Pega una hoja con los códigos junto a la caja.
+                </p>
+              </div>
+              ) : (
               <div className="bg-brand-light/50 border border-brand/40 rounded-lg p-2 mt-2">
                 <p className="text-xs text-brand font-medium flex items-center gap-1">
                   <Scan className="h-3 w-3" />
@@ -637,6 +675,7 @@ export function ProductForm({ initialData, productId }: ProductFormProps) {
                   Es más rápido y evita errores al registrar productos
                 </p>
               </div>
+              )}
               {errors.barcode && (
                 <p className="text-sm text-red-600">{errors.barcode.message}</p>
               )}
@@ -845,9 +884,68 @@ export function ProductForm({ initialData, productId }: ProductFormProps) {
           <CardTitle>Precios e Inventario</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
+          {/* ¿Cómo se vende? Por unidad o por peso (frutas, verduras, granos). */}
+          <div className="space-y-2">
+            <Label>¿Cómo se vende?</Label>
+            <div className="grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setSoldByWeight(false);
+                  setValue("sold_by_weight", false);
+                }}
+                className={`flex flex-col items-center gap-1 rounded-xl border-2 p-4 text-center cursor-pointer transition-colors ${
+                  !soldByWeight ? "border-brand bg-brand-light/50" : "border-gray-200 bg-white hover:border-brand/40"
+                }`}
+              >
+                <Package className="h-7 w-7 text-brand" />
+                <span className="font-semibold text-sm">Por unidad</span>
+                <span className="text-xs text-gray-600">Paquetes, botellas, aguacates, piñas, atados</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setSoldByWeight(true);
+                  setValue("sold_by_weight", true);
+                  setSellByUnit(false);
+                  setValue("sell_by_unit", false);
+                }}
+                className={`flex flex-col items-center gap-1 rounded-xl border-2 p-4 text-center cursor-pointer transition-colors ${
+                  soldByWeight ? "border-brand bg-brand-light/50" : "border-gray-200 bg-white hover:border-brand/40"
+                }`}
+              >
+                <Scale className="h-7 w-7 text-brand" />
+                <span className="font-semibold text-sm">Por peso</span>
+                <span className="text-xs text-gray-600">Tomate, papa, cebolla, arroz a granel</span>
+              </button>
+            </div>
+            {soldByWeight && (
+              <div className="flex items-center gap-2 pt-1">
+                <span className="text-sm text-gray-700">Se vende por</span>
+                {(["kg", "lb"] as WeightUnit[]).map((u) => (
+                  <button
+                    key={u}
+                    type="button"
+                    onClick={() => {
+                      setWeightUnit(u);
+                      setValue("weight_unit", u);
+                    }}
+                    className={`rounded-full border-2 px-4 py-1.5 text-sm font-semibold cursor-pointer ${
+                      weightUnit === u ? "border-brand bg-brand text-white" : "border-gray-300 bg-white"
+                    }`}
+                  >
+                    {u === "kg" ? "Kilo" : "Libra"}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="cost_price">Precio de Compra *</Label>
+              <Label htmlFor="cost_price">
+                {soldByWeight ? `Precio de compra por ${weightUnitName(weightUnit)} *` : "Precio de Compra *"}
+              </Label>
               <Input
                 id="cost_price"
                 type="number"
@@ -867,7 +965,9 @@ export function ProductForm({ initialData, productId }: ProductFormProps) {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="sale_price">Precio de Venta *</Label>
+              <Label htmlFor="sale_price">
+                {soldByWeight ? `Precio de venta por ${weightUnitName(weightUnit)} *` : "Precio de Venta *"}
+              </Label>
               <Input
                 id="sale_price"
                 type="number"
@@ -886,6 +986,57 @@ export function ProductForm({ initialData, productId }: ProductFormProps) {
               )}
             </div>
           </div>
+
+
+          {/* Compré un bulto: calcula el costo por kilo/libra, descontando lo que se daña. */}
+          {soldByWeight && (
+            <div className="rounded-lg border border-brand/40 bg-brand-light/30 p-4 space-y-3">
+              <p className="text-sm font-semibold text-brand">¿Lo compras por bulto o canasta?</p>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="space-y-1">
+                  <Label htmlFor="bulk_cost" className="text-xs">Pagué por el bulto</Label>
+                  <Input id="bulk_cost" type="number" inputMode="numeric" placeholder="100000"
+                    value={bulkCost} onChange={(e) => setBulkCost(e.target.value)} />
+                </div>
+                <div className="space-y-1">
+                  <Label htmlFor="bulk_weight" className="text-xs">El bulto trae ({weightUnitName(weightUnit, 2)})</Label>
+                  <Input id="bulk_weight" type="number" inputMode="decimal" placeholder="50"
+                    value={bulkWeight} onChange={(e) => setBulkWeight(e.target.value)} />
+                </div>
+                <div className="space-y-1">
+                  <Label htmlFor="bulk_loss" className="text-xs">Se daña más o menos (opcional)</Label>
+                  <Input id="bulk_loss" type="number" inputMode="decimal" placeholder="0"
+                    value={bulkLoss} onChange={(e) => setBulkLoss(e.target.value)} />
+                </div>
+              </div>
+              {(() => {
+                const cost = costPerUnitFromBulk(Number(bulkCost), Number(bulkWeight), Number(bulkLoss));
+                if (!cost) return null;
+                const unitN = weightUnitName(weightUnit);
+                return (
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-2 justify-between">
+                    <p className="text-sm">
+                      Te sale a <strong>{formatCurrency(cost)}</strong> el {unitN}
+                      {Number(bulkLoss) > 0 && " (ya contando lo que se daña)"}.
+                    </p>
+                    <Button
+                      type="button"
+                      size="sm"
+                      className="bg-brand hover:bg-brand-hover"
+                      onClick={() => {
+                        setValue("cost_price", cost, { shouldValidate: true });
+                        const usable = Number(bulkWeight) - (Number(bulkLoss) || 0);
+                        if (!productId && usable > 0) setValue("stock", usable);
+                        toast.success(`Costo por ${unitN}: ${formatCurrency(cost)}`);
+                      }}
+                    >
+                      Usar este costo
+                    </Button>
+                  </div>
+                );
+              })()}
+            </div>
+          )}
 
           {/* Facturación: lo que Siigo / la DIAN piden por producto */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -926,7 +1077,8 @@ export function ProductForm({ initialData, productId }: ProductFormProps) {
             </div>
           </div>
 
-          {/* Sección de Venta por Unidades */}
+          {/* Sección de Venta por Unidades (no aplica a productos por peso) */}
+          {!soldByWeight && (
           <Card className="border-brand/40 bg-brand-light/50/30">
             <CardHeader>
               <CardTitle className="text-lg flex items-center gap-2">
@@ -1046,6 +1198,7 @@ export function ProductForm({ initialData, productId }: ProductFormProps) {
               )}
             </CardContent>
           </Card>
+          )}
 
           <div className="space-y-2">
             <label className="flex items-start gap-3 p-3 rounded-lg border bg-white cursor-pointer">
@@ -1078,14 +1231,17 @@ export function ProductForm({ initialData, productId }: ProductFormProps) {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="stock">Cantidad Disponible *</Label>
+              <Label htmlFor="stock">
+                {soldByWeight ? `${weightUnitName(weightUnit, 2).replace(/^./, (c) => c.toUpperCase())} disponibles *` : "Cantidad Disponible *"}
+              </Label>
               <div className="flex items-center gap-3">
                 <Button
                   type="button"
                   onClick={() => {
-                    const currentValue = Math.round(watch("stock") || 0);
+                    const raw = Number(watch("stock")) || 0;
+                    const currentValue = soldByWeight ? raw : Math.round(raw);
                     if (currentValue > 0) {
-                      setValue("stock", currentValue - 1);
+                      setValue("stock", Math.max(0, Math.round((currentValue - 1) * 1000) / 1000));
                     }
                   }}
                   className="h-14 w-14 shrink-0 bg-brand hover:bg-brand-hover text-white border-brand text-2xl font-bold"
@@ -1096,11 +1252,11 @@ export function ProductForm({ initialData, productId }: ProductFormProps) {
                 <Input
                   id="stock"
                   type="number"
-                  inputMode="numeric"
-                  step="1"
+                  inputMode={soldByWeight ? "decimal" : "numeric"}
+                  step={soldByWeight ? "0.001" : "1"}
                   {...register("stock", {
                     valueAsNumber: true,
-                    setValueAs: (value) => value === "" ? 0 : Math.round(Number(value))
+                    setValueAs: (value) => value === "" ? 0 : Number(String(value).replace(",", "."))
                   })}
                   placeholder="0"
                   className="h-14 text-center text-2xl font-bold"
@@ -1108,8 +1264,9 @@ export function ProductForm({ initialData, productId }: ProductFormProps) {
                 <Button
                   type="button"
                   onClick={() => {
-                    const currentValue = Math.round(watch("stock") || 0);
-                    setValue("stock", currentValue + 1);
+                    const raw = Number(watch("stock")) || 0;
+                    const currentValue = soldByWeight ? raw : Math.round(raw);
+                    setValue("stock", Math.round((currentValue + 1) * 1000) / 1000);
                   }}
                   className="h-14 w-14 shrink-0 bg-brand hover:bg-brand-hover text-white border-brand"
                   size="lg"
@@ -1123,11 +1280,14 @@ export function ProductForm({ initialData, productId }: ProductFormProps) {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="min_stock">Mínimo Disponible *</Label>
+              <Label htmlFor="min_stock">
+                {soldByWeight ? `Avisarme cuando queden menos de (${weightUnit}) *` : "Mínimo Disponible *"}
+              </Label>
               <Input
                 id="min_stock"
                 type="number"
-                inputMode="numeric"
+                inputMode={soldByWeight ? "decimal" : "numeric"}
+                step={soldByWeight ? "any" : "1"}
                 {...register("min_stock", {
                   valueAsNumber: true,
                   setValueAs: (value) => value === "" ? 10 : Number(value)

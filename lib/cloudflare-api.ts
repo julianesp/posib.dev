@@ -262,6 +262,10 @@ export interface Product {
   package_name?: string;  // Nombre del paquete (ej: 'cubeta', 'caja')
   price_per_unit?: number;  // Precio por unidad suelta
 
+  // Venta por peso (migración 038): precio, costo y stock por kg o lb. Ver lib/weight.ts
+  sold_by_weight?: boolean | number;
+  weight_unit?: 'kg' | 'lb';
+
   // Campos tipo Siigo / facturación electrónica (migración 027)
   tax_rate?: number;  // % de impuesto (0, 5, 19; 8 = INC). El precio de venta YA lo incluye
   tax_label?: string;  // Texto del impuesto tal como viene de Siigo (ej. "IVA 19%")
@@ -1319,6 +1323,45 @@ export async function reviewLandingListing(
     method: 'POST',
     body: JSON.stringify({ action }),
   });
+}
+
+// ============================================
+// MERMA (lo que se daña o se bota). Ver routes/product-losses.ts del Worker.
+// ============================================
+
+export interface ProductLoss {
+  id: string;
+  product_id: string;
+  product_name: string;
+  quantity: number;
+  unit_cost: number;
+  total_cost: number;
+  reason: string | null;
+  created_at: string;
+}
+
+export async function createProductLoss(
+  data: { product_id: string; quantity: number; reason?: string },
+  getToken: GetTokenFn,
+): Promise<ProductLoss> {
+  const result = await fetchAPI<ProductLoss>('/api/product-losses', getToken, {
+    method: 'POST',
+    body: JSON.stringify(data),
+  });
+  invalidateProductsCache();
+  return result;
+}
+
+export async function getProductLosses(
+  getToken: GetTokenFn,
+  days = 30,
+): Promise<{ losses: ProductLoss[]; total_cost: number }> {
+  return fetchAPI(`/api/product-losses?days=${days}`, getToken);
+}
+
+export async function deleteProductLoss(id: string, getToken: GetTokenFn): Promise<void> {
+  await fetchAPI(`/api/product-losses/${id}`, getToken, { method: 'DELETE' });
+  invalidateProductsCache();
 }
 
 export async function getStoresHealth(

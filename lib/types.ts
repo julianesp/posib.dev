@@ -186,6 +186,9 @@ export interface Product {
   unit_name?: string;
   package_name?: string;
   price_per_unit?: number;
+  // Venta por peso (fruver): precio, costo y stock por kg o lb. Ver lib/weight.ts
+  sold_by_weight?: boolean | number;
+  weight_unit?: 'kg' | 'lb';
   // Campos tipo Siigo / facturación electrónica
   tax_rate?: number; // % de impuesto incluido en el precio (0, 5, 19; 8 = INC)
   tax_label?: string | null;

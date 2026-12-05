@@ -28,6 +28,7 @@ const MIGRATIONS = [
   'migrations/035_fe_config.sql',
   'migrations/036_fe_pruebas.sql',
   'migrations/037_whatsapp_reminders.sql',
+  'migrations/038_sold_by_weight_and_losses.sql',
   'migrations/039_landing_listing_requests.sql',
   'migrations/016_reviews_require_approval.sql',
 ];

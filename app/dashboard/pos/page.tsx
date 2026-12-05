@@ -68,6 +68,8 @@ import { posBeep, speakSaleTotal } from "@/lib/a11y-audio";
 import { BarcodeScannerZXing } from "@/components/products/barcode-scanner-zxing";
 import { InvoiceModal } from "@/components/sales/invoice-modal";
 import { UnitSelectorModal } from "@/components/pos/unit-selector-modal";
+import { WeightSaleModal } from "@/components/pos/weight-sale-modal";
+import { isSoldByWeight, weightUnitOf, formatWeight, lineAmount } from "@/lib/weight";
 import { CashRegisterControl } from "@/components/pos/cash-register-control";
 import { AccessibilityMenu } from "@/components/a11y/AccessibilityMenu";
 import Link from "next/link";
@@ -226,6 +228,9 @@ export default function POSPage() {
   const [showUnitSelector, setShowUnitSelector] = useState(false);
   const [selectedProductForUnits, setSelectedProductForUnits] =
     useState<Product | null>(null);
+
+  // Venta por peso (frutas y verduras): producto abierto en la ventana de peso
+  const [weightProduct, setWeightProduct] = useState<Product | null>(null);
 
   // Estados para el registro rápido de un producto no encontrado
   const [showQuickRegister, setShowQuickRegister] = useState(false);
@@ -1093,6 +1098,12 @@ export default function POSPage() {
       return;
     }
 
+    // Producto por peso: preguntar cuánto (por peso o por valor)
+    if (isSoldByWeight(product) && isUnitSale === undefined) {
+      setWeightProduct(product);
+      return;
+    }
+
     // Si isUnitSale es undefined pero el producto no se vende por unidades, usar false por defecto
     const finalIsUnitSale = isUnitSale ?? false;
 
@@ -1131,7 +1142,9 @@ export default function POSPage() {
         ? Infinity // Sin control de inventario: se vende aunque no haya stock
         : finalIsUnitSale
           ? Math.floor(product.stock * unitsPerPackage) // Unidades disponibles
-          : Math.floor(product.stock); // Paquetes completos disponibles
+          : isSoldByWeight(product)
+            ? product.stock // Kilos/libras disponibles (con decimales)
+            : Math.floor(product.stock); // Paquetes completos disponibles
 
       if (existing) {
         const newQuantity = existing.quantity + quantity;
@@ -1196,6 +1209,21 @@ export default function POSPage() {
         quantity,
       );
     }
+  };
+
+  // Ventana de peso: si el producto ya está en el carrito se cambia el peso,
+  // si no, se agrega con ese peso.
+  const weightCartItem = weightProduct
+    ? cart.find((i) => i.product.id === weightProduct.id && !i.isUnitSale)
+    : undefined;
+  const handleWeightConfirm = (weight: number) => {
+    if (!weightProduct) return;
+    if (weightCartItem) {
+      setDirectQuantity(weightProduct.id, weight, false);
+    } else {
+      addToCart(weightProduct, weight, false);
+    }
+    setWeightProduct(null);
   };
 
   // Abre el modal de registro rápido, precargando el código de barras
@@ -1365,7 +1393,9 @@ export default function POSPage() {
             ? Infinity
             : item.isUnitSale
               ? Math.floor(item.product.stock * unitsPerPackage)
-              : Math.floor(item.product.stock);
+              : isSoldByWeight(item.product)
+                ? item.product.stock
+                : Math.floor(item.product.stock);
 
           if (newQuantity > availableStock) {
             const unitLabel = item.isUnitSale
@@ -1403,8 +1433,17 @@ export default function POSPage() {
             ? Infinity
             : item.isUnitSale
               ? Math.floor(item.product.stock * unitsPerPackage)
-              : Math.floor(item.product.stock);
+              : isSoldByWeight(item.product)
+                ? item.product.stock
+                : Math.floor(item.product.stock);
 
+          if (quantity > availableStock && isSoldByWeight(item.product)) {
+            Swal.warning(
+              "Cantidad insuficiente",
+              `Solo hay ${formatWeight(Math.max(0, availableStock), weightUnitOf(item.product))} disponibles`,
+            );
+            return item;
+          }
           if (quantity > availableStock) {
             const unitLabel = item.isUnitSale
               ? item.product.unit_name || "unidades"
@@ -1446,7 +1485,7 @@ export default function POSPage() {
   const calculateTotal = () => {
     const subtotal = cart.reduce((sum, item) => {
       const price = item.effectivePrice || item.product.sale_price;
-      return sum + price * item.quantity;
+      return sum + lineAmount(price, item.quantity);
     }, 0);
     return subtotal - discountAmount;
   };
@@ -1466,7 +1505,7 @@ export default function POSPage() {
     try {
       const subtotal = cart.reduce((sum, item) => {
         const price = item.effectivePrice || item.product.sale_price;
-        return sum + price * item.quantity;
+        return sum + lineAmount(price, item.quantity);
       }, 0);
       const total = subtotal;
 
@@ -1477,7 +1516,7 @@ export default function POSPage() {
           quantity: cartItem.quantity,
           unit_price: price,
           discount: 0,
-          subtotal: price * cartItem.quantity,
+          subtotal: lineAmount(price, cartItem.quantity),
         };
       });
 
@@ -1510,7 +1549,7 @@ export default function POSPage() {
               name: cartItem.product.name,
               quantity: cartItem.quantity,
               unitPrice: price,
-              subtotal: price * cartItem.quantity,
+              subtotal: lineAmount(price, cartItem.quantity),
             };
           }),
         },
@@ -1577,7 +1616,7 @@ export default function POSPage() {
 
     const subtotal = cart.reduce((sum, item) => {
       const price = item.effectivePrice || item.product.sale_price;
-      return sum + price * item.quantity;
+      return sum + lineAmount(price, item.quantity);
     }, 0);
     const total = subtotal;
     const count = practiceCount + 1;
@@ -1613,7 +1652,7 @@ export default function POSPage() {
         quantity: cartItem.quantity,
         unit_price: price,
         discount: 0,
-        subtotal: price * cartItem.quantity,
+        subtotal: lineAmount(price, cartItem.quantity),
         created_at: now,
         product: cartItem.product,
       };
@@ -1746,7 +1785,7 @@ export default function POSPage() {
 
       const subtotal = cart.reduce((sum, item) => {
         const price = item.effectivePrice || item.product.sale_price;
-        return sum + price * item.quantity;
+        return sum + lineAmount(price, item.quantity);
       }, 0);
       // El número de venta se genera automáticamente en la API de Cloudflare
 
@@ -1841,7 +1880,7 @@ export default function POSPage() {
           quantity: cartItem.quantity, // Cantidad real vendida
           unit_price: price,
           discount: itemDiscount,
-          subtotal: price * cartItem.quantity,
+          subtotal: lineAmount(price, cartItem.quantity),
         };
       });
       saleData.items = itemsPayload;
@@ -1911,8 +1950,11 @@ export default function POSPage() {
             unidadesRestantes: Math.floor(newStock * unitsPerPackage),
           });
         } else {
-          // Venta por paquetes: descontar directamente
-          newStock = currentStock - cartItem.quantity;
+          // Venta por paquetes (o por peso): descontar directamente.
+          // Por peso se redondea a 3 decimales para no acumular 8,649999…
+          newStock = isSoldByWeight(cartItem.product)
+            ? Math.round((currentStock - cartItem.quantity) * 1000) / 1000
+            : currentStock - cartItem.quantity;
 
           console.log("📦 Venta por paquetes:", {
             producto: cartItem.product.name,
@@ -2166,7 +2208,7 @@ export default function POSPage() {
                     quantity: cartItem.quantity,
                     unit_price: price,
                     discount: 0,
-                    subtotal: price * cartItem.quantity,
+                    subtotal: lineAmount(price, cartItem.quantity),
                     created_at: new Date().toISOString(),
                     product: cartItem.product,
                   };
@@ -2793,14 +2835,19 @@ export default function POSPage() {
                               ) : (
                                 <p className="font-num text-sm md:text-base font-bold leading-tight text-gray-950">
                                   {formatCurrency(product.sale_price)}
+                                  {isSoldByWeight(product) && (
+                                    <span className="text-[11px] font-medium text-gray-700">/{weightUnitOf(product)}</span>
+                                  )}
                                 </p>
                               )}
                             </div>
                             <p className="text-[11px] md:text-xs leading-tight font-medium text-gray-900">
                               Disponible:{" "}
-                              {product.sell_by_unit
-                                ? formatStock(product)
-                                : `${Math.round(product.stock)} ${product.package_name || "unidades"}`}
+                              {isSoldByWeight(product)
+                                ? formatWeight(product.stock, weightUnitOf(product))
+                                : product.sell_by_unit
+                                  ? formatStock(product)
+                                  : `${Math.round(product.stock)} ${product.package_name || "unidades"}`}
                             </p>
                           </div>
                         </CardContent>
@@ -2927,7 +2974,7 @@ export default function POSPage() {
                     const customer = isActive
                       ? selectedCustomer
                       : sale.customer;
-                    const count = items.reduce((n, i) => n + i.quantity, 0);
+                    const count = items.reduce((n, i) => n + (isSoldByWeight(i.product) ? 1 : i.quantity), 0);
                     const fullLabel =
                       customer?.name ?? `Cliente ${sale.number}`;
                     const canClose =
@@ -3020,7 +3067,7 @@ export default function POSPage() {
                     <span
                       className={`absolute -top-2 -right-2 bg-brand text-white text-[10px] font-bold rounded-full h-4 w-4 flex items-center justify-center ${cartBump ? "animate-ping-once" : ""}`}
                     >
-                      {cart.reduce((sum, i) => sum + i.quantity, 0)}
+                      {cart.reduce((sum, i) => sum + (isSoldByWeight(i.product) ? 1 : i.quantity), 0)}
                     </span>
                   )}
                 </div>
@@ -3075,7 +3122,7 @@ export default function POSPage() {
                                   const price =
                                     item.effectivePrice ||
                                     item.product.sale_price;
-                                  return sum + price * item.quantity;
+                                  return sum + lineAmount(price, item.quantity);
                                 }, 0);
                                 const discount = Math.round(
                                   total *
@@ -3304,7 +3351,9 @@ export default function POSPage() {
                             ? "bg-brand-light/50 border-brand/60"
                             : "border-gray-300",
                           // Cantidad mayor a 1: resalta para notar un escaneo doble
-                          item.quantity > 1 && "bg-amber-50 border-amber-300",
+                          item.quantity > 1 &&
+                            !isSoldByWeight(item.product) &&
+                            "bg-amber-50 border-amber-300",
                         )}
                       >
                         <p
@@ -3321,6 +3370,17 @@ export default function POSPage() {
                         <span className="hidden xl:inline font-num text-xs text-gray-800 whitespace-nowrap">
                           {formatCurrency(price)}
                         </span>
+                        {isSoldByWeight(item.product) ? (
+                          <button
+                            type="button"
+                            aria-label={`Cambiar peso de ${item.product.name}`}
+                            onClick={() => setWeightProduct(item.product)}
+                            className="flex h-9 md:h-7 shrink-0 items-center gap-1 rounded-md border border-brand/60 bg-brand-light/40 px-2 text-sm font-bold font-num text-brand cursor-pointer"
+                          >
+                            {formatWeight(item.quantity, weightUnitOf(item.product))}
+                            <span className="text-[10px] font-medium">cambiar</span>
+                          </button>
+                        ) : (
                         <div className="flex items-center gap-1 shrink-0">
                           <button
                             type="button"
@@ -3388,8 +3448,9 @@ export default function POSPage() {
                             <Plus className="h-3.5 w-3.5" />
                           </button>
                         </div>
+                        )}
                         <span className="flex-1 text-right font-num text-sm font-bold text-brand whitespace-nowrap md:w-20 md:flex-none">
-                          {formatCurrency(price * item.quantity)}
+                          {formatCurrency(lineAmount(price, item.quantity))}
                         </span>
                         <button
                           type="button"
@@ -3420,7 +3481,7 @@ export default function POSPage() {
                                 const price =
                                   item.effectivePrice ||
                                   item.product.sale_price;
-                                return sum + price * item.quantity;
+                                return sum + lineAmount(price, item.quantity);
                               }, 0),
                             )}
                           </span>
@@ -3666,6 +3727,26 @@ export default function POSPage() {
           cashierName={user?.fullName || undefined}
         />
       )}
+
+      {/* Venta por peso (frutas y verduras) */}
+      <WeightSaleModal
+        key={weightProduct?.id ?? "none"}
+        product={weightProduct}
+        isOpen={!!weightProduct}
+        pricePerUnit={
+          weightCartItem
+            ? weightCartItem.effectivePrice || weightCartItem.product.sale_price
+            : weightProduct?.sale_price || 0
+        }
+        initialWeight={weightCartItem?.quantity}
+        availableStock={
+          weightProduct && tracksInventory(weightProduct)
+            ? weightProduct.stock
+            : Infinity
+        }
+        onClose={() => setWeightProduct(null)}
+        onConfirm={handleWeightConfirm}
+      />
 
       {/* Modal de Selección de Unidades */}
       {selectedProductForUnits && (
