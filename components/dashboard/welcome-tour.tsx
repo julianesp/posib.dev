@@ -272,7 +272,15 @@ export function WelcomeTour() {
         if (!otherModalOpen()) {
           observer?.disconnect();
           // Pequeña pausa para no encimarse con la animación de cierre del otro modal.
-          window.setTimeout(show, 400);
+          // Si en ese lapso salió otro modal, vuelve a esperar en vez de taparlo.
+          window.setTimeout(() => {
+            if (cancelled) return;
+            if (otherModalOpen()) {
+              observer?.observe(document.body, { childList: true, subtree: true, attributes: true });
+              return;
+            }
+            show();
+          }, 400);
         }
       });
       observer.observe(document.body, { childList: true, subtree: true, attributes: true });
@@ -331,6 +339,7 @@ export function WelcomeTour() {
   return (
     <div
       className="fixed inset-0 z-[70] flex items-center justify-center modal-backdrop p-3 sm:p-4"
+      style={{ pointerEvents: "auto" }}
       onClick={close}
     >
       <div

@@ -33,7 +33,10 @@ function markSeen(key: string) {
 }
 
 // Otro modal bloqueante abierto (p. ej. el informe mensual): esperar a que se cierre.
-const otherModalOpen = () => !!document.querySelector("[data-blocking-modal]");
+const otherModalOpen = () =>
+  !!document.querySelector(
+    '[data-blocking-modal]:not([data-announcement]), [role="dialog"][data-state="open"], .swal2-container'
+  );
 
 /**
  * Avisa a cada tendero (dueño con cuenta activa o en prueba) que posib estrenó
@@ -119,13 +122,18 @@ export function NewInterfaceAnnouncement() {
 
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-center justify-center modal-backdrop p-4"
+      className="fixed inset-0 z-[80] flex items-center justify-center modal-backdrop p-4"
+      // Un diálogo de Radix abierto deja el <body> con pointer-events:none y
+      // este modal (fuera de su portal) quedaría "bloqueado": forzamos los clics.
+      style={{ pointerEvents: "auto" }}
       onClick={close}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="anuncio-interfaz-titulo"
+        data-blocking-modal
+        data-announcement
         className="relative w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
