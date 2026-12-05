@@ -1276,6 +1276,51 @@ export async function getCashSessions(getToken: GetTokenFn, limit = 60): Promise
   return fetchAPI(`/api/cash-sessions?limit=${limit}`, getToken);
 }
 
+// ============================================
+// "MOSTRAR MI TIENDA EN POSIB.DEV" (página de inicio). Ver routes/landing-listings.ts.
+// ============================================
+
+export interface LandingListing {
+  id: string;
+  store_name: string;
+  status: 'pending' | 'approved' | 'rejected' | null;
+  location: string | null;
+  image_url: string | null;
+  requested_at: string | null;
+  suggested_location: string | null;
+  suggested_image_url: string | null;
+  email?: string | null;
+}
+
+export async function getMyLandingListing(getToken: GetTokenFn): Promise<LandingListing> {
+  return fetchAPI('/api/landing-listings/mine', getToken);
+}
+
+export async function saveMyLandingListing(
+  data: { publish: boolean; location?: string; image_url?: string | null },
+  getToken: GetTokenFn,
+): Promise<LandingListing> {
+  return fetchAPI('/api/landing-listings/mine', getToken, {
+    method: 'PUT',
+    body: JSON.stringify(data),
+  });
+}
+
+export async function getLandingListingsAdmin(getToken: GetTokenFn): Promise<LandingListing[]> {
+  return fetchAPI('/api/landing-listings/admin', getToken);
+}
+
+export async function reviewLandingListing(
+  id: string,
+  action: 'approve' | 'reject',
+  getToken: GetTokenFn,
+): Promise<void> {
+  await fetchAPI(`/api/landing-listings/admin/${id}`, getToken, {
+    method: 'POST',
+    body: JSON.stringify({ action }),
+  });
+}
+
 export async function getStoresHealth(
   getToken: GetTokenFn
 ): Promise<{ generatedAt: string; stores: StoreHealth[] }> {

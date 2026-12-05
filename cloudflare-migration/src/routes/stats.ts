@@ -97,4 +97,31 @@ app.get('/reviews', async (c) => {
   }
 });
 
+/**
+ * GET /stats/landing-stores
+ * Tiendas que pidieron salir en la página de inicio y el superadmin aprobó
+ * (routes/landing-listings.ts). Solo tiendas con suscripción vigente.
+ */
+app.get('/landing-stores', async (c) => {
+  try {
+    const { results } = await c.env.DB
+      .prepare(
+        `SELECT id, COALESCE(NULLIF(TRIM(store_name), ''), full_name) AS name,
+                COALESCE(NULLIF(TRIM(landing_location), ''), store_city) AS location,
+                COALESCE(NULLIF(TRIM(landing_image_url), ''), NULLIF(TRIM(store_logo_url), '')) AS image
+         FROM user_profiles
+         WHERE landing_enabled = 1 AND landing_status = 'approved'
+           AND subscription_status IN ('active', 'trial')
+         ORDER BY landing_requested_at ASC
+         LIMIT 40`
+      )
+      .all<{ id: string; name: string | null; location: string | null; image: string | null }>();
+    c.header('Cache-Control', 'public, max-age=300');
+    return c.json({ success: true, stores: (results ?? []).filter((s) => s.name) });
+  } catch (error) {
+    console.error('Error getting landing stores:', error);
+    return c.json({ success: true, stores: [] });
+  }
+});
+
 export default app;

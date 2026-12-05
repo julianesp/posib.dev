@@ -33,6 +33,7 @@ import {
   Calendar,
   CheckCircle,
   MonitorSmartphone,
+  Globe,
   HeartPulse,
 } from "lucide-react";
 import {
@@ -101,6 +102,11 @@ const superAdminMenuItems = [
     title: "Visitas al sitio",
     href: "/dashboard/admin/visitas",
     icon: MonitorSmartphone,
+  },
+  {
+    title: "Tiendas en el inicio",
+    href: "/dashboard/admin/tiendas-inicio",
+    icon: Globe,
   },
   {
     title: "Reportes Globales",

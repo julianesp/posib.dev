@@ -34,6 +34,7 @@ import { formatCurrency } from "@/lib/utils";
 import { toast } from "sonner";
 import { AutoReportsConfig } from "@/components/config/auto-reports-config";
 import { PaymentQrConfig } from "@/components/config/payment-qr-config";
+import { LandingListingConfig } from "@/components/config/landing-listing-config";
 import { TelegramConfig } from "@/components/config/telegram-config";
 import { DebtRemindersConfig } from "@/components/config/debt-reminders-config";
 import { WhatsAppConfig } from "@/components/config/whatsapp-config";
@@ -279,6 +280,9 @@ export default function ConfigPage() {
 
       {/* Reseña del sistema POS con estrellas */}
       <PosReviewCard />
+
+      {/* Mostrar la tienda en la página de inicio de posib.dev (lo aprueba el superadmin) */}
+      <LandingListingConfig />
 
       {/* QR de pagos para cobrar en el POS */}
       <div data-guide="config-qr">

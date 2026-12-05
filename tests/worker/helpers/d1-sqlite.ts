@@ -16,6 +16,7 @@ const MIGRATIONS_DIR = path.join(__dirname, '../../../cloudflare-migration');
 // perfil, en el orden en que se aplicaron en producción.
 const MIGRATIONS = [
   'migrations/008_create_team_management_tables.sql',
+  'migrations/014_add_landing_fields_to_profiles.sql',
   'migrations/add-unit-selling-fields.sql',
   'migrations/fix-payment-method-nequi.sql',
   'migrations/025_web_order_payment_reference.sql',
@@ -27,6 +28,7 @@ const MIGRATIONS = [
   'migrations/035_fe_config.sql',
   'migrations/036_fe_pruebas.sql',
   'migrations/037_whatsapp_reminders.sql',
+  'migrations/039_landing_listing_requests.sql',
   'migrations/016_reviews_require_approval.sql',
 ];
 
