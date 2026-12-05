@@ -3,7 +3,7 @@
  * Permite que el POS funcione sin conexión a internet
  */
 
-const CACHE_NAME = 'posib-pos-v3';
+const CACHE_NAME = 'posib-pos-v4';
 const OFFLINE_CACHE = 'posib-offline-v3';
 // Copia de la página del POS para abrirla sin internet (p. ej. tras un corte de luz).
 const PAGES_CACHE = 'posib-pages-v1';
