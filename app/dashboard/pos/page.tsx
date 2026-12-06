@@ -19,6 +19,7 @@ import {
   ChevronLeft,
   ChevronRight,
   GraduationCap,
+  Banknote,
 } from "lucide-react";
 // import { HelpCircle } from 'lucide-react'; // COMENTADO: Tour deshabilitado
 import { Button } from "@/components/ui/button";
@@ -69,6 +70,7 @@ import { BarcodeScannerZXing } from "@/components/products/barcode-scanner-zxing
 import { InvoiceModal } from "@/components/sales/invoice-modal";
 import { UnitSelectorModal } from "@/components/pos/unit-selector-modal";
 import { WeightSaleModal } from "@/components/pos/weight-sale-modal";
+import { CashChangeModal } from "@/components/pos/cash-change-modal";
 import { isSoldByWeight, weightUnitOf, formatWeight, lineAmount } from "@/lib/weight";
 import { CashRegisterControl } from "@/components/pos/cash-register-control";
 import { AccessibilityMenu } from "@/components/a11y/AccessibilityMenu";
@@ -190,6 +192,8 @@ export default function POSPage() {
   const [processing, setProcessing] = useState(false);
   // Modal de cobro con QR (Nequi/Daviplata/transferencia)
   const [showQrModal, setShowQrModal] = useState(false);
+  // "¿Con cuánto paga?": ayuda para calcular el cambio en efectivo
+  const [showCashChange, setShowCashChange] = useState(false);
   const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(
     null,
   );
@@ -3530,6 +3534,18 @@ export default function POSPage() {
                       </select>
                     </div>
 
+                    {/* Efectivo: ayuda para calcular el cambio (tenderos a los que se les dificulta sumar) */}
+                    {paymentMethod === "efectivo" && (
+                      <button
+                        type="button"
+                        onClick={() => setShowCashChange(true)}
+                        className="flex w-full items-center justify-center gap-2 rounded-lg border-2 border-brand/40 py-2.5 text-sm font-semibold text-brand hover:bg-brand-light/60 cursor-pointer"
+                      >
+                        <Banknote className="h-5 w-5" />
+                        ¿Con cuánto paga? Calcular el cambio
+                      </button>
+                    )}
+
                     {/* Selector de plazo de crédito - solo visible cuando se selecciona crédito */}
                     {paymentMethod === "credito" && (
                       <div className="space-y-1.5 md:space-y-2">
@@ -3619,6 +3635,19 @@ export default function POSPage() {
             {cartItemCount > 0 ? formatCurrency(calculateTotal()) : "Carrito"}
           </span>
         </button>
+      )}
+
+      {/* ¿Con cuánto paga? Cambio en efectivo con billetes */}
+      {showCashChange && (
+        <CashChangeModal
+          isOpen
+          total={calculateTotal()}
+          onClose={() => setShowCashChange(false)}
+          onCharge={() => {
+            setShowCashChange(false);
+            processSale();
+          }}
+        />
       )}
 
       {/* Modal de cobro con QR (Nequi/Daviplata/transferencia) */}
