@@ -19,7 +19,6 @@ const basePlan = {
   features: [
     "Punto de Venta (POS)",
     "Gestión de inventario completa",
-    "Hasta 100 productos",
     "Gestión de clientes y proveedores",
     "Reportes y estadísticas básicas",
     "Sistema de créditos y deudores",
