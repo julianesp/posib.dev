@@ -62,9 +62,9 @@ const getColorClasses = (color: string) => {
   const colors: Record<string, { border: string; bg: string; accent: string }> =
     {
       purple: {
-        border: "border-purple-400",
-        bg: "bg-purple-500/10",
-        accent: "text-purple-400",
+        border: "border-brand/80",
+        bg: "bg-brand/10",
+        accent: "text-brand",
       },
       blue: {
         border: "border-brand/80",
@@ -72,9 +72,9 @@ const getColorClasses = (color: string) => {
         accent: "text-brand/80",
       },
       green: {
-        border: "border-green-400",
-        bg: "bg-green-500/10",
-        accent: "text-green-400",
+        border: "border-brand/80",
+        bg: "bg-brand/10",
+        accent: "text-brand",
       },
     };
   return colors[color] || colors.purple;
@@ -122,19 +122,19 @@ export default function PricingPlans() {
               <ul className="space-y-3 mb-6">
                 {basePlan.features.map((feature, index) => (
                   <li key={index} className="flex items-start gap-2">
-                    <Check className="h-5 w-5 text-green-400 flex-shrink-0 mt-0.5" />
+                    <Check className="h-5 w-5 text-brand flex-shrink-0 mt-0.5" />
                     <span className="!text-white text-sm">{feature}</span>
                   </li>
                 ))}
                 <li className="flex items-start gap-2">
-                  <Sparkles className="h-5 w-5 text-purple-400 flex-shrink-0 mt-0.5" />
+                  <Sparkles className="h-5 w-5 text-brand flex-shrink-0 mt-0.5" />
                   <span className="!text-white text-sm">
                     <strong className="!text-white">Análisis con IA</strong>{" "}
                     incluido
                   </span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <Mail className="h-5 w-5 text-green-400 flex-shrink-0 mt-0.5" />
+                  <Mail className="h-5 w-5 text-brand flex-shrink-0 mt-0.5" />
                   <span className="!text-white text-sm">
                     <strong className="!text-white">Email Marketing</strong>{" "}
                     incluido
@@ -173,7 +173,7 @@ export default function PricingPlans() {
                   className="relative border-2 border-brand bg-gray-800 hover:shadow-2xl transition-shadow"
                 >
                   <div className="absolute -top-3 right-4">
-                    <span className="bg-green-500 !text-white text-xs font-bold px-3 py-1 rounded-full">
+                    <span className="bg-brand !text-white text-xs font-bold px-3 py-1 rounded-full">
                       Incluido
                     </span>
                   </div>

@@ -134,13 +134,13 @@ export default function OvercomeResistance() {
 
         {/* Ease of Transition */}
         {/* <div className="text-center">
-          <Card className="bg-gradient-to-br from-purple-800 to-indigo-800 border-purple-400 max-w-3xl mx-auto">
+          <Card className="bg-brand border-brand max-w-3xl mx-auto">
             <CardContent className="pt-6">
               <Zap className="h-12 w-12 text-yellow-400 mx-auto mb-4" />
               <h3 className="text-2xl font-bold text-white mb-3">
                 Te Hacemos el Cambio Fácil
               </h3>
-              <div className="space-y-2 text-purple-100">
+              <div className="space-y-2 text-white/85">
                 <p className="flex items-center justify-center gap-2">
                   <Check className="h-5 w-5 text-green-400" />
                   <span>Migración gratuita de todos tus datos</span>
