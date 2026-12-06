@@ -37,6 +37,7 @@ import { TenantProvider, useTenant } from "@/lib/tenant-context";
 import { GuideProvider } from "@/components/guide/GuideProvider";
 import styles from "./styles/Layout.module.scss";
 import { cn } from "@/lib/utils";
+import { readAccessCache, saveAccessCache } from "@/lib/fast-entry";
 
 // Escritorio = breakpoint md de Tailwind (donde se ve el sidebar fijo).
 const DESKTOP_QUERY = "(min-width: 768px)";
@@ -133,6 +134,27 @@ function DashboardLayoutInner({
       cancelled = true;
       clearTimeout(timer);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Entrada rápida: si esta misma sesión ya se verificó antes, se entra de una
+  // con lo guardado (sin pantalla de carga) y checkAccess corre por detrás.
+  // La presentación con el logo queda solo para cuando el tendero inicia sesión.
+  useEffect(() => {
+    const cached = readAccessCache();
+    if (!cached) {
+      // Sesión nueva (o caché vencido): que se vea la carga aunque el HTML
+      // trajera la marca de una sesión anterior sin recargar la página.
+      document.documentElement.removeAttribute("data-fast-entry");
+      return;
+    }
+    // Se lee localStorage después de hidratar (en el servidor no existe), por eso va en un efecto.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setIsSuperAdmin(cached.isSuperAdmin);
+    setIsTeamMember(cached.isTeamMember);
+    setSubscriptionInfo(cached.subscriptionInfo);
+    setTenantReady(true);
+    setLoading(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -234,6 +256,11 @@ function DashboardLayoutInner({
                 setSubscriptionInfo({
                   canAccess: true,
                   status: "active",
+                });
+                saveAccessCache({
+                  isSuperAdmin: false,
+                  isTeamMember: true,
+                  subscriptionInfo: { canAccess: true, status: "active" },
                 });
 
                 setTenantReady(true);
@@ -373,12 +400,20 @@ function DashboardLayoutInner({
               canAccess: true,
               status: "active",
             });
+            saveAccessCache({
+              isSuperAdmin: true,
+              isTeamMember: false,
+              subscriptionInfo: { canAccess: true, status: "active" },
+            });
           } else {
             // Verificar el estado de suscripción para owners normales.
             // Reutilizamos el perfil ya cargado (evaluateSubscriptionStatus) en
             // lugar de volver a pedirlo con checkSubscriptionStatus.
             const info = await evaluateSubscriptionStatus(profile, getToken);
             setSubscriptionInfo(info);
+            if (profile) {
+              saveAccessCache({ isSuperAdmin: false, isTeamMember: false, subscriptionInfo: info });
+            }
           }
           setTenantReady(true);
         } catch (error) {

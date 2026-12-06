@@ -1019,3 +1019,10 @@ html.a11y-reduce-motion *::after {
   transition-duration: 0.001ms !important;
   scroll-behavior: auto !important;
 }
+
+/* Entrada rápida (lib/fast-entry.ts): la pantalla de carga con el logo solo se
+   ve al iniciar sesión; en cargas siguientes de la misma sesión, oculta desde
+   el primer cuadro. */
+html[data-fast-entry] .dashboard-loader {
+  display: none !important;
+}

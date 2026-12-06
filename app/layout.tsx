@@ -14,6 +14,7 @@ import { THEME_INIT_SCRIPT } from '@/lib/theme';
 import { ACCENT_INIT_SCRIPT } from '@/lib/accent';
 import { A11Y_INIT_SCRIPT } from '@/lib/a11y';
 import PwaSplash, { PWA_INIT_SCRIPT } from '@/components/brand/pwa-splash';
+import { FAST_ENTRY_SCRIPT } from '@/lib/fast-entry';
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -198,6 +199,8 @@ export default function RootLayout({
           <script dangerouslySetInnerHTML={{ __html: ACCENT_INIT_SCRIPT }} />
           <script dangerouslySetInnerHTML={{ __html: A11Y_INIT_SCRIPT }} />
           <script dangerouslySetInnerHTML={{ __html: PWA_INIT_SCRIPT }} />
+          {/* Entrada rápida al dashboard: sin pantalla de carga si la sesión ya entró antes */}
+          <script dangerouslySetInnerHTML={{ __html: FAST_ENTRY_SCRIPT }} />
         </head>
         <body
           className={`${geistSans.variable} ${geistMono.variable} ${instrumentSans.variable} ${bricolage.variable} ${outfit.variable} antialiased`}
