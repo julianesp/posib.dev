@@ -87,19 +87,24 @@ export function TrialUsageModal({
           Después, el plan cuesta <strong>{formatCurrency(planPrice)}/mes</strong> con todo incluido.
         </p>
 
-        <div className="flex flex-col-reverse gap-2 sm:flex-row">
-          <Button variant="outline" className="flex-1" onClick={() => setOpen(false)}>
+        {/* Dos columnas también en el celular, botones altos y fáciles de tocar */}
+        <div className="grid grid-cols-2 gap-3">
+          <Button
+            variant="outline"
+            className="h-16 rounded-xl text-base"
+            onClick={() => setOpen(false)}
+          >
             Ahora no
           </Button>
           <Button
-            className="flex-1 bg-brand text-white hover:bg-brand-hover"
+            className="h-16 rounded-xl bg-brand text-base text-white hover:bg-brand-hover"
             onClick={() => {
               setOpen(false);
               router.push('/dashboard/subscription');
             }}
           >
             Ver planes
-            <ArrowRight className="ml-2 h-4 w-4" />
+            <ArrowRight className="ml-1.5 h-5 w-5" />
           </Button>
         </div>
       </DialogContent>
