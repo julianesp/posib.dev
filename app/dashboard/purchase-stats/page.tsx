@@ -724,10 +724,10 @@ export default function PurchaseStatsPage() {
                 {stats.highMarginProducts.slice(0, 5).map((product, index) => (
                   <div
                     key={index}
-                    className="flex items-center justify-between p-3 bg-gradient-to-r from-purple-50 to-white border border-purple-200 rounded-lg"
+                    className="flex items-center justify-between p-3 bg-brand-light/40 border border-brand/30 rounded-lg"
                   >
                     <div className="flex items-center gap-3">
-                      <div className="flex items-center justify-center w-8 h-8 rounded-full bg-purple-600 text-white font-bold text-sm">
+                      <div className="flex items-center justify-center w-8 h-8 rounded-full bg-brand text-white font-bold text-sm">
                         {index + 1}
                       </div>
                       <div>
@@ -738,7 +738,7 @@ export default function PurchaseStatsPage() {
                       </div>
                     </div>
                     <div className="text-right">
-                      <p className="font-bold text-purple-600">
+                      <p className="font-bold text-brand">
                         {product.profitMargin.toFixed(0)}% margen
                       </p>
                       <p className="text-xs text-gray-500">
