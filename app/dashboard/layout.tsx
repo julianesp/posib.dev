@@ -38,6 +38,7 @@ import { GuideProvider } from "@/components/guide/GuideProvider";
 import styles from "./styles/Layout.module.scss";
 import { cn } from "@/lib/utils";
 import { readAccessCache, saveAccessCache } from "@/lib/fast-entry";
+import { useEdgeSwipe, SwipeHint } from "@/components/dashboard/swipe-menu";
 
 // Escritorio = breakpoint md de Tailwind (donde se ve el sidebar fijo).
 const DESKTOP_QUERY = "(min-width: 768px)";
@@ -435,6 +436,28 @@ function DashboardLayoutInner({
     () => false,
   );
   const floatingHeader = isDesktop && pathname !== "/dashboard";
+
+  // handlers para animación de apertura/cierre del sidebar móvil
+  const openSidebar = () => {
+    setSidebarOpen(true);
+    // activar clase 'open' en el siguiente tick para que la transición ocurra
+    setTimeout(() => setSidebarShown(true), 20);
+  };
+
+  const closeSidebar = () => {
+    // quitar clase 'open' para iniciar transición de cierre
+    setSidebarShown(false);
+    // esperar la duración de la transición antes de desmontar
+    setTimeout(() => setSidebarOpen(false), 500);
+  };
+
+  // Celular: deslizar desde la izquierda abre el menú (y a la izquierda lo cierra).
+  useEdgeSwipe({
+    enabled: !isDesktop && !loading,
+    isOpen: sidebarOpen,
+    onOpen: openSidebar,
+    onClose: closeSidebar,
+  });
   // En el Punto de Venta no se muestra la bandeja (campana, tema, ayuda, perfil):
   // el carrito sube a ocupar ese espacio. En escritorio no hay otra cabecera, así
   // que ahí no queda ninguna; en celular se mantiene la barra con el menú.
@@ -469,19 +492,6 @@ function DashboardLayoutInner({
     return <SubscriptionExpiredModal reason={subscriptionInfo.status} />;
   }
 
-  // handlers para animación de apertura/cierre del sidebar móvil
-  const openSidebar = () => {
-    setSidebarOpen(true);
-    // activar clase 'open' en el siguiente tick para que la transición ocurra
-    setTimeout(() => setSidebarShown(true), 20);
-  };
-
-  const closeSidebar = () => {
-    // quitar clase 'open' para iniciar transición de cierre
-    setSidebarShown(false);
-    // esperar la duración de la transición antes de desmontar
-    setTimeout(() => setSidebarOpen(false), 500);
-  };
 
   return (
     <OfflineProvider>
@@ -494,6 +504,8 @@ function DashboardLayoutInner({
         <TrialNotificationWrapper />}
       <div className="app-shell flex h-screen overflow-hidden">
         <DashboardLoader show={loading} />
+        {/* Pista de 1,5 s del gesto para abrir el menú (solo celular) */}
+        <SwipeHint enabled={!isDesktop && !loading && !sidebarOpen} />
         <Sidebar />
 
         {/* Mobile sidebar overlay */}

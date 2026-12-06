@@ -1026,3 +1026,54 @@ html.a11y-reduce-motion *::after {
 html[data-fast-entry] .dashboard-loader {
   display: none !important;
 }
+
+/* Pista del gesto para abrir el menú (components/dashboard/swipe-menu.tsx):
+   un dedo se desliza desde el borde izquierdo con una flecha, 1,5 s. */
+.swipe-hint__track {
+  position: relative;
+  width: 7rem;
+  height: 3.25rem;
+  border-radius: 0 9999px 9999px 0;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--brand) 22%, transparent), transparent);
+  animation: swipe-hint-fade 1.5s ease-in-out forwards;
+}
+.swipe-hint__finger {
+  position: absolute;
+  top: 50%;
+  left: 0.25rem;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin-top: -1.125rem;
+  border-radius: 9999px;
+  background: var(--brand);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--brand) 25%, transparent);
+  animation: swipe-hint-finger 1.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+.swipe-hint__arrow {
+  position: absolute;
+  top: 50%;
+  right: 0.5rem;
+  margin-top: -0.75rem;
+  color: var(--brand);
+  animation: swipe-hint-arrow 1.5s ease-in-out forwards;
+}
+@keyframes swipe-hint-finger {
+  0%, 10% { transform: translateX(0); }
+  70% { transform: translateX(3.5rem); }
+  100% { transform: translateX(3.5rem); }
+}
+@keyframes swipe-hint-arrow {
+  0%, 20% { opacity: 0; transform: translateX(-0.5rem); }
+  60% { opacity: 1; transform: translateX(0); }
+  100% { opacity: 1; transform: translateX(0.25rem); }
+}
+@keyframes swipe-hint-fade {
+  0% { opacity: 0; }
+  12% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .swipe-hint__finger,
+  .swipe-hint__arrow { animation: none; }
+}
