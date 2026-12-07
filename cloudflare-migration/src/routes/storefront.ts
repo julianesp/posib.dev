@@ -10,6 +10,18 @@ import { findActiveStore, hasValidNequiNumber, type StoreAccessRow } from '../ut
 import { escapeTelegramHtml, getTenantChatIds, sendToChats } from '../utils/telegram';
 import { hashOrderToken, isUniqueViolation, normalizePaymentReference } from '../utils/payment-reference';
 import {
+  REMESA_MAX_BUDGET,
+  REMESA_MIN_BUDGET,
+  RemesaAIError,
+  askGeminiForRemesa,
+  fitRemesa,
+  parseRemesaJson,
+  remesaCandidates,
+  remesaCatalogText,
+  remesaPrompt,
+  type RemesaProductRow,
+} from '../utils/remesa';
+import {
   bearerToken,
   createStorefrontSession,
   customerOrderStatus,
@@ -98,7 +110,7 @@ app.get('/config/:slug', async (c) => {
        store_address, store_city, store_phone, store_email,
        store_enabled, store_terms,
        store_shipping_enabled, store_pickup_enabled, store_min_order,
-       store_nequi_number, payment_qr_url, store_maps_url`
+       store_nequi_number, payment_qr_url, store_maps_url, gemini_api_key`
     );
 
     if (!store) {
@@ -115,12 +127,14 @@ app.get('/config/:slug', async (c) => {
       trial_end_date: _te,
       has_store_addon: _ha,
       store_addon_expires_at: _ae,
+      // La key nunca sale del servidor: solo se dice si la remesa con IA está activa.
+      gemini_api_key: geminiKey,
       ...config
-    } = store;
+    } = store as typeof store & { gemini_api_key?: string | null };
 
-    return c.json<APIResponse<StoreConfig>>({
+    return c.json<APIResponse<StoreConfig & { ai_remesa_enabled: boolean }>>({
       success: true,
-      data: config as StoreConfig,
+      data: { ...(config as StoreConfig), ai_remesa_enabled: Boolean(geminiKey?.trim()) },
     });
   } catch (error) {
     console.error('Error fetching store config:', error);
@@ -1144,6 +1158,123 @@ app.get('/stats/:slug/users', async (c) => {
       success: false,
       error: 'Error al obtener estadísticas',
     }, 500);
+  }
+});
+
+// Límite por visitante para no gastar la cuota de Gemini del tendero: es una
+// ruta pública. Vive en memoria del isolate (mejor esfuerzo, sin tabla nueva).
+const REMESA_WINDOW_MS = 10 * 60_000;
+const REMESA_MAX_PER_WINDOW = 5;
+const remesaHits = new Map<string, number[]>();
+
+function remesaRateLimited(key: string): boolean {
+  const now = Date.now();
+  const hits = (remesaHits.get(key) || []).filter((t) => now - t < REMESA_WINDOW_MS);
+  if (hits.length >= REMESA_MAX_PER_WINDOW) {
+    remesaHits.set(key, hits);
+    return true;
+  }
+  hits.push(now);
+  remesaHits.set(key, hits);
+  if (remesaHits.size > 5000) remesaHits.clear();
+  return false;
+}
+
+// POST /api/storefront/remesa/:slug - La IA arma una remesa con el presupuesto
+// del cliente. Requiere que el tendero haya guardado su API key de Gemini.
+app.post('/remesa/:slug', async (c) => {
+  const slug = c.req.param('slug');
+
+  try {
+    const body = await c.req.json().catch(() => ({}));
+    const budget = Math.round(Number(body?.budget));
+    const notes = typeof body?.notes === 'string' ? body.notes.trim().slice(0, 200) : '';
+
+    if (!Number.isFinite(budget) || budget < REMESA_MIN_BUDGET || budget > REMESA_MAX_BUDGET) {
+      return c.json<APIResponse>({
+        success: false,
+        error: `El valor debe estar entre ${formatCOP(REMESA_MIN_BUDGET)} y ${formatCOP(REMESA_MAX_BUDGET)}.`,
+      }, 400);
+    }
+
+    const store = await findActiveStore<StoreAccessRow & { gemini_api_key?: string | null }>(
+      c.env.DB,
+      slug,
+      'gemini_api_key'
+    );
+    if (!store) {
+      return c.json<APIResponse>({ success: false, error: 'Store not found or disabled' }, 404);
+    }
+    const apiKey = store.gemini_api_key?.trim();
+    if (!apiKey) {
+      return c.json<APIResponse>({
+        success: false,
+        error: 'Esta tienda no tiene activada la remesa con IA.',
+      }, 403);
+    }
+
+    const ip = c.req.header('CF-Connecting-IP') || c.req.header('X-Forwarded-For') || 'anon';
+    if (remesaRateLimited(`${slug}:${ip}`)) {
+      return c.json<APIResponse>({
+        success: false,
+        error: 'Ya pediste varias remesas. Espera unos minutos e intenta de nuevo.',
+      }, 429);
+    }
+
+    const result = await c.env.DB.prepare(
+      `SELECT
+        p.id, p.name, p.sale_price, p.stock, p.images,
+        p.sold_by_weight, p.weight_unit,
+        c.name as category_name,
+        o.discount_percentage
+      FROM products p
+      LEFT JOIN categories c ON p.category_id = c.id AND p.tenant_id = c.tenant_id
+      LEFT JOIN offers o ON p.id = o.product_id
+        AND o.is_active = 1
+        AND datetime(o.start_date) <= datetime('now')
+        AND datetime(o.end_date) >= datetime('now')
+      WHERE p.tenant_id = ? AND p.stock >= 1
+      ORDER BY p.name ASC`
+    )
+      .bind(store.id)
+      .all<RemesaProductRow>();
+
+    // Un producto con dos ofertas activas saldría repetido: queda la primera.
+    const seen = new Set<string>();
+    const rows = (result.results || []).filter((p) => !seen.has(p.id) && seen.add(p.id));
+    const candidates = remesaCandidates(rows, budget);
+    if (candidates.length === 0) {
+      return c.json<APIResponse>({
+        success: false,
+        error: 'No hay productos disponibles que quepan en ese valor.',
+      }, 422);
+    }
+
+    const text = await askGeminiForRemesa(
+      apiKey,
+      remesaPrompt(budget, remesaCatalogText(candidates), notes || undefined)
+    );
+    const proposal = parseRemesaJson(text);
+    const items = fitRemesa(proposal.items, candidates, budget);
+
+    if (items.length === 0) {
+      return c.json<APIResponse>({
+        success: false,
+        error: 'La IA no pudo armar la remesa. Intenta de nuevo o con otro valor.',
+      }, 502);
+    }
+
+    const total = items.reduce((s, l) => s + l.line_total, 0);
+    return c.json<APIResponse>({
+      success: true,
+      data: { budget, total, items, note: proposal.nota || null },
+    });
+  } catch (error) {
+    if (error instanceof RemesaAIError) {
+      return c.json<APIResponse>({ success: false, error: error.message }, error.status as 503);
+    }
+    console.error('Error armando remesa con IA:', error);
+    return c.json<APIResponse>({ success: false, error: 'No se pudo armar la remesa' }, 500);
   }
 });
 

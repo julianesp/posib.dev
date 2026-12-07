@@ -32,7 +32,7 @@ function addStorefrontSchema(db: D1DatabaseFake) {
     'store_pickup_enabled INTEGER DEFAULT 1', 'store_min_order REAL DEFAULT 0', 'store_nequi_number TEXT',
     'payment_qr_url TEXT', 'store_maps_url TEXT', 'has_store_addon INTEGER DEFAULT 0',
     'store_addon_expires_at TEXT', 'epayco_enabled INTEGER DEFAULT 0', 'epayco_public_key TEXT',
-    'epayco_private_key TEXT', 'epayco_customer_id TEXT',
+    'epayco_private_key TEXT', 'epayco_customer_id TEXT', 'gemini_api_key TEXT',
   ];
   for (const col of columns) db.sqlite.exec(`ALTER TABLE user_profiles ADD COLUMN ${col}`);
   db.sqlite.exec(`
@@ -145,6 +145,58 @@ describe('tienda online pública', () => {
       for (const secret of ['subscription_status', 'has_store_addon', 'epayco_private_key', 'email', 'clerk_user_id']) {
         expect(json.data).not.toHaveProperty(secret);
       }
+    });
+
+    it('dice si la remesa con IA está activa sin publicar la key de Gemini', async () => {
+      expect((await get('/config/barrio')).json.data.ai_remesa_enabled).toBe(false);
+      db.sqlite.exec(`UPDATE user_profiles SET gemini_api_key = 'AIza-secreta' WHERE id = 't_barrio'`);
+      const { json } = await get('/config/barrio');
+      expect(json.data.ai_remesa_enabled).toBe(true);
+      expect(JSON.stringify(json)).not.toContain('AIza-secreta');
+    });
+  });
+
+  describe('remesa con IA', () => {
+    const geminiReply = (payload: unknown) =>
+      ({
+        ok: true,
+        status: 200,
+        json: async () => ({ candidates: [{ content: { parts: [{ text: JSON.stringify(payload) }] } }] }),
+      }) as unknown as Response;
+
+    let fetchMock: jest.Mock;
+    beforeEach(() => {
+      fetchMock = jest.fn();
+      global.fetch = fetchMock as unknown as typeof fetch;
+    });
+
+    it('sin key de Gemini del tendero no está disponible ni llama a la IA', async () => {
+      const res = await post('/remesa/barrio', { budget: 20000 });
+      expect(res.status).toBe(403);
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it('valida el valor de la remesa', async () => {
+      db.sqlite.exec(`UPDATE user_profiles SET gemini_api_key = 'k' WHERE id = 't_barrio'`);
+      expect((await post('/remesa/barrio', { budget: 500 })).status).toBe(400);
+      expect((await post('/remesa/barrio', { budget: 'mucho' })).status).toBe(400);
+    });
+
+    it('usa la key del tendero, precios reales y nunca se pasa del presupuesto', async () => {
+      db.sqlite.exec(`UPDATE user_profiles SET gemini_api_key = 'key-barrio' WHERE id = 't_barrio'`);
+      // Catálogo para la IA (orden por nombre): 1 Arroz $4.500, 2 Gaseosa $3.000.
+      fetchMock.mockResolvedValue(geminiReply({ items: [{ n: 1, cantidad: 3 }, { n: 2, cantidad: 2 }, { n: 99, cantidad: 1 }], nota: 'Lo básico' }));
+
+      const { status, json } = await post('/remesa/barrio', { budget: 12000 });
+      expect(status).toBe(200);
+      expect(String(fetchMock.mock.calls[0][0])).toContain('key=key-barrio');
+      const prompt = JSON.parse(fetchMock.mock.calls[0][1].body).contents[0].parts[0].text as string;
+      expect(prompt).not.toContain('De otra tienda');
+      expect(prompt).not.toContain('Agotado');
+      expect(json.data.total).toBeLessThanOrEqual(12000);
+      expect(json.data.items.every((i: { name: string }) => ['Arroz', 'Gaseosa'].includes(i.name))).toBe(true);
+      expect(json.data.items[0]).not.toHaveProperty('cost_price');
+      expect(json.data.note).toBe('Lo básico');
     });
   });
 

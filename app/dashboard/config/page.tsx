@@ -538,7 +538,10 @@ export default function ConfigPage() {
               <ShieldCheck className="h-4 w-4 shrink-0 mt-0.5" />
               <span>
                 Es <strong>totalmente gratis</strong> y suficiente para el uso diario. Tu clave es
-                privada, se guarda en tu cuenta y solo se usa para tus propios análisis.
+                privada, se guarda en tu cuenta y nunca se muestra a nadie. Se usa en tus
+                análisis y, si tienes tienda online, para que tus clientes pidan
+                {" "}<strong>"Armar mi remesa"</strong>: escriben cuánto quieren gastar y la IA
+                les arma el mercado con lo esencial de tu inventario.
               </span>
             </div>
           </div>

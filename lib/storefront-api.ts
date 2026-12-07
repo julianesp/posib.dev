@@ -39,6 +39,8 @@ export interface StoreConfig {
   epayco_public_key?: string;
   epayco_customer_id?: string;
   epayco_enabled?: number;
+  /** El tendero guardó su API key de Gemini: la tienda ofrece "Arma mi remesa". */
+  ai_remesa_enabled?: boolean;
 }
 
 export interface StoreProduct {
@@ -127,6 +129,40 @@ export async function getStoreProduct(slug: string, productId: string): Promise<
  */
 export async function getStoreCategories(slug: string): Promise<StoreCategory[]> {
   return fetchStorefrontAPI<StoreCategory[]>(`/api/storefront/categories/${slug}`);
+}
+
+export interface RemesaItem {
+  id: string;
+  name: string;
+  price: number;
+  quantity: number;
+  stock: number;
+  images: string | null;
+  discount_percentage: number;
+  line_total: number;
+  sold_by_weight: boolean;
+  weight_unit: string | null;
+}
+
+export interface RemesaResult {
+  budget: number;
+  total: number;
+  items: RemesaItem[];
+  note: string | null;
+}
+
+/** La IA de la tienda arma una remesa de productos esenciales con ese valor. */
+export async function requestRemesa(slug: string, budget: number, notes?: string): Promise<RemesaResult> {
+  const response = await fetch(`${WORKER_URL}/api/storefront/remesa/${slug}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ budget, notes }),
+  });
+  const data: APIResponse<RemesaResult> = await response.json().catch(() => ({ success: false }));
+  if (!response.ok || !data.success || !data.data) {
+    throw new Error(data.error || 'No se pudo armar la remesa. Intenta de nuevo.');
+  }
+  return data.data;
 }
 
 /**

@@ -36,6 +36,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
 import { StoreCarousel } from '@/components/store';
+import { RemesaIA } from '@/components/store/remesa-ia';
 import { toast } from 'sonner';
 
 export default function StorefrontPage() {
@@ -441,6 +442,10 @@ export default function StorefrontPage() {
 
           {/* Productos */}
           <div className="lg:col-span-3" id="productos">
+            {config.ai_remesa_enabled && (
+              <RemesaIA slug={slug} primaryColor={primaryColor} />
+            )}
+
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-2xl font-bold text-gray-900">
                 {selectedCategory
