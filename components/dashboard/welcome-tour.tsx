@@ -34,6 +34,7 @@ import {
   wasShownThisSession,
   writeLocalWelcomeTour,
 } from "@/lib/welcome-tour";
+import { wasFirstProductsHelpShown } from "@/lib/first-products-help";
 import { cn } from "@/lib/utils";
 
 // Mismo ritmo que las demos del home y de la guía de uso.
@@ -260,6 +261,9 @@ export function WelcomeTour() {
 
     const show = () => {
       if (cancelled) return;
+      // Si ya salió la ayuda "Registrar productos" (tienda sin productos), la
+      // presentación espera a la próxima sesión para no encimar avisos.
+      if (wasFirstProductsHelpShown()) return;
       markShownThisSession(user.id);
       setIndex(0);
       setOpen(true);

@@ -11,6 +11,7 @@ import { PWAInstallPrompt } from "@/components/dashboard/pwa-install-prompt";
 import { MonthlyReportModal } from "@/components/dashboard/monthly-report-modal";
 import { NewInterfaceAnnouncement } from "@/components/dashboard/new-interface-announcement";
 import { WelcomeTour } from "@/components/dashboard/welcome-tour";
+import { FirstProductsHelp } from "@/components/dashboard/first-products-help";
 import { TrialBanner } from "@/components/subscription/trial-banner";
 import { SubscriptionExpiredModal } from "@/components/subscription/expired-modal";
 import { ConnectionErrorModal } from "@/components/subscription/connection-error-modal";
@@ -611,6 +612,9 @@ function DashboardLayoutInner({
         {!loading && !offlineMode && !isTeamMember && !isSuperAdmin && subscriptionInfo?.canAccess && (
           <NewInterfaceAnnouncement />
         )}
+
+        {/* Ayuda mínima para tiendas sin productos: un botón "Registrar productos". */}
+        {!loading && !offlineMode && !isTeamMember && !isSuperAdmin && subscriptionInfo?.canAccess && <FirstProductsHelp />}
 
         {/* Presentación de beneficios para usuarios nuevos (se apaga con "No mostrar" o en Configuración). */}
         {!loading && !offlineMode && !isTeamMember && !isSuperAdmin && subscriptionInfo?.canAccess && <WelcomeTour />}
