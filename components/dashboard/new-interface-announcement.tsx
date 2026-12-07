@@ -9,6 +9,7 @@ import { useChooseAccent } from "@/components/config/accent-config";
 import { ACCENTS } from "@/lib/accent";
 import { getSelectedTenantId, getUserProfile } from "@/lib/cloudflare-api";
 import { cn } from "@/lib/utils";
+import { signalAccentStepDone } from "@/lib/first-products-help";
 
 // Anuncio único de la nueva interfaz "Mostrador" y del color por tienda.
 const ANNOUNCEMENT_ID = "interfaz-mostrador-2026-10";
@@ -54,7 +55,10 @@ export function NewInterfaceAnnouncement() {
   const key = seenKey(getSelectedTenantId() || "propia");
 
   useEffect(() => {
-    if (Date.now() > ANNOUNCEMENT_ENDS.getTime() || wasSeen(key)) return;
+    if (Date.now() > ANNOUNCEMENT_ENDS.getTime() || wasSeen(key)) {
+      signalAccentStepDone();
+      return;
+    }
     let cancelled = false;
     let observer: MutationObserver | null = null;
 
@@ -79,6 +83,7 @@ export function NewInterfaceAnnouncement() {
         const profile = await getUserProfile(getToken);
         if (profile?.ui_accent) {
           markSeen(key);
+          signalAccentStepDone();
           return;
         }
       } catch {
@@ -94,9 +99,11 @@ export function NewInterfaceAnnouncement() {
     };
   }, [getToken, key]);
 
-  const close = () => {
+  // `next`: si después debe salir la ayuda "Registrar productos" (no cuando se va a Configuración).
+  const close = (next = true) => {
     markSeen(key);
     setOpen(false);
+    if (next) signalAccentStepDone();
   };
 
   useEffect(() => {
@@ -116,7 +123,7 @@ export function NewInterfaceAnnouncement() {
   };
 
   const goToSettings = () => {
-    close();
+    close(false);
     router.push("/dashboard/config#color-sistema");
   };
 
@@ -126,7 +133,7 @@ export function NewInterfaceAnnouncement() {
       // Un diálogo de Radix abierto deja el <body> con pointer-events:none y
       // este modal (fuera de su portal) quedaría "bloqueado": forzamos los clics.
       style={{ pointerEvents: "auto" }}
-      onClick={close}
+      onClick={() => close()}
     >
       <div
         role="dialog"
@@ -139,7 +146,7 @@ export function NewInterfaceAnnouncement() {
       >
         <button
           type="button"
-          onClick={close}
+          onClick={() => close()}
           aria-label="Cerrar"
           className="absolute right-3 top-3 z-10 rounded-lg p-1.5 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900"
         >
@@ -196,11 +203,11 @@ export function NewInterfaceAnnouncement() {
           </div>
 
           <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-            <Button variant="ghost" onClick={close}>
+            <Button variant="ghost" onClick={() => close()}>
               {picked ? "Cerrar" : "Ahora no"}
             </Button>
             {picked ? (
-              <Button ref={primaryRef} onClick={close}>
+              <Button ref={primaryRef} onClick={() => close()}>
                 Listo
               </Button>
             ) : (

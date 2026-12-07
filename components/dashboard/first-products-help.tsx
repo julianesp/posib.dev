@@ -7,18 +7,24 @@ import { PackagePlus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getProducts } from "@/lib/cloudflare-api";
 import { useTenant } from "@/lib/tenant-context";
-import { markFirstProductsHelpShown, wasFirstProductsHelpShown } from "@/lib/first-products-help";
+import {
+  markFirstProductsHelpShown,
+  onAccentStepDone,
+  settleFirstProductsHelp,
+  wasFirstProductsHelpShown,
+} from "@/lib/first-products-help";
 
 /** Otro modal abierto (prueba gratis, informe mensual, anuncio, SweetAlert…). */
 const otherModalOpen = () =>
   !!document.querySelector(
-    '[data-blocking-modal]:not([data-first-products]), [role="dialog"][data-state="open"], .swal2-container'
+    '[data-blocking-modal]:not([data-first-products]), [role="dialog"][data-state="open"], .swal2-container',
   );
 
 /**
  * Ayuda mínima para el usuario nuevo: si la tienda todavía no tiene productos,
  * un aviso corto con un solo botón que lleva a registrar el primero.
- * Sale una vez por sesión hasta que la tienda tenga al menos un producto.
+ * Sale una vez por sesión hasta que la tienda tenga al menos un producto,
+ * siempre después del aviso de elegir el color.
  */
 export function FirstProductsHelp() {
   const { getToken } = useAuth();
@@ -38,35 +44,51 @@ export function FirstProductsHelp() {
     let observer: MutationObserver | null = null;
 
     const show = () => {
-      if (cancelled || wasFirstProductsHelpShown()) return;
-      markFirstProductsHelpShown();
-      setOpen(true);
+      if (!cancelled) setOpen(true);
     };
 
-    getProducts(getToken)
-      .then((products) => {
-        if (cancelled || products.length > 0) return;
-        if (!otherModalOpen()) return show();
-        observer = new MutationObserver(() => {
-          if (otherModalOpen()) return;
-          observer?.disconnect();
-          window.setTimeout(() => {
-            if (cancelled) return;
-            if (otherModalOpen()) {
-              observer?.observe(document.body, { childList: true, subtree: true, attributes: true });
-              return;
-            }
-            show();
-          }, 400);
+    // Primero el aviso de elegir el color; esta ayuda sale después.
+    const stopWaiting = onAccentStepDone(() => {
+      if (cancelled) return;
+      getProducts(getToken)
+        .then((products) => {
+          if (cancelled) return;
+          if (products.length > 0) return settleFirstProductsHelp(false);
+          // Aparta la sesión: la presentación de bienvenida ya no sale encima.
+          markFirstProductsHelpShown();
+          settleFirstProductsHelp(true);
+          if (!otherModalOpen()) return show();
+          observer = new MutationObserver(() => {
+            if (otherModalOpen()) return;
+            observer?.disconnect();
+            window.setTimeout(() => {
+              if (cancelled) return;
+              if (otherModalOpen()) {
+                observer?.observe(document.body, {
+                  childList: true,
+                  subtree: true,
+                  attributes: true,
+                });
+                return;
+              }
+              show();
+            }, 400);
+          });
+          observer.observe(document.body, {
+            childList: true,
+            subtree: true,
+            attributes: true,
+          });
+        })
+        .catch(() => {
+          /* sin conexión o sin permiso: no se muestra */
+          settleFirstProductsHelp(false);
         });
-        observer.observe(document.body, { childList: true, subtree: true, attributes: true });
-      })
-      .catch(() => {
-        /* sin conexión o sin permiso: no se muestra */
-      });
+    });
 
     return () => {
       cancelled = true;
+      stopWaiting();
       observer?.disconnect();
     };
   }, [tenantReady, onProductsPage, getToken]);
@@ -113,12 +135,19 @@ export function FirstProductsHelp() {
         <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-light text-brand">
           <PackagePlus className="h-7 w-7" />
         </span>
-        <h2 id="primeros-productos-titulo" className="mt-4 text-xl font-semibold text-gray-900">
+        <h2
+          id="primeros-productos-titulo"
+          className="mt-4 text-xl font-semibold text-gray-900"
+        >
           ¡Bienvenido!
         </h2>
         <p className="mt-1 text-gray-600">Empieza registrando tus productos.</p>
 
-        <Button ref={buttonRef} onClick={goRegister} className="mt-5 h-12 w-full text-base">
+        <Button
+          ref={buttonRef}
+          onClick={goRegister}
+          className="mt-5 h-12 w-full text-base"
+        >
           <PackagePlus className="mr-2 h-5 w-5" />
           Registrar productos
         </Button>
