@@ -378,10 +378,10 @@ export default function CheckoutPage() {
       writeCart(slug, []);
       setCart([]);
 
-      // Marcar como completado
+      // Marcar como completado. Sin aviso verde de "éxito": el pedido aún no
+      // está pagado y la pantalla ya dice "Falta pagar" con los pasos.
       setOrderCompleted(true);
-
-      toast.success("¡Pedido realizado con éxito!");
+      window.scrollTo({ top: 0 });
     } catch (err) {
       console.error("Error creating order:", err);
       toast.error(err instanceof Error ? err.message : "Error al crear el pedido");
