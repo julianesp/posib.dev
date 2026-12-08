@@ -122,13 +122,13 @@ export function DianThresholdsCard() {
   };
 
   return (
-    <Card className={`gap-0 overflow-hidden border py-0 ${style.card}`}>
+    <Card className={`gap-0 overflow-hidden border py-0 lg:flex lg:h-full lg:flex-col ${style.card}`}>
       <button
         type="button"
         onClick={toggleOpen}
         aria-expanded={isOpen}
         aria-controls={detailsId}
-        className="group flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-black/[0.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 md:px-5"
+        className="group flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-left lg:flex-1 transition-colors hover:bg-black/[0.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 md:px-5"
       >
         <Icon
           className={`h-5 w-5 flex-shrink-0 ${
