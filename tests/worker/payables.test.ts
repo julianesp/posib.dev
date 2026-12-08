@@ -177,3 +177,92 @@ describe('permisos', () => {
     expect(list.json.data.bills).toEqual([]);
   });
 });
+
+describe('factura por foto (POST /api/payables/invoice)', () => {
+  beforeEach(() => {
+    db.insert('suppliers', { id: 'sup_post', tenant_id: 't_tienda', name: 'Postobón' });
+    db.insert('products', { id: 'p_coca', tenant_id: 't_tienda', name: 'Coca-Cola 1.5L', cost_price: 4000, sale_price: 5500, stock: 3 });
+    db.insert('products', { id: 'p_ajeno', tenant_id: 't_vecina', name: 'De la vecina', cost_price: 1, sale_price: 1, stock: 1 });
+  });
+
+  const invoice = (extra: Record<string, unknown> = {}) => ({
+    supplier_id: 'sup_post',
+    invoice_number: 'FE-123',
+    invoice_total: 95000,
+    items: [
+      { product_id: 'p_coca', name: 'Coca-Cola 1.5L', quantity: 12, unit_cost: 4200 },
+      { name: 'Agua Cristal 600ml', barcode: '7702', quantity: 24, unit_cost: 1500, sale_price: 2000 },
+    ],
+    paid: false,
+    credit_days: 15,
+    ...extra,
+  });
+
+  it('suma stock y costo, crea los nuevos, registra la compra y la deuda en un solo paso', async () => {
+    const res = await owner('POST', '/api/payables/invoice', invoice());
+    expect(res.status).toBe(201);
+    expect(res.json.data).toMatchObject({ created: 1, updated: 1, total: 95000 });
+
+    expect(db.sqlite.prepare(`SELECT stock, cost_price FROM products WHERE id = 'p_coca'`).get()).toEqual({ stock: 15, cost_price: 4200 });
+    const agua = db.sqlite.prepare(`SELECT stock, cost_price, sale_price, supplier_id, barcode FROM products WHERE name = 'Agua Cristal 600ml'`).get();
+    expect(agua).toEqual({ stock: 24, cost_price: 1500, sale_price: 2000, supplier_id: 'sup_post', barcode: '7702' });
+
+    const po = db.sqlite.prepare(`SELECT status, subtotal, tax, total, invoice_number FROM purchase_orders`).get();
+    expect(po).toEqual({ status: 'recibida', subtotal: 86400, tax: 8600, total: 95000, invoice_number: 'FE-123' });
+    expect(db.sqlite.prepare(`SELECT COUNT(*) n FROM purchase_order_items`).get()).toEqual({ n: 2 });
+
+    // La deuda queda por el total de la factura (con IVA), ligada a la compra.
+    expect(res.json.data.bill).toMatchObject({ total: 95000, supplier_name: 'Postobón', invoice_number: 'FE-123', days_until_due: 15 });
+    expect(res.json.data.bill.purchase_order_id).toBe(res.json.data.purchase_order_id);
+  });
+
+  it('pagada de contado no crea deuda; en efectivo puede salir de la caja', async () => {
+    await owner('POST', '/api/cash-sessions/open', { opening_amount: 200000 });
+    const res = await owner('POST', '/api/payables/invoice', invoice({ paid: true, from_cash: true }));
+    expect(res.json.data.bill).toBeNull();
+    expect(res.json.data.from_cash).toBe(true);
+    expect(db.sqlite.prepare(`SELECT COUNT(*) n FROM supplier_bills`).get()).toEqual({ n: 0 });
+    expect(db.sqlite.prepare(`SELECT amount, reason FROM cash_movements`).get()).toEqual({ amount: 95000, reason: 'Pago a proveedor: Postobón' });
+  });
+
+  it('avisa si la misma factura del mismo proveedor ya se subió (y deja guardarla si se confirma)', async () => {
+    await owner('POST', '/api/payables/invoice', invoice());
+    const again = await owner('POST', '/api/payables/invoice', invoice({ invoice_number: ' fe-123 ' }));
+    expect(again.status).toBe(409);
+    expect(again.json.error).toContain('ya la subiste');
+    expect(db.sqlite.prepare(`SELECT stock FROM products WHERE id = 'p_coca'`).get()).toEqual({ stock: 15 });
+
+    const forced = await owner('POST', '/api/payables/invoice', invoice({ allow_duplicate: true }));
+    expect(forced.status).toBe(201);
+  });
+
+  it('si algo falla no guarda nada (ni stock ni compra ni deuda)', async () => {
+    const res = await owner('POST', '/api/payables/invoice', invoice({
+      items: [
+        { product_id: 'p_coca', name: 'Coca-Cola 1.5L', quantity: 12, unit_cost: 4200 },
+        { product_id: 'p_ajeno', name: 'De la vecina', quantity: 1, unit_cost: 1 },
+      ],
+    }));
+    expect(res.status).toBe(404);
+    expect(db.sqlite.prepare(`SELECT stock FROM products WHERE id = 'p_coca'`).get()).toEqual({ stock: 3 });
+    expect(db.sqlite.prepare(`SELECT COUNT(*) n FROM purchase_orders`).get()).toEqual({ n: 0 });
+    expect(db.sqlite.prepare(`SELECT stock FROM products WHERE id = 'p_ajeno'`).get()).toEqual({ stock: 1 });
+  });
+
+  it('acepta cantidades con decimales (kilos) y crea el proveedor si viene por nombre', async () => {
+    const res = await owner('POST', '/api/payables/invoice', {
+      supplier_name: 'Don Luis (fruver)',
+      items: [{ name: 'Tomate chonto', quantity: 12.5, unit_cost: 2400, sale_price: 3500 }],
+      paid: false,
+    });
+    expect(res.status).toBe(201);
+    expect(res.json.data.bill).toMatchObject({ total: 30000, supplier_name: 'Don Luis (fruver)', due_date: null });
+    expect(db.sqlite.prepare(`SELECT stock FROM products WHERE name = 'Tomate chonto'`).get()).toEqual({ stock: 12.5 });
+  });
+
+  it('valida productos y permisos', async () => {
+    expect((await owner('POST', '/api/payables/invoice', invoice({ items: [] }))).status).toBe(400);
+    expect((await owner('POST', '/api/payables/invoice', invoice({ items: [{ name: 'X', quantity: 0, unit_cost: 1, sale_price: 1 }] }))).status).toBe(400);
+    expect((await call('clerk_cajera', 'POST', '/api/payables/invoice', invoice())).status).toBe(403);
+  });
+});

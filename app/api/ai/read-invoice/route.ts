@@ -1,14 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@clerk/nextjs/server';
-import { readPurchaseInvoice } from '@/lib/ai-invoice-helpers';
+import { MAX_INVOICE_IMAGES, readPurchaseInvoice, type InvoiceImage } from '@/lib/ai-invoice-helpers';
 import { hasAIAccess } from '@/lib/cloudflare-subscription-helpers';
 import type { UserProfile } from '@/lib/types';
 
 const WORKER_URL =
   process.env.NEXT_PUBLIC_WORKER_URL || 'https://tienda-pos-api.julii1295.workers.dev';
 
-// Límite defensivo del tamaño de imagen (base64). ~8MB de imagen.
-const MAX_BASE64_LENGTH = 11_000_000;
+// Límites defensivos (base64). El cliente reduce cada foto antes de enviarla.
+const MAX_BASE64_LENGTH = 11_000_000; // por foto (~8 MB)
+const MAX_TOTAL_BASE64_LENGTH = 30_000_000; // todas juntas
 
 /**
  * Lee una factura de compra (imagen) con IA y devuelve los productos detectados.
@@ -22,14 +23,34 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
     }
 
-    const { imageBase64, mimeType } = await request.json();
+    // Varias fotos ({ images: [{ base64, mimeType }] }) o una sola (formato anterior).
+    const body = await request.json();
+    const images: InvoiceImage[] = Array.isArray(body.images)
+      ? body.images
+          .filter((img: { base64?: unknown }) => typeof img?.base64 === 'string' && img.base64)
+          .map((img: { base64: string; mimeType?: unknown }) => ({
+            base64: img.base64,
+            mimeType: typeof img.mimeType === 'string' ? img.mimeType : 'image/jpeg',
+          }))
+      : typeof body.imageBase64 === 'string' && body.imageBase64
+        ? [{ base64: body.imageBase64, mimeType: body.mimeType || 'image/jpeg' }]
+        : [];
 
-    if (!imageBase64 || typeof imageBase64 !== 'string') {
-      return NextResponse.json({ error: 'Falta la imagen de la factura' }, { status: 400 });
+    if (images.length === 0) {
+      return NextResponse.json({ error: 'Falta la foto de la factura' }, { status: 400 });
     }
-    if (imageBase64.length > MAX_BASE64_LENGTH) {
+    if (images.length > MAX_INVOICE_IMAGES) {
       return NextResponse.json(
-        { error: 'La imagen es muy grande. Usa una foto más liviana.' },
+        { error: `Máximo ${MAX_INVOICE_IMAGES} fotos por factura.` },
+        { status: 400 },
+      );
+    }
+    if (
+      images.some((img) => img.base64.length > MAX_BASE64_LENGTH) ||
+      images.reduce((sum, img) => sum + img.base64.length, 0) > MAX_TOTAL_BASE64_LENGTH
+    ) {
+      return NextResponse.json(
+        { error: 'Las fotos son muy pesadas. Usa fotos más livianas.' },
         { status: 413 },
       );
     }
@@ -70,11 +91,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const result = await readPurchaseInvoice(
-      imageBase64,
-      mimeType || 'image/jpeg',
-      userApiKey,
-    );
+    const result = await readPurchaseInvoice(images, userApiKey);
 
     return NextResponse.json({ success: true, ...result });
   } catch (error) {

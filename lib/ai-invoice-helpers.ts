@@ -16,11 +16,20 @@ function resolveApiKey(userKey?: string): string {
   return key;
 }
 
+/** Una foto (hoja) de la factura, en base64 sin el prefijo data:. */
+export interface InvoiceImage {
+  base64: string;
+  mimeType: string;
+}
+
+/** Máximo de fotos por factura (hojas). */
+export const MAX_INVOICE_IMAGES = 6;
+
 /** Un renglón de producto leído de la factura del proveedor. */
 export interface ReadInvoiceItem {
   /** Nombre del producto tal como aparece en la factura. */
   name: string;
-  /** Cantidad comprada (unidades). */
+  /** Cantidad comprada (unidades; con decimales si es por kilo o libra). */
   quantity: number;
   /** Costo unitario (lo que pagó el tendero por unidad), en COP. */
   cost_price: number;
@@ -32,30 +41,56 @@ export interface ReadInvoiceResult {
   items: ReadInvoiceItem[];
   /** Nombre del proveedor si la IA lo detecta en la factura; opcional. */
   supplier_name?: string;
+  /** Número de la factura (para avisar si se sube dos veces). */
+  invoice_number?: string;
+  /** Fecha de la factura, 'YYYY-MM-DD'. */
+  invoice_date?: string;
+  /** Total a pagar que dice la factura (con IVA, fletes y descuentos). */
+  total?: number;
+  /** Si la factura dice que es a crédito o de contado. */
+  payment_terms?: 'contado' | 'credito';
+  /** Días de plazo si la factura los trae ("crédito 15 días"). */
+  credit_days?: number;
+  /** Fecha de vencimiento si la factura la trae, 'YYYY-MM-DD'. */
+  due_date?: string;
 }
 
+const isYmd = (v: unknown): v is string => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+
 /**
- * Envía la imagen de una factura de compra a Gemini y devuelve los productos
- * leídos (nombre, cantidad, costo unitario). No inventa datos: si un campo no
- * está claro, lo deja en 0 / vacío para que el tendero lo corrija en la revisión.
+ * Envía las fotos de una factura de compra a Gemini (todas en una sola
+ * consulta: son hojas de la misma factura) y devuelve los productos leídos
+ * (nombre, cantidad, costo unitario) y los datos de la factura (número, fecha,
+ * total y plazo). No inventa datos: si un campo no está claro, lo deja en 0 /
+ * vacío para que el tendero lo corrija en la revisión.
  *
- * @param imageBase64  imagen de la factura en base64 (sin el prefijo data:).
- * @param mimeType     tipo MIME de la imagen (image/jpeg, image/png, ...).
- * @param userApiKey   API key de Gemini del tendero (opcional).
+ * @param images      fotos de la factura, en orden (máx. MAX_INVOICE_IMAGES).
+ * @param userApiKey  API key de Gemini del tendero (opcional).
  */
 export async function readPurchaseInvoice(
-  imageBase64: string,
-  mimeType: string,
+  images: InvoiceImage[],
   userApiKey?: string,
 ): Promise<ReadInvoiceResult> {
   const apiKey = resolveApiKey(userApiKey);
+  if (images.length === 0) throw new Error('Falta la foto de la factura');
+
+  const varias = images.length > 1
+    ? `Recibes ${images.length} fotos: son hojas de la MISMA factura, en orden. Junta los productos de todas las hojas en una sola lista y no repitas un renglón que aparezca en dos fotos (por ejemplo, si las fotos se solapan).`
+    : 'Recibes una foto de la factura.';
 
   const prompt = `Eres un asistente que lee facturas de compra de proveedores de tiendas en Colombia.
-Analiza la imagen de la factura y extrae la lista de productos comprados.
+${varias}
+Extrae la lista de productos comprados y los datos de la factura.
 
 Devuelve ÚNICAMENTE un objeto JSON válido (sin texto adicional, sin markdown, sin \`\`\`) con esta forma exacta:
 {
   "supplier_name": "nombre del proveedor si aparece, si no cadena vacía",
+  "invoice_number": "número de la factura o remisión si aparece, si no cadena vacía",
+  "invoice_date": "fecha de la factura en formato AAAA-MM-DD, si no cadena vacía",
+  "total": total a pagar de la factura en pesos (el valor final, con IVA y descuentos), o 0 si no aparece,
+  "payment_terms": "credito" si dice crédito o plazo, "contado" si dice contado, si no cadena vacía,
+  "credit_days": días de plazo si los dice (ej. "crédito 15 días" → 15), si no 0,
+  "due_date": "fecha de vencimiento AAAA-MM-DD si aparece, si no cadena vacía",
   "items": [
     { "name": "nombre del producto", "quantity": número de unidades, "cost_price": costo unitario en pesos colombianos, "barcode": "código de barras si aparece, si no omitir" }
   ]
@@ -78,7 +113,7 @@ REGLAS IMPORTANTES:
           {
             parts: [
               { text: prompt },
-              { inline_data: { mime_type: mimeType, data: imageBase64 } },
+              ...images.map((img) => ({ inline_data: { mime_type: img.mimeType, data: img.base64 } })),
             ],
           },
         ],
@@ -113,7 +148,9 @@ REGLAS IMPORTANTES:
   }
 
   const data = await response.json();
-  const text: string | undefined = data.candidates?.[0]?.content?.parts?.[0]?.text;
+  const text: string | undefined = (data.candidates?.[0]?.content?.parts as { text?: string }[] | undefined)
+    ?.map((part) => part.text || '')
+    .join('');
   if (!text) {
     console.error('Respuesta incompleta de Gemini (factura):', data);
     throw new Error('La IA no pudo leer la factura. Intenta con una foto más clara.');
@@ -135,14 +172,23 @@ REGLAS IMPORTANTES:
   const items: ReadInvoiceItem[] = (Array.isArray(parsed.items) ? parsed.items : [])
     .map((it) => ({
       name: String(it?.name ?? '').trim(),
-      quantity: Number(it?.quantity) > 0 ? Math.round(Number(it.quantity)) : 1,
+      // Hasta 3 decimales: kilos o libras (fruver).
+      quantity: Number(it?.quantity) > 0 ? Math.round(Number(it.quantity) * 1000) / 1000 : 1,
       cost_price: Number(it?.cost_price) >= 0 ? Math.round(Number(it.cost_price)) : 0,
       barcode: it?.barcode ? String(it.barcode).trim() : undefined,
     }))
     .filter((it) => it.name.length > 0);
 
+  const total = Math.round(Number(parsed.total));
+  const creditDays = Math.round(Number(parsed.credit_days));
   return {
     items,
     supplier_name: parsed.supplier_name?.trim() || undefined,
+    invoice_number: typeof parsed.invoice_number === 'string' ? parsed.invoice_number.trim() || undefined : undefined,
+    invoice_date: isYmd(parsed.invoice_date) ? parsed.invoice_date : undefined,
+    total: Number.isFinite(total) && total > 0 ? total : undefined,
+    payment_terms: parsed.payment_terms === 'credito' || parsed.payment_terms === 'contado' ? parsed.payment_terms : undefined,
+    credit_days: Number.isFinite(creditDays) && creditDays > 0 && creditDays <= 365 ? creditDays : undefined,
+    due_date: isYmd(parsed.due_date) ? parsed.due_date : undefined,
   };
 }

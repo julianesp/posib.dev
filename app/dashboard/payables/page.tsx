@@ -1,8 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { useAuth } from "@clerk/nextjs";
 import {
+  Camera,
   ChevronDown,
   Loader2,
   Plus,
@@ -224,13 +226,23 @@ export default function PayablesPage() {
             Lo que le debes a tus proveedores y cuándo hay que pagarlo.
           </p>
         </div>
-        <Button
-          className="h-11 cursor-pointer"
-          onClick={() => setNewOpen(true)}
-        >
-          <Plus className="mr-1.5 h-4 w-4" />
-          Anotar deuda
-        </Button>
+        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
+          <Link
+            href="/dashboard/payables/factura"
+            className="inline-flex h-11 items-center justify-center rounded-md bg-brand px-4 text-sm font-medium text-white hover:bg-brand-hover"
+          >
+            <Camera className="mr-1.5 h-4 w-4" />
+            Subir factura con foto
+          </Link>
+          <Button
+            variant="outline"
+            className="h-11 cursor-pointer"
+            onClick={() => setNewOpen(true)}
+          >
+            <Plus className="mr-1.5 h-4 w-4" />
+            Anotar deuda
+          </Button>
+        </div>
       </div>
 
       {/* Resumen */}
@@ -377,8 +389,8 @@ export default function PayablesPage() {
           </p>
           {tab === "open" && !search && (
             <p className="mt-1 text-sm text-gray-600">
-              Cuando compres a crédito, toca <strong>Anotar deuda</strong> para
-              que no se te pase la fecha.
+              Cuando compres a crédito, sube la factura con foto o toca{" "}
+              <strong>Anotar deuda</strong> para que no se te pase la fecha.
             </p>
           )}
         </div>

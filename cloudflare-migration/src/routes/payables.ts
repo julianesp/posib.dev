@@ -5,6 +5,7 @@
  * GET    /api/payables/:id                -> cuenta + abonos
  * POST   /api/payables                    -> { supplier_id? | supplier_name, total, due_date? | credit_days?, invoice_number?, description?, issue_date? }
  * PUT    /api/payables/:id                -> { total?, due_date?, invoice_number?, description? }
+ * POST   /api/payables/invoice            -> factura por foto: inventario + compra + cuenta (si quedó debiendo)
  * POST   /api/payables/:id/payments       -> { amount, payment_method, notes?, from_cash? }
  * DELETE /api/payables/:id/payments/:pid  -> borra un abono (solo el dueño)
  * DELETE /api/payables/:id                -> borra una cuenta sin abonos (solo el dueño)
@@ -175,6 +176,60 @@ export function summarize(open: SupplierBill[]): PayablesSummary {
   return s;
 }
 
+/**
+ * Proveedor de una cuenta o factura: uno guardado (supplier_id) o un nombre
+ * escrito, que se busca sin importar mayúsculas y, si no existe, se crea.
+ * La creación se devuelve como sentencia para meterla en el mismo batch.
+ */
+async function resolveSupplier(
+  db: D1Database,
+  tenantId: string,
+  body: Record<string, unknown>,
+): Promise<
+  | { ok: true; id: string; name: string; insert: D1PreparedStatement | null }
+  | { ok: false; status: 400 | 404; error: string }
+> {
+  if (typeof body.supplier_id === 'string' && body.supplier_id) {
+    const sup = await db
+      .prepare('SELECT id, name FROM suppliers WHERE id = ? AND tenant_id = ?')
+      .bind(body.supplier_id, tenantId)
+      .first<{ id: string; name: string }>();
+    if (!sup) return { ok: false, status: 404, error: 'Proveedor no encontrado' };
+    return { ok: true, id: sup.id, name: sup.name, insert: null };
+  }
+  const name = cleanText(body.supplier_name, 120);
+  if (!name) return { ok: false, status: 400, error: 'Escribe el nombre del proveedor' };
+  const sup = await db
+    .prepare('SELECT id, name FROM suppliers WHERE tenant_id = ? AND LOWER(TRIM(name)) = LOWER(?) LIMIT 1')
+    .bind(tenantId, name)
+    .first<{ id: string; name: string }>();
+  if (sup) return { ok: true, id: sup.id, name: sup.name, insert: null };
+  const id = generateId('sup');
+  const now = new Date().toISOString();
+  return {
+    ok: true,
+    id,
+    name,
+    insert: db
+      .prepare('INSERT INTO suppliers (id, tenant_id, name, created_at, updated_at) VALUES (?, ?, ?, ?, ?)')
+      .bind(id, tenantId, name, now, now),
+  };
+}
+
+/** Fecha de pago: due_date explícita, o issueDate + credit_days. */
+function resolveDueDate(
+  body: Record<string, unknown>,
+  issueDate: string,
+): { ok: true; due: string | null } | { ok: false; error: string } {
+  if (isDate(body.due_date)) return { ok: true, due: body.due_date };
+  if (body.credit_days === undefined || body.credit_days === null || body.credit_days === '') return { ok: true, due: null };
+  const days = Math.round(Number(body.credit_days));
+  if (!Number.isFinite(days) || days < 0 || days > 365) {
+    return { ok: false, error: 'Los días de plazo deben estar entre 0 y 365' };
+  }
+  return { ok: true, due: addDays(issueDate, days) };
+}
+
 const forbidden = (c: { json: (b: APIResponse<null>, s: 403) => Response }) =>
   c.json({ success: false, error: 'No tienes permiso para ver las cuentas por pagar', data: null }, 403);
 
@@ -265,49 +320,21 @@ app.post('/', async (c) => {
       return c.json<APIResponse<null>>({ success: false, error: 'Escribe cuánto le debes (mayor a 0)', data: null }, 400);
     }
 
-    // Proveedor: uno guardado, o un nombre escrito (se busca o se crea).
-    let supplierId: string | null = null;
-    let supplierName = cleanText(body.supplier_name, 120);
-    if (typeof body.supplier_id === 'string' && body.supplier_id) {
-      const sup = await c.env.DB
-        .prepare('SELECT id, name FROM suppliers WHERE id = ? AND tenant_id = ?')
-        .bind(body.supplier_id, tenant.id)
-        .first<{ id: string; name: string }>();
-      if (!sup) return c.json<APIResponse<null>>({ success: false, error: 'Proveedor no encontrado', data: null }, 404);
-      supplierId = sup.id;
-      supplierName = sup.name;
-    } else if (supplierName) {
-      const sup = await c.env.DB
-        .prepare('SELECT id, name FROM suppliers WHERE tenant_id = ? AND LOWER(TRIM(name)) = LOWER(?) LIMIT 1')
-        .bind(tenant.id, supplierName)
-        .first<{ id: string; name: string }>();
-      if (sup) {
-        supplierId = sup.id;
-        supplierName = sup.name;
-      } else {
-        supplierId = generateId('sup');
-        const now = new Date().toISOString();
-        await c.env.DB
-          .prepare('INSERT INTO suppliers (id, tenant_id, name, created_at, updated_at) VALUES (?, ?, ?, ?, ?)')
-          .bind(supplierId, tenant.id, supplierName, now, now)
-          .run();
-      }
-    }
-    if (!supplierName) {
-      return c.json<APIResponse<null>>({ success: false, error: 'Escribe a qué proveedor le debes', data: null }, 400);
-    }
-
     const today = colombiaToday();
     const issueDate = isDate(body.issue_date) ? body.issue_date : today;
-    let dueDate: string | null = null;
-    if (isDate(body.due_date)) dueDate = body.due_date;
-    else if (body.credit_days !== undefined && body.credit_days !== null && body.credit_days !== '') {
-      const days = Math.round(Number(body.credit_days));
-      if (!Number.isFinite(days) || days < 0 || days > 365) {
-        return c.json<APIResponse<null>>({ success: false, error: 'Los días de plazo deben estar entre 0 y 365', data: null }, 400);
-      }
-      dueDate = addDays(issueDate, days);
+    const due = resolveDueDate(body, issueDate);
+    if (!due.ok) return c.json<APIResponse<null>>({ success: false, error: due.error, data: null }, 400);
+    const dueDate = due.due;
+
+    // Proveedor: uno guardado, o un nombre escrito (se busca o se crea).
+    const supplier = await resolveSupplier(c.env.DB, tenant.id, body);
+    if (!supplier.ok) {
+      const error = supplier.status === 400 ? 'Escribe a qué proveedor le debes' : supplier.error;
+      return c.json<APIResponse<null>>({ success: false, error, data: null }, supplier.status);
     }
+    if (supplier.insert) await supplier.insert.run();
+    const supplierId = supplier.id;
+    const supplierName = supplier.name;
 
     const now = new Date().toISOString();
     const bill: SupplierBill = {
@@ -581,6 +608,262 @@ app.delete('/:id', async (c) => {
   } catch (error) {
     console.error('[payables] Error borrando la cuenta:', error);
     return c.json<APIResponse<null>>({ success: false, error: 'No se pudo borrar la cuenta', data: null }, 500);
+  }
+});
+
+const MAX_INVOICE_ITEMS = 200;
+
+interface InvoiceItemInput {
+  product_id?: unknown;
+  name?: unknown;
+  barcode?: unknown;
+  quantity?: unknown;
+  unit_cost?: unknown;
+  sale_price?: unknown;
+}
+
+// POST /api/payables/invoice — factura de proveedor (subida por foto) en una
+// sola operación: suma stock y costo a los productos que ya existen, crea los
+// nuevos, registra la compra (recibida) y, si quedó debiendo, la cuenta por
+// pagar ligada a esa compra. Todo va en un batch: se guarda todo o nada.
+//
+// Body: { supplier_id? | supplier_name, invoice_number?, issue_date?, invoice_total?,
+//         items: [{ product_id?, name, barcode?, quantity, unit_cost, sale_price? }],
+//         paid: boolean, from_cash?: boolean, credit_days? | due_date?, allow_duplicate?: boolean }
+app.post('/invoice', async (c) => {
+  const tenant = c.get('tenant');
+  try {
+    const who = await access(c.env.DB, tenant.id, c.get('clerkUserId'));
+    if (!who.canManage) {
+      return c.json<APIResponse<null>>({ success: false, error: 'No tienes permiso para registrar compras', data: null }, 403);
+    }
+    const body = (await c.req.json().catch(() => ({}))) as Record<string, unknown>;
+    const fail = (error: string, status: 400 | 404 | 409 = 400) =>
+      c.json<APIResponse<null>>({ success: false, error, data: null }, status);
+
+    // --- Productos ---
+    const rawItems = Array.isArray(body.items) ? (body.items as InvoiceItemInput[]) : [];
+    if (rawItems.length === 0) return fail('La factura no tiene productos');
+    if (rawItems.length > MAX_INVOICE_ITEMS) return fail(`Máximo ${MAX_INVOICE_ITEMS} productos por factura`);
+
+    const items = rawItems.map((it) => ({
+      product_id: typeof it.product_id === 'string' && it.product_id ? it.product_id : null,
+      name: cleanText(it.name, 200),
+      barcode: cleanText(it.barcode, 60),
+      // Cantidad con decimales (kilos, libras); costo y venta en pesos enteros.
+      quantity: Math.round(Number(it.quantity) * 1000) / 1000,
+      unit_cost: Math.round(Number(it.unit_cost)),
+      sale_price: Math.round(Number(it.sale_price)),
+    }));
+    for (const it of items) {
+      if (!it.name) return fail('Hay un producto sin nombre');
+      if (!Number.isFinite(it.quantity) || it.quantity <= 0) return fail(`Revisa la cantidad de "${it.name}"`);
+      if (!Number.isFinite(it.unit_cost) || it.unit_cost < 0) return fail(`Revisa el costo de "${it.name}"`);
+      if (!it.product_id && (!Number.isFinite(it.sale_price) || it.sale_price < 0)) {
+        return fail(`Revisa el precio de venta de "${it.name}"`);
+      }
+    }
+
+    // Los productos existentes deben ser de esta tienda (de a 90 por los límites de D1).
+    const existingIds = [...new Set(items.map((i) => i.product_id).filter((id): id is string => Boolean(id)))];
+    const found = new Set<string>();
+    for (let i = 0; i < existingIds.length; i += 90) {
+      const chunk = existingIds.slice(i, i + 90);
+      const res = await c.env.DB
+        .prepare(`SELECT id FROM products WHERE tenant_id = ? AND id IN (${chunk.map(() => '?').join(',')})`)
+        .bind(tenant.id, ...chunk)
+        .all<{ id: string }>();
+      for (const r of res.results || []) found.add(r.id);
+    }
+    const missing = items.find((i) => i.product_id && !found.has(i.product_id));
+    if (missing) return fail(`El producto "${missing.name}" ya no existe; vuelve a cargar la factura`, 404);
+
+    // --- Proveedor, fechas y factura repetida ---
+    const supplier = await resolveSupplier(c.env.DB, tenant.id, body);
+    if (!supplier.ok) return fail(supplier.error, supplier.status);
+
+    const today = colombiaToday();
+    const issueDate = isDate(body.issue_date) ? body.issue_date : today;
+    const paid = body.paid === true;
+    let dueDate: string | null = null;
+    if (!paid) {
+      const due = resolveDueDate(body, issueDate);
+      if (!due.ok) return fail(due.error);
+      dueDate = due.due;
+    }
+
+    const invoiceNumber = cleanText(body.invoice_number, 60);
+    if (invoiceNumber && !supplier.insert && body.allow_duplicate !== true) {
+      const dup = await c.env.DB
+        .prepare(
+          `SELECT order_date FROM purchase_orders
+           WHERE tenant_id = ? AND supplier_id = ? AND LOWER(TRIM(invoice_number)) = LOWER(?) LIMIT 1`
+        )
+        .bind(tenant.id, supplier.id, invoiceNumber)
+        .first<{ order_date: string }>();
+      if (dup) {
+        const when = new Date(dup.order_date).toLocaleDateString('es-CO', {
+          day: 'numeric', month: 'long', timeZone: 'America/Bogota',
+        });
+        return fail(`La factura ${invoiceNumber} de ${supplier.name} ya la subiste el ${when}. Si la guardas otra vez, el inventario se suma doble.`, 409);
+      }
+    }
+
+    // --- Totales ---
+    const subtotal = items.reduce((sum, i) => sum + Math.round(i.quantity * i.unit_cost), 0);
+    const invoiceTotal = parseAmount(body.invoice_total);
+    const total = invoiceTotal && invoiceTotal > 0 ? invoiceTotal : subtotal;
+    if (!paid && total <= 0) return fail('Escribe el total de la factura');
+
+    // --- Batch ---
+    const db = c.env.DB;
+    const now = new Date().toISOString();
+    const statements: D1PreparedStatement[] = [];
+    if (supplier.insert) statements.push(supplier.insert);
+
+    const orderId = generateId('po');
+    const count = await db
+      .prepare('SELECT COUNT(*) AS n FROM purchase_orders WHERE tenant_id = ?')
+      .bind(tenant.id)
+      .first<{ n: number }>();
+    const orderNumber = `OC-${today.replace(/-/g, '')}-${String((count?.n ?? 0) + 1).padStart(6, '0')}`;
+
+    let created = 0;
+    let updated = 0;
+    const orderItems: { id: string; product_id: string; name: string; quantity: number; unit_cost: number }[] = [];
+    for (const it of items) {
+      let productId = it.product_id;
+      if (productId) {
+        statements.push(
+          db
+            .prepare('UPDATE products SET stock = stock + ?, cost_price = ?, updated_at = ? WHERE id = ? AND tenant_id = ?')
+            .bind(it.quantity, it.unit_cost, now, productId, tenant.id)
+        );
+        updated++;
+      } else {
+        productId = generateId('prod');
+        statements.push(
+          db
+            .prepare(
+              `INSERT INTO products (id, tenant_id, barcode, name, supplier_id, cost_price, sale_price, stock, min_stock, created_at, updated_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, 5, ?, ?)`
+            )
+            .bind(productId, tenant.id, it.barcode, it.name, supplier.id, it.unit_cost, it.sale_price, it.quantity, now, now)
+        );
+        created++;
+      }
+      orderItems.push({ id: generateId('poi'), product_id: productId, name: it.name!, quantity: it.quantity, unit_cost: it.unit_cost });
+    }
+
+    statements.push(
+      db
+        .prepare(
+          `INSERT INTO purchase_orders (id, tenant_id, user_profile_id, supplier_id, order_number, status, order_date,
+             received_date, subtotal, tax, total, notes, invoice_number, created_at, updated_at)
+           VALUES (?, ?, ?, ?, ?, 'recibida', ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        )
+        .bind(
+          orderId, tenant.id, tenant.id, supplier.id, orderNumber, now, now, subtotal,
+          // Lo que la factura cobra por encima de los productos (IVA, fletes...).
+          Math.max(0, total - subtotal), total,
+          invoiceNumber ? `Factura ${invoiceNumber} subida por foto` : 'Factura subida por foto',
+          invoiceNumber, now, now
+        )
+    );
+    for (const oi of orderItems) {
+      statements.push(
+        db
+          .prepare(
+            `INSERT INTO purchase_order_items (id, tenant_id, purchase_order_id, product_id, product_name, quantity, unit_cost, subtotal, created_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+          )
+          .bind(oi.id, tenant.id, orderId, oi.product_id, oi.name, oi.quantity, oi.unit_cost, Math.round(oi.quantity * oi.unit_cost), now)
+      );
+    }
+
+    let bill: SupplierBill | null = null;
+    if (!paid) {
+      bill = {
+        id: generateId('bill'),
+        supplier_id: supplier.id,
+        supplier_name: supplier.name,
+        purchase_order_id: orderId,
+        invoice_number: invoiceNumber,
+        description: `${items.length} ${items.length === 1 ? 'producto' : 'productos'} (factura por foto)`,
+        total,
+        amount_paid: 0,
+        issue_date: issueDate,
+        due_date: dueDate,
+        status: 'pendiente',
+        created_at: now,
+        updated_at: now,
+      };
+      statements.push(
+        db
+          .prepare(
+            `INSERT INTO supplier_bills (id, tenant_id, supplier_id, supplier_name, purchase_order_id, invoice_number,
+               description, total, amount_paid, issue_date, due_date, status, created_by, created_at, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, 'pendiente', ?, ?, ?)`
+          )
+          .bind(
+            bill.id, tenant.id, bill.supplier_id, bill.supplier_name, orderId, invoiceNumber, bill.description,
+            total, issueDate, dueDate, c.get('clerkUserId') ?? null, now, now
+          )
+      );
+    }
+
+    // Pagada en efectivo de la caja abierta: salida del turno.
+    let fromCash = false;
+    let cashOpen = true;
+    if (paid && body.from_cash === true && total > 0) {
+      const session = await db
+        .prepare(`SELECT id FROM cash_sessions WHERE tenant_id = ? AND status = 'open' LIMIT 1`)
+        .bind(tenant.id)
+        .first<{ id: string }>();
+      cashOpen = Boolean(session);
+      if (session) {
+        statements.push(
+          db
+            .prepare(
+              `INSERT INTO cash_movements (id, tenant_id, session_id, kind, amount, reason, created_by, created_by_name, created_at)
+               VALUES (?, ?, ?, 'salida', ?, ?, ?, ?, ?)`
+            )
+            .bind(
+              generateId('mov'), tenant.id, session.id, total, `Pago a proveedor: ${supplier.name}`.slice(0, 120),
+              c.get('clerkUserId') ?? 'desconocido', who.name, now
+            )
+        );
+        fromCash = true;
+      }
+    }
+
+    await db.batch(statements);
+
+    return c.json<APIResponse<{
+      purchase_order_id: string;
+      order_number: string;
+      bill: SupplierBill | null;
+      created: number;
+      updated: number;
+      total: number;
+      from_cash: boolean;
+      cash_open: boolean;
+    }>>({
+      success: true,
+      data: {
+        purchase_order_id: orderId,
+        order_number: orderNumber,
+        bill: bill ? withComputed(bill, today) : null,
+        created,
+        updated,
+        total,
+        from_cash: fromCash,
+        cash_open: cashOpen,
+      },
+    }, 201);
+  } catch (error) {
+    console.error('[payables] Error guardando la factura:', error);
+    return c.json<APIResponse<null>>({ success: false, error: 'No se pudo guardar la factura. No se cambió nada; intenta de nuevo.', data: null }, 500);
   }
 });
 

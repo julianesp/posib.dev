@@ -1864,3 +1864,47 @@ export async function addPayablePayment(
 export async function deletePayablePayment(id: string, paymentId: string, getToken: GetTokenFn): Promise<void> {
   await fetchAPI(`/api/payables/${id}/payments/${paymentId}`, getToken, { method: 'DELETE' });
 }
+
+export interface PayableInvoiceItem {
+  /** Producto que ya existe (suma stock y actualiza costo); sin él se crea uno nuevo. */
+  product_id?: string;
+  name: string;
+  barcode?: string;
+  quantity: number;
+  unit_cost: number;
+  /** Precio de venta, solo para productos nuevos. */
+  sale_price?: number;
+}
+
+/**
+ * Factura de proveedor (subida por foto) en una sola operación: inventario,
+ * compra y, si quedó debiendo, la cuenta por pagar. 409 = factura repetida
+ * (se reintenta con allow_duplicate: true si el tendero confirma).
+ */
+export async function savePayableInvoice(
+  data: {
+    supplier_id?: string;
+    supplier_name?: string;
+    invoice_number?: string;
+    issue_date?: string;
+    invoice_total?: number;
+    items: PayableInvoiceItem[];
+    paid: boolean;
+    from_cash?: boolean;
+    credit_days?: number;
+    due_date?: string;
+    allow_duplicate?: boolean;
+  },
+  getToken: GetTokenFn,
+): Promise<{
+  purchase_order_id: string;
+  order_number: string;
+  bill: SupplierBill | null;
+  created: number;
+  updated: number;
+  total: number;
+  from_cash: boolean;
+  cash_open: boolean;
+}> {
+  return fetchAPI('/api/payables/invoice', getToken, { method: 'POST', body: JSON.stringify(data) });
+}
