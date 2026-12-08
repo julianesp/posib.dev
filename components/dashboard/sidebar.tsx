@@ -35,6 +35,7 @@ import {
   MonitorSmartphone,
   Globe,
   HeartPulse,
+  HandCoins,
 } from "lucide-react";
 import {
   getUserProfileByClerkId,
@@ -156,6 +157,15 @@ const defaultStoreMenuItems = [
     icon: Receipt,
     roles: ["admin", "cajero"],
     permissions: ["view_debtors"] as const,
+  },
+  {
+    id: "payables",
+    title: "Por pagar",
+    href: "/dashboard/payables",
+    icon: HandCoins,
+    // Deudas con proveedores: dueño o empleados con permiso de compras.
+    roles: ["admin"],
+    permissions: ["view_suppliers", "manage_purchase_orders"] as const,
   },
   // {
   //   id: "suppliers",

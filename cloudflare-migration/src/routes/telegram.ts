@@ -504,6 +504,31 @@ app.post('/daily-summary', async (c) => {
         );
       }
 
+      // 3b) Pagos a proveedores vencidos o que vencen hoy/mañana
+      try {
+        const todayCo = nowBogota.toISOString().split('T')[0];
+        const tomorrowCo = new Date(nowBogota.getTime() + 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+        const bills = await db
+          .prepare(
+            `SELECT supplier_name, due_date, total - amount_paid as pending
+             FROM supplier_bills
+             WHERE tenant_id = ? AND status != 'pagada' AND due_date IS NOT NULL AND due_date <= ?
+             ORDER BY due_date ASC LIMIT 6`
+          )
+          .bind(tenant.id, tomorrowCo)
+          .all<{ supplier_name: string; due_date: string; pending: number }>();
+        const rows = bills.results || [];
+        if (rows.length > 0) {
+          const lines = rows.map((b) => {
+            const when = b.due_date < todayCo ? 'vencida' : b.due_date === todayCo ? 'vence hoy' : 'vence mañana';
+            return `• ${escapeTelegramHtml(b.supplier_name)}: ${formatCOP(b.pending)} (${when})`;
+          });
+          sections.push(`🧾 <b>Pagos a proveedores</b>\n${lines.join('\n')}`);
+        }
+      } catch {
+        // Sin la tabla (migración 040 sin aplicar) simplemente no se muestra.
+      }
+
       // 4) Suscripción próxima a vencer (≤5 días)
       const refDate =
         tenant.subscription_status === 'trial'

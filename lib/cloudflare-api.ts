@@ -1764,3 +1764,103 @@ export async function setWhatsAppRemindersEnabled(enabled: boolean, getToken: Ge
 export async function disconnectWhatsApp(getToken: GetTokenFn): Promise<void> {
   await fetchAPI('/api/whatsapp', getToken, { method: 'DELETE' });
 }
+
+// ============================================================
+// Cuentas por pagar (proveedores) — /api/payables, migración 040
+// ============================================================
+
+export type PayablePaymentMethod = 'efectivo' | 'nequi' | 'transferencia' | 'otro';
+
+export interface SupplierBill {
+  id: string;
+  supplier_id: string | null;
+  supplier_name: string;
+  purchase_order_id: string | null;
+  invoice_number: string | null;
+  description: string | null;
+  total: number;
+  amount_paid: number;
+  issue_date: string; // YYYY-MM-DD
+  due_date: string | null; // YYYY-MM-DD
+  status: 'pendiente' | 'parcial' | 'pagada';
+  created_at: string;
+  updated_at: string;
+  pending: number;
+  /** Negativo = vencida hace N días; null = sin fecha o ya pagada. */
+  days_until_due: number | null;
+}
+
+export interface SupplierBillPayment {
+  id: string;
+  bill_id: string;
+  amount: number;
+  payment_method: PayablePaymentMethod;
+  notes: string | null;
+  cash_movement_id: string | null;
+  created_by_name: string | null;
+  created_at: string;
+}
+
+export interface PayablesSummary {
+  total_pending: number;
+  open_count: number;
+  overdue_total: number;
+  overdue_count: number;
+  due_soon_total: number;
+  due_soon_count: number;
+  by_supplier: { supplier_name: string; pending: number; count: number }[];
+}
+
+export async function getPayables(
+  getToken: GetTokenFn,
+  status: 'open' | 'paid' = 'open',
+): Promise<{ bills: SupplierBill[]; summary: PayablesSummary }> {
+  return fetchAPI(`/api/payables?status=${status}`, getToken);
+}
+
+export async function getPayable(
+  id: string,
+  getToken: GetTokenFn,
+): Promise<SupplierBill & { payments: SupplierBillPayment[] }> {
+  return fetchAPI(`/api/payables/${id}`, getToken);
+}
+
+export async function createPayable(
+  data: {
+    supplier_id?: string;
+    supplier_name?: string;
+    total: number;
+    due_date?: string | null;
+    credit_days?: number;
+    invoice_number?: string;
+    description?: string;
+    issue_date?: string;
+  },
+  getToken: GetTokenFn,
+): Promise<SupplierBill> {
+  return fetchAPI('/api/payables', getToken, { method: 'POST', body: JSON.stringify(data) });
+}
+
+export async function updatePayable(
+  id: string,
+  data: { total?: number; due_date?: string | null; invoice_number?: string; description?: string },
+  getToken: GetTokenFn,
+): Promise<SupplierBill> {
+  return fetchAPI(`/api/payables/${id}`, getToken, { method: 'PUT', body: JSON.stringify(data) });
+}
+
+export async function deletePayable(id: string, getToken: GetTokenFn): Promise<void> {
+  await fetchAPI(`/api/payables/${id}`, getToken, { method: 'DELETE' });
+}
+
+export async function addPayablePayment(
+  id: string,
+  data: { amount: number; payment_method: PayablePaymentMethod; notes?: string; from_cash?: boolean },
+  getToken: GetTokenFn,
+): Promise<{ bill: SupplierBill; from_cash: boolean; cash_open: boolean }> {
+  return fetchAPI(`/api/payables/${id}/payments`, getToken, { method: 'POST', body: JSON.stringify(data) });
+}
+
+export async function deletePayablePayment(id: string, paymentId: string, getToken: GetTokenFn): Promise<void> {
+  await fetchAPI(`/api/payables/${id}/payments/${paymentId}`, getToken, { method: 'DELETE' });
+}

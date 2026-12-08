@@ -35,6 +35,7 @@ export type StoreModuleId =
   | 'products'
   | 'customers'
   | 'debtors'
+  | 'payables'
   | 'suppliers'
   | 'purchase-stats'
   | 'sales'

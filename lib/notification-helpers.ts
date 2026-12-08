@@ -1,6 +1,7 @@
 import { Notification } from './types';
+import { formatCurrency } from './utils';
 import type { GetTokenFn } from './cloudflare-api';
-import { getProducts, getCustomers, getSales, getDianThresholds, getSelectedTenantId, type DianThresholds } from './cloudflare-api';
+import { getProducts, getCustomers, getSales, getDianThresholds, getSelectedTenantId, getPayables, type DianThresholds } from './cloudflare-api';
 import { getExpiringProductsList } from './dashboard-helpers';
 import { getDebtorCustomers } from './cloudflare-credit-helpers';
 import { REWARD_CONSTANTS } from './loyalty-helpers';
@@ -117,6 +118,37 @@ async function getDebtNotifications(getToken: GetTokenFn): Promise<Notification[
     }];
   } catch (error) {
     console.error('Error getting debt notifications:', error);
+    return [];
+  }
+}
+
+/**
+ * Pagos a proveedores vencidos o que vencen hoy o mañana (cuentas por pagar).
+ * Un empleado sin permiso recibe 403 y simplemente no ve este aviso.
+ */
+async function getPayablesNotifications(getToken: GetTokenFn): Promise<Notification[]> {
+  try {
+    const { bills } = await getPayables(getToken);
+    const urgent = bills.filter((b) => b.days_until_due != null && b.days_until_due <= 1);
+    if (urgent.length === 0) return [];
+    const overdue = urgent.filter((b) => (b.days_until_due ?? 0) < 0).length;
+    const total = formatCurrency(urgent.reduce((s, b) => s + b.pending, 0));
+    const n = urgent.length;
+    const plural = (k: number, word: string) => `${k} ${word}${k > 1 ? 's' : ''}`;
+    return [{
+      // Con los conteos en el id: una cuenta nueva por vencer vuelve a avisar.
+      id: `payables-due-${n}-${overdue}`,
+      type: 'debt',
+      title: 'Pagos a proveedores',
+      message:
+        overdue > 0
+          ? `${plural(overdue, 'pago')} vencido${overdue > 1 ? 's' : ''}${n > overdue ? ` y ${n - overdue} por vencer` : ''}: ${total}`
+          : `${plural(n, 'pago')} para hoy o mañana: ${total}`,
+      link: '/dashboard/payables',
+      count: n,
+      timestamp: new Date(),
+    }];
+  } catch {
     return [];
   }
 }
@@ -249,19 +281,20 @@ async function getDianNotifications(getToken: GetTokenFn): Promise<Notification[
  */
 export async function getAllNotifications(getToken: GetTokenFn): Promise<Notification[]> {
   try {
-    const [dianNotifs, webOrderNotifs, stockNotifs, expirationNotifs, debtNotifs, loyaltyNotifs, subNotifs] = await Promise.all([
+    const [dianNotifs, webOrderNotifs, stockNotifs, expirationNotifs, debtNotifs, payablesNotifs, loyaltyNotifs, subNotifs] = await Promise.all([
       getDianNotifications(getToken),
       getWebOrderNotifications(getToken),
       getLowStockNotifications(getToken),
       getExpirationNotifications(getToken),
       getDebtNotifications(getToken),
+      getPayablesNotifications(getToken),
       getLoyaltyNotifications(getToken),
       getSubscriptionNotifications(getToken),
     ]);
 
     // Topes DIAN y pedidos web primero: el uno tiene consecuencias legales y el
     // otro requiere acción rápida (despachar al cliente).
-    return [...dianNotifs, ...webOrderNotifs, ...stockNotifs, ...expirationNotifs, ...debtNotifs, ...loyaltyNotifs, ...subNotifs];
+    return [...dianNotifs, ...webOrderNotifs, ...stockNotifs, ...expirationNotifs, ...payablesNotifs, ...debtNotifs, ...loyaltyNotifs, ...subNotifs];
   } catch (error) {
     console.error('Error getting notifications:', error);
     return [];
