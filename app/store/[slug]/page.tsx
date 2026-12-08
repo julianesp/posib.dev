@@ -241,7 +241,7 @@ export default function StorefrontPage() {
           >
             <div className="absolute inset-0 opacity-10">
               <div className="absolute top-10 left-10 w-72 h-72 bg-brand/80 rounded-full blur-3xl"></div>
-              <div className="absolute bottom-10 right-10 w-96 h-96 bg-purple-400 rounded-full blur-3xl"></div>
+              <div className="absolute bottom-10 right-10 w-96 h-96 bg-brand/60 rounded-full blur-3xl"></div>
             </div>
 
             <div className="max-w-7xl mx-auto px-4 text-center relative z-10">
@@ -275,7 +275,7 @@ export default function StorefrontPage() {
             
             <Button
               size="lg"
-              className="w-full lg:hidden mb-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold shadow-md text-base"
+              className="w-full lg:hidden mb-4 bg-brand hover:bg-brand-hover text-white font-semibold shadow-md text-base"
               onClick={() => setShowFilters(!showFilters)}
             >
               <Filter className="h-5 w-5 mr-2" />
@@ -521,7 +521,7 @@ export default function StorefrontPage() {
                               </div>
                             )}
                             {isLowStock && (
-                              <div className="absolute top-3 left-3 z-10 bg-orange-500 text-white px-2 py-1 rounded-md text-xs font-semibold shadow-lg">
+                              <div className="absolute top-3 left-3 z-10 bg-gray-900/80 text-white px-2 py-1 rounded-md text-xs font-semibold shadow-lg">
                                 ¡Últimas unidades!
                               </div>
                             )}
@@ -555,7 +555,7 @@ export default function StorefrontPage() {
                                   <p className="text-xs md:text-sm text-gray-400 line-through">
                                     {formatCurrency(originalPrice)}
                                   </p>
-                                  <span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full font-medium">
+                                  <span className="text-xs bg-brand-light text-brand px-2 py-0.5 rounded-full font-medium">
                                     Ahorra {formatCurrency(originalPrice - finalPrice)}
                                   </span>
                                 </div>
@@ -571,16 +571,16 @@ export default function StorefrontPage() {
                             <div className="mt-3 pt-3 border-t border-gray-100">
                               {product.stock > 0 ? (
                                 <div className="flex items-center gap-1.5 text-xs">
-                                  <div className={`w-2 h-2 rounded-full ${isLowStock ? 'bg-orange-400' : 'bg-green-400'}`} />
-                                  <span className={isLowStock ? 'text-orange-600 font-medium' : 'text-green-600'}>
+                                  <div className={`w-2 h-2 rounded-full ${isLowStock ? 'bg-gray-400' : 'bg-brand'}`} />
+                                  <span className={isLowStock ? 'text-gray-800 font-medium' : 'text-gray-600'}>
                                     {/* El stock está en paquetes; la tienda vende paquetes completos. */}
                                     {Math.floor(product.stock)} disponibles
                                   </span>
                                 </div>
                               ) : (
                                 <div className="flex items-center gap-1.5 text-xs">
-                                  <div className="w-2 h-2 rounded-full bg-red-400" />
-                                  <span className="text-red-600 font-medium">Agotado</span>
+                                  <div className="w-2 h-2 rounded-full bg-gray-300" />
+                                  <span className="text-gray-500 font-medium">Agotado</span>
                                 </div>
                               )}
                             </div>

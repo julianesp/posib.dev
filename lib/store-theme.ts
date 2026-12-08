@@ -36,5 +36,7 @@ export function storeThemeVars(theme: StoreTheme): CSSProperties {
     '--brand-light': theme.light,
     '--primary': theme.primary,
     '--ring': theme.primary,
+    // Resaltado de opciones (listas desplegables, menús).
+    '--accent': theme.light,
   } as CSSProperties;
 }

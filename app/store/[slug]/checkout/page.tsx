@@ -717,7 +717,7 @@ export default function CheckoutPage() {
                   }
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-green-600 px-5 py-3 font-semibold text-white hover:bg-green-700"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand px-5 py-3 font-semibold text-white hover:bg-brand-hover"
                 >
                   <MessageSquare className="h-5 w-5" />
                   Escribir por WhatsApp
@@ -801,7 +801,7 @@ export default function CheckoutPage() {
                     }
                   >
                     {deliveryOptions.pickup && (
-                    <div className="flex items-center space-x-3 p-4 border rounded-lg">
+                    <div className={`flex items-center space-x-3 p-4 border rounded-lg ${deliveryMethod === "pickup" ? "border-brand bg-brand-light/50" : ""}`}>
                       <RadioGroupItem value="pickup" id="pickup" />
                       <Label htmlFor="pickup" className="flex-1 cursor-pointer">
                         <div className="flex items-center gap-2">
@@ -823,7 +823,7 @@ export default function CheckoutPage() {
                     )}
 
                     {deliveryOptions.shipping && (
-                    <div className="flex items-center space-x-3 p-4 border rounded-lg">
+                    <div className={`flex items-center space-x-3 p-4 border rounded-lg ${deliveryMethod === "shipping" ? "border-brand bg-brand-light/50" : ""}`}>
                       <RadioGroupItem value="shipping" id="shipping" />
                       <Label
                         htmlFor="shipping"
@@ -884,8 +884,8 @@ export default function CheckoutPage() {
                             </SelectContent>
                           </Select>
                         ) : (
-                          <div className="p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
-                            <p className="text-sm text-yellow-800">
+                          <div className="p-4 bg-gray-50 border rounded-lg">
+                            <p className="text-sm text-gray-800">
                               No hay zonas de envío configuradas. Contacta a la
                               tienda por WhatsApp.
                             </p>
@@ -1027,7 +1027,7 @@ export default function CheckoutPage() {
                         Pedido mínimo: {formatCurrency(config.store_min_order)}
                       </p>
                       {subtotal < config.store_min_order && (
-                        <p className="text-sm font-semibold text-orange-600 mt-1">
+                        <p className="text-sm font-semibold text-brand mt-1">
                           Faltan{" "}
                           {formatCurrency(config.store_min_order - subtotal)}
                         </p>

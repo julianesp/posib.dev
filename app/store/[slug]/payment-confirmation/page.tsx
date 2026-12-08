@@ -458,12 +458,11 @@ function PaymentConfirmationContent() {
               <>
                 <div className="text-center mb-8">
                   <div
-                    className="w-20 h-20 rounded-full mx-auto mb-6 flex items-center justify-center"
-                    style={{ backgroundColor: "#10B98120" }}
+                    className="w-20 h-20 rounded-full mx-auto mb-6 flex items-center justify-center bg-brand-light"
                   >
-                    <CheckCircle2 className="h-12 w-12 text-green-600" />
+                    <CheckCircle2 className="h-12 w-12 text-brand" />
                   </div>
-                  <h2 className="text-3xl font-bold mb-2 text-green-600">
+                  <h2 className="text-3xl font-bold mb-2 text-brand">
                     ¡Pago Exitoso!
                   </h2>
                   <p className="text-gray-600">
@@ -538,8 +537,7 @@ function PaymentConfirmationContent() {
                   {config?.store_whatsapp && (
                     <Button
                       size="lg"
-                      className="w-full"
-                      style={{ backgroundColor: "#25D366" }}
+                      className="w-full bg-brand text-white hover:bg-brand-hover"
                       onClick={sendWhatsAppConfirmation}
                     >
                       <MessageSquare className="h-5 w-5 mr-2" />
@@ -614,7 +612,7 @@ function PaymentConfirmationContent() {
 
             {transactionStatus === "ERROR" && (
               <div className="text-center">
-                <AlertCircle className="h-16 w-16 text-yellow-600 mx-auto mb-4" />
+                <AlertCircle className="h-16 w-16 text-gray-400 mx-auto mb-4" />
                 <h2 className="text-2xl font-bold mb-2">
                   No hay información de pago
                 </h2>

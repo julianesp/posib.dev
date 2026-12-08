@@ -20,15 +20,15 @@ import type { Sale, SaleItemWithProduct, UserProfile } from "@/lib/types";
 const STATUS: Record<CustomerOrderStatus, { label: string; className: string; hint: string }> = {
   pendiente: {
     label: "Pendiente de pago",
-    className: "bg-amber-100 text-amber-900",
+    className: "bg-gray-100 text-gray-800",
     hint: "Aún no has enviado la referencia de tu pago por Nequi.",
   },
   por_verificar: {
     label: "Pago por verificar",
-    className: "bg-blue-100 text-blue-900",
+    className: "bg-brand-light text-brand",
     hint: "La tienda está revisando tu pago en su Nequi.",
   },
-  pagado: { label: "Pagado", className: "bg-green-100 text-green-900", hint: "" },
+  pagado: { label: "Pagado", className: "bg-brand text-white", hint: "" },
   cancelado: { label: "Cancelado", className: "bg-gray-200 text-gray-700", hint: "" },
 };
 

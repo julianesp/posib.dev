@@ -424,7 +424,7 @@ export default function CartPage() {
                               {/* Indicador de stock */}
                               <p className="text-xs text-gray-500">
                                 {item.quantity >= item.stock ? (
-                                  <span className="text-orange-600 font-semibold">
+                                  <span className="text-brand font-semibold">
                                     ⚠️ Stock máximo alcanzado ({item.stock}{" "}
                                     disponibles)
                                   </span>
@@ -482,7 +482,7 @@ export default function CartPage() {
                         Pedido mínimo: {formatCurrency(config.store_min_order)}
                       </p>
                       {total < config.store_min_order && (
-                        <p className="text-sm font-semibold text-orange-600 mt-1">
+                        <p className="text-sm font-semibold text-brand mt-1">
                           Faltan{" "}
                           {formatCurrency(config.store_min_order - total)} para
                           el mínimo
