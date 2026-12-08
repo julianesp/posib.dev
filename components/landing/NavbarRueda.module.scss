@@ -39,33 +39,32 @@
   } /* sólido sin blur */
 }
 
-/* Panel lateral derecho con forma de hoja (borde izquierdo curvo).
-   Ocupa ~26% del ancho (panel delgado), altura completa, anclado a la derecha.
-   El efecto glass (blur) va en una capa ::before para que el `transform`
-   de la animación no rompa el backdrop-filter. */
+/* Panel del menú: un CÍRCULO de verdad, concéntrico con la rueda punteada.
+   Antes era un panel de todo el alto con radios elípticos (55% 50%), y el borde
+   salía como un óvalo alto y aplanado que no acompañaba la rueda.
+
+   Geometría (todo relativo al borde derecho de la ventana):
+   - El centro de la rueda queda --off px FUERA de la pantalla, a media altura.
+   - El círculo tiene radio --r; su borde izquierdo queda en (--r - --off) px
+     desde el borde derecho, que es el ancho visible del menú.
+   - .panelContenido es la franja visible (ancho --r - --off) donde viven la
+     rueda y los enlaces, alineada con el borde derecho de la ventana. */
 .panelCurvo {
+  --r: 390px;
+  --off: 70px;
+
   position: fixed;
-  top: 0;
-  right: 0;
-  height: 100dvh;
-  width: 26%;
-  min-width: 260px;
-  max-width: 320px;
+  top: 50%;
+  right: calc(-1 * (var(--r) + var(--off)));
+  width: calc(2 * var(--r));
+  height: calc(2 * var(--r));
   z-index: 60;
-
-  display: flex;
-  flex-direction: column;
-  overflow: hidden; /* recorta el contenido siguiendo el borde curvo */
-
-  /* Borde izquierdo con forma de arco pronunciado (tipo ")"): radios elípticos
-     con radio vertical al 50% en ambas esquinas izquierdas, de modo que las dos
-     mitades se unan en el centro formando una curva continua que acompaña la
-     rueda. El radio horizontal marca cuánto sobresale el arco a la izquierda. */
-  border-top-left-radius: 55% 50%;
-  border-bottom-left-radius: 55% 50%;
+  border-radius: 50%;
+  overflow: hidden; /* recorta el contenido siguiendo el círculo */
+  transform: translateY(-50%);
 
   transition:
-    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    translate 0.4s cubic-bezier(0.22, 1, 0.36, 1),
     opacity 0.4s ease;
   box-shadow: -10px 0 40px rgba(0, 0, 0, 0.4);
 
@@ -81,12 +80,17 @@
   }
 
   @media (max-width: 640px) {
-    width: 64%;
-    min-width: 220px;
-    /* En móvil, arco algo más contenido para que quepan los textos */
-    border-top-left-radius: 40% 50%;
-    border-bottom-left-radius: 40% 50%;
+    /* Celular: menú visible de ~265 px de ancho (radio menor). */
+    --r: 335px;
   }
+}
+
+.panelContenido {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: calc(var(--r) + var(--off));
+  width: calc(var(--r) - var(--off));
 }
 
 /* Fallback si el navegador no soporta backdrop-filter */

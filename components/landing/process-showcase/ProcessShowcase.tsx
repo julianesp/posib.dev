@@ -58,11 +58,13 @@ function ScenePlayer({
       id="showcase-panel"
       role="tabpanel"
       aria-labelledby={`showcase-tab-${scene.id}`}
-      className="mt-5 grid items-start gap-8 md:mt-10 md:grid-cols-2 md:gap-x-14 md:gap-y-6"
+      // lg:contents: desde 1024 px el panel no arma su propia grilla; sus piezas
+      // se ubican en la grilla de la sección (texto a la izquierda, celular a la derecha).
+      className="mt-5 grid items-start gap-8 md:mt-10 md:grid-cols-2 md:gap-x-14 md:gap-y-6 lg:contents"
     >
       {/* En el celular se oculta título y descripción: empujaban el celular
           animado fuera de la pantalla. La pestaña ya dice qué proceso es. */}
-      <div className="hidden md:col-start-1 md:row-start-1 md:block md:self-end">
+      <div className="hidden md:col-start-1 md:row-start-1 md:block md:self-end lg:row-start-3 lg:mt-8 lg:self-start">
         {scene.badge && (
           <span className="mb-3 inline-block rounded-full bg-brand/15 px-2.5 py-0.5 text-xs font-semibold text-brand">
             {scene.badge}
@@ -72,7 +74,7 @@ function ScenePlayer({
         <p className="lp-muted mt-2 text-base">{scene.blurb}</p>
       </div>
 
-      <div className="flex flex-col items-center md:col-start-2 md:row-span-2 md:row-start-1 md:self-center">
+      <div className="flex flex-col items-center md:col-start-2 md:row-span-2 md:row-start-1 md:self-center lg:row-span-5">
         <Phone>
           <scene.Screen step={step} />
         </Phone>
@@ -80,7 +82,7 @@ function ScenePlayer({
           <button
             type="button"
             onClick={onTogglePause}
-            className="lp-badge mt-5 inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border px-4 text-sm font-medium"
+            className="lp-badge mt-5 inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border px-4 text-sm font-medium lg:mt-3"
           >
             {paused ? (
               <Play className="h-4 w-4" aria-hidden="true" />
@@ -92,7 +94,7 @@ function ScenePlayer({
         )}
       </div>
 
-      <ol className="space-y-1.5 md:col-start-1 md:row-start-2 md:self-start">
+      <ol className="space-y-1.5 md:col-start-1 md:row-start-2 md:self-start lg:row-start-4 lg:mt-3">
         {scene.steps.map((item, i) => {
           const active = i === step;
           return (
@@ -218,8 +220,10 @@ export default function ProcessShowcase() {
       ref={rootRef}
       className="lp-section-sep scroll-mt-24 border-t"
     >
-      <div className="container mx-auto px-4 py-16 md:py-24">
-        <div className="mx-auto max-w-2xl text-center">
+      {/* Desde 1024 px: dos columnas (título, pestañas, pasos y botón a la
+          izquierda; celular a la derecha) para que todo quepa en ~800 px de alto. */}
+      <div className="container mx-auto px-4 py-16 md:py-24 lg:grid lg:max-w-6xl lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start lg:gap-x-16 lg:py-14">
+        <div className="mx-auto max-w-2xl text-center lg:col-start-1 lg:row-start-1 lg:mx-0 lg:max-w-none lg:text-left">
           <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-brand">
             Así se usa
           </p>
@@ -235,13 +239,13 @@ export default function ProcessShowcase() {
         <div
           onFocusCapture={onFocusCapture}
           onBlurCapture={onBlurCapture}
-          className="mx-auto mt-8 max-w-5xl"
+          className="mx-auto mt-8 max-w-5xl lg:contents"
         >
           <div
             role="tablist"
             aria-label="Procesos del sistema"
             onKeyDown={onTabKeyDown}
-            className="relative flex gap-2 overflow-x-auto pb-2 md:flex-wrap md:justify-center md:overflow-visible"
+            className="relative flex gap-2 overflow-x-auto pb-2 md:flex-wrap md:justify-center md:overflow-visible lg:col-start-1 lg:row-start-2 lg:mt-6 lg:justify-start lg:pb-0"
           >
             {SCENES.map((item, i) => {
               const active = i === index;
@@ -285,7 +289,7 @@ export default function ProcessShowcase() {
           />
         </div>
 
-        <div className="mt-12 text-center">
+        <div className="mt-12 text-center lg:col-start-1 lg:row-start-5 lg:mt-6 lg:text-left">
           <Link href="/sign-up">
             <Button
               size="lg"

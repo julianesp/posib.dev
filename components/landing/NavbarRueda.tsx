@@ -215,7 +215,21 @@ export default function NavbarRueda() {
             onClick={handleBackdropClick}
             style={{ backgroundColor: "rgba(0,0,0,0.4)" }}
           >
-            {/* Panel derecho con forma de hoja */}
+            {/* Botón cerrar (X) arriba a la derecha. Va fuera del círculo para
+                que el borde redondo no lo recorte en pantallas altas. */}
+            <button
+              onClick={() => setIsMenuOpen(false)}
+              aria-label="Cerrar menú"
+              className={`fixed right-6 top-6 z-[61] flex items-center justify-center w-10 h-10 rounded-full border-2 border-white/50 text-white hover:bg-white hover:text-black transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+                isMenuOpen ? "" : "pointer-events-none"
+              }`}
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+
+            {/* Panel redondo, concéntrico con la rueda */}
             <div
               className={`${styles.panelCurvo} ${
                 isMenuOpen
@@ -224,18 +238,6 @@ export default function NavbarRueda() {
               }`}
               onClick={(e) => e.stopPropagation()}
             >
-              {/* Botón cerrar (X) arriba a la derecha */}
-              <div className="flex justify-end px-6 pt-6 pb-2 flex-shrink-0">
-                <button
-                  onClick={() => setIsMenuOpen(false)}
-                  aria-label="Cerrar menú"
-                  className="flex items-center justify-center w-10 h-10 rounded-full border-2 border-white/50 text-white hover:bg-white hover:text-black transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
-                >
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-                  </svg>
-                </button>
-              </div>
 
               {/* Rueda de enlaces (tipo "llanta"): los enlaces se distribuyen
                   sobre un arco. El activo queda en el centro; los demás se
@@ -246,7 +248,7 @@ export default function NavbarRueda() {
                 onTouchStart={handleTouchStart}
                 onTouchMove={handleTouchMove}
                 onTouchEnd={handleTouchEnd}
-                className="relative flex flex-col items-end justify-center pr-4 sm:pr-6 flex-1 overflow-hidden select-none"
+                className={`${styles.panelContenido} select-none`}
                 style={{ touchAction: "none" }}
               >
                 {/* Llanta: círculo (SVG) del que solo se ve la mitad izquierda.
