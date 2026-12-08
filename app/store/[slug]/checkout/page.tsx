@@ -1046,7 +1046,10 @@ export default function CheckoutPage() {
 
             {/* Resumen del pedido */}
             <div className="lg:col-span-1">
-              <Card className="sticky top-24">
+              {/* Resumen + botón de confirmar debajo; en pantallas grandes los dos
+                  quedan a la vista (sticky) mientras se llenan los datos. */}
+              <div className="sticky top-24 space-y-3">
+              <Card>
                 <CardContent className="pt-6">
                   <h2 className="text-xl font-bold mb-4">Resumen del Pedido</h2>
 
@@ -1161,41 +1164,35 @@ export default function CheckoutPage() {
                   </p>
                 </CardContent>
               </Card>
+              {/* Gris y deshabilitado mientras falten datos; con el color de la tienda al completarlos. */}
+              <Button
+                type="submit"
+                size="lg"
+                className="w-full text-lg transition-colors disabled:opacity-100 disabled:bg-gray-300 disabled:text-gray-500 disabled:cursor-not-allowed"
+                style={
+                  isFormValid && !submitting
+                    ? { backgroundColor: primaryColor }
+                    : undefined
+                }
+                disabled={submitting || !isFormValid}
+              >
+                {submitting ? (
+                  <>
+                    <Loader2 className="h-5 w-5 mr-2 animate-spin" />
+                    Procesando...
+                  </>
+                ) : (
+                  <>
+                    <ShoppingCart className="h-5 w-5 mr-2" />
+                    {isFormValid ? "Confirmar Pedido" : "Completa tus datos"}
+                  </>
+                )}
+              </Button>
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Barra fija inferior con el botón de confirmar. Queda deshabilitado
-            (gris) mientras falten datos y se habilita (azul) al completarlos.
-            El padding inferior del contenido evita que la barra tape el resumen. */}
-        <div className="h-24" aria-hidden="true" />
-        <div className="fixed bottom-0 inset-x-0 z-50 bg-white border-t shadow-[0_-2px_10px_rgba(0,0,0,0.08)]">
-          <div className="max-w-7xl mx-auto px-4 py-3">
-            <Button
-              type="submit"
-              size="lg"
-              className="w-full text-lg transition-colors disabled:opacity-100 disabled:bg-gray-300 disabled:text-gray-500 disabled:cursor-not-allowed"
-              style={
-                isFormValid && !submitting
-                  ? { backgroundColor: primaryColor }
-                  : undefined
-              }
-              disabled={submitting || !isFormValid}
-            >
-              {submitting ? (
-                <>
-                  <Loader2 className="h-5 w-5 mr-2 animate-spin" />
-                  Procesando...
-                </>
-              ) : (
-                <>
-                  <ShoppingCart className="h-5 w-5 mr-2" />
-                  {isFormValid ? "Confirmar Pedido" : "Completa tus datos"}
-                </>
-              )}
-            </Button>
-          </div>
-        </div>
       </form>
       )}
     </div>
