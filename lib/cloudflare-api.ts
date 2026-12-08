@@ -334,6 +334,12 @@ export interface ImportProductsResult {
   updated: number;
   skipped: number;
   categoriesCreated: number;
+  /** De los que ya existían, cuántos se reconocieron por nombre (no por código). */
+  matchedByName?: number;
+  /** Reconocidos por nombre: fila del archivo → producto de posib. */
+  nameMatches?: Array<{ code: string; name: string; existing_name: string; code_added: boolean }>;
+  /** Nombres que en posib tienen varios productos: se crean aparte. */
+  ambiguous?: Array<{ code: string; name: string; count: number }>;
   errors: Array<{ code: string; name: string; error: string }>;
 }
 
@@ -366,13 +372,15 @@ export async function markMonthlyReportDownloaded(month: string, getToken: GetTo
 export async function importProducts(
   products: ImportProductRow[],
   updateExisting: boolean,
-  getToken: GetTokenFn
+  getToken: GetTokenFn,
+  /** true: solo revisa qué pasaría, sin guardar nada. */
+  dryRun = false,
 ): Promise<ImportProductsResult> {
   const result = await fetchAPI<ImportProductsResult>('/api/products/import', getToken, {
     method: 'POST',
-    body: JSON.stringify({ products, update_existing: updateExisting }),
+    body: JSON.stringify({ products, update_existing: updateExisting, dry_run: dryRun }),
   });
-  invalidateProductsCache();
+  if (!dryRun) invalidateProductsCache();
   return result;
 }
 

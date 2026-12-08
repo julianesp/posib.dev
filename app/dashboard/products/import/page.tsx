@@ -49,6 +49,10 @@ export default function ImportProductsPage() {
   const [showReview, setShowReview] = useState(false);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [result, setResult] = useState<ImportProductsResult | null>(null);
+  // Revisión previa (sin guardar): qué es nuevo y qué ya está en posib.
+  const [preview, setPreview] = useState<ImportProductsResult | null>(null);
+  const [checking, setChecking] = useState<{ done: number; total: number } | null>(null);
+  const [showNameMatches, setShowNameMatches] = useState(false);
 
   const products = useMemo(() => parsed?.products ?? [], [parsed]);
   const review = useMemo(() => (parsed ? reviewFromSiigo(parsed) : null), [parsed]);
@@ -108,6 +112,9 @@ export default function ImportProductsPage() {
   const reset = () => {
     setParsed(null);
     setResult(null);
+    setPreview(null);
+    setChecking(null);
+    setShowNameMatches(false);
     setProgress(null);
     setSearch("");
     setShowReview(false);
@@ -136,25 +143,54 @@ export default function ImportProductsPage() {
     }
   };
 
+  const emptyResult = (): ImportProductsResult => ({
+    created: 0,
+    updated: 0,
+    skipped: 0,
+    categoriesCreated: 0,
+    matchedByName: 0,
+    nameMatches: [],
+    ambiguous: [],
+    errors: [],
+  });
+  const addResult = (total: ImportProductsResult, res: ImportProductsResult) => {
+    total.created += res.created;
+    total.updated += res.updated;
+    total.skipped += res.skipped;
+    total.categoriesCreated += res.categoriesCreated;
+    total.matchedByName = (total.matchedByName ?? 0) + (res.matchedByName ?? 0);
+    total.nameMatches!.push(...(res.nameMatches ?? []));
+    total.ambiguous!.push(...(res.ambiguous ?? []));
+    total.errors.push(...res.errors);
+  };
+
+  // Revisión previa: el Worker dice qué pasaría con cada producto, sin guardar.
+  const handleCheck = async () => {
+    if (products.length === 0) return;
+    const rows = toImportRows(products, { addTaxToPrice, noInventory, fixThousands });
+    const total = emptyResult();
+    setChecking({ done: 0, total: rows.length });
+    try {
+      for (let i = 0; i < rows.length; i += BATCH_SIZE) {
+        addResult(total, await importProducts(rows.slice(i, i + BATCH_SIZE), updateExisting, getToken, true));
+        setChecking({ done: Math.min(i + BATCH_SIZE, rows.length), total: rows.length });
+      }
+      setPreview(total);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "No se pudo revisar el archivo.");
+    } finally {
+      setChecking(null);
+    }
+  };
+
   const handleImport = async () => {
     if (products.length === 0) return;
     const rows = toImportRows(products, { addTaxToPrice, noInventory, fixThousands });
-    const total: ImportProductsResult = {
-      created: 0,
-      updated: 0,
-      skipped: 0,
-      categoriesCreated: 0,
-      errors: [],
-    };
+    const total = emptyResult();
     setProgress({ done: 0, total: rows.length });
     try {
       for (let i = 0; i < rows.length; i += BATCH_SIZE) {
-        const res = await importProducts(rows.slice(i, i + BATCH_SIZE), updateExisting, getToken);
-        total.created += res.created;
-        total.updated += res.updated;
-        total.skipped += res.skipped;
-        total.categoriesCreated += res.categoriesCreated;
-        total.errors.push(...res.errors);
+        addResult(total, await importProducts(rows.slice(i, i + BATCH_SIZE), updateExisting, getToken));
         setProgress({ done: Math.min(i + BATCH_SIZE, rows.length), total: rows.length });
       }
       setResult(total);
@@ -416,23 +452,135 @@ export default function ImportProductsPage() {
           </Card>
           {showReview && review && <CatalogReviewReport review={review} />}
 
+          {/* Revisión previa: qué es nuevo y qué ya está en posib (no se guardó nada). */}
+          {preview && (
+            <Card className="border-brand/40">
+              <CardHeader>
+                <CardTitle className="text-base">Antes de importar</CardTitle>
+                <p className="text-sm text-muted-foreground">
+                  Así quedará tu catálogo. Todavía no se ha guardado nada, y lo que ya tienes no se borra.
+                </p>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  <Stat label="Productos nuevos (se crean)" value={preview.created} />
+                  <Stat
+                    label={updateExisting ? "Ya están en posib (se actualizan)" : "Ya están en posib (se dejan igual)"}
+                    value={preview.skipped + preview.updated}
+                  />
+                  <Stat label="Reconocidos por nombre" value={preview.matchedByName ?? 0} />
+                </div>
+
+                {(preview.nameMatches?.length ?? 0) > 0 && (
+                  <div className="rounded-lg border">
+                    <button
+                      type="button"
+                      onClick={() => setShowNameMatches((v) => !v)}
+                      className="flex w-full cursor-pointer items-center justify-between px-3 py-2.5 text-left text-sm font-medium"
+                      aria-expanded={showNameMatches}
+                    >
+                      <span>
+                        {preview.matchedByName} productos que ya tenías sin el mismo código se reconocieron por nombre
+                        y no quedarán repetidos
+                      </span>
+                      <span className="text-brand">{showNameMatches ? "Ocultar" : "Ver"}</span>
+                    </button>
+                    {showNameMatches && (
+                      <ul className="max-h-64 divide-y overflow-y-auto border-t text-sm">
+                        {preview.nameMatches!.map((m, i) => (
+                          <li key={i} className="px-3 py-2">
+                            <span className="font-medium">{m.existing_name}</span>
+                            <span className="text-muted-foreground">
+                              {" "}
+                              = {m.name}
+                              {m.code ? ` (código ${m.code})` : ""}
+                              {m.code_added ? " · se le pone el código" : ""}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                )}
+
+                {(preview.ambiguous?.length ?? 0) > 0 && (
+                  <div className="rounded-lg border p-3 text-sm">
+                    <p className="font-medium flex items-center gap-2">
+                      <AlertTriangle className="w-4 h-4 text-brand" />
+                      {preview.ambiguous!.length} nombres ya están varias veces en posib
+                    </p>
+                    <p className="mt-1 text-muted-foreground">
+                      No sabemos con cuál unirlos, así que se crean aparte. Después puedes unirlos en Productos → Más
+                      funciones → &quot;Productos repetidos&quot;.
+                    </p>
+                    <ul className="mt-2 max-h-40 space-y-0.5 overflow-y-auto text-muted-foreground">
+                      {preview.ambiguous!.map((a, i) => (
+                        <li key={i}>
+                          {a.name} <span className="text-xs">({a.count} en posib)</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {preview.errors.length > 0 && (
+                  <p className="text-sm text-muted-foreground">
+                    {preview.errors.length} filas no se pueden importar (sin nombre o sin precio).
+                  </p>
+                )}
+
+                <div className="flex flex-wrap gap-2">
+                  <Button onClick={handleImport} disabled={importing}>
+                    {importing ? (
+                      <>
+                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                        Importando {progress.done} de {progress.total}…
+                      </>
+                    ) : (
+                      "Importar ahora"
+                    )}
+                  </Button>
+                  <Button variant="outline" onClick={() => setPreview(null)} disabled={importing}>
+                    Cambiar opciones
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
           {/* Previsualización */}
           <Card data-guide="products-import-preview">
             <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <CardTitle className="text-base">Previsualización</CardTitle>
-              <Button data-guide="products-import-button" onClick={handleImport} disabled={importing}>
-                {importing ? (
-                  <>
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    Importando {progress.done} de {progress.total}…
-                  </>
-                ) : (
-                  <>
-                    <FileSpreadsheet className="w-4 h-4 mr-2" />
-                    Importar {products.length} productos
-                  </>
-                )}
-              </Button>
+              {preview ? (
+                <Button data-guide="products-import-button" onClick={handleImport} disabled={importing}>
+                  {importing ? (
+                    <>
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      Importando {progress.done} de {progress.total}…
+                    </>
+                  ) : (
+                    <>
+                      <FileSpreadsheet className="w-4 h-4 mr-2" />
+                      Importar ahora
+                    </>
+                  )}
+                </Button>
+              ) : (
+                <Button data-guide="products-import-button" onClick={handleCheck} disabled={checking !== null}>
+                  {checking ? (
+                    <>
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      Revisando {checking.done} de {checking.total}…
+                    </>
+                  ) : (
+                    <>
+                      <FileSpreadsheet className="w-4 h-4 mr-2" />
+                      Revisar {products.length} productos
+                    </>
+                  )}
+                </Button>
+              )}
             </CardHeader>
             <CardContent>
               <input
@@ -498,6 +646,9 @@ export default function ImportProductsPage() {
               <Stat label="Productos creados" value={result.created} />
               <Stat label="Actualizados" value={result.updated} />
               <Stat label="Ya existían (sin cambios)" value={result.skipped} />
+              {(result.matchedByName ?? 0) > 0 && (
+                <Stat label="Reconocidos por nombre" value={result.matchedByName ?? 0} />
+              )}
               <Stat label="Categorías creadas" value={result.categoriesCreated} />
             </div>
             {result.errors.length > 0 && (

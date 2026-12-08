@@ -6,6 +6,7 @@
 import { Hono } from 'hono';
 import type { Env, Tenant, APIResponse, AppEnv } from '../types';
 import { TenantDB, generateId } from '../utils/db-helpers';
+import { normalizeProductName } from '../utils/normalize-name';
 
 const app = new Hono<AppEnv>();
 
@@ -227,10 +228,18 @@ app.put('/:id', async (c) => {
 //
 // Recibe `products[]` ya normalizados por el front (lib/siigo-products-import.ts),
 // en tandas de pocos cientos para no pasar el límite de CPU del Worker.
-//   - Match por código de barras (barcode). Sin código => siempre se crea.
+//   - Se reconoce un producto que ya existe por código de barras (barcode) y, si
+//     el código no coincide, por NOMBRE igual (sin tildes ni mayúsculas) cuando a
+//     uno de los dos le falta el código: así los productos creados a mano sin
+//     código no quedan repetidos al importar.
+//     Si en posib hay varios productos con ese nombre no se adivina: se crea
+//     aparte y se reporta en `ambiguous` (para unirlos con "Productos repetidos").
+//   - Al reconocerlo por nombre, si el de posib no tiene código se le pone el
+//     del archivo (la próxima importación ya lo encuentra por código).
 //   - Si ya existe: se actualiza el catálogo (nombre, precios, categoría, impuesto...)
 //     solo cuando `update_existing` es true; el stock y el costo NO se tocan.
 //   - Categorías por nombre: se crean las que no existan.
+//   - `dry_run: true`: no guarda nada; devuelve lo que pasaría (para revisar antes).
 app.post('/import', async (c) => {
   const tenant: Tenant = c.get('tenant');
 
@@ -238,6 +247,7 @@ app.post('/import', async (c) => {
     const body = await c.req.json();
     const items: any[] = body.products;
     const updateExisting = !!body.update_existing;
+    const dryRun = body.dry_run === true;
 
     if (!Array.isArray(items) || items.length === 0) {
       return c.json<APIResponse>({
@@ -277,7 +287,7 @@ app.post('/import', async (c) => {
       );
       categoriesCreated++;
     }
-    if (newCategoryStmts.length > 0) await db.batch(newCategoryStmts);
+    if (newCategoryStmts.length > 0 && !dryRun) await db.batch(newCategoryStmts);
 
     // --- Productos existentes con esos códigos (consultas por lotes: D1 admite ~100 parámetros) ---
     const codes = [...new Set(
@@ -295,11 +305,33 @@ app.post('/import', async (c) => {
       for (const r of results || []) existingByCode.set(String(r.barcode).trim(), r.id);
     }
 
+    // --- Productos de posib por nombre normalizado (para los que no coinciden por código) ---
+    const { results: allProducts } = await db
+      .prepare('SELECT id, name, barcode FROM products WHERE tenant_id = ?')
+      .bind(tenant.id)
+      .all<{ id: string; name: string; barcode: string | null }>();
+    const byName = new Map<string, { id: string; name: string; barcode: string | null }[]>();
+    for (const p of allProducts || []) {
+      const key = normalizeProductName(String(p.name || ''));
+      if (!key) continue;
+      const list = byName.get(key) || [];
+      list.push(p);
+      byName.set(key, list);
+    }
+    // Un producto de posib se une con una sola fila del archivo.
+    const claimedByName = new Set<string>();
+
     const result = {
       created: 0,
       updated: 0,
       skipped: 0,
       categoriesCreated,
+      /** Cuántos de los que ya existían se reconocieron por nombre (no por código). */
+      matchedByName: 0,
+      /** Detalle (máx. 300) para mostrar antes de importar. */
+      nameMatches: [] as Array<{ code: string; name: string; existing_name: string; code_added: boolean }>,
+      /** Nombres que en posib tienen varios productos: se crean aparte. */
+      ambiguous: [] as Array<{ code: string; name: string; count: number }>,
       errors: [] as Array<{ code: string; name: string; error: string }>,
     };
 
@@ -328,7 +360,37 @@ app.post('/import', async (c) => {
         is_active: item.is_active === false || item.is_active === 0 ? 0 : 1,
       };
 
-      const existingId = code ? existingByCode.get(code) : undefined;
+      let existingId = code ? existingByCode.get(code) : undefined;
+      if (!existingId) {
+        // ¿Ya existe con el mismo nombre (p. ej. creado a mano sin código)? Solo
+        // si a uno de los dos le falta el código: dos productos con códigos
+        // distintos son productos distintos aunque se llamen igual (y así una
+        // tanda no se une con lo que creó la tanda anterior).
+        const candidates = (byName.get(normalizeProductName(name)) || []).filter(
+          (p) => !claimedByName.has(p.id) && (!code || !String(p.barcode || '').trim())
+        );
+        if (candidates.length === 1) {
+          const match = candidates[0];
+          existingId = match.id;
+          claimedByName.add(match.id);
+          result.matchedByName++;
+          const addCode = Boolean(code) && !String(match.barcode || '').trim();
+          if (result.nameMatches.length < 300) {
+            result.nameMatches.push({ code, name, existing_name: match.name, code_added: addCode });
+          }
+          if (addCode) {
+            if (!dryRun) {
+              stmts.push(
+                db.prepare('UPDATE products SET barcode = ?, updated_at = ? WHERE id = ? AND tenant_id = ?')
+                  .bind(code, now, match.id, tenant.id)
+              );
+            }
+            existingByCode.set(code, match.id);
+          }
+        } else if (candidates.length > 1 && result.ambiguous.length < 300) {
+          result.ambiguous.push({ code, name, count: candidates.length });
+        }
+      }
       if (existingId) {
         if (!updateExisting) {
           result.skipped++;
@@ -369,7 +431,7 @@ app.post('/import', async (c) => {
       result.created++;
     }
 
-    if (stmts.length > 0) await db.batch(stmts);
+    if (stmts.length > 0 && !dryRun) await db.batch(stmts);
 
     return c.json<APIResponse<typeof result>>({
       success: true,
