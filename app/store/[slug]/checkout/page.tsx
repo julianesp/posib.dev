@@ -34,11 +34,9 @@ import {
   ShoppingCart,
   User,
   Loader2,
-  CheckCircle2,
   Store,
   Truck,
   MessageSquare,
-  QrCode,
   Download,
   Smartphone,
 } from "lucide-react";
@@ -464,330 +462,209 @@ export default function CheckoutPage() {
   const primaryColor = storeTheme(config).primary;
   const secondaryColor = storeTheme(config).hover;
 
-  // Vista de pedido completado
+  // Vista de pedido completado: pagar por Nequi y escribir la referencia.
+  // En el computador va el QR a un lado y los pasos al otro; en el celular no
+  // hay QR (no se escanea la propia pantalla): botón que abre Nequi y número.
   if (orderCompleted) {
+    const isPhone = Boolean(nequiLink);
+    const showQr = Boolean(config.payment_qr_url) && !isPhone;
+
+    const referenceForm = (!referenceSent || editingReference) && (
+      <form onSubmit={handleSubmitReference} className="space-y-2">
+        {/* El paso "2. Escribe la referencia" ya lo dice: etiqueta solo para lectores de pantalla. */}
+        <Label htmlFor="payment-reference" className="sr-only">
+          Referencia del pago
+        </Label>
+        <p className="text-xs text-gray-600">Sale en el comprobante de Nequi, por ejemplo M1234567.</p>
+        <div className="flex gap-2">
+          <Input
+            id="payment-reference"
+            value={referenceInput}
+            onChange={(e) => setReferenceInput(e.target.value)}
+            placeholder="M1234567"
+            autoComplete="off"
+            autoCapitalize="characters"
+            maxLength={40}
+            className="h-11 font-mono uppercase"
+          />
+          <Button
+            type="submit"
+            disabled={submittingReference || !referenceInput.trim()}
+            className="h-11 shrink-0 bg-brand text-white hover:bg-brand-hover"
+          >
+            {submittingReference && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            {editingReference ? "Corregir" : "Enviar"}
+          </Button>
+        </div>
+      </form>
+    );
+
+    const nequiNumberRow = storeNequiNumber && (
+      <div className="flex items-center justify-between rounded-lg border bg-white px-4 py-3">
+        <div>
+          <p className="text-xs text-gray-500">Nequi</p>
+          <p className="text-lg font-bold text-gray-900">{storeNequiNumber}</p>
+        </div>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => {
+            navigator.clipboard.writeText(storeNequiNumber);
+            toast.success("Número copiado");
+          }}
+          className="text-brand hover:bg-brand-light"
+        >
+          Copiar
+        </Button>
+      </div>
+    );
+
     return (
       <div className="min-h-screen bg-gray-50">
-        <header
-          className="sticky top-16 z-40 bg-white shadow-md"
-          style={{ borderBottom: `4px solid ${primaryColor}` }}
-        >
-          <div className="max-w-7xl mx-auto px-4 py-4">
-            <div className="flex items-center justify-center">
-              <h1 className="text-xl font-bold">
-                {referenceSent
-                  ? "Pago en verificación"
-                  : "Pedido Registrado - Paga con Nequi"}
-              </h1>
-            </div>
-          </div>
-        </header>
-
-        <div className="max-w-2xl mx-auto px-4 py-12">
-          <Card>
-            <CardContent className="pt-8 text-center">
-              <div
-                className="w-20 h-20 rounded-full mx-auto mb-6 flex items-center justify-center"
-                style={{ backgroundColor: `${secondaryColor}20` }}
+        <div className="mx-auto max-w-4xl px-4 py-6 md:py-10">
+          {/* Resumen: número, total y estado (una sola vez) */}
+          <div className="rounded-xl border bg-white p-5">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <p className="text-xs text-gray-500">Pedido {orderNumber}</p>
+                <p className="text-3xl font-bold text-gray-900">{formatCurrency(orderTotal)}</p>
+              </div>
+              <span
+                className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                  referenceSent ? "bg-brand-light text-brand" : "bg-gray-100 text-gray-800"
+                }`}
               >
-                <CheckCircle2
-                  className="h-12 w-12"
-                  style={{ color: secondaryColor }}
-                />
+                {referenceSent ? "Pago en verificación" : "Falta pagar"}
+              </span>
+            </div>
+            <details className="mt-3 text-sm">
+              <summary className="cursor-pointer text-gray-600">
+                Ver productos ({orderItems.length})
+              </summary>
+              <div className="mt-2 space-y-1 border-t pt-2">
+                {orderItems.map((item) => (
+                  <div key={item.id} className="flex justify-between gap-3">
+                    <span className="text-gray-800">
+                      {item.name} x{item.quantity}
+                    </span>
+                    <span className="whitespace-nowrap text-gray-900">
+                      {formatCurrency(calculateItemTotal(item))}
+                    </span>
+                  </div>
+                ))}
+                {orderShippingCost > 0 && (
+                  <div className="flex justify-between gap-3">
+                    <span className="text-gray-800">Envío a domicilio</span>
+                    <span className="whitespace-nowrap text-gray-900">{formatCurrency(orderShippingCost)}</span>
+                  </div>
+                )}
               </div>
+            </details>
+          </div>
 
-              <h2 className="text-3xl font-bold mb-2">¡Pedido Registrado!</h2>
-              <p className="text-black mb-6">
-                {referenceSent
-                  ? "Recibimos la referencia de tu pago."
-                  : "Tu pedido ha sido creado. Ahora debes completar el pago."}
+          {referenceSent && !editingReference ? (
+            /* Ya envió la referencia: solo falta que el tendero confirme */
+            <div className="mt-4 space-y-3 rounded-xl border bg-white p-5">
+              <p className="text-sm text-gray-800">
+                Recibimos la referencia <span className="font-mono font-semibold">{referenceSent}</span>. La tienda
+                revisa que llegó tu pago y confirma tu pedido
+                {deliveryMethod === "pickup" ? "; luego puedes pasar a recogerlo." : "; luego coordina la entrega."}
               </p>
-
-              <div className="bg-gray-50 rounded-lg p-6 mb-6">
-                <p className="text-sm text-black mb-1">Número de pedido</p>
-                <p
-                  className="text-2xl font-bold"
-                  style={{ color: primaryColor }}
+              {storeWhatsApp && (
+                <Button
+                  type="button"
+                  className="h-11 w-full bg-brand text-white hover:bg-brand-hover"
+                  onClick={sendOrderByWhatsApp}
                 >
-                  {orderNumber}
-                </p>
-
-                {/* Detalle de lo pedido: productos, envío y total */}
-                <div className="mt-4 space-y-1.5 text-left text-sm border-t pt-4">
-                  {orderItems.map((item) => (
-                    <div key={item.id} className="flex justify-between gap-3">
-                      <span className="text-black">
-                        {item.name} x{item.quantity}
-                      </span>
-                      <span className="font-medium text-black whitespace-nowrap">
-                        {formatCurrency(calculateItemTotal(item))}
-                      </span>
-                    </div>
-                  ))}
-                  {orderShippingCost > 0 && (
-                    <div className="flex justify-between gap-3">
-                      <span className="text-black">Envío a domicilio</span>
-                      <span className="font-medium text-black whitespace-nowrap">
-                        {formatCurrency(orderShippingCost)}
-                      </span>
-                    </div>
-                  )}
-                </div>
-
-                <p className="text-sm text-black mt-4">Total a pagar</p>
-                <p className="text-3xl font-bold">
-                  {formatCurrency(orderTotal)}
-                </p>
-              </div>
-
-              <div className="space-y-4">
-                {referenceSent ? (
-                  <div className="p-4 bg-green-50 border border-green-500 rounded-lg text-left">
-                    <p className="text-sm text-green-900">
-                      ✅ <strong>Referencia recibida:</strong>{" "}
-                      <span className="font-mono">{referenceSent}</span>. El
-                      tendero verificará en su Nequi que llegó tu pago de{" "}
-                      {formatCurrency(orderTotal)} y confirmará tu pedido.
-                    </p>
-                  </div>
-                ) : (
-                  <div className="p-4 bg-yellow-50 border border-yellow-500 rounded-lg text-left">
-                    <p className="text-sm text-yellow-900">
-                      ⚠️ <strong>¡IMPORTANTE!</strong> Tu pedido está registrado
-                      pero aún NO está pagado.{" "}
-                      {config.payment_qr_url
-                        ? "Paga con Nequi escaneando el código de abajo"
-                        : nequiLink
-                          ? "Paga con el botón \"Abrir Nequi\" de abajo"
-                          : "Paga desde tu app de Nequi al número de abajo"}{" "}
-                      y luego escribe el código de referencia de tu pago para
-                      que el tendero lo verifique.
-                    </p>
-                  </div>
-                )}
-
-                {/* Pago con Nequi: QR de la tienda (preferido) y número */}
-                {(config.payment_qr_url || storeNequiNumber) && (
-                  <div className="p-5 bg-purple-50 border border-purple-200 rounded-lg">
-                    <p className="text-sm font-semibold text-purple-900 mb-3 flex items-center justify-center gap-2">
-                      <QrCode className="h-5 w-5" />
-                      Paga con Nequi
-                    </p>
-
-                    {config.payment_qr_url && (
-                      <div className="flex flex-col items-center mb-3">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={config.payment_qr_url}
-                          alt="Código QR de Nequi para pagar"
-                          className="w-52 h-52 object-contain bg-white rounded-lg p-2 border"
-                        />
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          onClick={handleDownloadQr}
-                          className="mt-2 text-purple-600 hover:text-purple-700 hover:bg-purple-100"
-                        >
-                          <Download className="h-4 w-4 mr-1.5" />
-                          Descargar QR
-                        </Button>
-                      </div>
-                    )}
-
-                    {storeNequiNumber && (
-                      <div className="flex items-center justify-between bg-white px-4 py-3 rounded-lg">
-                        <div className="text-left">
-                          <p className="text-xs text-purple-700">Número Nequi</p>
-                          <p className="text-xl font-bold text-purple-700">
-                            {storeNequiNumber}
-                          </p>
-                        </div>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => {
-                            navigator.clipboard.writeText(storeNequiNumber);
-                            toast.success("Número copiado");
-                          }}
-                          className="text-purple-600 hover:text-purple-700 hover:bg-purple-100"
-                        >
-                          Copiar
-                        </Button>
-                      </div>
-                    )}
-
-                    {/* En el celular: un toque copia el número y abre Nequi */}
-                    {nequiLink && storeNequiNumber && (
-                      <a
-                        href={nequiLink}
-                        onClick={() => {
-                          navigator.clipboard?.writeText(storeNequiNumber).catch(() => {});
-                          toast.success("Número copiado. Pégalo en Nequi → Enviar plata", {
-                            duration: 6000,
-                          });
-                        }}
-                        className="mt-3 mb-2 flex w-full items-center justify-center gap-2 rounded-xl bg-purple-700 px-4 py-4 text-base font-bold text-white shadow-md transition-colors hover:bg-purple-800 active:scale-[0.98]"
-                      >
-                        <Smartphone className="h-5 w-5" />
-                        Abrir Nequi y pagar {formatCurrency(orderTotal)}
-                      </a>
-                    )}
-                    {nequiLink && storeNequiNumber && (
-                      <p className="text-center text-xs text-purple-800">
-                        {nequiPlatform === "ios"
-                          ? "Se abre Nequi en App Store: toca \"Abrir\". "
-                          : ""}
-                        El número ya queda copiado: en Nequi ve a <strong>Enviar plata</strong>,
-                        pégalo y envía el monto exacto. Luego vuelve aquí y escribe la referencia.
-                      </p>
-                    )}
-
-                    {/* En el computador no hay app de Nequi: se indica que en el
-                        celular la página trae el botón que la abre */}
-                    {!nequiLink && storeNequiNumber && (
-                      <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-xs text-purple-800">
-                        <Smartphone className="h-4 w-4 shrink-0" />
-                        Desde el celular verás un botón que copia el número y abre Nequi.
-                      </p>
-                    )}
-
-                    <p className="text-sm text-purple-700 mt-3 text-center">
-                      Monto a pagar:{" "}
-                      <strong>{formatCurrency(orderTotal)}</strong>
-                    </p>
-                  </div>
-                )}
-
-                {/* Referencia del pago: sin ella el tendero no puede verificar
-                    ni confirmar el pedido */}
-                {(!referenceSent || editingReference) && (
-                  <form
-                    onSubmit={handleSubmitReference}
-                    className="p-5 border-2 rounded-lg text-left"
-                    style={{ borderColor: primaryColor }}
-                  >
-                    <Label
-                      htmlFor="payment-reference"
-                      className="text-base font-semibold"
-                    >
-                      Código de referencia de tu pago en Nequi *
-                    </Label>
-                    <p className="text-sm text-gray-600 mt-1 mb-3">
-                      Después de pagar, Nequi te muestra un comprobante con una
-                      referencia (por ejemplo M1234567). Escríbela aquí para que
-                      el tendero pueda verificar tu pago.
-                    </p>
-                    <div className="flex flex-col sm:flex-row gap-2">
-                      <Input
-                        id="payment-reference"
-                        value={referenceInput}
-                        onChange={(e) => setReferenceInput(e.target.value)}
-                        placeholder="Ej: M1234567"
-                        autoComplete="off"
-                        autoCapitalize="characters"
-                        maxLength={40}
-                        className="font-mono uppercase"
-                      />
-                      <Button
-                        type="submit"
-                        disabled={submittingReference || !referenceInput.trim()}
-                        className="text-white sm:w-auto"
-                        style={{ backgroundColor: primaryColor }}
-                      >
-                        {submittingReference ? (
-                          <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                        ) : (
-                          <CheckCircle2 className="h-4 w-4 mr-2" />
-                        )}
-                        {editingReference ? "Corregir referencia" : "Enviar referencia"}
-                      </Button>
-                    </div>
-                  </form>
-                )}
-
-                {referenceSent && !editingReference && (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    className="w-full text-gray-600"
-                    onClick={() => setEditingReference(true)}
-                  >
-                    ¿Te equivocaste de referencia? Corregirla
-                  </Button>
-                )}
-
-                <div className="grid grid-cols-1 gap-3">
-                  {/* Sin "Descargar PDF": antes de que el tendero confirme el pago,
-                      un documento descargable parecía una factura válida. La
-                      factura (con sello PAGADA) le llega al cliente al confirmar. */}
-                  {/* Aviso opcional por WhatsApp, ya con la referencia registrada */}
-                  {storeWhatsApp && referenceSent && (
-                    <Button
-                      type="button"
-                      size="lg"
-                      className="w-full text-lg text-white"
-                      style={{ backgroundColor: "#25D366" }}
-                      onClick={sendOrderByWhatsApp}
-                    >
-                      <MessageSquare className="h-5 w-5 mr-2" />
-                      Enviar comprobante por WhatsApp
-                    </Button>
-                  )}
-
-                  {/* Botón volver a la tienda: con la referencia ya enviada el
-                      pedido deja de estar pendiente de acción del cliente */}
-                  <Link href={`/store/${slug}`}>
-                    <Button
-                      variant="outline"
-                      size="lg"
-                      className="w-full"
-                      onClick={() => {
-                        if (referenceSent) clearPendingOrder(slug);
-                      }}
-                    >
-                      Volver a la tienda
-                    </Button>
+                  <MessageSquare className="mr-2 h-5 w-5" />
+                  Enviar comprobante por WhatsApp
+                </Button>
+              )}
+              <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                <button
+                  type="button"
+                  className="text-gray-600 underline-offset-2 hover:underline"
+                  onClick={() => setEditingReference(true)}
+                >
+                  Corregir la referencia
+                </button>
+                {sessionToken && (
+                  <Link href={`/store/${slug}/mis-compras`} className="font-medium text-brand underline-offset-2 hover:underline">
+                    Ver en Mis compras
                   </Link>
-                  {sessionToken ? (
-                    <Link href={`/store/${slug}/mis-compras`} className="text-center text-sm font-semibold underline">
-                      Ver este pedido en Mis compras
-                    </Link>
-                  ) : (
-                    <p className="text-center text-xs text-gray-600">
-                      ¿Quieres guardar el registro de tus compras? Toca <strong>Entrar</strong> arriba y crea tu cuenta
-                      antes de tu próximo pedido.
-                    </p>
+                )}
+              </div>
+            </div>
+          ) : (
+            <div className={`mt-4 grid gap-4 ${showQr ? "md:grid-cols-[auto_1fr]" : ""}`}>
+              {/* Computador: QR de Nequi a un lado */}
+              {showQr && (
+                <div className="flex flex-col items-center rounded-xl border bg-white p-5">
+                  <p className="mb-3 text-sm font-semibold text-gray-900">Escanea con Nequi</p>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={config.payment_qr_url!}
+                    alt="Código QR de Nequi para pagar"
+                    className="h-52 w-52 rounded-lg border bg-white object-contain p-2"
+                  />
+                </div>
+              )}
+
+              {/* Pasos */}
+              <div className="space-y-5 rounded-xl border bg-white p-5">
+                <div className="space-y-3">
+                  <p className="text-sm font-semibold text-gray-900">
+                    1. Paga {formatCurrency(orderTotal)} por Nequi
+                  </p>
+                  {isPhone && storeNequiNumber && (
+                    <a
+                      href={nequiLink!}
+                      onClick={() => {
+                        navigator.clipboard?.writeText(storeNequiNumber).catch(() => {});
+                        toast.success("Número copiado. En Nequi: Enviar plata y pégalo", { duration: 6000 });
+                      }}
+                      className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand font-semibold text-white hover:bg-brand-hover"
+                    >
+                      <Smartphone className="h-5 w-5" />
+                      Abrir Nequi
+                    </a>
+                  )}
+                  {nequiNumberRow}
+                  {isPhone && config.payment_qr_url && (
+                    <button
+                      type="button"
+                      onClick={handleDownloadQr}
+                      className="flex items-center gap-1.5 text-xs text-gray-600 underline-offset-2 hover:underline"
+                    >
+                      <Download className="h-3.5 w-3.5" />
+                      Descargar el QR para pagar desde la galería
+                    </button>
                   )}
                 </div>
-              </div>
 
-              <div className="mt-8 p-4 bg-gray-50 rounded-lg text-left text-sm text-black">
-                <p className="font-semibold mb-2">¿Cómo completo mi pedido?</p>
-                <ul className="space-y-1 list-decimal list-inside">
-                  <li>
-                    {config.payment_qr_url
-                      ? "Paga el total exacto escaneando el código QR de Nequi con tu celular."
-                      : "Paga el total exacto desde tu app de Nequi al número de la tienda."}
-                  </li>
-                  <li>
-                    Escribe arriba el código de referencia que te muestra el
-                    comprobante de Nequi.
-                  </li>
-                  <li>
-                    El tendero verifica tu pago en su Nequi y confirma tu
-                    pedido. Ahí se genera tu factura con el sello PAGADA y, si dejaste tu correo, te llega por email.
-                  </li>
-                  <li>
-                    {deliveryMethod === "pickup"
-                      ? "Recoge tu pedido en la tienda una vez confirmado el pago."
-                      : "El domicilio ya está incluido en el total. Una vez confirmado el pago coordinamos la entrega."}
-                  </li>
-                </ul>
+                <div className="space-y-2">
+                  <p className="text-sm font-semibold text-gray-900">2. Escribe la referencia</p>
+                  {referenceForm}
+                </div>
+
+                <p className="text-sm text-gray-600">
+                  3. La tienda confirma tu pago y te avisa.
+                </p>
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          )}
+
+          <div className="mt-6 text-center">
+            <Link
+              href={`/store/${slug}`}
+              onClick={() => {
+                if (referenceSent) clearPendingOrder(slug);
+              }}
+              className="text-sm font-medium text-gray-700 underline-offset-2 hover:underline"
+            >
+              Volver a la tienda
+            </Link>
+          </div>
         </div>
       </div>
     );
