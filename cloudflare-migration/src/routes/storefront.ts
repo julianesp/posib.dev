@@ -92,6 +92,8 @@ interface StoreConfig {
   store_nequi_number?: string;
   payment_qr_url?: string;
   store_maps_url?: string;
+  /** Color del sistema que eligió el tendero (lib/accent.ts); la tienda lo usa. */
+  ui_accent?: string;
 }
 
 // GET /api/storefront/config/:slug - Obtener configuración pública de una tienda por slug
@@ -110,7 +112,7 @@ app.get('/config/:slug', async (c) => {
        store_address, store_city, store_phone, store_email,
        store_enabled, store_terms,
        store_shipping_enabled, store_pickup_enabled, store_min_order,
-       store_nequi_number, payment_qr_url, store_maps_url, gemini_api_key`
+       store_nequi_number, payment_qr_url, store_maps_url, ui_accent, gemini_api_key`
     );
 
     if (!store) {

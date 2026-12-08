@@ -29,6 +29,7 @@ import { Input } from "@/components/ui/input";
 import { ShareProductButton } from "@/components/store/share-product-button";
 import { toast } from "sonner";
 
+import { storeTheme } from "@/lib/store-theme";
 export default function ProductDetailPage() {
   const params = useParams();
   const router = useRouter();
@@ -182,8 +183,8 @@ export default function ProductDetailPage() {
     ? calculateDiscountedPrice(originalPrice, product.discount_percentage!)
     : originalPrice;
 
-  const primaryColor = config.store_primary_color || "#3B82F6";
-  const secondaryColor = config.store_secondary_color || "#10B981";
+  const primaryColor = storeTheme(config).primary;
+  const secondaryColor = storeTheme(config).hover;
 
   return (
     <div className="bg-gray-50">
@@ -473,7 +474,7 @@ export default function ProductDetailPage() {
                         <div
                           className="absolute top-1 right-1 text-white px-1.5 py-0.5 rounded text-xs font-bold"
                           style={{
-                            backgroundColor: config?.store_secondary_color || "#10B981",
+                            backgroundColor: storeTheme(config).hover,
                           }}
                         >
                           -{relatedProduct.discount_percentage}%
@@ -487,8 +488,8 @@ export default function ProductDetailPage() {
                         className="text-sm font-bold"
                         style={{
                           color: hasOffer
-                            ? config?.store_secondary_color
-                            : config?.store_primary_color,
+                            ? storeTheme(config).hover
+                            : storeTheme(config).primary,
                         }}
                       >
                         {formatCurrency(relatedFinalPrice)}

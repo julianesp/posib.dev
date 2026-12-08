@@ -305,6 +305,17 @@ html[data-theme] {
   }
 }
 
+/* Tienda pública: no lleva data-theme y Tailwind v4 deja los bordes sin color
+   en currentColor (salían negros). Gris claro por defecto, en la capa base
+   para que cualquier border-* explícito (border-brand…) lo sobrescriba. */
+@layer base {
+  .storefront-root *,
+  .storefront-root ::before,
+  .storefront-root ::after {
+    border-color: #e5e7eb;
+  }
+}
+
 /* Ficha base de components/ui/card.tsx. Como @utility de Tailwind v4: las
    utilidades de una sola propiedad que pase cada página (border-brand,
    shadow-none, shadow-md…) se emiten después y la sobrescriben. */

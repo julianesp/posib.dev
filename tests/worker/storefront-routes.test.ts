@@ -32,7 +32,7 @@ function addStorefrontSchema(db: D1DatabaseFake) {
     'store_pickup_enabled INTEGER DEFAULT 1', 'store_min_order REAL DEFAULT 0', 'store_nequi_number TEXT',
     'payment_qr_url TEXT', 'store_maps_url TEXT', 'has_store_addon INTEGER DEFAULT 0',
     'store_addon_expires_at TEXT', 'epayco_enabled INTEGER DEFAULT 0', 'epayco_public_key TEXT',
-    'epayco_private_key TEXT', 'epayco_customer_id TEXT', 'gemini_api_key TEXT',
+    'epayco_private_key TEXT', 'epayco_customer_id TEXT', 'gemini_api_key TEXT', 'ui_accent TEXT',
   ];
   for (const col of columns) db.sqlite.exec(`ALTER TABLE user_profiles ADD COLUMN ${col}`);
   db.sqlite.exec(`
@@ -145,6 +145,11 @@ describe('tienda online pública', () => {
       for (const secret of ['subscription_status', 'has_store_addon', 'epayco_private_key', 'email', 'clerk_user_id']) {
         expect(json.data).not.toHaveProperty(secret);
       }
+    });
+
+    it('publica el color del sistema que eligió el tendero (la tienda lo usa)', async () => {
+      db.sqlite.exec(`UPDATE user_profiles SET ui_accent = 'ciruela' WHERE id = 't_barrio'`);
+      expect((await get('/config/barrio')).json.data.ui_accent).toBe('ciruela');
     });
 
     it('dice si la remesa con IA está activa sin publicar la key de Gemini', async () => {

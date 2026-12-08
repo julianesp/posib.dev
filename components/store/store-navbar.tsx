@@ -26,6 +26,7 @@ import {
   readCart,
 } from "@/lib/storefront-cart";
 
+import { storeTheme } from "@/lib/store-theme";
 interface StoreNavbarProps {
   config: StoreConfig;
 }
@@ -76,7 +77,7 @@ export function StoreNavbar({ config }: StoreNavbarProps) {
     };
   }, [slug]);
 
-  const primaryColor = config.store_primary_color || "#3B82F6";
+  const primaryColor = storeTheme(config).primary;
   const storeName = config.store_name || "Tienda Online";
 
   const navigation = [

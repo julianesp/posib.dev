@@ -6,6 +6,8 @@ import { getStoreConfig, StoreConfig } from '@/lib/storefront-api';
 import { StoreNavbar } from './store-navbar';
 import { StoreFooter } from './store-footer';
 import { StorefrontUserProvider } from '@/lib/storefront-user-context';
+import { storeTheme, storeThemeVars } from '@/lib/store-theme';
+import { StoreFloatingActions } from './store-floating-actions';
 
 interface StoreLayoutWrapperProps {
   children: React.ReactNode;
@@ -56,10 +58,12 @@ export function StoreLayoutWrapper({ children }: StoreLayoutWrapperProps) {
 
   return (
     <StorefrontUserProvider slug={slug}>
-      <div className="min-h-screen flex flex-col">
+      {/* Color del sistema del tendero para toda la tienda (bg-brand, text-brand…). */}
+      <div className="storefront-root min-h-screen flex flex-col" style={storeThemeVars(storeTheme(config))}>
         <StoreNavbar config={config} />
         <main className="flex-1">{children}</main>
         <StoreFooter config={config} />
+        <StoreFloatingActions slug={slug} storeName={config.store_name} whatsapp={config.store_whatsapp} />
       </div>
     </StorefrontUserProvider>
   );

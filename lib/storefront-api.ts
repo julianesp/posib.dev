@@ -19,8 +19,12 @@ export interface StoreConfig {
   store_logo_url?: string;
   store_banner_url?: string;
   store_banner_images?: string; // JSON array de URLs para el carrusel
+  /** @deprecated La tienda usa el color del sistema (ui_accent); ver lib/store-theme.ts. */
   store_primary_color?: string;
+  /** @deprecated Igual que store_primary_color. */
   store_secondary_color?: string;
+  /** Color del sistema que eligió el tendero (lib/accent.ts). */
+  ui_accent?: string;
   store_whatsapp?: string;
   store_facebook?: string;
   store_instagram?: string;

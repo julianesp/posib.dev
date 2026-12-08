@@ -29,6 +29,7 @@ import {
   type StoreCartItem as CartItem,
 } from "@/lib/storefront-cart";
 
+import { storeTheme } from "@/lib/store-theme";
 export default function CartPage() {
   const params = useParams();
   const router = useRouter();
@@ -200,8 +201,8 @@ export default function CartPage() {
     );
   }
 
-  const primaryColor = config.store_primary_color || "#3B82F6";
-  const secondaryColor = config.store_secondary_color || "#10B981";
+  const primaryColor = storeTheme(config).primary;
+  const secondaryColor = storeTheme(config).hover;
 
   return (
     <div className="min-h-screen bg-gray-50">

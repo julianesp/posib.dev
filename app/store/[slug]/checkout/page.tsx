@@ -57,6 +57,7 @@ import {
 } from "@/components/ui/select";
 import { toast } from "sonner";
 
+import { storeTheme } from "@/lib/store-theme";
 // El dispositivo del cliente no cambia mientras está en la página.
 const noopSubscribe = () => () => {};
 
@@ -460,8 +461,8 @@ export default function CheckoutPage() {
     );
   }
 
-  const primaryColor = config.store_primary_color || "#3B82F6";
-  const secondaryColor = config.store_secondary_color || "#10B981";
+  const primaryColor = storeTheme(config).primary;
+  const secondaryColor = storeTheme(config).hover;
 
   // Vista de pedido completado
   if (orderCompleted) {

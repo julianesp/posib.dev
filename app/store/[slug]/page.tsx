@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
@@ -15,7 +15,9 @@ import {
   parseProductImages,
 } from '@/lib/storefront-api';
 import { formatCurrency } from '@/lib/utils';
-import { readCart, writeCart } from '@/lib/storefront-cart';
+import { useStoreCart } from '@/lib/storefront-cart';
+import { matchesStoreSearch } from '@/lib/storefront-search';
+import { AddToCartControl } from '@/components/store/add-to-cart-control';
 import { flyToCart } from '@/lib/fly-to-cart';
 import {
   Search,
@@ -29,7 +31,6 @@ import {
   Shield,
   CreditCard,
   Clock,
-  ShoppingCart,
   Tag,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -37,11 +38,10 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
 import { StoreCarousel } from '@/components/store';
 import { RemesaIA } from '@/components/store/remesa-ia';
-import { toast } from 'sonner';
 
+import { storeTheme } from '@/lib/store-theme';
 export default function StorefrontPage() {
   const params = useParams();
-  const router = useRouter();
   const slug = params.slug as string;
 
   const [config, setConfig] = useState<StoreConfig | null>(null);
@@ -55,9 +55,12 @@ export default function StorefrontPage() {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [showFilters, setShowFilters] = useState(false);
 
-  // Producto cuyo botón "Agregar" está mostrando el pulso de feedback.
-  // Se limpia con un timeout tras la duración de la animación (140ms).
-  const [pulsingProductId, setPulsingProductId] = useState<string | null>(null);
+  // Todo el catálogo (para la sección "En oferta", aunque se filtre por categoría).
+  const [allProducts, setAllProducts] = useState<StoreProduct[]>([]);
+
+  // Carrito en vivo: cada tarjeta muestra "Agregar" o − cantidad +.
+  const cart = useStoreCart(slug);
+  const qtyInCart = (id: string) => cart.find((item) => item.id === id)?.quantity ?? 0;
 
   // Cuántos productos se muestran de golpe. El botón "Ver más" agrega otro
   // bloque. Se reinicia al buscar o cambiar de categoría.
@@ -82,6 +85,7 @@ export default function StorefrontPage() {
 
       setConfig(configData);
       setProducts(productsData);
+      setAllProducts(productsData);
       setCategories(categoriesData);
     } catch (err) {
       console.error('Error loading store:', err);
@@ -103,48 +107,6 @@ export default function StorefrontPage() {
       setTimeout(() => scrollToProducts(), 100);
     } catch (err) {
       console.error('Error loading products:', err);
-    }
-  };
-
-  // Agregar 1 unidad directamente desde la tarjeta del catálogo
-  const quickAddToCart = (product: StoreProduct) => {
-    try {
-      const cart = readCart(slug);
-      const existing = cart.find((item) => item.id === product.id);
-
-      if (existing) {
-        if (existing.quantity + 1 > product.stock) {
-          toast.error('No hay más stock disponible de este producto');
-          return;
-        }
-        existing.quantity += 1;
-      } else {
-        cart.push({
-          id: product.id,
-          name: product.name,
-          price: product.sale_price,
-          quantity: 1,
-          stock: product.stock,
-          image: parseProductImages(product.images)[0] || null,
-          discount_percentage: product.discount_percentage || 0,
-        });
-      }
-
-      writeCart(slug, cart);
-
-      // Pulso de feedback en el botón del producto (se limpia tras la animación)
-      setPulsingProductId(product.id);
-      window.setTimeout(() => setPulsingProductId(null), 160);
-
-      toast.success(`${product.name} agregado al carrito`, {
-        action: {
-          label: 'Ver carrito',
-          onClick: () => router.push(`/store/${slug}/cart`),
-        },
-      });
-    } catch (err) {
-      console.error('Error adding to cart:', err);
-      toast.error('Error al agregar al carrito');
     }
   };
 
@@ -176,13 +138,7 @@ export default function StorefrontPage() {
 
   // Filtrar y eliminar duplicados
   const filteredProducts = products
-    .filter((product) => {
-      const term = searchTerm.toLowerCase();
-      return (
-        product.name.toLowerCase().includes(term) ||
-        (product.description?.toLowerCase().includes(term) ?? false)
-      );
-    })
+    .filter((product) => matchesStoreSearch(product, searchTerm))
     .filter((product, index, self) =>
       index === self.findIndex((p) => p.id === product.id)
     );
@@ -190,6 +146,13 @@ export default function StorefrontPage() {
   // Lo que realmente se pinta en el grid (el tope actual).
   const visibleProducts = filteredProducts.slice(0, visibleCount);
   const hasMoreProducts = visibleCount < filteredProducts.length;
+
+  // Productos en oferta con unidades disponibles (máx. 12, mayor descuento primero).
+  const offerProducts = allProducts
+    .filter((p) => (p.discount_percentage ?? 0) > 0 && p.stock >= 1)
+    .filter((p, i, self) => self.findIndex((x) => x.id === p.id) === i)
+    .sort((a, b) => (b.discount_percentage ?? 0) - (a.discount_percentage ?? 0))
+    .slice(0, 12);
 
 
   if (loading) {
@@ -220,8 +183,8 @@ export default function StorefrontPage() {
     );
   }
 
-  const primaryColor = config.store_primary_color || '#3B82F6';
-  const secondaryColor = config.store_secondary_color || '#10B981';
+  const primaryColor = storeTheme(config).primary;
+  const secondaryColor = storeTheme(config).hover;
 
   return (
     <div className="relative bg-gray-50">
@@ -455,6 +418,60 @@ export default function StorefrontPage() {
               <p className="text-gray-600">{filteredProducts.length} productos</p>
             </div>
 
+            {/* En oferta: solo en "Todos los productos" y sin búsqueda. */}
+            {!selectedCategory && !searchTerm && offerProducts.length > 0 && (
+              <section aria-labelledby="ofertas-titulo" className="mb-8">
+                <div className="mb-3 flex items-center gap-2">
+                  <Tag className="h-5 w-5 text-brand" />
+                  <h2 id="ofertas-titulo" className="text-lg font-bold text-gray-900">
+                    En oferta
+                  </h2>
+                </div>
+                <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2">
+                  {offerProducts.map((product) => {
+                    const img = parseProductImages(product.images)[0];
+                    const finalPrice = calculateDiscountedPrice(product.sale_price, product.discount_percentage!);
+                    return (
+                      <Link
+                        key={product.id}
+                        href={`/store/${slug}/product/${product.id}`}
+                        className="w-40 shrink-0 snap-start overflow-hidden rounded-xl border bg-white sm:w-44"
+                      >
+                        <div data-product-image className="relative aspect-square bg-gray-50">
+                          {img ? (
+                            <Image src={img} alt={product.name} fill sizes="176px" className="object-cover" />
+                          ) : (
+                            <div className="flex h-full items-center justify-center">
+                              <Package className="h-10 w-10 text-gray-300" />
+                            </div>
+                          )}
+                          <span className="absolute right-2 top-2 rounded-md bg-brand px-2 py-0.5 text-xs font-bold text-white">
+                            -{product.discount_percentage}%
+                          </span>
+                        </div>
+                        <div className="p-3">
+                          <p className="line-clamp-2 min-h-[2.5rem] text-sm font-medium text-gray-900">{product.name}</p>
+                          <p className="mt-1 text-xs text-gray-400 line-through">{formatCurrency(product.sale_price)}</p>
+                          <p className="text-base font-bold text-brand">{formatCurrency(finalPrice)}</p>
+                          <AddToCartControl
+                            slug={slug}
+                            product={product}
+                            quantity={qtyInCart(product.id)}
+                            compact
+                            className="mt-2"
+                            onFirstAdd={(e) => {
+                              const card = e.currentTarget.closest('a');
+                              flyToCart(card?.querySelector<HTMLElement>('[data-product-image]') ?? null);
+                            }}
+                          />
+                        </div>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </section>
+            )}
+
             {filteredProducts.length === 0 ? (
               <div className="text-center py-12">
                 <Package className="h-16 w-16 text-black mx-auto mb-4" />
@@ -568,31 +585,27 @@ export default function StorefrontPage() {
                               )}
                             </div>
 
-                            {product.stock > 0 && (
-                              <Button
-                                size="sm"
-                                className={`w-full mt-3 text-white ${
-                                  pulsingProductId === product.id
-                                    ? "cart-add-pulse"
-                                    : ""
-                                }`}
-                                style={{ backgroundColor: primaryColor }}
-                                onClick={(e) => {
-                                  // Evitar que el Link de la tarjeta navegue
-                                  e.preventDefault();
-                                  // Recuadro de imagen de esta tarjeta → vuela al carrito
-                                  const card = e.currentTarget.closest('a');
-                                  const imgBox = card?.querySelector<HTMLElement>(
-                                    '[data-product-image]'
-                                  );
-                                  flyToCart(imgBox ?? null);
-                                  quickAddToCart(product);
-                                }}
-                              >
-                                <ShoppingCart className="h-4 w-4 mr-1.5" />
-                                Agregar
-                              </Button>
-                            )}
+                            <AddToCartControl
+
+                              slug={slug}
+
+                              product={product}
+
+                              quantity={qtyInCart(product.id)}
+
+                              className="mt-3"
+
+                              onFirstAdd={(e) => {
+
+                                // Recuadro de imagen de esta tarjeta → vuela al carrito
+
+                                const card = e.currentTarget.closest('a');
+
+                                flyToCart(card?.querySelector<HTMLElement>('[data-product-image]') ?? null);
+
+                              }}
+
+                            />
                           </div>
                         </CardContent>
                       </Card>

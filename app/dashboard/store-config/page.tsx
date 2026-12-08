@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useEffect, useRef } from "react";
 import { useAuth } from "@clerk/nextjs";
 import { useRouter } from "next/navigation";
@@ -60,8 +61,6 @@ export default function StoreConfigPage() {
   const [storeEnabled, setStoreEnabled] = useState(false);
 
   // Personalización
-  const [storePrimaryColor, setStorePrimaryColor] = useState("#3B82F6");
-  const [storeSecondaryColor, setStoreSecondaryColor] = useState("#10B981");
   const [storeLogoUrl, setStoreLogoUrl] = useState("");
   const [storeBannerUrl, setStoreBannerUrl] = useState("");
   const [storeBannerImages, setStoreBannerImages] = useState<string[]>([]);
@@ -134,8 +133,6 @@ export default function StoreConfigPage() {
       setStoreName(data.store_name || "");
       setStoreDescription(data.store_description || "");
       setStoreEnabled(data.store_enabled || false);
-      setStorePrimaryColor(data.store_primary_color || "#3B82F6");
-      setStoreSecondaryColor(data.store_secondary_color || "#10B981");
       setStoreLogoUrl(data.store_logo_url || "");
       setStoreBannerUrl(data.store_banner_url || "");
       try {
@@ -212,8 +209,6 @@ export default function StoreConfigPage() {
     store_name: storeName.trim() || undefined,
     store_description: storeDescription.trim() || undefined,
     store_enabled: storeEnabled,
-    store_primary_color: storePrimaryColor,
-    store_secondary_color: storeSecondaryColor,
     store_logo_url: storeLogoUrl.trim() || undefined,
     store_banner_url: storeBannerUrl.trim() || undefined,
     store_banner_images:
@@ -573,47 +568,24 @@ export default function StoreConfigPage() {
             <Palette className="h-5 w-5" />
             Personalización
           </CardTitle>
-          <CardDescription>Colores e imágenes de tu tienda</CardDescription>
+          <CardDescription>Color, logo e imágenes de tu tienda</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="primaryColor">Color Principal</Label>
-              <div className="flex gap-2">
-                <Input
-                  type="color"
-                  id="primaryColor"
-                  value={storePrimaryColor}
-                  onChange={(e) => setStorePrimaryColor(e.target.value)}
-                  className="w-20 h-10"
-                />
-                <Input
-                  value={storePrimaryColor}
-                  onChange={(e) => setStorePrimaryColor(e.target.value)}
-                  placeholder="#3B82F6"
-                  className="flex-1 font-mono"
-                />
+          {/* La tienda usa el mismo color que el tendero eligió para su sistema. */}
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3">
+            <div className="flex items-center gap-3">
+              <span className="h-8 w-8 shrink-0 rounded-full bg-brand" aria-hidden="true" />
+              <div>
+                <p className="text-sm font-medium text-gray-900">Color de la tienda</p>
+                <p className="text-xs text-gray-600">Es el mismo color de tu sistema.</p>
               </div>
             </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="secondaryColor">Color Secundario</Label>
-              <div className="flex gap-2">
-                <Input
-                  type="color"
-                  id="secondaryColor"
-                  value={storeSecondaryColor}
-                  onChange={(e) => setStoreSecondaryColor(e.target.value)}
-                  className="w-20 h-10"
-                />
-                <Input
-                  value={storeSecondaryColor}
-                  onChange={(e) => setStoreSecondaryColor(e.target.value)}
-                  placeholder="#10B981"
-                  className="flex-1 font-mono"
-                />
-              </div>
-            </div>
+            <Link
+              href="/dashboard/config#color-sistema"
+              className="text-sm font-medium text-brand underline-offset-2 hover:underline"
+            >
+              Cambiar color
+            </Link>
           </div>
 
           <ImageUploadField

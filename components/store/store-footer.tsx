@@ -18,6 +18,7 @@ import {
 import { StoreConfig } from '@/lib/storefront-api';
 import { normalizeColombianPhone } from '@/lib/whatsapp';
 
+import { storeTheme } from '@/lib/store-theme';
 interface StoreFooterProps {
   config: StoreConfig;
 }
@@ -26,7 +27,7 @@ export function StoreFooter({ config }: StoreFooterProps) {
   const params = useParams();
   const slug = params.slug as string;
 
-  const primaryColor = config.store_primary_color || '#3B82F6';
+  const primaryColor = storeTheme(config).primary;
   const storeName = config.store_name || 'Tienda Online';
   const storeDescription = config.store_description || 'Tu tienda de confianza';
 

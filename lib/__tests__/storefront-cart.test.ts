@@ -4,6 +4,8 @@
 import {
   CART_UPDATED_EVENT,
   cartItemCount,
+  cartTotal,
+  setCartQuantity,
   clearPendingOrder,
   readCart,
   readPendingOrder,
@@ -89,5 +91,23 @@ describe('pedido pendiente de pago por Nequi', () => {
     writePendingOrder('la-esquina', order);
     clearPendingOrder('la-esquina');
     expect(readPendingOrder('la-esquina')).toBeNull();
+  });
+});
+
+describe('setCartQuantity y cartTotal', () => {
+  const base = { id: 'p1', name: 'Arroz', price: 2500, stock: 3.6, image: null, discount_percentage: 0 };
+
+  beforeEach(() => localStorage.clear());
+
+  it('agrega, cambia y quita; nunca pasa del stock entero', () => {
+    expect(setCartQuantity('t', base, 1)).toBe(1);
+    expect(setCartQuantity('t', base, 9)).toBe(3);
+    expect(readCart('t')).toHaveLength(1);
+    expect(setCartQuantity('t', base, 0)).toBe(0);
+    expect(readCart('t')).toEqual([]);
+  });
+
+  it('el total aplica la oferta con el mismo redondeo del pedido', () => {
+    expect(cartTotal([{ ...base, quantity: 3, discount_percentage: 15 }])).toBe(7500 - 1125);
   });
 });

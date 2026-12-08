@@ -17,6 +17,7 @@ import { formatCurrency } from "@/lib/utils";
 import { buildWhatsAppLink } from "@/lib/whatsapp";
 import { toast } from "sonner";
 
+import { storeTheme } from "@/lib/store-theme";
 type TransactionStatus = "PENDING" | "APPROVED" | "DECLINED" | "ERROR";
 
 interface TransactionData {
@@ -178,7 +179,7 @@ function PaymentConfirmationContent() {
       const doc = new jsPDF();
 
       const pageWidth = doc.internal.pageSize.getWidth();
-      const primaryColor = config?.store_primary_color || "#3B82F6";
+      const primaryColor = storeTheme(config).primary;
 
       let yPosition = 20;
 
@@ -434,7 +435,7 @@ function PaymentConfirmationContent() {
     );
   }
 
-  const primaryColor = config?.store_primary_color || "#3B82F6";
+  const primaryColor = storeTheme(config).primary;
 
   return (
     <div className="min-h-screen bg-gray-50">
