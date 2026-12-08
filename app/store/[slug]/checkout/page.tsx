@@ -30,6 +30,7 @@ import {
   type StoreCartItem,
 } from "@/lib/storefront-cart";
 import {
+  ArrowDown,
   ArrowLeft,
   ShoppingCart,
   User,
@@ -512,7 +513,7 @@ export default function CheckoutPage() {
             navigator.clipboard.writeText(storeNequiNumber);
             toast.success("Número copiado");
           }}
-          className="text-brand hover:bg-brand-light"
+          className="h-9 border border-brand px-4 font-semibold text-brand hover:bg-brand-light"
         >
           Copiar
         </Button>
@@ -529,13 +530,24 @@ export default function CheckoutPage() {
                 <p className="text-xs text-gray-500">Pedido {orderNumber}</p>
                 <p className="text-3xl font-bold text-gray-900">{formatCurrency(orderTotal)}</p>
               </div>
-              <span
-                className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                  referenceSent ? "bg-brand-light text-brand" : "bg-gray-100 text-gray-800"
-                }`}
-              >
-                {referenceSent ? "Pago en verificación" : "Falta pagar"}
-              </span>
+              {referenceSent ? (
+                <span className="rounded-full bg-brand-light px-3 py-1 text-xs font-semibold text-brand">
+                  Pago en verificación
+                </span>
+              ) : (
+                /* Lleva a los pasos de pago y pone el cursor en la referencia. */
+                <button
+                  type="button"
+                  onClick={() => {
+                    document.getElementById("pasos-pago")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                    window.setTimeout(() => document.getElementById("payment-reference")?.focus({ preventScroll: true }), 400);
+                  }}
+                  className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-brand px-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-hover"
+                >
+                  Falta pagar
+                  <ArrowDown className="h-4 w-4" />
+                </button>
+              )}
             </div>
             <details className="mt-3 text-sm">
               <summary className="cursor-pointer text-gray-600">
@@ -583,7 +595,7 @@ export default function CheckoutPage() {
               <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
                 <button
                   type="button"
-                  className="text-gray-600 underline-offset-2 hover:underline"
+                  className="inline-flex h-9 cursor-pointer items-center rounded-lg border border-brand px-3 text-sm font-medium text-brand transition-colors hover:bg-brand-light"
                   onClick={() => setEditingReference(true)}
                 >
                   Corregir la referencia
@@ -614,7 +626,7 @@ export default function CheckoutPage() {
                     variant="outline"
                     size="sm"
                     onClick={handleDownloadQr}
-                    className="mt-3 border-brand text-brand hover:bg-brand-light"
+                    className="mt-3 border-2 border-brand font-semibold text-brand hover:bg-brand-light"
                   >
                     <Download className="mr-1.5 h-4 w-4" />
                     Descargar QR
@@ -623,7 +635,7 @@ export default function CheckoutPage() {
               )}
 
               {/* Pasos */}
-              <div className="space-y-5 rounded-xl border bg-white p-5">
+              <div id="pasos-pago" className="scroll-mt-24 space-y-5 rounded-xl border bg-white p-5">
                 <div className="space-y-3">
                   <p className="text-sm font-semibold text-gray-900">
                     1. Paga {formatCurrency(orderTotal)} por Nequi
@@ -646,10 +658,10 @@ export default function CheckoutPage() {
                     <button
                       type="button"
                       onClick={handleDownloadQr}
-                      className="flex items-center gap-1.5 text-xs text-gray-600 underline-offset-2 hover:underline"
+                      className="flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border-2 border-brand bg-white text-sm font-semibold text-brand transition-colors hover:bg-brand-light"
                     >
-                      <Download className="h-3.5 w-3.5" />
-                      Descargar el QR para pagar desde la galería
+                      <Download className="h-4 w-4" />
+                      Descargar QR (pagar desde la galería)
                     </button>
                   )}
                 </div>
@@ -672,8 +684,9 @@ export default function CheckoutPage() {
               onClick={() => {
                 if (referenceSent) clearPendingOrder(slug);
               }}
-              className="text-sm font-medium text-gray-700 underline-offset-2 hover:underline"
+              className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border-2 border-brand bg-white px-6 text-sm font-semibold text-brand transition-colors hover:bg-brand-light"
             >
+              <ArrowLeft className="h-4 w-4" />
               Volver a la tienda
             </Link>
           </div>

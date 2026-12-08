@@ -305,6 +305,16 @@ html[data-theme] {
   }
 }
 
+/* Tailwind v4 deja los botones con cursor normal: la mano indica que se
+   pueden tocar. En la capa base para que cursor-* explícito lo cambie. */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary {
+    cursor: pointer;
+  }
+}
+
 /* Tienda pública: no lleva data-theme y Tailwind v4 deja los bordes sin color
    en currentColor (salían negros). Gris claro por defecto, en la capa base
    para que cualquier border-* explícito (border-brand…) lo sobrescriba. */
