@@ -326,6 +326,13 @@ html[data-theme] {
   }
 }
 
+/* La X de borrar del buscador la pinta el navegador en azul: en gris, sin
+   competir con el color de la tienda. */
+.storefront-root input[type="search"]::-webkit-search-cancel-button {
+  filter: grayscale(1);
+  cursor: pointer;
+}
+
 /* Ficha base de components/ui/card.tsx. Como @utility de Tailwind v4: las
    utilidades de una sola propiedad que pase cada página (border-brand,
    shadow-none, shadow-md…) se emiten después y la sobrescriben. */

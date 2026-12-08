@@ -110,16 +110,13 @@ export default function StorefrontPage() {
     }
   };
 
-  // Al escribir en la búsqueda: actualiza el término y, al empezar a escribir
-  // (la barra flota sobre el hero), baja a la grilla para que los resultados
-  // filtrados queden a la vista.
   // Baja suavemente hacia la sección de productos. Deja un margen arriba para
-  // que el buscador fijo del header no tape los primeros resultados.
+  // que la barra fija de la tienda (68 px) no tape el título ni el buscador.
   const scrollToProducts = () => {
     requestAnimationFrame(() => {
       const section = document.getElementById('productos');
       if (!section) return;
-      const headerOffset = 80; // alto aprox. del buscador fijo
+      const headerOffset = 76; // barra de la tienda (68 px) + un respiro
       const top =
         section.getBoundingClientRect().top + window.scrollY - headerOffset;
       window.scrollTo({ top, behavior: 'smooth' });
@@ -131,8 +128,10 @@ export default function StorefrontPage() {
     setSearchTerm(value);
     // Cada búsqueda nueva vuelve a mostrar solo el primer bloque de resultados.
     setVisibleCount(PRODUCTS_PER_PAGE);
+    // Si el buscador está fijo arriba y la grilla quedó más abajo, la trae.
     if (wasEmpty && value.length > 0) {
-      scrollToProducts();
+      const section = document.getElementById('productos');
+      if (section && section.getBoundingClientRect().top > window.innerHeight * 0.6) scrollToProducts();
     }
   };
 
@@ -188,23 +187,6 @@ export default function StorefrontPage() {
 
   return (
     <div className="relative bg-gray-50">
-      {/* Búsqueda en el header: siempre visible y fija arriba. Al recibir
-          enfoque baja suavemente hacia los productos para que el cliente vea
-          los resultados filtrados mientras escribe. */}
-      <div className="sticky top-0 z-40 px-4 py-3 bg-white/90 backdrop-blur-sm border-b shadow-sm">
-        <div className="relative mx-auto w-full max-w-md">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 h-5 w-5 z-10 pointer-events-none" />
-          <Input
-            type="text"
-            placeholder="Buscar productos..."
-            value={searchTerm}
-            onChange={(e) => handleSearchChange(e.target.value)}
-            onFocus={scrollToProducts}
-            className="pl-10 text-gray-700 bg-white/95 shadow-lg backdrop-blur-sm"
-          />
-        </div>
-      </div>
-
       {/* Hero con las imágenes de presentación */}
       <div className="relative">
         {/* Hero Section: carrusel si hay imágenes, banner único, o fallback */}
@@ -409,13 +391,29 @@ export default function StorefrontPage() {
               <RemesaIA slug={slug} primaryColor={primaryColor} />
             )}
 
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-2xl font-bold text-gray-900">
-                {selectedCategory
-                  ? categories.find((c) => c.id === selectedCategory)?.name
-                  : 'Todos los productos'}
-              </h2>
-              <p className="text-gray-600">{filteredProducts.length} productos</p>
+            {/* Título + buscador en la misma fila. Queda fijo justo debajo de la
+                barra de la tienda (64 px + línea de 4 px) mientras se recorren
+                los productos, así el buscador siempre se ve. */}
+            <div className="sticky top-[68px] z-30 -mx-4 mb-6 flex flex-col gap-3 bg-gray-50/95 px-4 py-3 backdrop-blur-sm sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-baseline gap-3">
+                <h2 className="text-2xl font-bold text-gray-900">
+                  {selectedCategory
+                    ? categories.find((c) => c.id === selectedCategory)?.name
+                    : 'Todos los productos'}
+                </h2>
+                <p className="text-sm text-gray-600">{filteredProducts.length} productos</p>
+              </div>
+              <div className="relative w-full sm:w-72">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-500" />
+                <Input
+                  type="search"
+                  placeholder="Buscar productos..."
+                  aria-label="Buscar productos"
+                  value={searchTerm}
+                  onChange={(e) => handleSearchChange(e.target.value)}
+                  className="h-11 bg-white pl-10 text-gray-800"
+                />
+              </div>
             </div>
 
             {/* En oferta: solo en "Todos los productos" y sin búsqueda. */}
