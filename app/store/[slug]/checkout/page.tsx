@@ -180,10 +180,14 @@ export default function CheckoutPage() {
     }
   };
 
-  const sendOrderByWhatsApp = () => {
-    if (!storeWhatsApp) return;
+  // Mensaje para el WhatsApp del tendero: pedido, productos, total y la
+  // referencia de Nequi (código único con el que identifica quién le pagó).
+  const buildOrderWhatsAppUrl = (reference: string | null): string | null => {
+    if (!storeWhatsApp) return null;
 
-    let message = `Hola! Acabo de realizar el pedido *${orderNumber}* por ${formatCurrency(orderTotal)}.\n`;
+    let message = reference
+      ? `Hola! Pagué por Nequi el pedido *${orderNumber}* por ${formatCurrency(orderTotal)}.\n*Referencia Nequi:* ${reference}\n`
+      : `Hola! Acabo de realizar el pedido *${orderNumber}* por ${formatCurrency(orderTotal)}.\n`;
     message += `Mi nombre es ${customerName}.\n\n`;
 
     // Detalle de los productos pedidos con su precio, más envío y total, para
@@ -206,13 +210,15 @@ export default function CheckoutPage() {
       deliveryMethod === "pickup"
         ? "Recogeré el pedido en la tienda."
         : `Entrega a domicilio: ${deliveryAddress}.`;
-    message += `\nPagué por Nequi.`;
-    if (referenceSent) {
-      message += ` *Referencia:* ${referenceSent}`;
-    }
-    message += `\nAdjunto el comprobante. 📎`;
+    message += reference
+      ? `\nAdjunto el comprobante. 📎`
+      : `\nPagaré por Nequi.`;
 
-    const url = buildWhatsAppLink(storeWhatsApp, message);
+    return buildWhatsAppLink(storeWhatsApp, message);
+  };
+
+  const sendOrderByWhatsApp = () => {
+    const url = buildOrderWhatsAppUrl(referenceSent);
     if (url) window.open(url, "_blank");
   };
 
@@ -401,6 +407,12 @@ export default function CheckoutPage() {
       return;
     }
 
+    // La pestaña se abre ya, dentro del toque: si se abriera después de esperar
+    // al servidor, el navegador la bloquearía. Al guardar se le pone la
+    // dirección de WhatsApp; si falla, se cierra.
+    const waWindow = storeWhatsApp ? window.open("", "_blank") : null;
+    if (waWindow) waWindow.opener = null;
+
     try {
       setSubmittingReference(true);
       const result = await submitPaymentReference(
@@ -422,8 +434,16 @@ export default function CheckoutPage() {
         });
       }
 
-      toast.success("Referencia enviada. El tendero verificará tu pago.");
+      const waUrl = buildOrderWhatsAppUrl(result.payment_reference);
+      if (waWindow && waUrl) {
+        waWindow.location.href = waUrl;
+        toast.success("Referencia guardada. Envía el mensaje en WhatsApp para avisarle a la tienda.");
+      } else {
+        waWindow?.close();
+        toast.success("Referencia enviada. La tienda verificará tu pago.");
+      }
     } catch (err) {
+      waWindow?.close();
       console.error("Error enviando la referencia:", err);
       toast.error(
         err instanceof Error ? err.message : "No se pudo enviar la referencia"
@@ -476,7 +496,10 @@ export default function CheckoutPage() {
         <Label htmlFor="payment-reference" className="sr-only">
           Referencia del pago
         </Label>
-        <p className="text-xs text-gray-600">Sale en el comprobante de Nequi, por ejemplo M1234567.</p>
+        <p className="text-xs text-gray-600">
+          Sale en el comprobante de Nequi, por ejemplo M1234567.
+          {storeWhatsApp && " Al enviarla se abre el WhatsApp de la tienda con tu referencia."}
+        </p>
         <div className="flex gap-2">
           <Input
             id="payment-reference"
@@ -589,7 +612,7 @@ export default function CheckoutPage() {
                   onClick={sendOrderByWhatsApp}
                 >
                   <MessageSquare className="mr-2 h-5 w-5" />
-                  Enviar comprobante por WhatsApp
+                  Abrir de nuevo el WhatsApp de la tienda
                 </Button>
               )}
               <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
