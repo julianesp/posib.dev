@@ -10,6 +10,7 @@ import { StoreQuickAccess } from "@/components/dashboard/store-quick-access";
 import { PWAInstallPrompt } from "@/components/dashboard/pwa-install-prompt";
 import { MonthlyReportModal } from "@/components/dashboard/monthly-report-modal";
 import { NewInterfaceAnnouncement } from "@/components/dashboard/new-interface-announcement";
+import { PayablesAnnouncement } from "@/components/dashboard/payables-announcement";
 import { WelcomeTour } from "@/components/dashboard/welcome-tour";
 import { FirstProductsHelp } from "@/components/dashboard/first-products-help";
 import { TrialBanner } from "@/components/subscription/trial-banner";
@@ -611,6 +612,11 @@ function DashboardLayoutInner({
         {/* Anuncio de la nueva interfaz y del color por tienda: dueños con cuenta activa o en prueba. */}
         {!loading && !offlineMode && !isTeamMember && !isSuperAdmin && subscriptionInfo?.canAccess && (
           <NewInterfaceAnnouncement />
+        )}
+
+        {/* Novedad: cuentas por pagar y factura de proveedor por foto (solo dueños). */}
+        {!loading && !offlineMode && !isTeamMember && !isSuperAdmin && subscriptionInfo?.canAccess && (
+          <PayablesAnnouncement />
         )}
 
         {/* Ayuda mínima para tiendas sin productos: un botón "Registrar productos". */}
