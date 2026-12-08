@@ -15,7 +15,7 @@ import {
 import { Button } from "@/components/ui/button";
 
 export const metadata = {
-  title: "Funcionalidades | posib.dev",
+  title: "Funcionalidades",
   description:
     "Todo lo que posib.dev hace por tu negocio: punto de venta, control de inventario, fiados, reportes, tienda online, alertas y más. Un solo sistema para tu tienda.",
 };

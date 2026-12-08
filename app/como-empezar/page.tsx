@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export const metadata = {
-  title: "Cómo empezar | posib.dev",
+  title: "Cómo empezar",
   description:
     "Empieza con posib.dev en minutos: crea tu cuenta con 30 días de prueba gratis, configura tu tienda, carga tus productos y haz tu primera venta.",
 };

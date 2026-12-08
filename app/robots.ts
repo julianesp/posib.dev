@@ -5,7 +5,8 @@ const BASE_URL = 'https://posib.dev';
 /**
  * Reglas para los rastreadores. Se permite indexar el sitio público y se
  * bloquean las zonas privadas (panel, API y tiendas de cada negocio) para que
- * no aparezcan en los buscadores.
+ * no aparezcan en los buscadores. Entrar y Crear cuenta sí se indexan: Google
+ * los suele mostrar como enlaces bajo el resultado de "posib".
  */
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -16,8 +17,6 @@ export default function robots(): MetadataRoute.Robots {
         '/dashboard/',
         '/api/',
         '/store/',
-        '/sign-in',
-        '/sign-up',
         '/fix-trial',
       ],
     },

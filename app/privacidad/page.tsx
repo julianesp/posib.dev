@@ -3,7 +3,7 @@ import { ArrowLeft } from "lucide-react";
 import { landingConfig } from "@/lib/landing-config";
 
 export const metadata = {
-  title: "Política de privacidad | posib.dev",
+  title: "Política de privacidad",
   description:
     "Política de privacidad y tratamiento de datos personales de posib.dev.",
 };

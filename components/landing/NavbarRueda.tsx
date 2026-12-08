@@ -10,12 +10,14 @@ import { useIsDark } from "@/lib/use-is-dark";
 import { cn } from "@/lib/utils";
 import styles from "./NavbarRueda.module.scss";
 
-// Secciones de la página; "Entrar" y "Crear cuenta" van aparte, como botones.
+// Páginas y secciones principales; "Entrar" y "Crear cuenta" van aparte, como
+// botones. Rutas absolutas ("/#faq") para que sirvan también fuera del inicio.
 const sectionLinks = [
-  { href: "#como-funciona", label: "Cómo se usa" },
-  { href: "#precios", label: "Precios" },
-  { href: "#resenas", label: "Reseñas" },
-  { href: "#faq", label: "Preguntas frecuentes" },
+  { href: "/#como-funciona", label: "Cómo se usa" },
+  { href: "/tienda-online", label: "Tienda online" },
+  { href: "/facturacion-electronica", label: "Facturación electrónica" },
+  { href: "/precios", label: "Precios" },
+  { href: "/#faq", label: "Preguntas frecuentes" },
 ];
 
 /**

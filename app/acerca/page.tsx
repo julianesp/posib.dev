@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { landingConfig } from "@/lib/landing-config";
 
 export const metadata = {
-  title: "Acerca de | posib.dev",
+  title: "Acerca de",
   description:
     "Conoce la historia de posib.dev, el sistema POS pensado para la tienda de barrio colombiana: llevar el control del negocio sin complicarse.",
 };

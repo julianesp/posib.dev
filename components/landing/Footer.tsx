@@ -30,9 +30,11 @@ const contactLinks = [
 // Enlaces de navegación interna (anclas a secciones de la misma landing).
 // Los id correspondientes se definen en app/page.tsx.
 const navLinks = [
-  { name: "Precios", href: "#precios" },
-  { name: "Reseñas", href: "#resenas" },
-  { name: "Preguntas frecuentes", href: "#faq" },
+  { name: "Tienda online", href: "/tienda-online" },
+  { name: "Facturación electrónica", href: "/facturacion-electronica" },
+  { name: "Precios", href: "/precios" },
+  { name: "Reseñas", href: "/#resenas" },
+  { name: "Preguntas frecuentes", href: "/#faq" },
 ];
 
 const accessLinks = [

@@ -3,7 +3,7 @@ import { ArrowLeft, MessageCircle, Mail, CalendarClock } from "lucide-react";
 import { landingConfig } from "@/lib/landing-config";
 
 export const metadata = {
-  title: "Contacto y soporte | posib.dev",
+  title: "Contacto y soporte",
   description:
     "¿Necesitas ayuda con posib.dev? Escríbenos por WhatsApp o correo, o pide una demostración gratuita por WhatsApp. Soporte para tu tienda cuando lo necesites.",
 };

@@ -176,6 +176,26 @@ const jsonLd = {
   ],
 };
 
+// Nombre del sitio y organización: Google usa WebSite.name como nombre del
+// resultado ("posib") y relaciona las páginas principales con la marca.
+const siteJsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'posib',
+    alternateName: ['posib.dev', 'Posib'],
+    url: 'https://posib.dev/',
+    inLanguage: 'es-CO',
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: 'posib',
+    url: 'https://posib.dev/',
+    logo: 'https://posib.dev/icon-512x512.png',
+  },
+];
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -211,6 +231,10 @@ export default function RootLayout({
           <script
             type="application/ld+json"
             dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          />
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(siteJsonLd) }}
           />
           <Script
             src="https://checkout.epayco.co/checkout.js"

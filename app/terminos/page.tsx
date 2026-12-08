@@ -3,7 +3,7 @@ import { ArrowLeft } from "lucide-react";
 import { landingConfig } from "@/lib/landing-config";
 
 export const metadata = {
-  title: "Términos y condiciones | posib.dev",
+  title: "Términos y condiciones",
   description:
     "Términos y condiciones de uso del sistema POS posib.dev para tiendas en Colombia.",
 };

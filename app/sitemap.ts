@@ -4,7 +4,9 @@ const BASE_URL = 'https://posib.dev';
 
 /**
  * Mapa del sitio para los buscadores. Solo se incluyen las páginas públicas
- * indexables (la landing). Las rutas privadas (/dashboard, /api) y utilidades
+ * indexables. Las páginas propias (tienda online, facturación electrónica,
+ * precios, entrar) ayudan a que Google muestre enlaces debajo del resultado
+ * al buscar "posib". Las rutas privadas (/dashboard, /api) y utilidades
  * internas quedan fuera y se bloquean además en robots.ts.
  */
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -18,6 +20,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     // Páginas informativas públicas.
     ...[
+      { path: '/tienda-online', priority: 0.9 },
+      { path: '/facturacion-electronica', priority: 0.9 },
+      { path: '/precios', priority: 0.9 },
+      { path: '/sign-in', priority: 0.6 },
+      { path: '/sign-up', priority: 0.7 },
       { path: '/acerca', priority: 0.7 },
       { path: '/funcionalidades', priority: 0.8 },
       { path: '/como-empezar', priority: 0.8 },
