@@ -607,6 +607,18 @@ export default function CheckoutPage() {
                     alt="Código QR de Nequi para pagar"
                     className="h-52 w-52 rounded-lg border bg-white object-contain p-2"
                   />
+                  {/* Descargarlo sirve para pagar desde la galería en Nequi
+                      (en la app o PWA no se puede escanear la propia pantalla). */}
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={handleDownloadQr}
+                    className="mt-3 border-brand text-brand hover:bg-brand-light"
+                  >
+                    <Download className="mr-1.5 h-4 w-4" />
+                    Descargar QR
+                  </Button>
                 </div>
               )}
 
