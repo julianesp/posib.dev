@@ -56,6 +56,10 @@ interface WebOrderItem {
 
 type WebOrder = Sale & { items?: WebOrderItem[] };
 
+// Alertas con el color que eligió el tendero (lib/accent.ts) y gris neutro.
+const BRAND = 'var(--brand)';
+const GRAY = '#6b7280';
+
 const REFERENCE_PATTERN = /^[A-Z0-9][A-Z0-9-]{3,29}$/;
 
 const escapeHtml = (value: string) =>
@@ -76,7 +80,7 @@ const buildItemsHtml = (order: WebOrder) => {
       const name = escapeHtml(item.product?.name || 'Producto');
       const discount =
         item.discount > 0
-          ? `<span style="color:#dc2626"> (desc. -${formatCurrency(item.discount)})</span>`
+          ? `<span style="color:#6b7280"> (desc. -${formatCurrency(item.discount)})</span>`
           : '';
       return `<tr>
         <td style="text-align:left;padding:2px 0">${item.quantity} × ${name}${discount}</td>
@@ -148,8 +152,8 @@ export default function WebOrdersPage() {
           showCancelButton: true,
           confirmButtonText: 'Ver Planes de Suscripción',
           cancelButtonText: 'Volver al panel de control',
-          confirmButtonColor: '#8B5CF6',
-          cancelButtonColor: '#6B7280',
+          confirmButtonColor: BRAND, iconColor: BRAND,
+          cancelButtonColor: GRAY,
           allowOutsideClick: false,
         }).then((result) => {
           if (result.isConfirmed) {
@@ -203,16 +207,16 @@ export default function WebOrdersPage() {
     const existingReference = order.payment_reference;
 
     const referenceBlock = existingReference
-      ? `<div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:12px;margin:12px 0;text-align:left">
-          <p style="font-size:12px;color:#1d4ed8;margin:0">Referencia que ingresó el cliente</p>
+      ? `<div style="background:var(--brand-light);border:1px solid var(--brand);border-radius:8px;padding:12px;margin:12px 0;text-align:left">
+          <p style="font-size:12px;color:var(--brand);margin:0">Referencia que ingresó el cliente</p>
           <p style="font-family:monospace;font-size:20px;font-weight:700;margin:2px 0 0">${escapeHtml(existingReference)}</p>
         </div>
         <p style="font-size:13px;color:#4b5563;text-align:left">
           Abre tu app de Nequi y confirma que existe un pago por
           <strong>${formatCurrency(order.total)}</strong> con esa referencia.
         </p>`
-      : `<div style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:12px;margin:12px 0;text-align:left">
-          <p style="font-size:13px;color:#92400e;margin:0">
+      : `<div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;padding:12px;margin:12px 0;text-align:left">
+          <p style="font-size:13px;color:#4b5563;margin:0">
             El cliente aún no registró la referencia. Pídela (o tómala del comprobante que te envió)
             y escríbela abajo después de verificarla en tu app de Nequi.
           </p>
@@ -224,7 +228,7 @@ export default function WebOrdersPage() {
         <p style="font-size:13px;color:#6b7280;margin:0 0 8px">Pedido ${escapeHtml(order.sale_number)}</p>
         ${buildItemsHtml(order)}
         ${referenceBlock}
-        <p style="font-size:13px;color:#c2410c;text-align:left">⚠️ Al confirmar se descuenta el inventario y se habilita la factura pagada.</p>
+        <p style="font-size:13px;color:#4b5563;text-align:left">⚠️ Al confirmar se descuenta el inventario y se habilita la factura pagada.</p>
       `,
       input: existingReference ? undefined : 'text',
       inputPlaceholder: 'Referencia de Nequi (ej. M1234567)',
@@ -239,8 +243,8 @@ export default function WebOrdersPage() {
           },
       icon: 'question',
       showCancelButton: true,
-      confirmButtonColor: '#16a34a',
-      cancelButtonColor: '#6b7280',
+      confirmButtonColor: BRAND, iconColor: BRAND,
+      cancelButtonColor: GRAY,
       confirmButtonText: 'Sí, ya verifiqué el pago',
       cancelButtonText: 'Cancelar',
       reverseButtons: true,
@@ -275,12 +279,12 @@ export default function WebOrdersPage() {
 
       const done = await Swal.fire({
         title: '¡Pago confirmado!',
-        html: `<p>El stock se actualizó y la factura quedó con el sello <strong style="color:#dc2626">PAGADA</strong>.</p><p style="margin-top:10px">${mailText}</p>`,
+        html: `<p>El stock se actualizó y la factura quedó con el sello <strong style="color:var(--brand)">PAGADA</strong>.</p><p style="margin-top:10px">${mailText}</p>`,
         icon: 'success',
         showCancelButton: !!phone,
         confirmButtonText: phone ? 'Enviar factura por WhatsApp' : 'Listo',
         cancelButtonText: 'Listo',
-        confirmButtonColor: '#16a34a',
+        confirmButtonColor: BRAND, iconColor: BRAND,
       });
 
       if (done.isConfirmed && phone && order) {
@@ -294,7 +298,7 @@ export default function WebOrdersPage() {
         title: 'Error',
         text: error instanceof Error ? error.message : 'Error al confirmar pago',
         icon: 'error',
-        confirmButtonColor: '#dc2626',
+        confirmButtonColor: BRAND, iconColor: BRAND,
       });
     }
   };
@@ -306,16 +310,16 @@ export default function WebOrdersPage() {
       title: '¿Rechazar este pedido?',
       html: `
         <p class="text-gray-600 mb-4">Vas a rechazar el pedido:</p>
-        <div class="bg-red-50 p-4 rounded-lg mb-4">
-          <p class="font-bold text-lg text-red-900">${order?.sale_number}</p>
+        <div style="background:var(--brand-light)" class="p-4 rounded-lg mb-4">
+          <p style="color:var(--brand)" class="font-bold text-lg">${order?.sale_number}</p>
           <p class="text-sm text-gray-600 mt-1">${formatCurrency(order?.total || 0)}</p>
         </div>
         <p class="text-sm text-gray-600">El pedido se marcará como cancelado</p>
       `,
       icon: 'warning',
       showCancelButton: true,
-      confirmButtonColor: '#dc2626',
-      cancelButtonColor: '#6b7280',
+      confirmButtonColor: BRAND, iconColor: BRAND,
+      cancelButtonColor: GRAY,
       confirmButtonText: 'Sí, rechazar',
       cancelButtonText: 'Cancelar',
       reverseButtons: true,
@@ -333,7 +337,7 @@ export default function WebOrdersPage() {
         title: 'Pedido rechazado',
         text: 'El pedido ha sido cancelado',
         icon: 'success',
-        confirmButtonColor: '#16a34a',
+        confirmButtonColor: BRAND, iconColor: BRAND,
         timer: 2000,
       });
 
@@ -344,7 +348,7 @@ export default function WebOrdersPage() {
         title: 'Error',
         text: error instanceof Error ? error.message : 'Error al rechazar pedido',
         icon: 'error',
-        confirmButtonColor: '#dc2626',
+        confirmButtonColor: BRAND, iconColor: BRAND,
       });
     }
   };
@@ -356,16 +360,16 @@ export default function WebOrdersPage() {
       title: '¿Eliminar este pedido?',
       html: `
         <p class="text-gray-600 mb-4">Vas a <strong>eliminar permanentemente</strong> el pedido:</p>
-        <div class="bg-red-50 p-4 rounded-lg mb-4">
-          <p class="font-bold text-lg text-red-900">${order?.sale_number}</p>
+        <div style="background:var(--brand-light)" class="p-4 rounded-lg mb-4">
+          <p style="color:var(--brand)" class="font-bold text-lg">${order?.sale_number}</p>
           <p class="text-sm text-gray-600 mt-1">${formatCurrency(order?.total || 0)}</p>
         </div>
-        <p class="text-sm text-red-600">⚠️ Esta acción no se puede deshacer</p>
+        <p class="text-sm text-gray-600">⚠️ Esta acción no se puede deshacer</p>
       `,
       icon: 'warning',
       showCancelButton: true,
-      confirmButtonColor: '#dc2626',
-      cancelButtonColor: '#6b7280',
+      confirmButtonColor: BRAND, iconColor: BRAND,
+      cancelButtonColor: GRAY,
       confirmButtonText: 'Sí, eliminar',
       cancelButtonText: 'Cancelar',
       reverseButtons: true,
@@ -380,7 +384,7 @@ export default function WebOrdersPage() {
         title: 'Pedido eliminado',
         text: 'El pedido ha sido eliminado de la base de datos',
         icon: 'success',
-        confirmButtonColor: '#16a34a',
+        confirmButtonColor: BRAND, iconColor: BRAND,
         timer: 2000,
       });
 
@@ -391,7 +395,7 @@ export default function WebOrdersPage() {
         title: 'Error',
         text: error instanceof Error ? error.message : 'Error al eliminar pedido',
         icon: 'error',
-        confirmButtonColor: '#dc2626',
+        confirmButtonColor: BRAND, iconColor: BRAND,
       });
     }
   };
@@ -406,13 +410,13 @@ export default function WebOrdersPage() {
     switch (status) {
       case 'pendiente':
         if (isPendingVerification(order)) {
-          return <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-300"><Receipt className="h-3 w-3 mr-1" />Por verificar</Badge>;
+          return <Badge variant="outline" className="bg-brand-light text-brand border-brand/40"><Receipt className="h-3 w-3 mr-1" />Por verificar</Badge>;
         }
-        return <Badge variant="outline" className="bg-yellow-50 text-yellow-700 border-yellow-300"><Clock className="h-3 w-3 mr-1" />Esperando referencia</Badge>;
+        return <Badge variant="outline" className="bg-gray-50 text-gray-700 border-gray-300"><Clock className="h-3 w-3 mr-1" />Esperando referencia</Badge>;
       case 'completada':
-        return <Badge variant="outline" className="bg-green-50 text-green-700 border-green-300"><CheckCircle className="h-3 w-3 mr-1" />Confirmado</Badge>;
+        return <Badge variant="outline" className="bg-brand text-white border-brand"><CheckCircle className="h-3 w-3 mr-1" />Confirmado</Badge>;
       case 'cancelada':
-        return <Badge variant="outline" className="bg-red-50 text-red-700 border-red-300"><XCircle className="h-3 w-3 mr-1" />Cancelado</Badge>;
+        return <Badge variant="outline" className="bg-gray-100 text-gray-500 border-gray-300"><XCircle className="h-3 w-3 mr-1" />Cancelado</Badge>;
       default:
         return <Badge variant="outline">{status}</Badge>;
     }
@@ -479,9 +483,9 @@ export default function WebOrdersPage() {
                 key={order.id}
                 className={
                   isPendingVerification(order)
-                    ? 'border-blue-300 border-2'
+                    ? 'border-brand border-2'
                     : order.status === 'pendiente'
-                      ? 'border-yellow-300 border-2'
+                      ? 'border-brand/40 border-2'
                       : ''
                 }
               >
@@ -545,7 +549,7 @@ export default function WebOrdersPage() {
                             <span>
                               {item.quantity} × {item.product?.name || 'Producto'}
                               {item.discount > 0 && (
-                                <span className="ml-2 text-xs text-red-600">
+                                <span className="ml-2 text-xs text-gray-500">
                                   (desc. -{formatCurrency(item.discount)})
                                 </span>
                               )}
@@ -578,13 +582,13 @@ export default function WebOrdersPage() {
                     <div
                       className={`mb-4 rounded-lg border p-3 text-sm ${
                         isPendingVerification(order)
-                          ? 'border-blue-200 bg-blue-50'
-                          : 'border-yellow-200 bg-yellow-50'
+                          ? 'border-brand/30 bg-brand-light'
+                          : 'border-gray-200 bg-gray-50'
                       }`}
                     >
                       {order.payment_reference ? (
                         <>
-                          <p className="text-xs text-blue-700">
+                          <p className="text-xs text-brand">
                             Referencia de Nequi ingresada por el cliente
                           </p>
                           <p className="font-mono text-lg font-bold">{order.payment_reference}</p>
@@ -593,7 +597,7 @@ export default function WebOrdersPage() {
                           </p>
                         </>
                       ) : (
-                        <p className="text-yellow-800">
+                        <p className="text-gray-700">
                           El cliente todavía no ha ingresado la referencia de su pago. No confirmes hasta verificarla en tu app de Nequi.
                         </p>
                       )}
@@ -620,7 +624,7 @@ export default function WebOrdersPage() {
                       <>
                         <Button
                           size="sm"
-                          className="bg-green-600 hover:bg-green-700"
+                          className="bg-brand text-white hover:bg-brand-hover"
                           onClick={() => confirmPayment(order.id)}
                         >
                           <CheckCircle className="h-4 w-4 mr-2" />
@@ -628,7 +632,7 @@ export default function WebOrdersPage() {
                         </Button>
                         <Button
                           size="sm"
-                          variant="destructive"
+                          variant="outline"
                           onClick={() => rejectOrder(order.id)}
                         >
                           <XCircle className="h-4 w-4 mr-2" />
@@ -640,7 +644,7 @@ export default function WebOrdersPage() {
                     {order.status === 'cancelada' && (
                       <Button
                         size="sm"
-                        variant="destructive"
+                        variant="outline"
                         onClick={() => deleteOrder(order.id)}
                       >
                         <Trash2 className="h-4 w-4 mr-2" />
@@ -662,12 +666,12 @@ export default function WebOrdersPage() {
         </div>
         <div className="flex gap-2">
           {toVerifyCount > 0 && (
-            <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-300">
+            <Badge variant="outline" className="bg-brand-light text-brand border-brand/40">
               <Receipt className="h-4 w-4 mr-1" />
               {toVerifyCount} por verificar
             </Badge>
           )}
-          <Badge variant="outline" className="bg-yellow-50 text-yellow-700 border-yellow-300">
+          <Badge variant="outline" className="bg-gray-50 text-gray-700 border-gray-300">
             <Clock className="h-4 w-4 mr-1" />
             {pendingOrders.length} Pendientes
           </Badge>
@@ -692,19 +696,19 @@ export default function WebOrdersPage() {
             <TabsTrigger value="pendiente" className="relative">
               Pendientes
               {pendingOrders.length > 0 && (
-                <Badge className="ml-2 bg-yellow-600">{pendingOrders.length}</Badge>
+                <Badge className="ml-2 bg-brand text-white">{pendingOrders.length}</Badge>
               )}
             </TabsTrigger>
             <TabsTrigger value="completada" className="relative">
               Completados
               {completedOrders.length > 0 && (
-                <Badge className="ml-2 bg-green-600">{completedOrders.length}</Badge>
+                <Badge className="ml-2 bg-gray-500 text-white">{completedOrders.length}</Badge>
               )}
             </TabsTrigger>
             <TabsTrigger value="cancelada" className="relative">
               Cancelados
               {canceledOrders.length > 0 && (
-                <Badge className="ml-2 bg-red-600">{canceledOrders.length}</Badge>
+                <Badge className="ml-2 bg-gray-400 text-white">{canceledOrders.length}</Badge>
               )}
             </TabsTrigger>
           </TabsList>
@@ -797,7 +801,7 @@ export default function WebOrdersPage() {
                           ({formatCurrency(item.unit_price)} c/u)
                         </span>
                         {item.discount > 0 && (
-                          <span className="ml-2 text-xs text-red-600">
+                          <span className="ml-2 text-xs text-gray-500">
                             desc. -{formatCurrency(item.discount)}
                           </span>
                         )}
@@ -810,7 +814,7 @@ export default function WebOrdersPage() {
                     <span>{formatCurrency(selectedOrder.subtotal)}</span>
                   </div>
                   {selectedOrder.discount > 0 && (
-                    <div className="flex justify-between text-green-600">
+                    <div className="flex justify-between text-brand">
                       <span>Descuento:</span>
                       <span>-{formatCurrency(selectedOrder.discount)}</span>
                     </div>
@@ -836,7 +840,7 @@ export default function WebOrdersPage() {
                     {selectedOrder.payment_reference ? (
                       <span className="font-mono font-bold">{selectedOrder.payment_reference}</span>
                     ) : (
-                      <span className="text-yellow-700">Sin registrar</span>
+                      <span className="text-gray-500">Sin registrar</span>
                     )}
                   </div>
                   {selectedOrder.payment_reference_at && (
