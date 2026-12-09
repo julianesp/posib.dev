@@ -28,8 +28,9 @@ interface ShareProductButtonProps {
  * disponible — abre WhatsApp, Instagram, SMS, etc. Si el navegador no la soporta
  * (típicamente escritorio), copia el enlace al portapapeles como respaldo.
  *
- * El mensaje incluye el gancho de posib.dev: cada producto compartido es un
- * canal de captación de nuevos tenderos. No quitar la mención a posib.dev.
+ * El mensaje lleva solo el enlace del producto (sin la URL de posib.dev): así
+ * WhatsApp arma la vista previa con la foto del producto (metadatos Open Graph
+ * en app/store/[slug]/product/[id]/layout.tsx).
  */
 export function ShareProductButton({
   productName,
@@ -46,8 +47,7 @@ export function ShareProductButton({
     return (
       `¡Mira este producto${tienda}! 🛒\n\n` +
       `${productName} — ${formatCurrency(price)}\n` +
-      `${shareUrl}\n\n` +
-      `🏪 Tienda creada con posib.dev — crea la tuya en https://posib.dev`
+      `${shareUrl}`
     );
   };
 
@@ -61,10 +61,11 @@ export function ShareProductButton({
     // 1) Compartir nativo (móvil): abre el selector de apps del sistema
     if (navigator.share) {
       try {
+        // Sin `url`: el texto ya lleva el enlace, y pasarlo aparte hace que
+        // WhatsApp lo repita al final del mensaje.
         await navigator.share({
           title: productName,
           text: message,
-          url: shareUrl,
         });
         return;
       } catch (err) {
