@@ -12,6 +12,7 @@ import {
   AlertCircle,
   ChevronDown,
   ShieldCheck,
+  MessageCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -623,7 +624,7 @@ export default function SubscriptionPage() {
         <CardContent className="space-y-3 pt-6 text-sm text-gray-700">
           <p className="flex items-center gap-2 font-semibold text-gray-900">
             <ShieldCheck className="h-5 w-5 text-brand" />
-            Pago seguro con ePayco
+            Pago seguro con DaviPay
           </p>
           <div className="flex flex-wrap gap-2">
             {["Tarjeta crédito / débito", "PSE", "Nequi / Daviplata"].map((m) => (
@@ -634,9 +635,20 @@ export default function SubscriptionPage() {
             ))}
           </div>
           <p className="text-gray-600">
-            Al tocar un botón de pago se abre ePayco para elegir cómo pagar. El plan se activa
-            apenas se confirma el pago. Cancela cuando quieras, sin penalizaciones.
+            Al tocar un botón de pago se abre DaviPay (antes ePayco) para elegir cómo pagar. El plan
+            se activa apenas se confirma el pago. Cancela cuando quieras, sin penalizaciones.
           </p>
+          <a
+            href={`https://wa.me/573174503604?text=${encodeURIComponent(
+              "Hola, tengo una pregunta sobre las formas de pago de posib (DaviPay: tarjeta, PSE, Nequi/Daviplata). ¿Cómo puedo pagar o incluir otra forma de pago?"
+            )}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-md border border-brand/40 px-3 py-2 font-medium text-brand transition-colors hover:bg-brand-light"
+          >
+            <MessageCircle className="h-4 w-4" />
+            ¿Dudas con el pago u otra forma de pagar? Escríbeme por WhatsApp
+          </a>
         </CardContent>
       </Card>
 

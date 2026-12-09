@@ -136,7 +136,7 @@ function SuccessContent() {
               )}
               {refPayco && (
                 <div>
-                  <p className="text-gray-500">Referencia ePayco</p>
+                  <p className="text-gray-500">Referencia DaviPay</p>
                   <p className="font-mono font-semibold">{receipt?.refPayco || refPayco}</p>
                 </div>
               )}

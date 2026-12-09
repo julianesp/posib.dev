@@ -72,7 +72,7 @@ export default function VerifyPaymentPage() {
       <div>
         <h1 className="text-3xl font-bold">Verificar Pago Manual</h1>
         <p className="text-gray-500 mt-2">
-          Ingresa el ID de tu transacción de ePayco para activar tu suscripción
+          Ingresa el ID de tu transacción de DaviPay (antes ePayco) para activar tu suscripción
         </p>
       </div>
 
@@ -82,15 +82,15 @@ export default function VerifyPaymentPage() {
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
-            <label className="text-sm font-medium">ID de Transacción de ePayco</label>
+            <label className="text-sm font-medium">ID de Transacción de DaviPay</label>
             <Input
-              placeholder="Ejemplo: 12345 (número de referencia ePayco)"
+              placeholder="Ejemplo: 12345 (número de referencia DaviPay)"
               value={transactionId}
               onChange={(e) => setTransactionId(e.target.value)}
               disabled={loading}
             />
             <p className="text-xs text-gray-500">
-              Puedes encontrar este ID en el email de confirmación de ePayco o en el recibo de pago
+              Puedes encontrar este ID en el email de confirmación de DaviPay (ePayco) o en el recibo de pago
             </p>
           </div>
 
@@ -150,9 +150,9 @@ export default function VerifyPaymentPage() {
           <div className="border-t pt-4">
             <p className="text-sm font-medium mb-2">¿Dónde encuentro el ID de transacción?</p>
             <ul className="text-sm text-gray-600 space-y-1 list-disc list-inside">
-              <li>En el email de confirmación de ePayco</li>
+              <li>En el email de confirmación de DaviPay (ePayco)</li>
               <li>En el recibo de pago que descargaste</li>
-              <li>En tu cuenta de ePayco (si te registraste)</li>
+              <li>En tu cuenta de DaviPay (ePayco) (si te registraste)</li>
             </ul>
           </div>
         </CardContent>

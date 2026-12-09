@@ -340,7 +340,7 @@ function ConfirmationContent() {
     y += 4;
     doc.text("Para soporte técnico, contáctenos a través de WhatsApp: +57 317 450 3604", 25, y);
     y += 4;
-    doc.text("Procesador de pagos: ePayco (epayco.co)", 25, y);
+    doc.text("Procesador de pagos: DaviPay (antes ePayco)", 25, y);
     y += 4;
     doc.text(`Comprobante generado el: ${new Date().toLocaleString('es-CO')}`, 25, y);
 
