@@ -212,30 +212,32 @@ export default function CartPage() {
         style={{ borderBottom: `4px solid ${primaryColor}` }}
       >
         <div className="max-w-7xl mx-auto px-4 py-4">
-          <div className="flex items-center justify-between">
-            <Link href={`/store/${slug}`}>
-              <Button variant="ghost" className="gap-2 text-black">
+          <div className="flex items-center justify-between gap-2">
+            <Link href={`/store/${slug}`} aria-label="Seguir comprando">
+              <Button variant="ghost" className="gap-2 text-black px-2 sm:px-4">
                 <ArrowLeft className="h-5 w-5" />
-                <h2 className="text-black">Seguir comprando</h2>
-                
+                <span className="hidden sm:inline text-black">Seguir comprando</span>
               </Button>
             </Link>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 min-w-0">
               <ShoppingCart
-                className="h-5 w-5"
+                className="h-5 w-5 flex-shrink-0"
                 style={{ color: primaryColor }}
               />
-              <h1 className="text-xl font-bold text-black">Carrito de Compras</h1>
+              <h1 className="text-lg sm:text-xl font-bold text-black truncate">
+                <span className="sm:hidden">Carrito</span>
+                <span className="hidden sm:inline">Carrito de Compras</span>
+              </h1>
             </div>
 
             {cart.length > 0 && (
               <Button
                 variant="ghost"
                 onClick={clearCart}
-                className="text-red-600"
+                className="text-red-600 px-2 sm:px-4"
               >
-                <Trash2 className="h-5 w-5 mr-2" />
+                <Trash2 className="h-5 w-5 mr-1 sm:mr-2" />
                 Vaciar
               </Button>
             )}
@@ -288,9 +290,9 @@ export default function CartPage() {
                     style={hasOffer ? { borderColor: secondaryColor } : {}}
                   >
                     <CardContent className="p-4">
-                      <div className="flex gap-4">
+                      <div className="flex gap-3 sm:gap-4">
                         {/* Imagen */}
-                        <div className="relative w-24 h-24 flex-shrink-0 bg-gray-100 rounded-lg overflow-hidden">
+                        <div className="relative w-20 h-20 sm:w-24 sm:h-24 flex-shrink-0 bg-gray-100 rounded-lg overflow-hidden">
                           {item.image ? (
                             <>
                               <Image
@@ -317,10 +319,10 @@ export default function CartPage() {
                         </div>
 
                         {/* Información */}
-                        <div className="flex-1">
-                          <div className="flex justify-between items-start mb-2">
-                            <div>
-                              <h3 className="font-semibold text-lg text-black">
+                        <div className="flex-1 min-w-0">
+                          <div className="flex justify-between items-start gap-2 mb-2">
+                            <div className="min-w-0">
+                              <h3 className="font-semibold text-base sm:text-lg text-black break-words">
                                 {item.name}
                               </h3>
                               {hasOffer && (
@@ -336,7 +338,7 @@ export default function CartPage() {
                               variant="ghost"
                               size="icon"
                               onClick={() => removeItem(item.id)}
-                              className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                              className="text-red-600 hover:text-red-700 hover:bg-red-50 flex-shrink-0"
                             >
                               <Trash2 className="h-5 w-5" />
                             </Button>
@@ -364,7 +366,7 @@ export default function CartPage() {
 
                             {/* Selector de cantidad */}
                             <div className="space-y-2">
-                              <div className="flex items-center gap-3">
+                              <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                                 <Button
                                   variant="outline"
                                   size="icon"
@@ -412,11 +414,11 @@ export default function CartPage() {
                                   <Plus className="h-4 w-4" />
                                 </Button>
 
-                                <div className="ml-auto">
+                                <div className="ml-auto text-right">
                                   <p className="text-sm text-gray-600">
                                     Subtotal:
                                   </p>
-                                  <p className="text-lg font-bold">
+                                  <p className="text-lg font-bold whitespace-nowrap">
                                     {formatCurrency(itemTotal)}
                                   </p>
                                 </div>
