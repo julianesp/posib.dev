@@ -55,6 +55,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "sonner";
+import { isDemoStore, DEMO_STORE_MESSAGE } from "@/lib/storefront-demo";
 
 import { storeTheme } from "@/lib/store-theme";
 // El dispositivo del cliente no cambia mientras está en la página.
@@ -66,6 +67,7 @@ export default function CheckoutPage() {
   const params = useParams();
   const router = useRouter();
   const slug = params.slug as string;
+  const demoStore = isDemoStore(slug);
 
   const [config, setConfig] = useState<StoreConfig | null>(null);
   const [cart, setCart] = useState<CartItem[]>([]);
@@ -296,6 +298,11 @@ export default function CheckoutPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
+    if (demoStore) {
+      toast.error(DEMO_STORE_MESSAGE);
+      return;
+    }
+
     // Validaciones
     if (!customerName.trim()) {
       toast.error("Por favor ingresa tu nombre");
@@ -397,6 +404,11 @@ export default function CheckoutPage() {
   };
 
   const handleSubmitReference = async (e: React.FormEvent) => {
+    if (demoStore) {
+      e.preventDefault();
+      toast.error(DEMO_STORE_MESSAGE);
+      return;
+    }
     e.preventDefault();
 
     const reference = referenceInput.replace(/\s+/g, "").toUpperCase();
@@ -1083,6 +1095,11 @@ export default function CheckoutPage() {
                     </div>
                   )}
 
+                  {demoStore && (
+                    <p className="mt-4 rounded-md bg-gray-900 px-3 py-2 text-center text-sm font-medium text-white">
+                      {DEMO_STORE_MESSAGE}
+                    </p>
+                  )}
                   <p className="text-xs text-black text-center mt-4">
                     Al confirmar, se creará tu pedido y podrás pagar con Nequi y
                     enviar tu comprobante por WhatsApp
@@ -1095,11 +1112,11 @@ export default function CheckoutPage() {
                 size="lg"
                 className="w-full text-lg transition-colors disabled:opacity-100 disabled:bg-gray-300 disabled:text-gray-500 disabled:cursor-not-allowed"
                 style={
-                  isFormValid && !submitting
+                  isFormValid && !submitting && !demoStore
                     ? { backgroundColor: primaryColor }
                     : undefined
                 }
-                disabled={submitting || !isFormValid}
+                disabled={submitting || !isFormValid || demoStore}
               >
                 {submitting ? (
                   <>
@@ -1109,7 +1126,11 @@ export default function CheckoutPage() {
                 ) : (
                   <>
                     <ShoppingCart className="h-5 w-5 mr-2" />
-                    {isFormValid ? "Confirmar Pedido" : "Completa tus datos"}
+                    {demoStore
+                      ? "Página de ejemplo: sin pedidos"
+                      : isFormValid
+                        ? "Confirmar Pedido"
+                        : "Completa tus datos"}
                   </>
                 )}
               </Button>

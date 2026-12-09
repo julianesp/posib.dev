@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import { getStoreConfig } from '@/lib/storefront-api';
-import { StoreLayoutWrapper } from '@/components/store';
+import { StoreLayoutWrapper, DemoWatermark } from '@/components/store';
+import { isDemoStore } from '@/lib/storefront-demo';
 
 interface StoreLayoutProps {
   children: React.ReactNode;
@@ -27,6 +28,14 @@ export async function generateMetadata({ params }: StoreLayoutProps): Promise<Me
   }
 }
 
-export default function StoreLayout({ children }: StoreLayoutProps) {
-  return <StoreLayoutWrapper>{children}</StoreLayoutWrapper>;
+export default async function StoreLayout({ children, params }: StoreLayoutProps) {
+  const { slug } = await params;
+  const demo = isDemoStore(slug);
+
+  return (
+    <>
+      {demo && <DemoWatermark />}
+      <StoreLayoutWrapper>{children}</StoreLayoutWrapper>
+    </>
+  );
 }

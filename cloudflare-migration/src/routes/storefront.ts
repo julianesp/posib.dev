@@ -344,6 +344,22 @@ app.get('/categories/:slug', async (c) => {
   }
 });
 
+// Tiendas de ejemplo (misma lista que lib/storefront-demo.ts en el front):
+// se pueden ver, pero no reciben pedidos ni referencias de pago.
+const DEMO_STORE_SLUGS = ['neurai'];
+const demoStoreGuard = async (c: any, next: () => Promise<void>) => {
+  const slug = String(c.req.param('slug') || '').toLowerCase();
+  if (DEMO_STORE_SLUGS.includes(slug)) {
+    return c.json({
+      success: false,
+      error: 'Esta es una página de ejemplo: no se pueden hacer pedidos ni pagos.',
+    }, 403);
+  }
+  await next();
+};
+app.post('/orders/:slug', demoStoreGuard);
+app.post('/orders/:slug/:orderNumber/reference', demoStoreGuard);
+
 // POST /api/storefront/orders/:slug - Crear pedido desde storefront (sin autenticación)
 app.post('/orders/:slug', async (c) => {
   const slug = c.req.param('slug');
