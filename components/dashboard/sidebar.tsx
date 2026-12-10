@@ -36,6 +36,7 @@ import {
   Globe,
   HeartPulse,
   HandCoins,
+  Megaphone,
 } from "lucide-react";
 import {
   getUserProfileByClerkId,
@@ -208,6 +209,14 @@ const defaultStoreMenuItems = [
   //   roles: ["admin"],
   //   permissions: ["view_offers"] as const,
   // },
+  {
+    id: "vender-mas",
+    title: "Publicidad",
+    href: "/dashboard/vender-mas",
+    icon: Megaphone,
+    roles: ["admin"],
+    permissions: ["view_offers", "view_customers"] as const,
+  },
   {
     id: "store-config",
     title: "Tienda Online",

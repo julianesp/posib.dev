@@ -43,7 +43,8 @@ export type StoreModuleId =
   | 'offers'
   | 'inventory'
   | 'analytics'
-  | 'email-settings';
+  | 'email-settings'
+  | 'vender-mas';
 
 export interface BusinessTypeFeatures {
   /** Mostrar el campo de fecha de vencimiento en productos. */
