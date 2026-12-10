@@ -28,17 +28,26 @@ interface AdMakerProps {
   contactPhone?: string | null;
 }
 
+/**
+ * Foto principal del producto. El Worker manda `images` como lista (o, en
+ * productos viejos, como texto JSON o una sola URL) y `main_image_index`
+ * marca cuál es la principal; `image_url` es el campo antiguo.
+ */
 function productImage(p: Product): string | null {
-  if (p.image_url) return p.image_url;
-  if (p.images) {
+  const raw = (p as Product & { images?: unknown; main_image_index?: number }).images;
+  let list: unknown[] = [];
+  if (Array.isArray(raw)) list = raw;
+  else if (typeof raw === 'string' && raw.trim()) {
     try {
-      const list = JSON.parse(p.images);
-      if (Array.isArray(list) && typeof list[0] === 'string') return list[0];
+      const parsed = JSON.parse(raw);
+      list = Array.isArray(parsed) ? parsed : [raw];
     } catch {
-      /* no es JSON */
+      list = [raw];
     }
   }
-  return null;
+  const urls = list.filter((u): u is string => typeof u === 'string' && u.startsWith('http'));
+  const main = Number((p as Product & { main_image_index?: number }).main_image_index) || 0;
+  return urls[main] ?? urls[0] ?? p.image_url ?? null;
 }
 
 export function AdMaker({ products, categories, offers, storeName, accentId, storeUrl, contactPhone }: AdMakerProps) {
