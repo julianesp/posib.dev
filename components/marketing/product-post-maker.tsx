@@ -1,10 +1,11 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, Copy, Download, RefreshCw, Search, Share2, X } from 'lucide-react';
+import { Check, Copy, Download, Package, RefreshCw, Search, Share2, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import type { Offer, Product } from '@/lib/cloudflare-api';
+import type { Category, Offer, Product } from '@/lib/cloudflare-api';
+import { categoryInitials } from '@/lib/category-initials';
 import { findAccent } from '@/lib/accent';
 import { AD_SIZES, canvasToFile, renderAdImage, type AdFormat, type AdImageProduct } from '@/lib/share-image';
 import { buildAdMessages, formatCOP, offerPrice } from '@/lib/marketing-helpers';
@@ -17,6 +18,7 @@ const PAGE_SIZE = 12;
 
 interface AdMakerProps {
   products: Product[];
+  categories: Category[];
   offers: Offer[];
   storeName: string;
   accentId?: string | null;
@@ -39,12 +41,13 @@ function productImage(p: Product): string | null {
   return null;
 }
 
-export function AdMaker({ products, offers, storeName, accentId, storeUrl, contactPhone }: AdMakerProps) {
+export function AdMaker({ products, categories, offers, storeName, accentId, storeUrl, contactPhone }: AdMakerProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [selected, setSelected] = useState<string[]>([]);
   const [format, setFormat] = useState<AdFormat>('estado');
   const [query, setQuery] = useState('');
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [messageIndex, setMessageIndex] = useState(0);
   // Texto escrito a mano por el tendero; null = usar la idea propuesta
   const [customMessage, setCustomMessage] = useState<string | null>(null);
@@ -86,14 +89,23 @@ export function AdMaker({ products, offers, storeName, accentId, storeUrl, conta
   // luego los que tienen foto (se ven mejor en la imagen) y el resto por nombre.
   const listed = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const base = q
-      ? activeProducts.filter((p) => p.name.toLowerCase().includes(q) || p.barcode === q)
-      : activeProducts;
+    const base = activeProducts.filter(
+      (p) =>
+        (selectedCategory === 'all' || p.category_id === selectedCategory) &&
+        (!q || p.name.toLowerCase().includes(q) || p.barcode === q),
+    );
     return base
       .map((p) => ({ p, hint: hintFor(p) }))
       .sort((a, b) => a.hint.rank - b.hint.rank || a.p.name.localeCompare(b.p.name, 'es'));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeProducts, offerByProduct, query]);
+  }, [activeProducts, offerByProduct, query, selectedCategory]);
+
+  // Iniciales de las categorías; las que no tienen productos se ven tenues
+  const categoryChips = useMemo(() => {
+    const initials = categoryInitials(categories.map((c) => c.name));
+    const withProducts = new Set(activeProducts.map((p) => p.category_id));
+    return categories.map((c, i) => ({ id: c.id, label: initials[i], name: c.name, empty: !withProducts.has(c.id) }));
+  }, [categories, activeProducts]);
 
   const byId = useMemo(() => new Map(products.map((p) => [p.id, p])), [products]);
 
@@ -249,9 +261,13 @@ export function AdMaker({ products, offers, storeName, accentId, storeUrl, conta
         >
           {on && <Check className="h-3.5 w-3.5" />}
         </span>
-        {productImage(p) && (
+        {productImage(p) ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={productImage(p)!} alt="" loading="lazy" className="h-9 w-9 shrink-0 rounded-md bg-white object-contain" />
+        ) : (
+          <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-gray-100 text-gray-400">
+            <Package className="h-5 w-5" />
+          </span>
         )}
         <span className="min-w-0">
           <span className="block truncate font-medium">{p.name}</span>
@@ -282,6 +298,33 @@ export function AdMaker({ products, offers, storeName, accentId, storeUrl, conta
               className="w-full rounded-lg border border-gray-200 bg-white py-2 pl-9 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand"
             />
           </div>
+          {categories.length > 0 && (
+            // Filtro por letra de categoría, igual que en el punto de venta
+            <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              {[{ id: 'all', label: 'Todos', name: 'Todas las categorías', empty: false }, ...categoryChips].map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => {
+                    setSelectedCategory(c.id);
+                    setVisibleCount(PAGE_SIZE);
+                  }}
+                  title={c.empty ? `${c.name} (sin productos)` : c.name}
+                  aria-label={c.name}
+                  aria-pressed={selectedCategory === c.id}
+                  className={`inline-flex h-8 min-w-8 shrink-0 items-center justify-center rounded-full px-2 text-xs font-semibold transition-colors md:text-sm ${
+                    c.id === 'all' ? 'px-3' : ''
+                  } ${
+                    selectedCategory === c.id
+                      ? 'bg-brand text-white'
+                      : 'bg-gray-100 text-gray-900 hover:bg-brand hover:text-white'
+                  } ${c.empty && selectedCategory !== c.id ? 'opacity-40' : ''}`}
+                >
+                  {c.label}
+                </button>
+              ))}
+            </div>
+          )}
           {listed.length === 0 ? (
             <p className="text-sm text-gray-500">
               {query.trim() ? 'No hay productos con ese nombre.' : 'Aún no tienes productos con precio para anunciar.'}

@@ -632,14 +632,20 @@ export function Sidebar({ isMobile = false, onLinkClick }: SidebarProps) {
     const opening = !onlineOpen;
     setOnlineOpenChoice(opening);
     if (!opening) return;
-    // Al abrir, las 3 opciones pueden quedar debajo del borde del menú:
-    // desplazarlo lo justo para que se vean (tras la transición de 200 ms).
-    setTimeout(() => {
-      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      document
-        .getElementById(controls)
-        ?.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
-    }, 220);
+    // Mientras el grupo se despliega, el menú se desplaza a la par: los enlaces
+    // de arriba suben y las tres opciones nunca quedan tapadas por el borde.
+    const startedAt = performance.now();
+    const follow = () => {
+      const group = document.getElementById(controls);
+      const scroller = group?.closest("nav");
+      if (!group || !scroller) return;
+      const overflow =
+        group.getBoundingClientRect().bottom + 12 - scroller.getBoundingClientRect().bottom; // 12 px de aire
+      if (overflow > 0) scroller.scrollTop += overflow;
+      // La transición dura 200 ms; se sigue un poco más por si el cuadro se atrasa.
+      if (performance.now() - startedAt < 320) requestAnimationFrame(follow);
+    };
+    requestAnimationFrame(follow);
   };
 
   // Encabezado del grupo: título con flecha que gira al abrir/cerrar.

@@ -8,11 +8,13 @@ import { useAuth } from '@clerk/nextjs';
 import { Megaphone, UserRoundSearch } from 'lucide-react';
 import { toast } from 'sonner';
 import {
+  getCategories,
   getCustomers,
   getOffers,
   getProducts,
   getSales,
   getUserProfile,
+  type Category,
   type Customer,
   type Offer,
   type Product,
@@ -32,6 +34,7 @@ export default function VenderMasPage() {
   const [loading, setLoading] = useState(true);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
   const [offers, setOffers] = useState<Offer[]>([]);
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [sales, setSales] = useState<Sale[]>([]);
@@ -40,13 +43,15 @@ export default function VenderMasPage() {
     let cancelled = false;
     (async () => {
       try {
-        const [prof, prods, offs, custs, sls] = await Promise.all([
+        const [prof, prods, offs, custs, sls, cats] = await Promise.all([
           getUserProfile(getToken),
           getProducts(getToken),
           // Sin ofertas el anuncio igual funciona con precio normal
           getOffers(getToken).catch(() => [] as Offer[]),
           getCustomers(getToken),
           getSales(getToken),
+          // Solo para el filtro por letra: si falla, se muestra sin filtro
+          getCategories(getToken).catch(() => [] as Category[]),
         ]);
         if (cancelled) return;
         setProfile(prof);
@@ -54,6 +59,7 @@ export default function VenderMasPage() {
         setOffers(Array.isArray(offs) ? offs : []);
         setCustomers(custs);
         setSales(sls);
+        setCategories(Array.isArray(cats) ? cats : []);
         // Enlace directo a la pestaña de clientes (p. ej. desde un aviso)
         if (window.location.hash === '#clientes') setTab('clientes');
       } catch (error) {
@@ -118,6 +124,7 @@ export default function VenderMasPage() {
       ) : tab === 'anuncios' ? (
         <AdMaker
           products={products}
+          categories={categories}
           offers={offers}
           storeName={storeName}
           accentId={profile?.ui_accent}
