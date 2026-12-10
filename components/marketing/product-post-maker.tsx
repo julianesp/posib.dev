@@ -7,11 +7,13 @@ import { Button } from '@/components/ui/button';
 import type { Offer, Product } from '@/lib/cloudflare-api';
 import { findAccent } from '@/lib/accent';
 import { AD_SIZES, canvasToFile, renderAdImage, type AdFormat, type AdImageProduct } from '@/lib/share-image';
-import { buildAdMessages, offerPrice } from '@/lib/marketing-helpers';
+import { buildAdMessages, formatCOP, offerPrice } from '@/lib/marketing-helpers';
 import { getExpirationInfo } from '@/lib/expiration-helpers';
 import { isSoldByWeight, weightUnitOf } from '@/lib/weight';
 
 const MAX_PRODUCTS = 4;
+/** Productos que se muestran antes de "Ver más". */
+const PAGE_SIZE = 12;
 
 interface AdMakerProps {
   products: Product[];
@@ -42,6 +44,7 @@ export function AdMaker({ products, offers, storeName, accentId, storeUrl, conta
   const [selected, setSelected] = useState<string[]>([]);
   const [format, setFormat] = useState<AdFormat>('estado');
   const [query, setQuery] = useState('');
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [messageIndex, setMessageIndex] = useState(0);
   // Texto escrito a mano por el tendero; null = usar la idea propuesta
   const [customMessage, setCustomMessage] = useState<string | null>(null);
@@ -68,19 +71,29 @@ export function AdMaker({ products, offers, storeName, accentId, storeUrl, conta
     [products],
   );
 
-  const suggestions = useMemo(() => {
-    const onOffer = activeProducts.filter((p) => offerByProduct.has(p.id));
-    const expiring = activeProducts.filter(
-      (p) => !offerByProduct.has(p.id) && p.stock > 0 && getExpirationInfo(p).needsAttention && getExpirationInfo(p).severity !== 'expired',
-    );
-    return { onOffer, expiring };
-  }, [activeProducts, offerByProduct]);
+  // Un producto se sugiere primero si está en oferta o próximo a vencer
+  const hintFor = (p: Product): { rank: number; text: string } => {
+    const offer = offerByProduct.get(p.id);
+    if (offer) {
+      return { rank: 0, text: offer.discount_percentage ? `En oferta: ${offer.discount_percentage}% menos` : 'En oferta' };
+    }
+    const exp = getExpirationInfo(p);
+    if (p.stock > 0 && exp.needsAttention && exp.severity !== 'expired') return { rank: 1, text: exp.label };
+    return { rank: productImage(p) ? 2 : 3, text: formatCOP(p.sale_price) };
+  };
 
-  const searchResults = useMemo(() => {
+  // Todos los productos de la tienda: primero los que conviene anunciar,
+  // luego los que tienen foto (se ven mejor en la imagen) y el resto por nombre.
+  const listed = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (q.length < 2) return [];
-    return activeProducts.filter((p) => p.name.toLowerCase().includes(q) || p.barcode === q).slice(0, 20);
-  }, [activeProducts, query]);
+    const base = q
+      ? activeProducts.filter((p) => p.name.toLowerCase().includes(q) || p.barcode === q)
+      : activeProducts;
+    return base
+      .map((p) => ({ p, hint: hintFor(p) }))
+      .sort((a, b) => a.hint.rank - b.hint.rank || a.p.name.localeCompare(b.p.name, 'es'));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeProducts, offerByProduct, query]);
 
   const byId = useMemo(() => new Map(products.map((p) => [p.id, p])), [products]);
 
@@ -236,6 +249,10 @@ export function AdMaker({ products, offers, storeName, accentId, storeUrl, conta
         >
           {on && <Check className="h-3.5 w-3.5" />}
         </span>
+        {productImage(p) && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={productImage(p)!} alt="" loading="lazy" className="h-9 w-9 shrink-0 rounded-md bg-white object-contain" />
+        )}
         <span className="min-w-0">
           <span className="block truncate font-medium">{p.name}</span>
           {hint && <span className="block text-xs text-gray-500">{hint}</span>}
@@ -257,45 +274,31 @@ export function AdMaker({ products, offers, storeName, accentId, storeUrl, conta
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
             <input
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setVisibleCount(PAGE_SIZE);
+              }}
               placeholder="Buscar producto…"
               className="w-full rounded-lg border border-gray-200 bg-white py-2 pl-9 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand"
             />
           </div>
-          {searchResults.length > 0 && (
-            <div className="grid gap-2 sm:grid-cols-2">
-              {searchResults.map((p) => (
-                renderChip(p)
-              ))}
-            </div>
-          )}
-          {query.trim().length >= 2 && searchResults.length === 0 && (
-            <p className="text-sm text-gray-500">No hay productos con ese nombre.</p>
+          {listed.length === 0 ? (
+            <p className="text-sm text-gray-500">
+              {query.trim() ? 'No hay productos con ese nombre.' : 'Aún no tienes productos con precio para anunciar.'}
+            </p>
+          ) : (
+            <>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {listed.slice(0, visibleCount).map(({ p, hint }) => renderChip(p, hint.text))}
+              </div>
+              {listed.length > visibleCount && (
+                <Button type="button" variant="outline" size="sm" onClick={() => setVisibleCount((n) => n + PAGE_SIZE)}>
+                  Ver más productos ({listed.length - visibleCount})
+                </Button>
+              )}
+            </>
           )}
         </section>
-
-        {suggestions.onOffer.length > 0 && (
-          <section className="space-y-2">
-            <h3 className="text-sm font-medium text-gray-700">En oferta ahora</h3>
-            <div className="grid gap-2 sm:grid-cols-2">
-              {suggestions.onOffer.slice(0, 12).map((p) => {
-                const o = offerByProduct.get(p.id)!;
-                return renderChip(p, o.discount_percentage ? `${o.discount_percentage}% de descuento` : 'Con descuento');
-              })}
-            </div>
-          </section>
-        )}
-
-        {suggestions.expiring.length > 0 && (
-          <section className="space-y-2">
-            <h3 className="text-sm font-medium text-gray-700">Próximos a vencer (anúncialos antes de perderlos)</h3>
-            <div className="grid gap-2 sm:grid-cols-2">
-              {suggestions.expiring.slice(0, 8).map((p) => (
-                renderChip(p, getExpirationInfo(p).label)
-              ))}
-            </div>
-          </section>
-        )}
 
         {selected.length > 0 && (
           <section className="space-y-2">
