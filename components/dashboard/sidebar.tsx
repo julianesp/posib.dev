@@ -210,14 +210,6 @@ const defaultStoreMenuItems = [
   //   permissions: ["view_offers"] as const,
   // },
   {
-    id: "vender-mas",
-    title: "Publicidad",
-    href: "/dashboard/vender-mas",
-    icon: Megaphone,
-    roles: ["admin"],
-    permissions: ["view_offers", "view_customers"] as const,
-  },
-  {
     id: "store-config",
     title: "Tienda Online",
     href: "/dashboard/store-config",
@@ -225,6 +217,7 @@ const defaultStoreMenuItems = [
     roles: ["admin"],
     permissions: ["access_online_store"] as const,
     requiresAddon: "store" as const,
+    group: "online" as const,
   },
   {
     id: "web-orders",
@@ -234,6 +227,16 @@ const defaultStoreMenuItems = [
     roles: ["admin"],
     permissions: ["manage_online_orders"] as const,
     requiresAddon: "store" as const,
+    group: "online" as const,
+  },
+  {
+    id: "vender-mas",
+    title: "Publicidad",
+    href: "/dashboard/vender-mas",
+    icon: Megaphone,
+    roles: ["admin"],
+    permissions: ["view_offers", "view_customers"] as const,
+    group: "online" as const,
   },
   {
     id: "inventory",
@@ -269,6 +272,20 @@ const defaultStoreMenuItems = [
   //   ownerOnly: true,
   // },
 ];
+
+/** Ventas por internet y publicidad: van juntas y separadas del resto del menú. */
+const ONLINE_GROUP_TITLE = "Vende más";
+
+type MenuItem = {
+  title: string;
+  href: string;
+  icon: (typeof defaultStoreMenuItems)[number]["icon"];
+  group?: "online";
+};
+
+function isOnlineItem(item: object): boolean {
+  return "group" in item && item.group === "online";
+}
 
 interface SidebarProps {
   isMobile?: boolean;
@@ -600,9 +617,12 @@ export function Sidebar({ isMobile = false, onLinkClick }: SidebarProps) {
 
   const menuItems = getFilteredMenuItems();
 
-  // Combinar todos los items para móvil
-  const allMenuItemsForMobile = [
-    ...menuItems,
+  const mainItems = menuItems.filter((item) => !isOnlineItem(item));
+  const onlineItems = menuItems.filter(isOnlineItem);
+
+  // Móvil: secciones de la tienda, luego el grupo "online" y al final la cuenta
+  const mobileMainItems: MenuItem[] = mainItems;
+  const mobileAccountItems: MenuItem[] = [
     // Solo mostrar Suscripción y Configuración para owners (no para team members)
     ...(!isSuperAdmin && isOwner
       ? [
@@ -610,7 +630,6 @@ export function Sidebar({ isMobile = false, onLinkClick }: SidebarProps) {
             title: "Suscripción",
             href: "/dashboard/subscription",
             icon: CreditCard,
-            roles: ["admin"] as string[],
           },
         ]
       : []),
@@ -620,11 +639,189 @@ export function Sidebar({ isMobile = false, onLinkClick }: SidebarProps) {
             title: "Configuración",
             href: "/dashboard/config",
             icon: Settings,
-            roles: ["admin"] as string[],
           },
         ]
       : []),
   ];
+
+  const renderDesktopItem = (item: MenuItem) => {
+    const Icon = item.icon;
+    const isActive =
+      pathname === item.href ||
+        (item.href !== "/dashboard" && pathname?.startsWith(item.href + "/"));
+    const isAnalytics = item.href === "/dashboard/analytics";
+    const isEmailMarketing = item.href === "/dashboard/email-settings";
+    const isStoreConfig = item.href === "/dashboard/store-config";
+    const isWebOrders = item.href === "/dashboard/web-orders";
+    // Las secciones del grupo "online" van fijas: no se arrastran.
+    const canDrag = !isSuperAdmin && !isOnlineItem(item);
+    // Índice en la lista completa (la que se reordena), no en la filtrada.
+    const index = storeMenuItems.findIndex((i) => i.href === item.href);
+
+    return (
+      <div
+        key={item.href}
+        draggable={canDrag}
+        onDragStart={() => canDrag && handleDragStart(index)}
+        onDragOver={(e) => canDrag && handleDragOver(e, index)}
+        onDragEnd={handleDragEnd}
+        className={cn(
+          "relative group",
+          draggedItem === index && "opacity-50"
+        )}
+      >
+        <Link
+          href={item.href}
+          onClick={onLinkClick}
+          title={collapsedView ? item.title : undefined}
+          className={cn(
+            "flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium transition-all duration-200 relative",
+            isActive
+              ? "bg-white text-gray-900 ring-1 ring-[var(--shell-line)] shadow-[var(--shell-shadow)] before:absolute before:-left-3 before:inset-y-2 before:w-1 before:rounded-r-full before:bg-brand"
+              : "text-gray-600 hover:bg-white hover:text-gray-900",
+            collapsedView && "justify-center",
+          )}
+        >
+          {/* Drag handle - solo mostrar para usuarios normales */}
+          {canDrag && !collapsedView && (
+            <GripVertical className="h-4 w-4 -ml-1 flex-shrink-0 cursor-move opacity-0 group-hover:opacity-40 hover:!opacity-100 transition-opacity" />
+          )}
+          {/* Mismo espacio que el agarre, para que los íconos queden alineados */}
+          {!isSuperAdmin && !canDrag && !collapsedView && (
+            <span aria-hidden className="h-4 w-4 -ml-1 flex-shrink-0" />
+          )}
+          <Icon
+            className={cn(
+              "h-5 w-5 transition-colors",
+              isActive ? "text-brand" : "text-gray-400 group-hover:text-gray-700",
+              collapsedView && "shrink-0",
+            )}
+          />
+        {!collapsedView && (
+          <>
+            <span className="sidebar-label-in flex-1 whitespace-nowrap overflow-hidden text-ellipsis">
+              {item.title}
+            </span>
+            {isAnalytics && userProfile && (
+              <>
+                {userProfile.subscription_status === "trial" && (
+                  <span className="rounded-md bg-brand/10 px-1.5 py-0.5 text-[11px] font-semibold text-brand">
+                    Gratis
+                  </span>
+                )}
+                {!hasAI &&
+                  userProfile.subscription_status !== "trial" && (
+                    <Lock className="h-4 w-4 text-gray-400" />
+                  )}
+              </>
+            )}
+            {isEmailMarketing && userProfile && (
+              <>
+                {userProfile.subscription_status === "trial" && (
+                  <span className="rounded-md bg-brand/10 px-1.5 py-0.5 text-[11px] font-semibold text-brand">
+                    Gratis
+                  </span>
+                )}
+                {!hasEmail &&
+                  userProfile.subscription_status !== "trial" && (
+                    <Lock className="h-4 w-4 text-gray-400" />
+                  )}
+              </>
+            )}
+            {(isStoreConfig || isWebOrders) && userProfile && (
+              <>
+                {userProfile.subscription_status === "trial" && (
+                  <span className="rounded-md bg-brand/10 px-1.5 py-0.5 text-[11px] font-semibold text-brand">
+                    Gratis
+                  </span>
+                )}
+                {!hasStore &&
+                  userProfile.subscription_status !== "trial" && (
+                    <Lock className="h-4 w-4 text-gray-400" />
+                  )}
+              </>
+            )}
+          </>
+        )}
+
+          {/* Tooltip cuando está colapsado */}
+          {collapsedView && (
+            <div className="absolute left-full ml-2 px-2 py-1 bg-gray-800 text-white text-xs rounded opacity-0 group-hover:opacity-100 pointer-events-none whitespace-nowrap z-50 transition-opacity">
+              {item.title}
+            </div>
+          )}
+        </Link>
+      </div>
+    );
+  };
+
+  const renderMobileItem = (item: MenuItem) => {
+            const Icon = item.icon;
+            const isActive =
+              pathname === item.href ||
+              (item.href !== "/dashboard" && pathname?.startsWith(item.href + "/"));
+            const isAnalytics = item.href === "/dashboard/analytics";
+            const isEmailMarketing = item.href === "/dashboard/email-settings";
+            const isStoreConfig = item.href === "/dashboard/store-config";
+            const isWebOrders = item.href === "/dashboard/web-orders";
+
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={onLinkClick}
+                className={cn(
+                  "flex flex-col items-center justify-center gap-2 rounded-2xl p-4 aspect-square text-sm font-medium transition-colors relative",
+                  isActive
+                    ? "bg-white text-gray-900 ring-1 ring-[var(--shell-line)] shadow-[var(--shell-shadow)] [&>svg]:text-brand"
+                    : "text-gray-600 hover:bg-white hover:text-gray-900",
+                )}
+              >
+                <Icon className="h-8 w-8" />
+                <span className="text-xs text-center leading-tight">
+                  {item.title}
+                </span>
+                {isAnalytics && userProfile && (
+                  <>
+                    {userProfile.subscription_status === "trial" && (
+                      <span className="absolute top-1.5 right-1.5 rounded-md bg-brand/10 px-1.5 py-0.5 text-[10px] font-semibold text-brand">
+                        Gratis
+                      </span>
+                    )}
+                    {!hasAI && userProfile.subscription_status !== "trial" && (
+                      <Lock className="absolute top-1 right-1 h-3 w-3 text-gray-400" />
+                    )}
+                  </>
+                )}
+                {isEmailMarketing && userProfile && (
+                  <>
+                    {userProfile.subscription_status === "trial" && (
+                      <span className="absolute top-1.5 right-1.5 rounded-md bg-brand/10 px-1.5 py-0.5 text-[10px] font-semibold text-brand">
+                        Gratis
+                      </span>
+                    )}
+                    {!hasEmail &&
+                      userProfile.subscription_status !== "trial" && (
+                        <Lock className="absolute top-1 right-1 h-3 w-3 text-gray-400" />
+                      )}
+                  </>
+                )}
+                {(isStoreConfig || isWebOrders) && userProfile && (
+                  <>
+                    {userProfile.subscription_status === "trial" && (
+                      <span className="absolute top-1.5 right-1.5 rounded-md bg-brand/10 px-1.5 py-0.5 text-[10px] font-semibold text-brand">
+                        Gratis
+                      </span>
+                    )}
+                    {!hasStore &&
+                      userProfile.subscription_status !== "trial" && (
+                        <Lock className="absolute top-1 right-1 h-3 w-3 text-gray-400" />
+                      )}
+                  </>
+                )}
+              </Link>
+            );
+  };
 
   // Ancho actual del menú como variable CSS (--sidebar-w) para que los botones
   // flotantes de la izquierda (p. ej. WhatsApp de soporte) queden junto a él.
@@ -728,181 +925,41 @@ export function Sidebar({ isMobile = false, onLinkClick }: SidebarProps) {
 
       {/* Layout Desktop - Lista vertical */}
       <nav className="hidden md:flex flex-1 flex-col space-y-1 px-3 py-4 overflow-y-auto overflow-x-hidden custom-scrollbar">
-        {menuItems.map((item, index) => {
-          const Icon = item.icon;
-          const isActive =
-            pathname === item.href ||
-              (item.href !== "/dashboard" && pathname?.startsWith(item.href + "/"));
-          const isAnalytics = item.href === "/dashboard/analytics";
-          const isEmailMarketing = item.href === "/dashboard/email-settings";
-          const isStoreConfig = item.href === "/dashboard/store-config";
-          const isWebOrders = item.href === "/dashboard/web-orders";
-
-          return (
-            <div
-              key={item.href}
-              draggable={!isSuperAdmin}
-              onDragStart={() => !isSuperAdmin && handleDragStart(index)}
-              onDragOver={(e) => !isSuperAdmin && handleDragOver(e, index)}
-              onDragEnd={handleDragEnd}
-              className={cn(
-                "relative group",
-                draggedItem === index && "opacity-50"
-              )}
-            >
-              <Link
-                href={item.href}
-                onClick={onLinkClick}
-                title={collapsedView ? item.title : undefined}
-                className={cn(
-                  "flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium transition-all duration-200 relative",
-                  isActive
-                    ? "bg-white text-gray-900 ring-1 ring-[var(--shell-line)] shadow-[var(--shell-shadow)] before:absolute before:-left-3 before:inset-y-2 before:w-1 before:rounded-r-full before:bg-brand"
-                    : "text-gray-600 hover:bg-white hover:text-gray-900",
-                  collapsedView && "justify-center",
-                )}
-              >
-                {/* Drag handle - solo mostrar para usuarios normales */}
-                {!isSuperAdmin && !collapsedView && (
-                  <GripVertical className="h-4 w-4 -ml-1 flex-shrink-0 cursor-move opacity-0 group-hover:opacity-40 hover:!opacity-100 transition-opacity" />
-                )}
-                <Icon
-                  className={cn(
-                    "h-5 w-5 transition-colors",
-                    isActive ? "text-brand" : "text-gray-400 group-hover:text-gray-700",
-                    collapsedView && "shrink-0",
-                  )}
-                />
-              {!collapsedView && (
-                <>
-                  <span className="sidebar-label-in flex-1 whitespace-nowrap overflow-hidden text-ellipsis">
-                    {item.title}
-                  </span>
-                  {isAnalytics && userProfile && (
-                    <>
-                      {userProfile.subscription_status === "trial" && (
-                        <span className="rounded-md bg-brand/10 px-1.5 py-0.5 text-[11px] font-semibold text-brand">
-                          Gratis
-                        </span>
-                      )}
-                      {!hasAI &&
-                        userProfile.subscription_status !== "trial" && (
-                          <Lock className="h-4 w-4 text-gray-400" />
-                        )}
-                    </>
-                  )}
-                  {isEmailMarketing && userProfile && (
-                    <>
-                      {userProfile.subscription_status === "trial" && (
-                        <span className="rounded-md bg-brand/10 px-1.5 py-0.5 text-[11px] font-semibold text-brand">
-                          Gratis
-                        </span>
-                      )}
-                      {!hasEmail &&
-                        userProfile.subscription_status !== "trial" && (
-                          <Lock className="h-4 w-4 text-gray-400" />
-                        )}
-                    </>
-                  )}
-                  {(isStoreConfig || isWebOrders) && userProfile && (
-                    <>
-                      {userProfile.subscription_status === "trial" && (
-                        <span className="rounded-md bg-brand/10 px-1.5 py-0.5 text-[11px] font-semibold text-brand">
-                          Gratis
-                        </span>
-                      )}
-                      {!hasStore &&
-                        userProfile.subscription_status !== "trial" && (
-                          <Lock className="h-4 w-4 text-gray-400" />
-                        )}
-                    </>
-                  )}
-                </>
-              )}
-
-                {/* Tooltip cuando está colapsado */}
-                {collapsedView && (
-                  <div className="absolute left-full ml-2 px-2 py-1 bg-gray-800 text-white text-xs rounded opacity-0 group-hover:opacity-100 pointer-events-none whitespace-nowrap z-50 transition-opacity">
-                    {item.title}
-                  </div>
-                )}
-              </Link>
-            </div>
-          );
-        })}
+        {mainItems.map(renderDesktopItem)}
+        {onlineItems.length > 0 && (
+          <div
+            role="group"
+            aria-label={ONLINE_GROUP_TITLE}
+            className="mt-3 space-y-1 border-t border-[var(--shell-line)] pt-3"
+          >
+            {!collapsedView && (
+              <p className="sidebar-label-in px-3 pb-1 text-[11px] font-semibold uppercase tracking-wide text-gray-400 whitespace-nowrap">
+                {ONLINE_GROUP_TITLE}
+              </p>
+            )}
+            {onlineItems.map(renderDesktopItem)}
+          </div>
+        )}
       </nav>
 
       {/* Layout Móvil - Grid de 2 columnas con cuadrados */}
       <nav className="md:hidden flex-1 overflow-y-auto overflow-x-hidden px-2 custom-scrollbar">
         <div className="grid grid-cols-2 gap-2 w-full">
-          {allMenuItemsForMobile.map((item) => {
-            const Icon = item.icon;
-            const isActive =
-              pathname === item.href ||
-              (item.href !== "/dashboard" && pathname?.startsWith(item.href + "/"));
-            const isAnalytics = item.href === "/dashboard/analytics";
-            const isEmailMarketing = item.href === "/dashboard/email-settings";
-            const isStoreConfig = item.href === "/dashboard/store-config";
-            const isWebOrders = item.href === "/dashboard/web-orders";
-
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={onLinkClick}
-                className={cn(
-                  "flex flex-col items-center justify-center gap-2 rounded-2xl p-4 aspect-square text-sm font-medium transition-colors relative",
-                  isActive
-                    ? "bg-white text-gray-900 ring-1 ring-[var(--shell-line)] shadow-[var(--shell-shadow)] [&>svg]:text-brand"
-                    : "text-gray-600 hover:bg-white hover:text-gray-900",
-                )}
-              >
-                <Icon className="h-8 w-8" />
-                <span className="text-xs text-center leading-tight">
-                  {item.title}
-                </span>
-                {isAnalytics && userProfile && (
-                  <>
-                    {userProfile.subscription_status === "trial" && (
-                      <span className="absolute top-1.5 right-1.5 rounded-md bg-brand/10 px-1.5 py-0.5 text-[10px] font-semibold text-brand">
-                        Gratis
-                      </span>
-                    )}
-                    {!hasAI && userProfile.subscription_status !== "trial" && (
-                      <Lock className="absolute top-1 right-1 h-3 w-3 text-gray-400" />
-                    )}
-                  </>
-                )}
-                {isEmailMarketing && userProfile && (
-                  <>
-                    {userProfile.subscription_status === "trial" && (
-                      <span className="absolute top-1.5 right-1.5 rounded-md bg-brand/10 px-1.5 py-0.5 text-[10px] font-semibold text-brand">
-                        Gratis
-                      </span>
-                    )}
-                    {!hasEmail &&
-                      userProfile.subscription_status !== "trial" && (
-                        <Lock className="absolute top-1 right-1 h-3 w-3 text-gray-400" />
-                      )}
-                  </>
-                )}
-                {(isStoreConfig || isWebOrders) && userProfile && (
-                  <>
-                    {userProfile.subscription_status === "trial" && (
-                      <span className="absolute top-1.5 right-1.5 rounded-md bg-brand/10 px-1.5 py-0.5 text-[10px] font-semibold text-brand">
-                        Gratis
-                      </span>
-                    )}
-                    {!hasStore &&
-                      userProfile.subscription_status !== "trial" && (
-                        <Lock className="absolute top-1 right-1 h-3 w-3 text-gray-400" />
-                      )}
-                  </>
-                )}
-              </Link>
-            );
-          })}
+          {mobileMainItems.map(renderMobileItem)}
         </div>
+        {onlineItems.length > 0 && (
+          <div role="group" aria-label={ONLINE_GROUP_TITLE} className="mt-4 border-t border-[var(--shell-line)] pt-3">
+            <p className="px-2 pb-2 text-[11px] font-semibold uppercase tracking-wide text-gray-400">
+              {ONLINE_GROUP_TITLE}
+            </p>
+            <div className="grid grid-cols-2 gap-2 w-full">{onlineItems.map(renderMobileItem)}</div>
+          </div>
+        )}
+        {mobileAccountItems.length > 0 && (
+          <div className="mt-4 grid grid-cols-2 gap-2 w-full border-t border-[var(--shell-line)] pt-3">
+            {mobileAccountItems.map(renderMobileItem)}
+          </div>
+        )}
       </nav>
 
       {/* Footer Desktop */}
