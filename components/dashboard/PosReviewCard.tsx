@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useAuth } from "@clerk/nextjs";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/config/collapsible-card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Star, Loader2, Send } from "lucide-react";
@@ -77,13 +77,13 @@ export default function PosReviewCard() {
   const displayRating = hoverRating || rating;
 
   return (
-    <Card className="border-yellow-300/60 bg-yellow-50/40">
+    <Card summary={rating > 0 ? `${rating} de 5` : undefined}>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Star className="h-5 w-5 text-yellow-500 fill-yellow-500" />
           Califica el sistema POS
         </CardTitle>
-        <p className="text-sm text-gray-600">
+        <p className="mb-3 text-sm text-gray-600">
           Cuéntanos tu experiencia con posib.dev. Tu calificación ayuda a otras
           tiendas a conocer el sistema. Las reseñas se revisan antes de aparecer
           en nuestra página principal.

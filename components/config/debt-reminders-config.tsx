@@ -10,7 +10,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
+} from "@/components/config/collapsible-card";
 import { Switch } from "@/components/ui/switch";
 import { getDebtRemindersEnabled, setDebtRemindersEnabled } from "@/lib/cloudflare-api";
 

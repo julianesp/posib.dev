@@ -8,7 +8,7 @@ import {
   CardHeader,
   CardTitle,
   CardDescription,
-} from "@/components/ui/card";
+} from "@/components/config/collapsible-card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
@@ -224,7 +224,7 @@ export function TelegramConfig() {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Send className="h-5 w-5 text-sky-500" />
+          <Send className="h-5 w-5 text-brand" />
           Alertas por Telegram
         </CardTitle>
         <CardDescription>
@@ -267,11 +267,11 @@ export function TelegramConfig() {
           </>
         ) : (
           <div className="space-y-4">
-            <div className="p-4 bg-sky-50 border border-sky-200 rounded-lg space-y-3">
-              <p className="font-semibold text-sky-900 text-sm">
+            <div className="p-4 bg-brand-light/60 border border-brand/30 rounded-lg space-y-3">
+              <p className="font-semibold text-brand text-sm">
                 ¿Cómo conectar tu Telegram?
               </p>
-              <ol className="text-sm text-sky-800 space-y-2 list-decimal list-inside">
+              <ol className="text-sm text-gray-800 space-y-2 list-decimal list-inside">
                 <li>Genera tu código con el botón de abajo.</li>
                 <li>
                   {startLink ? (
@@ -296,7 +296,7 @@ export function TelegramConfig() {
                 </div>
                 {startLink ? (
                   <a href={startLink} target="_blank" rel="noopener noreferrer">
-                    <Button className="w-full bg-sky-500 hover:bg-sky-600 text-white">
+                    <Button className="w-full bg-brand hover:bg-brand-hover text-white">
                       <Send className="h-4 w-4 mr-2" />
                       Abrir el bot en Telegram
                       <ExternalLink className="h-4 w-4 ml-2" />
@@ -373,7 +373,7 @@ export function TelegramConfig() {
                                 <>
                                   {/* Enlace compartible copiable */}
                                   <div className="flex items-center gap-2">
-                                    <div className="flex-1 text-xs text-sky-700 bg-sky-50 border border-sky-200 rounded px-2 py-2 break-all select-all">
+                                    <div className="flex-1 text-xs text-brand bg-brand-light/60 border border-brand/30 rounded px-2 py-2 break-all select-all">
                                       {link}
                                     </div>
                                     <Button

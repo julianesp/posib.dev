@@ -12,7 +12,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
+} from "@/components/config/collapsible-card";
 import { Switch } from "@/components/ui/switch";
 import {
   connectWhatsApp,
@@ -243,7 +243,7 @@ export function WhatsAppConfig() {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <MessageCircle className="h-5 w-5 text-[#25D366]" />
+          <MessageCircle className="h-5 w-5 text-brand" />
           Recordatorios de fiado por WhatsApp
         </CardTitle>
         <CardDescription>
@@ -324,7 +324,7 @@ export function WhatsAppConfig() {
             </p>
             <div className="grid gap-2 sm:grid-cols-2">
               <Button
-                className="bg-[#25D366] text-white hover:bg-[#1ebe5b]"
+                className="bg-brand text-white hover:bg-brand-hover"
                 disabled={connecting}
                 onClick={() => handleConnect(true)}
               >

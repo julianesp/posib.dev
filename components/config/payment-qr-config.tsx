@@ -9,7 +9,7 @@ import {
   CardHeader,
   CardTitle,
   CardDescription,
-} from '@/components/ui/card';
+} from '@/components/config/collapsible-card';
 import { Button } from '@/components/ui/button';
 import { QrCode, Upload, Trash2, Loader2 } from 'lucide-react';
 import { getUserProfile, updateUserProfile } from '@/lib/cloudflare-api';
@@ -109,7 +109,7 @@ export function PaymentQrConfig() {
   };
 
   return (
-    <Card>
+    <Card defaultOpen>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <QrCode className="h-5 w-5 text-brand" />

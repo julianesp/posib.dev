@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useAuth } from '@clerk/nextjs';
 import { Check, Palette } from 'lucide-react';
 import { toast } from 'sonner';
@@ -10,11 +10,14 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from '@/components/ui/card';
+} from '@/components/config/collapsible-card';
 import {
   ACCENTS,
   DEFAULT_ACCENT,
+  buildPalette,
+  customAccentId,
   findAccent,
+  isCustomAccent,
   readStoredAccent,
   setAccent,
   subscribeAccent,
@@ -27,6 +30,14 @@ import { cn } from '@/lib/utils';
  * dashboard (claro y oscuro) y se guarda en el perfil de la tienda para que el
  * tendero y su equipo lo vean igual en cualquier dispositivo.
  */
+
+async function saveAccentToProfile(id: string, getToken: Parameters<typeof getUserProfile>[0]) {
+  const profile = await getUserProfile(getToken);
+  if (!profile?.id) throw new Error('Perfil no disponible');
+  await updateUserProfile(profile.id, { ui_accent: id }, getToken);
+  return findAccent(id).name;
+}
+
 /**
  * Elegir un color: se aplica de inmediato y se guarda en el perfil de la tienda.
  * Lo usan el selector de Configuración y el anuncio de la nueva interfaz.
@@ -42,10 +53,8 @@ export function useChooseAccent() {
     setAccent(id); // se aplica de inmediato en esta pantalla
     setSaving(id);
     try {
-      const profile = await getUserProfile(getToken);
-      if (!profile?.id) throw new Error('Perfil no disponible');
-      await updateUserProfile(profile.id, { ui_accent: id }, getToken);
-      toast.success(`Color "${findAccent(id).name}" guardado para tu tienda`);
+      const name = await saveAccentToProfile(id, getToken);
+      toast.success(`Color "${name}" guardado para tu tienda`);
       return true;
     } catch (error) {
       console.error('No se pudo guardar el color en el perfil:', error);
@@ -62,65 +71,152 @@ export function useChooseAccent() {
   return { current, saving, choose };
 }
 
+const PICKER_SAVE_DELAY_MS = 700;
+
 export function AccentConfig() {
+  const { getToken } = useAuth();
   const { current, saving, choose } = useChooseAccent();
+  const palette = useMemo(() => buildPalette(), []);
+  const accent = findAccent(current);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => () => {
+    if (timer.current) clearTimeout(timer.current);
+  }, []);
+
+  // El selector de color dispara muchos cambios al arrastrar: se ve en vivo y
+  // se guarda una sola vez cuando el usuario se detiene.
+  const pickLive = (hex: string) => {
+    const id = customAccentId(hex);
+    setAccent(id);
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(async () => {
+      try {
+        const name = await saveAccentToProfile(id, getToken);
+        toast.success(`Color "${name}" guardado para tu tienda`);
+      } catch (error) {
+        console.error('No se pudo guardar el color en el perfil:', error);
+        toast.warning('Color aplicado en este dispositivo. No se pudo guardar en tu cuenta.');
+      }
+    }, PICKER_SAVE_DELAY_MS);
+  };
+
+  const busy = saving !== null;
+  const customSelected = isCustomAccent(current);
 
   return (
-    <Card>
+    <Card
+      defaultOpen
+      summary={
+        <span className="inline-flex items-center gap-1.5">
+          <span
+            className="h-3.5 w-3.5 rounded-full ring-1 ring-black/10"
+            style={{ backgroundColor: accent.light.brand }}
+            aria-hidden="true"
+          />
+          {accent.name}
+        </span>
+      }
+    >
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Palette className="h-5 w-5 text-brand" />
           Color del sistema
         </CardTitle>
         <CardDescription>
-          Elige el color de tu tienda. Se aplica a botones, menús y realces en todo el
-          sistema, de día y de noche.
+          Elige cualquier color: se aplica a botones, menús y realces, de día y de noche.
         </CardDescription>
       </CardHeader>
-      <CardContent>
-        <div role="radiogroup" aria-label="Color del sistema" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {ACCENTS.map((accent) => {
-            const selected = accent.id === current;
-            return (
-              <button
-                key={accent.id}
-                type="button"
-                role="radio"
-                aria-checked={selected}
-                onClick={() => choose(accent.id)}
-                disabled={saving !== null}
-                className={cn(
-                  'group flex items-center gap-3 rounded-xl border p-2.5 text-left transition-all',
-                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60',
-                  selected
-                    ? 'border-transparent bg-white ring-2 ring-[var(--accent-swatch)]'
-                    : 'border-gray-200 bg-white hover:border-gray-300'
-                )}
-                style={{ '--accent-swatch': accent.light.brand } as React.CSSProperties}
-              >
-                {/* Muestra: el color de día con su variante de noche en la esquina. */}
-                <span
-                  className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg text-white"
-                  style={{ backgroundColor: accent.light.brand }}
-                  aria-hidden="true"
+      <CardContent className="space-y-3">
+        {/* Paleta completa: 12 tonos × 4 intensidades + neutros */}
+        <div>
+          <p className="mb-1.5 text-xs font-medium text-gray-600">Paleta completa</p>
+          <div role="radiogroup" aria-label="Paleta completa de colores" className="grid grid-cols-12 gap-1">
+            {palette.flat().map((hex) => {
+              const id = customAccentId(hex);
+              const selected = current.toLowerCase() === id;
+              return (
+                <button
+                  key={hex}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  aria-label={`Color ${hex}`}
+                  title={hex}
+                  disabled={busy}
+                  onClick={() => choose(id)}
+                  className={cn(
+                    'relative flex aspect-square min-h-5 items-center justify-center rounded-md text-white transition-transform',
+                    'hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 focus-visible:ring-offset-1',
+                    selected && 'ring-2 ring-gray-900 ring-offset-1'
+                  )}
+                  style={{ backgroundColor: hex }}
+                >
+                  {selected && <Check className="h-3.5 w-3.5" strokeWidth={3} aria-hidden="true" />}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Cualquier otro color */}
+          <label
+            className={cn(
+              'mt-2 inline-flex cursor-pointer items-center gap-2 rounded-lg border bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:border-gray-300',
+              'focus-within:ring-2 focus-within:ring-brand/60',
+              customSelected ? 'border-gray-900' : 'border-gray-200'
+            )}
+          >
+            <span
+              className="h-4 w-4 rounded-full ring-1 ring-black/10"
+              style={{
+                background:
+                  'conic-gradient(#ef4444, #f59e0b, #eab308, #22c55e, #06b6d4, #3b82f6, #8b5cf6, #ec4899, #ef4444)',
+              }}
+              aria-hidden="true"
+            />
+            Otro color…
+            <input
+              type="color"
+              aria-label="Elegir otro color"
+              value={customSelected ? accent.light.brand : '#007c80'}
+              onChange={(e) => pickLive(e.target.value)}
+              className="sr-only"
+            />
+          </label>
+        </div>
+
+        {/* Colores principales */}
+        <div>
+          <p className="mb-1.5 text-xs font-medium text-gray-600">Colores principales</p>
+          <div role="radiogroup" aria-label="Colores principales" className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+            {ACCENTS.map((preset) => {
+              const selected = preset.id === current;
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  onClick={() => choose(preset.id)}
+                  disabled={busy}
+                  className={cn(
+                    'flex items-center gap-2 rounded-lg border bg-white px-2 py-1.5 text-left text-xs font-medium text-gray-800 transition-colors',
+                    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60',
+                    selected ? 'border-gray-900' : 'border-gray-200 hover:border-gray-300'
+                  )}
                 >
                   <span
-                    className="absolute bottom-0 right-0 h-4 w-4 rounded-tl-md"
-                    style={{ backgroundColor: accent.dark.text }}
-                  />
-                  {selected && <Check className="relative h-5 w-5" strokeWidth={2.5} />}
-                </span>
-                <span className="min-w-0">
-                  <span className="block truncate text-sm font-medium text-gray-900">
-                    {accent.name}
+                    className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-white"
+                    style={{ backgroundColor: preset.light.brand }}
+                    aria-hidden="true"
+                  >
+                    {selected && <Check className="h-3 w-3" strokeWidth={3} />}
                   </span>
-                  <span className="block text-xs text-gray-500">
-                    {saving === accent.id ? 'Guardando…' : selected ? 'En uso' : 'Usar'}
-                  </span>
-                </span>
-              </button>
-            );
-          })}
+                  <span className="truncate">{saving === preset.id ? 'Guardando…' : preset.name}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
       </CardContent>
     </Card>

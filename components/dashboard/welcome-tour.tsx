@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/config/collapsible-card";
 import { Switch } from "@/components/ui/switch";
 import { SCENES, type Scene } from "@/components/landing/process-showcase/scenes";
 import { Phone } from "@/components/landing/process-showcase/ui";
@@ -452,7 +452,7 @@ export function WelcomeTourConfig() {
   };
 
   return (
-    <Card>
+    <Card defaultOpen>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Presentation className="h-5 w-5 text-brand" />

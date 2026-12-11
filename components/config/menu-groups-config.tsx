@@ -9,7 +9,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from '@/components/ui/card';
+} from '@/components/config/collapsible-card';
 import { Switch } from '@/components/ui/switch';
 import { useHiddenMenuGroups, type MenuGroupKey } from '@/lib/menu-groups';
 
@@ -47,7 +47,7 @@ export function MenuGroupsConfig() {
   };
 
   return (
-    <Card>
+    <Card defaultOpen>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <PanelLeft className="h-5 w-5 text-brand" />

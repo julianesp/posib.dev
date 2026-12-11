@@ -9,7 +9,7 @@ import {
   CardHeader,
   CardTitle,
   CardDescription,
-} from "@/components/ui/card";
+} from "@/components/config/collapsible-card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
@@ -19,7 +19,6 @@ import {
   Plus,
   Trash2,
   Award,
-  Info,
   MessageCircle,
   Brain,
   Eye,
@@ -211,20 +210,20 @@ export default function ConfigPage() {
     );
   }
 
+  const pointsSummary = enabled ? `Activo · ${tiers.length} niveles` : "Desactivado";
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
       {/* Soporte por WhatsApp: abajo a la izquierda (a la derecha está el acceso a la tienda) */}
       <SupportWhatsAppButton message="Hola, tengo una pregunta sobre mi configuración" />
 
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <Settings className="h-8 w-8 text-brand" />
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5">
+          <Settings className="h-6 w-6 text-brand" />
           <div>
-            <h1 className="text-3xl font-bold">Configuración</h1>
-            <p className="text-gray-500">
-              Administra el sistema de puntos de lealtad
-            </p>
+            <h1 className="text-2xl font-bold leading-tight">Configuración</h1>
+            <p className="text-sm text-gray-500">Ajusta tu tienda y el sistema</p>
           </div>
         </div>
         <Button onClick={handleSave} disabled={saving || !settings}>
@@ -233,450 +232,352 @@ export default function ConfigPage() {
         </Button>
       </div>
 
-      {/* Color del sistema elegido por el tendero */}
-      <div id="color-sistema">
-        <AccentConfig />
+      {/* Tu tienda en posib.dev y el QR para cobrar: lo primero, lado a lado */}
+      <div className="grid items-start gap-3 lg:grid-cols-2 lg:[&>*:only-child]:col-span-2">
+        {/* Mostrar la tienda en la página de inicio de posib.dev (lo aprueba el superadmin) */}
+        <LandingListingConfig />
+
+        {/* QR de pagos para cobrar en el POS */}
+        <div data-guide="config-qr">
+          <PaymentQrConfig />
+        </div>
       </div>
 
-      {/* Menú lateral: mostrar u ocultar «Vende más» y «Mis empleados» */}
-      <div id="menu-lateral">
-        <MenuGroupsConfig />
-      </div>
-
-      {/* Presentación de bienvenida: activarla, apagarla o verla de nuevo */}
-      <div id="presentacion-bienvenida">
-        <WelcomeTourConfig />
-      </div>
-
-      {/* Buzón de Sugerencias */}
-      <Card className="border-brand/40 bg-brand-light/50">
-        <CardContent className="pt-6">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <MessageCircle className="h-6 w-6 text-brand" />
-              <div>
-                <h3 className="font-semibold text-brand">
-                  💡 ¿Tienes ideas para mejorar?
-                </h3>
-                <p className="text-sm text-brand">
-                  Tus sugerencias son valiosas para nosotros. Envía tus comentarios directamente al desarrollador.
-                </p>
-              </div>
-            </div>
-            <Button
-              onClick={() => {
-                const message = encodeURIComponent(
-                  `Hola! Tengo una sugerencia para mejorar el sistema POS:\n\n[Escribe tu sugerencia aquí]`
-                );
-                // Número de WhatsApp del desarrollador
-                const developerPhone = "573174503604"; // Reemplaza con tu número
-                window.open(
-                  `https://wa.me/${developerPhone}?text=${message}`,
-                  "_blank"
-                );
-              }}
-              className="bg-brand hover:bg-brand-hover text-white"
-            >
-              <MessageCircle className="h-4 w-4 mr-2" />
-              Enviar al Desarrollador
-            </Button>
+      {/* El resto, en dos columnas: cada tarjeta ocupa una fila y se despliega al tocarla */}
+      <div className="grid items-start gap-3 lg:grid-cols-2">
+        {/* Columna 1: cómo se ve y se usa el sistema */}
+        <div className="min-w-0 space-y-3">
+          {/* Color del sistema elegido por el tendero */}
+          <div id="color-sistema">
+            <AccentConfig />
           </div>
-        </CardContent>
-      </Card>
 
-      {/* Reseña del sistema POS con estrellas */}
-      <PosReviewCard />
-
-      {/* Mostrar la tienda en la página de inicio de posib.dev (lo aprueba el superadmin) */}
-      <LandingListingConfig />
-
-      {/* QR de pagos para cobrar en el POS */}
-      <div data-guide="config-qr">
-        <PaymentQrConfig />
-      </div>
-
-      {/* Alertas por Telegram (productos próximos a vencer) */}
-      <div data-guide="config-telegram">
-        <TelegramConfig />
-      </div>
-
-      {/* Recordatorios de fiado (clientes por correo; aviso al tendero siempre) */}
-      <DebtRemindersConfig />
-
-      {/* Recordatorios de fiado por WhatsApp desde el número del tendero */}
-      <WhatsAppConfig />
-
-      {/* Negocio de varios socios: reparto de la ganancia en Rentabilidad */}
-      <PartnershipConfig />
-
-      {/* Facturación electrónica DIAN (software propio): datos del RUT, software y firma digital */}
-      <div id="facturacion-electronica">
-        <FacturacionElectronicaConfig />
-      </div>
-
-      {/* Copia de seguridad de ventas a Google Drive */}
-      <div id="google-drive" data-guide="config-backup">
-        <GoogleDriveBackupConfig />
-      </div>
-
-      {/* Estado del Sistema - Temporalmente oculto */}
-      <Card data-guide="config-loyalty">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Award className="h-5 w-5 text-yellow-600" />
-            Estado del Sistema de Puntos
-          </CardTitle>
-          <CardDescription>
-            Activa o desactiva el sistema de puntos de lealtad para tus clientes
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
-            <div>
-              <p className="font-medium">Sistema de Puntos</p>
-              <p className="text-sm text-gray-500">
-                {enabled
-                  ? "Los clientes ganarán puntos en cada compra"
-                  : "Sistema desactivado"}
-              </p>
-            </div>
-            <Switch checked={enabled} onCheckedChange={setEnabled} />
+          {/* Menú lateral: mostrar u ocultar «Vende más» y «Mis empleados» */}
+          <div id="menu-lateral">
+            <MenuGroupsConfig />
           </div>
-        </CardContent>
-      </Card>
 
-      {/* Niveles de Puntos - Temporalmente oculto */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-center justify-between">
-            <div>
-              <CardTitle>Niveles de Puntos</CardTitle>
-              <CardDescription>
-                Define cuántos puntos ganan los clientes según el monto de su
-                compra
-              </CardDescription>
-            </div>
-            <Button onClick={handleAddTier} variant="outline" size="sm">
-              <Plus className="h-4 w-4 mr-2" />
-              Agregar Nivel
-            </Button>
+          {/* Presentación de bienvenida: activarla, apagarla o verla de nuevo */}
+          <div id="presentacion-bienvenida">
+            <WelcomeTourConfig />
           </div>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-4">
-            {tiers.map((tier, index) => (
-              <div key={index} className="border rounded-lg p-4 bg-white">
-                <div className="flex items-start gap-4">
-                  <div className="flex-1 grid grid-cols-1 md:grid-cols-4 gap-4">
-                    <div>
-                      <label className="text-sm font-medium text-gray-700 mb-1 block">
-                        Nombre del Nivel
-                      </label>
-                      <Input
-                        type="text"
-                        value={tier.name}
-                        onChange={(e) =>
-                          handleUpdateTier(index, "name", e.target.value)
-                        }
-                        placeholder="Ej: Compra pequeña"
-                      />
-                    </div>
 
-                    <div>
-                      <label className="text-sm font-medium text-gray-700 mb-1 block">
-                        Monto Mínimo
-                      </label>
-                      <Input
-                        type="number"
-                        inputMode="numeric"
-                        value={tier.min_amount}
-                        onChange={(e) =>
-                          handleUpdateTier(
-                            index,
-                            "min_amount",
-                            Number(e.target.value),
-                          )
-                        }
-                        placeholder="0"
-                      />
-                      <p className="text-xs text-gray-500 mt-1">
-                        {formatCurrency(tier.min_amount)}
-                      </p>
-                    </div>
+          {/* Reseña del sistema POS con estrellas */}
+          <PosReviewCard />
 
-                    <div>
-                      <label className="text-sm font-medium text-gray-700 mb-1 block">
-                        Monto Máximo
-                      </label>
-                      <Input
-                        type="number"
-                        inputMode="numeric"
-                        value={
-                          tier.max_amount === Infinity ? "" : tier.max_amount
-                        }
-                        onChange={(e) =>
-                          handleUpdateTier(
-                            index,
-                            "max_amount",
-                            e.target.value === ""
-                              ? Infinity
-                              : Number(e.target.value),
-                          )
-                        }
-                        placeholder="Sin límite"
-                      />
-                      <p className="text-xs text-gray-500 mt-1">
-                        {tier.max_amount === Infinity
-                          ? "Sin límite"
-                          : formatCurrency(tier.max_amount)}
-                      </p>
-                    </div>
-
-                    <div>
-                      <label className="text-sm font-medium text-gray-700 mb-1 block">
-                        Puntos a Otorgar
-                      </label>
-                      <Input
-                        type="number"
-                        inputMode="numeric"
-                        value={tier.points}
-                        onChange={(e) =>
-                          handleUpdateTier(
-                            index,
-                            "points",
-                            Number(e.target.value),
-                          )
-                        }
-                        placeholder="0"
-                        min="0"
-                      />
-                    </div>
-                  </div>
-
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => handleRemoveTier(index)}
-                    className="text-red-600 hover:text-red-700 hover:bg-red-50"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
+          {/* Sugerencias, contadora DIAN y soporte */}
+          <Card summary="WhatsApp y correo">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <MessageCircle className="h-5 w-5 text-brand" />
+                Ayuda y contacto
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="divide-y text-sm">
+              <div className="flex flex-col gap-2 pb-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <p className="font-medium text-gray-900">¿Tienes ideas para mejorar?</p>
+                  <p className="text-gray-600">Envía tu sugerencia directamente al desarrollador.</p>
                 </div>
+                <Button
+                  size="sm"
+                  className="shrink-0 bg-brand text-white hover:bg-brand-hover"
+                  onClick={() => {
+                    const message = encodeURIComponent(
+                      `Hola! Tengo una sugerencia para mejorar el sistema POS:\n\n[Escribe tu sugerencia aquí]`,
+                    );
+                    window.open(`https://wa.me/573174503604?text=${message}`, "_blank");
+                  }}
+                >
+                  <MessageCircle className="mr-2 h-4 w-4" />
+                  Enviar sugerencia
+                </Button>
+              </div>
 
-                <div className="mt-3 p-3 bg-brand-light/50 rounded text-sm">
-                  <p className="text-brand">
-                    <strong>Vista previa:</strong> Compras entre{" "}
-                    {formatCurrency(tier.min_amount)} y{" "}
-                    {tier.max_amount === Infinity
-                      ? "sin límite"
-                      : formatCurrency(tier.max_amount)}{" "}
-                    otorgarán <strong>{tier.points} puntos</strong>
+              <div className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <p className="font-medium text-gray-900">Reportes a la DIAN</p>
+                  <p className="text-gray-600">
+                    Nuestra contadora te ayuda con tus declaraciones y reportes.
                   </p>
                 </div>
-              </div>
-            ))}
-
-            {tiers.length === 0 && (
-              <div className="text-center py-8 text-gray-500">
-                <Award className="h-12 w-12 mx-auto mb-3 opacity-50" />
-                <p>No hay niveles configurados</p>
-                <p className="text-sm">Agrega un nivel para comenzar</p>
-              </div>
-            )}
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Configuración de IA - API Key de Gemini */}
-      <Card data-guide="config-ai">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Brain className="h-5 w-5 text-purple-600" />
-            Análisis con IA (Gemini)
-          </CardTitle>
-          <CardDescription>
-            Conecta tu propia cuenta de Google AI para usar el análisis inteligente
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-5">
-          {/* Botón grande: abre Google directo en la página de crear la clave */}
-          <a
-            href="https://aistudio.google.com/apikey"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center justify-center gap-2 w-full rounded-lg bg-purple-600 px-4 py-4 text-base font-semibold text-white shadow-sm transition-colors hover:bg-purple-700"
-          >
-            <Gift className="h-5 w-5" />
-            Abrir Google y crear mi clave gratis
-            <ExternalLink className="h-4 w-4" />
-          </a>
-
-          {/* Guía paso a paso, en lenguaje simple */}
-          <div className="p-4 bg-purple-50 border border-purple-200 rounded-lg space-y-3">
-            <p className="font-semibold text-purple-900 text-sm">
-              Sigue estos 3 pasos (una sola vez):
-            </p>
-            <ol className="space-y-3">
-              <li className="flex gap-3 text-sm text-purple-900">
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-purple-600 text-xs font-bold text-white">1</span>
-                <span>
-                  Toca el botón morado de arriba. Se abrirá Google y te pedirá
-                  <strong> iniciar sesión con tu correo de Gmail</strong> (el tuyo de siempre).
-                </span>
-              </li>
-              <li className="flex gap-3 text-sm text-purple-900">
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-purple-600 text-xs font-bold text-white">2</span>
-                <span>
-                  Arriba a la derecha verás el botón <strong>"Crear clave de API"</strong>
-                  {" "}(o <strong>"Create API key"</strong>). Tiene el fondo blanco, igual que
-                  la página. Presiónalo y Google la genera al instante.
-                </span>
-              </li>
-              <li className="flex gap-3 text-sm text-purple-900">
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-purple-600 text-xs font-bold text-white">3</span>
-                <span>
-                  <strong>Copia</strong> el código que aparece (empieza con <code>AIza</code> o <code>AQ.</code>) y
-                  <strong> pégalo aquí abajo</strong>. Luego toca <strong>Guardar</strong>.
-                </span>
-              </li>
-            </ol>
-            <div className="flex items-start gap-2 pt-1 text-xs text-purple-700">
-              <ShieldCheck className="h-4 w-4 shrink-0 mt-0.5" />
-              <span>
-                Es <strong>totalmente gratis</strong> y suficiente para el uso diario. Tu clave es
-                privada, se guarda en tu cuenta y nunca se muestra a nadie. Se usa en tus
-                análisis y, si tienes tienda online, para que tus clientes pidan
-                {" "}<strong>"Armar mi remesa"</strong>: escriben cuánto quieren gastar y la IA
-                les arma el mercado con lo esencial de tu inventario.
-              </span>
-            </div>
-          </div>
-
-          {/* Campo de la key */}
-          <div className="space-y-2">
-            <label className="text-sm font-medium">Pega aquí tu clave</label>
-            <div className="flex gap-2">
-              <div className="relative flex-1">
-                <Input
-                  type={showGeminiKey ? "text" : "password"}
-                  value={geminiApiKey}
-                  onChange={(e) => setGeminiApiKey(e.target.value)}
-                  placeholder="AIzaSy... o AQ...."
-                  className="pr-10 font-mono text-sm"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowGeminiKey((v) => !v)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                <a
+                  href={`https://wa.me/573152523498?text=${encodeURIComponent("Hola, necesito ayuda con reportes a la DIAN. Soy usuario de posib.dev")}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex shrink-0 items-center gap-2 rounded-md bg-brand px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-brand-hover"
                 >
-                  {showGeminiKey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                </button>
+                  <MessageCircle className="h-4 w-4" />
+                  Escríbeme
+                </a>
               </div>
-              <Button onClick={handleSaveGeminiKey} disabled={savingGeminiKey}>
-                {savingGeminiKey ? "Guardando..." : "Guardar"}
-              </Button>
-            </div>
-            {geminiApiKey && (
-              <p className="flex items-center gap-1 text-xs text-green-600 font-medium">
-                <CheckCircle2 className="h-4 w-4" />
-                ¡Listo! El análisis con IA ya usa tu cuenta de Google.
-              </p>
-            )}
-            {!geminiApiKey && (
-              <p className="text-xs text-gray-500">
-                Aún no has puesto tu clave. Sigue los 3 pasos de arriba para activar la IA.
-              </p>
-            )}
-          </div>
-        </CardContent>
-      </Card>
 
-      {/* Reportes Automáticos */}
-      <AutoReportsConfig />
-
-      {/* Información adicional */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-sm">Información</CardTitle>
-        </CardHeader>
-        <CardContent className="text-sm text-gray-600 space-y-2">
-          <p>
-            • Los puntos se asignan automáticamente cuando un cliente realiza
-            una compra
-          </p>
-          <p>• Los rangos de montos no pueden superponerse</p>
-          <p>
-            • Asegúrate de cubrir todos los rangos de montos que desees
-            recompensar
-          </p>
-          <p>• Los cambios se aplicarán inmediatamente a las nuevas ventas</p>
-        </CardContent>
-      </Card>
-
-      {/* Contadora - Reportes DIAN */}
-      <Card className="border-brand/40 bg-brand-light/50/30">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <MessageCircle className="h-5 w-5 text-brand" />
-            Reportes DIAN
-          </CardTitle>
-          <CardDescription>
-            ¿Necesitas hacer reportes a la DIAN?
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="bg-brand-light/50 border border-brand/40 rounded-lg p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div className="flex gap-3">
-              <Info className="h-5 w-5 text-brand flex-shrink-0 mt-0.5" />
-              <div>
-                <p className="font-semibold text-brand">Contadora disponible</p>
-                <p className="text-sm text-brand mt-1">
-                  Nuestra contadora te puede ayudar con tus declaraciones y reportes ante la DIAN de forma rápida y confiable.
-                </p>
-              </div>
-            </div>
-            <a
-              href={`https://wa.me/573152523498?text=${encodeURIComponent("Hola, necesito ayuda con reportes a la DIAN. Soy usuario de posib.dev")}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="shrink-0 inline-flex items-center gap-2 bg-brand hover:bg-brand-hover text-white font-semibold text-sm px-4 py-2 rounded-lg transition-colors"
-            >
-              <MessageCircle className="h-4 w-4" />
-              Escríbeme
-            </a>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Soporte y Chat en Vivo */}
-      <Card className="border-green-200 bg-green-50/30">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <MessageCircle className="h-5 w-5 text-green-600" />
-            Soporte
-          </CardTitle>
-          <CardDescription>
-            ¿Necesitas ayuda? Estamos aquí para ti
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="bg-green-50 border border-green-200 rounded-lg p-4">
-            <div className="flex gap-3">
-              <Info className="h-5 w-5 text-green-600 flex-shrink-0 mt-0.5" />
-              <div className="space-y-2">
-                <p className="font-semibold text-green-900">Contacto</p>
-                <p className="text-sm text-green-800">
-                  Puedes contactarnos por:
-                </p>
-                <ul className="text-sm text-green-800 list-disc list-inside space-y-1 ml-2">
+              <div className="pt-3">
+                <p className="font-medium text-gray-900">Soporte</p>
+                <ul className="mt-1 space-y-0.5 text-gray-600">
                   <li>WhatsApp: +57 317 450 3604</li>
                   <li>Email: {landingConfig.contact.email}</li>
                 </ul>
               </div>
-            </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Columna 2: avisos, copias y cuentas del negocio */}
+        <div className="min-w-0 space-y-3">
+          {/* Alertas por Telegram (productos próximos a vencer) */}
+          <div data-guide="config-telegram">
+            <TelegramConfig />
           </div>
-        </CardContent>
-      </Card>
+
+          {/* Recordatorios de fiado (clientes por correo; aviso al tendero siempre) */}
+          <DebtRemindersConfig />
+
+          {/* Recordatorios de fiado por WhatsApp desde el número del tendero */}
+          <WhatsAppConfig />
+
+          {/* Reportes Automáticos */}
+          <AutoReportsConfig />
+
+          {/* Copia de seguridad de ventas a Google Drive */}
+          <div id="google-drive" data-guide="config-backup">
+            <GoogleDriveBackupConfig />
+          </div>
+
+          {/* Sistema de puntos: encendido/apagado en una sola fila */}
+          <div
+            data-guide="config-loyalty"
+            className="card-paper flex items-center gap-3 rounded-xl border bg-white px-4 py-3"
+          >
+            <Award className="h-5 w-5 shrink-0 text-brand" />
+            <div className="min-w-0 flex-1">
+              <p className="font-semibold leading-tight">Sistema de puntos</p>
+              <p className="text-xs text-gray-500">
+                {enabled
+                  ? "Tus clientes ganan puntos en cada compra"
+                  : "Desactivado: los clientes no ganan puntos"}
+              </p>
+            </div>
+            <Switch
+              checked={enabled}
+              onCheckedChange={setEnabled}
+              aria-label="Activar el sistema de puntos"
+            />
+          </div>
+
+          {/* Niveles de puntos */}
+          <Card summary={pointsSummary}>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Gift className="h-5 w-5 text-brand" />
+                Niveles de puntos
+              </CardTitle>
+              <CardDescription>
+                Cuántos puntos gana el cliente según el monto de su compra.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              {tiers.map((tier, index) => (
+                <div key={index} className="rounded-lg border bg-white p-2.5">
+                  <div className="grid grid-cols-2 items-end gap-2 sm:grid-cols-[1.4fr_1fr_1fr_0.7fr_auto]">
+                    <div className="col-span-2 sm:col-span-1">
+                      <label className="mb-0.5 block text-xs font-medium text-gray-600">Nombre</label>
+                      <Input
+                        type="text"
+                        value={tier.name}
+                        onChange={(e) => handleUpdateTier(index, "name", e.target.value)}
+                        placeholder="Ej: Compra pequeña"
+                        className="h-9"
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-0.5 block text-xs font-medium text-gray-600">Desde ($)</label>
+                      <Input
+                        type="number"
+                        inputMode="numeric"
+                        value={tier.min_amount}
+                        onChange={(e) => handleUpdateTier(index, "min_amount", Number(e.target.value))}
+                        placeholder="0"
+                        className="h-9"
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-0.5 block text-xs font-medium text-gray-600">Hasta ($)</label>
+                      <Input
+                        type="number"
+                        inputMode="numeric"
+                        value={tier.max_amount === Infinity ? "" : tier.max_amount}
+                        onChange={(e) =>
+                          handleUpdateTier(
+                            index,
+                            "max_amount",
+                            e.target.value === "" ? Infinity : Number(e.target.value),
+                          )
+                        }
+                        placeholder="Sin límite"
+                        className="h-9"
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-0.5 block text-xs font-medium text-gray-600">Puntos</label>
+                      <Input
+                        type="number"
+                        inputMode="numeric"
+                        value={tier.points}
+                        onChange={(e) => handleUpdateTier(index, "points", Number(e.target.value))}
+                        placeholder="0"
+                        min="0"
+                        className="h-9"
+                      />
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => handleRemoveTier(index)}
+                      aria-label={`Quitar el nivel ${tier.name}`}
+                      className="h-9 w-9 justify-self-end text-red-600 hover:bg-red-50 hover:text-red-700"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+                  <p className="mt-1.5 text-xs text-brand">
+                    Compras de {formatCurrency(tier.min_amount)} a{" "}
+                    {tier.max_amount === Infinity ? "sin límite" : formatCurrency(tier.max_amount)}:{" "}
+                    <strong>{tier.points} puntos</strong>
+                  </p>
+                </div>
+              ))}
+
+              {tiers.length === 0 && (
+                <p className="py-4 text-center text-sm text-gray-500">
+                  No hay niveles. Agrega uno para comenzar.
+                </p>
+              )}
+
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <p className="text-xs text-gray-500">
+                  Los rangos no pueden superponerse. Los cambios valen para las nuevas ventas.
+                </p>
+                <Button onClick={handleAddTier} variant="outline" size="sm">
+                  <Plus className="mr-1.5 h-4 w-4" />
+                  Agregar nivel
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Negocio de varios socios: reparto de la ganancia en Rentabilidad */}
+          <PartnershipConfig />
+
+          {/* Facturación electrónica DIAN (software propio): datos del RUT, software y firma digital */}
+          <div id="facturacion-electronica">
+            <FacturacionElectronicaConfig />
+          </div>
+
+          {/* Configuración de IA - API Key de Gemini */}
+          <div data-guide="config-ai">
+            <Card summary={geminiApiKey ? "Conectada" : "Sin clave"}>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Brain className="h-5 w-5 text-brand" />
+                  Análisis con IA (Gemini)
+                </CardTitle>
+                <CardDescription>
+                  Conecta tu propia cuenta de Google AI para usar el análisis inteligente.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                {/* Botón grande: abre Google directo en la página de crear la clave */}
+                <a
+                  href="https://aistudio.google.com/apikey"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex w-full items-center justify-center gap-2 rounded-lg bg-brand px-4 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-hover"
+                >
+                  <Gift className="h-4 w-4" />
+                  Abrir Google y crear mi clave gratis
+                  <ExternalLink className="h-4 w-4" />
+                </a>
+
+                {/* Guía paso a paso, en lenguaje simple */}
+                <div className="space-y-2 rounded-lg border border-brand/30 bg-brand-light/60 p-3">
+                  <p className="text-sm font-semibold text-brand">Sigue estos 3 pasos (una sola vez):</p>
+                  <ol className="space-y-2">
+                    {[
+                      <>
+                        Toca el botón de arriba. Se abrirá Google y te pedirá
+                        <strong> iniciar sesión con tu correo de Gmail</strong> (el tuyo de siempre).
+                      </>,
+                      <>
+                        Arriba a la derecha verás el botón <strong>&quot;Crear clave de API&quot;</strong>{" "}
+                        (o <strong>&quot;Create API key&quot;</strong>). Presiónalo y Google la genera al instante.
+                      </>,
+                      <>
+                        <strong>Copia</strong> el código que aparece (empieza con <code>AIza</code> o{" "}
+                        <code>AQ.</code>) y <strong>pégalo aquí abajo</strong>. Luego toca{" "}
+                        <strong>Guardar</strong>.
+                      </>,
+                    ].map((step, i) => (
+                      <li key={i} className="flex gap-2.5 text-sm text-gray-800">
+                        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand text-xs font-bold text-white">
+                          {i + 1}
+                        </span>
+                        <span>{step}</span>
+                      </li>
+                    ))}
+                  </ol>
+                  <div className="flex items-start gap-2 pt-0.5 text-xs text-gray-600">
+                    <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
+                    <span>
+                      Es <strong>gratis</strong> y suficiente para el uso diario. Tu clave es privada y nunca se
+                      muestra a nadie. Se usa en tus análisis y, si tienes tienda online, para que tus clientes
+                      pidan <strong>&quot;Armar mi remesa&quot;</strong>: escriben cuánto quieren gastar y la IA les
+                      arma el mercado con lo esencial de tu inventario.
+                    </span>
+                  </div>
+                </div>
+
+                {/* Campo de la key */}
+                <div className="space-y-1.5">
+                  <label className="text-sm font-medium">Pega aquí tu clave</label>
+                  <div className="flex gap-2">
+                    <div className="relative flex-1">
+                      <Input
+                        type={showGeminiKey ? "text" : "password"}
+                        value={geminiApiKey}
+                        onChange={(e) => setGeminiApiKey(e.target.value)}
+                        placeholder="AIzaSy... o AQ...."
+                        className="h-9 pr-10 font-mono text-sm"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowGeminiKey((v) => !v)}
+                        aria-label={showGeminiKey ? "Ocultar la clave" : "Mostrar la clave"}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                      >
+                        {showGeminiKey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                      </button>
+                    </div>
+                    <Button onClick={handleSaveGeminiKey} disabled={savingGeminiKey} className="h-9">
+                      {savingGeminiKey ? "Guardando..." : "Guardar"}
+                    </Button>
+                  </div>
+                  {geminiApiKey ? (
+                    <p className="flex items-center gap-1 text-xs font-medium text-brand">
+                      <CheckCircle2 className="h-4 w-4" />
+                      ¡Listo! El análisis con IA ya usa tu cuenta de Google.
+                    </p>
+                  ) : (
+                    <p className="text-xs text-gray-500">
+                      Aún no has puesto tu clave. Sigue los 3 pasos de arriba para activar la IA.
+                    </p>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
