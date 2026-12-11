@@ -274,6 +274,7 @@ const defaultStoreMenuItems = [
     roles: ["admin"],
     // El dueño siempre la ve; el empleado, para seguir lo que pidió.
     permissions: ["access_pos", "process_sales", "view_sales_history"] as const,
+    group: "team" as const,
   },
   {
     id: "team",
@@ -282,21 +283,35 @@ const defaultStoreMenuItems = [
     icon: UserCog,
     roles: ["admin"],
     ownerOnly: true,
+    group: "team" as const,
   },
 ];
 
-/** Ventas por internet y publicidad: van juntas y separadas del resto del menú. */
-const ONLINE_GROUP_TITLE = "Vende más";
+/**
+ * Grupos plegables del menú, separados del resto y cada uno con su título:
+ *  - "Vende más": ventas por internet y publicidad.
+ *  - "Mi equipo": autorizaciones del dueño y gestión del equipo.
+ */
+const MENU_GROUPS = {
+  online: { title: "Vende más", domId: "menu-vende-mas" },
+  team: { title: "Mi equipo", domId: "menu-mi-equipo" },
+} as const;
+
+type GroupKey = keyof typeof MENU_GROUPS;
+const GROUP_KEYS = Object.keys(MENU_GROUPS) as GroupKey[];
 
 type MenuItem = {
   title: string;
   href: string;
   icon: (typeof defaultStoreMenuItems)[number]["icon"];
-  group?: "online";
+  group?: GroupKey;
 };
 
-function isOnlineItem(item: object): boolean {
-  return "group" in item && item.group === "online";
+/** Grupo al que pertenece la sección, o null si va en la lista principal. */
+function groupOf(item: object): GroupKey | null {
+  return "group" in item && typeof item.group === "string" && item.group in MENU_GROUPS
+    ? (item.group as GroupKey)
+    : null;
 }
 
 interface SidebarProps {
@@ -342,9 +357,12 @@ export function Sidebar({ isMobile = false, onLinkClick }: SidebarProps) {
   const [storeMenuItems, setStoreMenuItems] = useState(defaultStoreMenuItems);
   const [draggedItem, setDraggedItem] = useState<number | null>(null);
 
-  // Grupo "Vende más" plegable. null = el tendero no lo ha tocado: se abre solo
-  // si está en una de sus páginas, para que la opción activa no quede oculta.
-  const [onlineOpenChoice, setOnlineOpenChoice] = useState<boolean | null>(null);
+  // Grupos plegables ("Vende más", "Mi equipo"). null = el usuario no lo ha tocado:
+  // se abre solo si está en una de sus páginas, para que la opción activa no quede oculta.
+  const [groupOpenChoice, setGroupOpenChoice] = useState<Record<GroupKey, boolean | null>>({
+    online: null,
+    team: null,
+  });
 
   // Cargar el ancho guardado y el estado de colapsado del localStorage
   useEffect(() => {
@@ -633,18 +651,19 @@ export function Sidebar({ isMobile = false, onLinkClick }: SidebarProps) {
 
   const menuItems = getFilteredMenuItems();
 
-  const mainItems = menuItems.filter((item) => !isOnlineItem(item));
-  const onlineItems = menuItems.filter(isOnlineItem);
-  const onlineActive = onlineItems.some(
-    (item) => pathname === item.href || pathname?.startsWith(item.href + "/"),
-  );
-  const onlineOpen = onlineOpenChoice ?? onlineActive;
-  const toggleOnline = (controls: string) => {
-    const opening = !onlineOpen;
-    setOnlineOpenChoice(opening);
+  const mainItems = menuItems.filter((item) => groupOf(item) === null);
+  const groupItems = (key: GroupKey) => menuItems.filter((item) => groupOf(item) === key);
+  const isGroupOpen = (key: GroupKey) =>
+    groupOpenChoice[key] ??
+    groupItems(key).some(
+      (item) => pathname === item.href || pathname?.startsWith(item.href + "/"),
+    );
+  const toggleGroup = (key: GroupKey, controls: string) => {
+    const opening = !isGroupOpen(key);
+    setGroupOpenChoice((prev) => ({ ...prev, [key]: opening }));
     if (!opening) return;
     // Mientras el grupo se despliega, el menú se desplaza a la par: los enlaces
-    // de arriba suben y las tres opciones nunca quedan tapadas por el borde.
+    // de arriba suben y las opciones nunca quedan tapadas por el borde.
     const startedAt = performance.now();
     const follow = () => {
       const group = document.getElementById(controls);
@@ -660,44 +679,44 @@ export function Sidebar({ isMobile = false, onLinkClick }: SidebarProps) {
   };
 
   // Encabezado del grupo: título con flecha que gira al abrir/cerrar.
-  const renderOnlineToggle = (controls: string, className: string) => (
+  const renderGroupToggle = (key: GroupKey, controls: string, className: string) => (
     <button
       type="button"
-      onClick={() => toggleOnline(controls)}
-      aria-expanded={onlineOpen}
+      onClick={() => toggleGroup(key, controls)}
+      aria-expanded={isGroupOpen(key)}
       aria-controls={controls}
       className={cn(
         "flex w-full items-center justify-between gap-2 rounded-lg text-[11px] font-semibold uppercase tracking-wide text-gray-500 hover:bg-white hover:text-gray-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand",
         className,
       )}
     >
-      <span className="whitespace-nowrap">{ONLINE_GROUP_TITLE}</span>
+      <span className="whitespace-nowrap">{MENU_GROUPS[key].title}</span>
       <ChevronDown
         aria-hidden
         className={cn(
           "h-4 w-4 shrink-0 transition-transform duration-200 motion-reduce:transition-none",
-          onlineOpen && "rotate-180",
+          isGroupOpen(key) && "rotate-180",
         )}
       />
     </button>
   );
 
   // Contenedor que se despliega con una transición de alto (grid 0fr → 1fr).
-  const renderCollapsible = (id: string, children: React.ReactNode) => (
+  const renderCollapsible = (key: GroupKey, id: string, children: React.ReactNode) => (
     <div
       id={id}
       className={cn(
         "grid transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none",
-        onlineOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
+        isGroupOpen(key) ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
       )}
       // Cerrado: fuera del orden de tabulación y de los lectores de pantalla
-      inert={!onlineOpen}
+      inert={!isGroupOpen(key)}
     >
       <div className="min-h-0 overflow-hidden">{children}</div>
     </div>
   );
 
-  // Móvil: secciones de la tienda, luego el grupo "online" y al final la cuenta
+  // Móvil: secciones de la tienda, luego los grupos plegables y al final la cuenta
   const mobileMainItems: MenuItem[] = mainItems;
   const mobileAccountItems: MenuItem[] = [
     // Solo mostrar Suscripción y Configuración para owners (no para team members)
@@ -730,8 +749,8 @@ export function Sidebar({ isMobile = false, onLinkClick }: SidebarProps) {
     const isEmailMarketing = item.href === "/dashboard/email-settings";
     const isStoreConfig = item.href === "/dashboard/store-config";
     const isWebOrders = item.href === "/dashboard/web-orders";
-    // Las secciones del grupo "online" van fijas: no se arrastran.
-    const canDrag = !isSuperAdmin && !isOnlineItem(item);
+    // Las secciones de un grupo plegable van fijas: no se arrastran.
+    const canDrag = !isSuperAdmin && groupOf(item) === null;
     // Índice en la lista completa (la que se reordena), no en la filtrada.
     const index = storeMenuItems.findIndex((i) => i.href === item.href);
 
@@ -1003,26 +1022,33 @@ export function Sidebar({ isMobile = false, onLinkClick }: SidebarProps) {
       {/* Layout Desktop - Lista vertical */}
       <nav className="hidden md:flex flex-1 flex-col space-y-1 px-3 py-4 overflow-y-auto overflow-x-hidden custom-scrollbar">
         {mainItems.map(renderDesktopItem)}
-        {onlineItems.length > 0 && (
-          <div
-            role="group"
-            aria-label={ONLINE_GROUP_TITLE}
-            className="mt-3 space-y-1 border-t border-[var(--shell-line)] pt-3"
-          >
-            {collapsedView ? (
-              // Menú colapsado: sin título, los íconos siempre a la vista
-              onlineItems.map(renderDesktopItem)
-            ) : (
-              <>
-                {renderOnlineToggle("menu-vende-mas", "sidebar-label-in px-3 py-1.5")}
-                {renderCollapsible(
-                  "menu-vende-mas",
-                  <div className="space-y-1 pt-1">{onlineItems.map(renderDesktopItem)}</div>,
-                )}
-              </>
-            )}
-          </div>
-        )}
+        {GROUP_KEYS.map((key) => {
+          const items = groupItems(key);
+          if (items.length === 0) return null;
+          const { title, domId } = MENU_GROUPS[key];
+          return (
+            <div
+              key={key}
+              role="group"
+              aria-label={title}
+              className="mt-3 space-y-1 border-t border-[var(--shell-line)] pt-3"
+            >
+              {collapsedView ? (
+                // Menú colapsado: sin título, los íconos siempre a la vista
+                items.map(renderDesktopItem)
+              ) : (
+                <>
+                  {renderGroupToggle(key, domId, "sidebar-label-in px-3 py-1.5")}
+                  {renderCollapsible(
+                    key,
+                    domId,
+                    <div className="space-y-1 pt-1">{items.map(renderDesktopItem)}</div>,
+                  )}
+                </>
+              )}
+            </div>
+          );
+        })}
       </nav>
 
       {/* Layout Móvil - Grid de 2 columnas con cuadrados */}
@@ -1030,15 +1056,21 @@ export function Sidebar({ isMobile = false, onLinkClick }: SidebarProps) {
         <div className="grid grid-cols-2 gap-2 w-full">
           {mobileMainItems.map(renderMobileItem)}
         </div>
-        {onlineItems.length > 0 && (
-          <div role="group" aria-label={ONLINE_GROUP_TITLE} className="mt-4 border-t border-[var(--shell-line)] pt-3">
-            {renderOnlineToggle("menu-vende-mas-movil", "px-2 py-2")}
-            {renderCollapsible(
-              "menu-vende-mas-movil",
-              <div className="grid grid-cols-2 gap-2 w-full pt-2">{onlineItems.map(renderMobileItem)}</div>,
-            )}
-          </div>
-        )}
+        {GROUP_KEYS.map((key) => {
+          const items = groupItems(key);
+          if (items.length === 0) return null;
+          const { title, domId } = MENU_GROUPS[key];
+          return (
+            <div key={key} role="group" aria-label={title} className="mt-4 border-t border-[var(--shell-line)] pt-3">
+              {renderGroupToggle(key, `${domId}-movil`, "px-2 py-2")}
+              {renderCollapsible(
+                key,
+                `${domId}-movil`,
+                <div className="grid grid-cols-2 gap-2 w-full pt-2">{items.map(renderMobileItem)}</div>,
+              )}
+            </div>
+          );
+        })}
         {mobileAccountItems.length > 0 && (
           <div className="mt-4 grid grid-cols-2 gap-2 w-full border-t border-[var(--shell-line)] pt-3">
             {mobileAccountItems.map(renderMobileItem)}
