@@ -290,11 +290,11 @@ const defaultStoreMenuItems = [
 /**
  * Grupos plegables del menú, separados del resto y cada uno con su título:
  *  - "Vende más": ventas por internet y publicidad.
- *  - "Mi equipo": autorizaciones del dueño y gestión del equipo.
+ *  - "Mis empleados": autorizaciones del dueño y gestión del equipo.
  */
 const MENU_GROUPS = {
   online: { title: "Vende más", domId: "menu-vende-mas" },
-  team: { title: "Mi equipo", domId: "menu-mi-equipo" },
+  team: { title: "Mis empleados", domId: "menu-mis-empleados" },
 } as const;
 
 type GroupKey = keyof typeof MENU_GROUPS;
