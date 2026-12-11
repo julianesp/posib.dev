@@ -481,14 +481,16 @@ export default function DashboardPage() {
       )}
 
       {/* Desde 1024 px, tope DIAN y ganancia de hoy comparten fila. Si la tarjeta
-          DIAN no tiene datos (devuelve null), la ganancia ocupa todo el ancho. */}
-      <div className="grid gap-4 md:gap-6 lg:grid-cols-2 lg:items-stretch lg:[&>*:only-child]:col-span-2">
+          DIAN no tiene datos (devuelve null), la ganancia ocupa todo el ancho.
+          Cada tarjeta conserva su altura (items-start): al desplegar el detalle del
+          tope, la de ganancia no se estira. */}
+      <div className="grid gap-4 md:gap-6 lg:grid-cols-2 lg:items-start lg:[&>*:only-child]:col-span-2">
       {/* Ventas del año frente al tope de facturación electrónica de la DIAN */}
       <DianThresholdsCard />
 
       {/* Ganancia de hoy — cuánto ganó realmente el tendero (venta − costo) */}
-      <Link href="/dashboard/rentabilidad" data-guide="dash-profit" className="block group h-full">
-        <Card className="flex h-full flex-col justify-center border-2 border-brand/25 bg-brand-light hover:border-brand/50 hover:shadow-md transition-all">
+      <Link href="/dashboard/rentabilidad" data-guide="dash-profit" className="block group">
+        <Card className="flex flex-col justify-center border-2 border-brand/25 bg-brand-light hover:border-brand/50 hover:shadow-md transition-all">
           <CardContent className="pt-6">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <div className="flex items-center gap-4">
