@@ -9,6 +9,13 @@ const app = new Hono<AppEnv>();
  * GET /api/user-profiles
  * Obtener el perfil del usuario actual
  */
+// Campos del perfil de la tienda que un empleado no debe recibir.
+const PROFILE_FIELDS_HIDDEN_FROM_TEAM = [
+  'epayco_private_key', 'wompi_private_key', 'gemini_api_key',
+  'telegram_chat_id', 'telegram_link_code', 'epayco_customer_id',
+  'clerk_user_id', 'clerk_user_id_test',
+];
+
 app.get('/', async (c) => {
   try {
     const tenant: Tenant = c.get('tenant');
@@ -19,25 +26,33 @@ app.get('/', async (c) => {
 
     console.log('🔍 [GET /api/user-profiles] clerk_user_id:', clerkUserId);
 
-    // Primero verificar si el usuario es un team member
-    // Los team members NO tienen user_profile, solo tienen registro en team_members
-    const teamMember = await c.env.DB.prepare(
-      `SELECT id FROM team_members
-       WHERE clerk_user_id = ?
-       AND invitation_status = 'accepted'
-       AND status = 'active'`
-    )
-      .bind(clerkUserId)
-      .first<{ id: string }>();
-
-    if (teamMember) {
-      console.log('👥 [GET /api/user-profiles] Usuario es team member, retornando 404');
-      // Team members no tienen user_profile
-      return c.json<APIResponse<null>>({
-        success: false,
-        error: 'User is a team member, not an owner',
-        data: null
-      }, 404);
+    // Empleado (team member) trabajando en esta tienda: recibe el perfil de la
+    // TIENDA (nombre, tipo de negocio, color, métodos de pago…), que el POS y el
+    // panel necesitan para funcionar, pero sin llaves ni secretos. Antes se le
+    // respondía 404 y el POS no podía cobrar. Ojo: se decide por el contexto de
+    // ESTA petición; la misma cuenta puede ser dueña de otra tienda propia.
+    const member = c.get('teamMember');
+    if (member) {
+      const store = await c.env.DB.prepare('SELECT * FROM user_profiles WHERE id = ?')
+        .bind(tenant.id)
+        .first<Record<string, unknown>>();
+      if (!store) {
+        return c.json<APIResponse<null>>({ success: false, error: 'Store profile not found', data: null }, 404);
+      }
+      for (const field of PROFILE_FIELDS_HIDDEN_FROM_TEAM) delete store[field];
+      return c.json<APIResponse<UserProfile>>({
+        success: true,
+        data: {
+          ...store,
+          is_superadmin: false,
+          has_ai_addon: !!store.has_ai_addon,
+          auto_reports_enabled: !!store.auto_reports_enabled,
+          store_enabled: !!store.store_enabled,
+          store_shipping_enabled: !!store.store_shipping_enabled,
+          store_pickup_enabled: !!store.store_pickup_enabled,
+          has_fe_addon: !!store.has_fe_addon,
+        } as unknown as UserProfile,
+      });
     }
 
     // Obtener el perfil del usuario actual (owner).

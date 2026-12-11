@@ -199,3 +199,26 @@ describe('GET /api/team-members/me', () => {
     expect(json.data).toMatchObject({ id: 'tm_ana', role: 'cajero', permissions: ['access_pos', 'process_sales'] });
   });
 });
+
+describe('GET /api/user-profiles como empleado', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const profileRoutes = require('../../cloudflare-migration/src/routes/user-profiles').default;
+
+  it('recibe el perfil de la tienda (el POS lo necesita para cobrar) sin llaves ni secretos', async () => {
+    const app = new Hono();
+    app.use('*', async (c, next) => {
+      c.set('tenant' as never, { id: TENANT_ID } as never);
+      c.set('clerkUserId' as never, 'clerk_ana' as never);
+      c.set('teamMember' as never, cajera as never);
+      await next();
+    });
+    app.route('/api/user-profiles', profileRoutes);
+
+    const res = await app.request('/api/user-profiles', {}, { DB: db });
+    const json = await res.json();
+
+    expect(res.status).toBe(200);
+    expect(json.data).toMatchObject({ id: TENANT_ID, email: `${TENANT_ID}@posib.dev`, is_superadmin: false });
+    expect(json.data).not.toHaveProperty('clerk_user_id');
+  });
+});
