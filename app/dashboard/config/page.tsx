@@ -42,6 +42,7 @@ import { PartnershipConfig } from "@/components/config/partnership-config";
 import { FacturacionElectronicaConfig } from "@/components/config/facturacion-electronica-config";
 import { GoogleDriveBackupConfig } from "@/components/config/google-drive-backup-config";
 import { AccentConfig } from "@/components/config/accent-config";
+import { MenuGroupsConfig } from "@/components/config/menu-groups-config";
 import { WelcomeTourConfig } from "@/components/dashboard/welcome-tour";
 import PosReviewCard from "@/components/dashboard/PosReviewCard";
 import { landingConfig } from "@/lib/landing-config";
@@ -235,6 +236,11 @@ export default function ConfigPage() {
       {/* Color del sistema elegido por el tendero */}
       <div id="color-sistema">
         <AccentConfig />
+      </div>
+
+      {/* Menú lateral: mostrar u ocultar «Vende más» y «Mis empleados» */}
+      <div id="menu-lateral">
+        <MenuGroupsConfig />
       </div>
 
       {/* Presentación de bienvenida: activarla, apagarla o verla de nuevo */}

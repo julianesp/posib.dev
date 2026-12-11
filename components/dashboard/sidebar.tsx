@@ -32,6 +32,7 @@ import {
   ShieldCheck,
   ChevronLeft,
   ChevronDown,
+  EyeOff,
   Calendar,
   CheckCircle,
   MonitorSmartphone,
@@ -48,6 +49,14 @@ import {
 } from "@/lib/cloudflare-subscription-helpers";
 import { UserProfile, Permission } from "@/lib/types";
 import { usePermissions } from "@/hooks/usePermissions";
+import { useHiddenMenuGroups } from "@/lib/menu-groups";
+import { toast } from "sonner";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { getHiddenModules, getBusinessType } from "@/lib/business-types";
 
 // Menú para Super Administradores (gestión del SaaS)
@@ -651,6 +660,22 @@ export function Sidebar({ isMobile = false, onLinkClick }: SidebarProps) {
 
   const menuItems = getFilteredMenuItems();
 
+  // El dueño puede ocultar un grupo (tuerca del encabezado) y volver a mostrarlo
+  // en Configuración. Solo cambia lo que ve: los permisos no se tocan.
+  const { hidden: hiddenGroups, setGroupHidden } = useHiddenMenuGroups();
+  const isGroupHidden = (key: GroupKey) => isOwner && hiddenGroups.includes(key);
+
+  const hideGroup = async (key: GroupKey) => {
+    const title = MENU_GROUPS[key].title;
+    const saved = await setGroupHidden(key, true);
+    toast(`«${title}» oculto del menú`, {
+      description: saved
+        ? "Para volver a mostrarlo, ve a Configuración."
+        : "Se oculta solo en este momento: no se pudo guardar en tu cuenta.",
+      action: { label: "Deshacer", onClick: () => void setGroupHidden(key, false) },
+    });
+  };
+
   const mainItems = menuItems.filter((item) => groupOf(item) === null);
   const groupItems = (key: GroupKey) => menuItems.filter((item) => groupOf(item) === key);
   const isGroupOpen = (key: GroupKey) =>
@@ -678,28 +703,57 @@ export function Sidebar({ isMobile = false, onLinkClick }: SidebarProps) {
     requestAnimationFrame(follow);
   };
 
-  // Encabezado del grupo: título con flecha que gira al abrir/cerrar.
-  const renderGroupToggle = (key: GroupKey, controls: string, className: string) => (
-    <button
-      type="button"
-      onClick={() => toggleGroup(key, controls)}
-      aria-expanded={isGroupOpen(key)}
-      aria-controls={controls}
-      className={cn(
-        "flex w-full items-center justify-between gap-2 rounded-lg text-[11px] font-semibold uppercase tracking-wide text-gray-500 hover:bg-white hover:text-gray-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand",
-        className,
-      )}
-    >
-      <span className="whitespace-nowrap">{MENU_GROUPS[key].title}</span>
-      <ChevronDown
-        aria-hidden
-        className={cn(
-          "h-4 w-4 shrink-0 transition-transform duration-200 motion-reduce:transition-none",
-          isGroupOpen(key) && "rotate-180",
+  // Encabezado del grupo: título con flecha que gira al abrir/cerrar y, para el
+  // dueño, una tuerca con la opción de ocultar el grupo.
+  const renderGroupToggle = (key: GroupKey, controls: string, className: string) => {
+    const { title } = MENU_GROUPS[key];
+    return (
+      <div className="flex items-center gap-1">
+        <button
+          type="button"
+          onClick={() => toggleGroup(key, controls)}
+          aria-expanded={isGroupOpen(key)}
+          aria-controls={controls}
+          className={cn(
+            "flex min-w-0 flex-1 items-center justify-between gap-2 rounded-lg text-[11px] font-semibold uppercase tracking-wide text-gray-500 hover:bg-white hover:text-gray-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand",
+            className,
+          )}
+        >
+          <span className="whitespace-nowrap">{title}</span>
+          <ChevronDown
+            aria-hidden
+            className={cn(
+              "h-4 w-4 shrink-0 transition-transform duration-200 motion-reduce:transition-none",
+              isGroupOpen(key) && "rotate-180",
+            )}
+          />
+        </button>
+        {isOwner && (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                aria-label={`Opciones de ${title}`}
+                title={`Opciones de ${title}`}
+                className="shrink-0 rounded-lg p-1.5 text-gray-400 hover:bg-white hover:text-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+              >
+                <Settings aria-hidden className="h-4 w-4" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-60">
+              <DropdownMenuItem onSelect={() => void hideGroup(key)}>
+                <EyeOff aria-hidden className="mr-2 h-4 w-4" />
+                Ocultar «{title}»
+              </DropdownMenuItem>
+              <p className="px-2 pb-1.5 pt-1 text-xs text-gray-500">
+                Puedes volver a mostrarlo en Configuración.
+              </p>
+            </DropdownMenuContent>
+          </DropdownMenu>
         )}
-      />
-    </button>
-  );
+      </div>
+    );
+  };
 
   // Contenedor que se despliega con una transición de alto (grid 0fr → 1fr).
   const renderCollapsible = (key: GroupKey, id: string, children: React.ReactNode) => (
@@ -1024,7 +1078,7 @@ export function Sidebar({ isMobile = false, onLinkClick }: SidebarProps) {
         {mainItems.map(renderDesktopItem)}
         {GROUP_KEYS.map((key) => {
           const items = groupItems(key);
-          if (items.length === 0) return null;
+          if (items.length === 0 || isGroupHidden(key)) return null;
           const { title, domId } = MENU_GROUPS[key];
           return (
             <div
@@ -1058,7 +1112,7 @@ export function Sidebar({ isMobile = false, onLinkClick }: SidebarProps) {
         </div>
         {GROUP_KEYS.map((key) => {
           const items = groupItems(key);
-          if (items.length === 0) return null;
+          if (items.length === 0 || isGroupHidden(key)) return null;
           const { title, domId } = MENU_GROUPS[key];
           return (
             <div key={key} role="group" aria-label={title} className="mt-4 border-t border-[var(--shell-line)] pt-3">
