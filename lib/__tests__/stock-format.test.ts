@@ -1,4 +1,4 @@
-import { formatStock, stockInUnits } from '../stock-format';
+import { formatStock, stockInUnits, stockQuantityOf } from '../stock-format';
 
 const huevos = {
   sell_by_unit: 1,
@@ -35,5 +35,21 @@ describe('stock-format', () => {
     expect(formatStock({ stock: 2.5, sell_by_unit: true, units_per_package: 6 })).toBe(
       '15 unidades (2 paquetes + 3 unidades)',
     );
+  });
+});
+
+describe('stockQuantityOf (lo que una venta descuenta del inventario)', () => {
+  it('venta por unidad suelta: pasa las unidades a paquetes', () => {
+    expect(stockQuantityOf({ quantity: 6, isUnitSale: true, product: { units_per_package: 30 } })).toBeCloseTo(0.2);
+  });
+
+  it('venta por paquete o por peso: la cantidad tal cual', () => {
+    expect(stockQuantityOf({ quantity: 2, product: { units_per_package: 30 } })).toBe(2);
+    expect(stockQuantityOf({ quantity: 1.35, product: {} })).toBe(1.35);
+  });
+
+  it('30 huevos sueltos suman una cubeta completa (sin arrastrar decimales)', () => {
+    const one = stockQuantityOf({ quantity: 1, isUnitSale: true, product: { units_per_package: 30 } });
+    expect(Math.abs(30 * one - 1)).toBeLessThan(1e-6);
   });
 });

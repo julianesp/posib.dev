@@ -28,7 +28,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   getProducts,
   createProduct,
-  updateProduct,
   getCustomers,
   getCustomerById,
   createCustomer,
@@ -82,7 +81,7 @@ import {
   queueSale,
 } from "@/lib/offline-store";
 import { OfflineReadyButton } from "@/components/pos/offline-ready-button";
-import { formatStock } from "@/lib/stock-format";
+import { formatStock, stockQuantityOf } from "@/lib/stock-format";
 import {
   cachePosPageForOffline,
   isOfflineMode,
@@ -1500,6 +1499,7 @@ export default function POSPage() {
         return {
           product_id: cartItem.product.id,
           quantity: cartItem.quantity,
+          stock_quantity: stockQuantityOf(cartItem),
           unit_price: price,
           discount: 0,
           subtotal: lineAmount(price, cartItem.quantity),
@@ -1547,11 +1547,7 @@ export default function POSPage() {
         const updated = cached.map((p) => {
           const cartItem = cart.find((c) => c.product.id === p.id);
           if (!cartItem) return p;
-          const unitsPerPackage = cartItem.product.units_per_package || 1;
-          const packagesSold = cartItem.isUnitSale
-            ? cartItem.quantity / unitsPerPackage
-            : cartItem.quantity;
-          return { ...p, stock: p.stock - packagesSold };
+          return { ...p, stock: p.stock - stockQuantityOf(cartItem) };
         });
         await cacheCollection("products", updated);
       }
@@ -1813,6 +1809,7 @@ export default function POSPage() {
       type SaleItemCreate = {
         product_id: string;
         quantity: number;
+        stock_quantity: number;
         unit_price: number;
         discount: number;
         subtotal: number;
@@ -1864,6 +1861,7 @@ export default function POSPage() {
         return {
           product_id: cartItem.product.id,
           quantity: cartItem.quantity, // Cantidad real vendida
+          stock_quantity: stockQuantityOf(cartItem), // Lo que se descuenta del inventario
           unit_price: price,
           discount: itemDiscount,
           subtotal: lineAmount(price, cartItem.quantity),
@@ -1908,60 +1906,19 @@ export default function POSPage() {
         getToken,
       );
 
-      // Actualizar el stock de los productos
+      // El Worker ya descontó el stock de forma atómica en la misma transacción
+      // de la venta. Aquí NO se escribe el stock absoluto: con dos dispositivos
+      // vendiendo a la vez, esa escritura pisaba la venta del otro. Solo se
+      // actualiza la copia local (ventas en espera) hasta que fetchProducts()
+      // traiga el stock real del servidor.
       for (const cartItem of cart) {
-        const unitsPerPackage = cartItem.product.units_per_package || 1;
-        // Partir del stock más reciente: otra venta en espera pudo vender de este producto
         const currentStock =
           latestStockRef.current.get(cartItem.product.id) ??
           cartItem.product.stock;
-
-        // Calcular cuánto descontar del stock según si es venta por unidades o paquetes
-        // IMPORTANTE: El stock SIEMPRE está en paquetes para TODOS los productos
-        let newStock: number;
-
-        if (cartItem.isUnitSale) {
-          // Venta por unidades: convertir las unidades vendidas a paquetes
-          const unitsSold = cartItem.quantity;
-          const packagesSold = unitsSold / unitsPerPackage;
-          newStock = currentStock - packagesSold;
-
-          console.log("🔄 Venta por unidades:", {
-            producto: cartItem.product.name,
-            stockAnterior: currentStock,
-            unidadesVendidas: unitsSold,
-            unidadesPorPaquete: unitsPerPackage,
-            paquetesDescontados: packagesSold,
-            nuevoStock: newStock,
-            unidadesRestantes: Math.floor(newStock * unitsPerPackage),
-          });
-        } else {
-          // Venta por paquetes (o por peso): descontar directamente.
-          // Por peso se redondea a 3 decimales para no acumular 8,649999…
-          newStock = isSoldByWeight(cartItem.product)
-            ? Math.round((currentStock - cartItem.quantity) * 1000) / 1000
-            : currentStock - cartItem.quantity;
-
-          console.log("📦 Venta por paquetes:", {
-            producto: cartItem.product.name,
-            stockAnterior: currentStock,
-            paquetesVendidos: cartItem.quantity,
-            nuevoStock: newStock,
-          });
-        }
-
-        await updateProduct(
+        latestStockRef.current.set(
           cartItem.product.id,
-          {
-            stock: newStock,
-          },
-          getToken,
+          currentStock - stockQuantityOf(cartItem),
         );
-        latestStockRef.current.set(cartItem.product.id, newStock);
-
-        // TODO: Implementar API endpoint para inventory_movements
-        // Por ahora la cantidad se actualiza pero no se registra el movimiento de inventario
-        // Esto se puede implementar más adelante creando una ruta /api/inventory-movements
       }
 
       // Asignar puntos al cliente si aplica (solo para ventas NO a crédito)

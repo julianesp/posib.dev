@@ -119,11 +119,104 @@ describe('POST /api/sales', () => {
     expect(fourth.json.data.sale_number).not.toBe(third.json.data.sale_number);
   });
 
-  // BUG conocido: no se valida que el producto sea de la misma tienda; la venta
-  // se guarda con un producto ajeno (aunque no le descuenta stock a la otra tienda).
-  it.failing('rechaza productos de otra tienda', async () => {
+  it('rechaza productos de otra tienda', async () => {
     const { status } = await sell(w, { items: [item('prod_ajeno', 1)] });
     expect(status).toBe(400);
+    expect(w.db.get<{ n: number }>('SELECT COUNT(*) AS n FROM sales')!.n).toBe(0);
+  });
+});
+
+describe('POST /api/sales — stock con varios dispositivos', () => {
+  const countSales = () => w.db.get<{ n: number }>('SELECT COUNT(*) AS n FROM sales')!.n;
+
+  it('rechaza la venta si no alcanza el stock y no guarda nada', async () => {
+    // Pan tajado tiene 5
+    const { status, json } = await sell(w, {
+      items: [item('prod_gaseosa', 1), item('prod_pan', 6)],
+    });
+
+    expect(status).toBe(409);
+    expect(json.error).toMatch(/Pan tajado/);
+    expect(countSales()).toBe(0);
+    expect(stockOf(w, 'prod_pan')).toBe(5);
+    expect(stockOf(w, 'prod_gaseosa')).toBe(20);
+  });
+
+  it('suma las líneas repetidas del mismo producto al validar', async () => {
+    const { status } = await sell(w, { items: [item('prod_pan', 3), item('prod_pan', 3)] });
+    expect(status).toBe(409);
+    expect(stockOf(w, 'prod_pan')).toBe(5);
+  });
+
+  it('dos dispositivos se pelean lo último: el stock nunca queda negativo', async () => {
+    // 5 cajas intentan vender 2 panes a la vez; solo hay 5 → solo 2 ventas pasan.
+    const results = await Promise.all(
+      Array.from({ length: 5 }, () => sell(w, { items: [item('prod_pan', 2)] })),
+    );
+
+    const ok = results.filter((r) => r.status === 201).length;
+    expect(ok).toBe(2);
+    expect(results.filter((r) => r.status === 409)).toHaveLength(3);
+    expect(stockOf(w, 'prod_pan')).toBe(1);
+    expect(countSales()).toBe(2);
+    expect(w.db.get<{ n: number }>('SELECT COUNT(*) AS n FROM sale_items')!.n).toBe(2);
+  });
+
+  it('si otro dispositivo vende lo último justo antes de guardar, deshace la venta entera', async () => {
+    // Entre la validación (había 5 panes) y el guardado, otra caja deja 1.
+    const realBatch = w.db.batch.bind(w.db);
+    jest.spyOn(w.db, 'batch').mockImplementationOnce(async (statements) => {
+      w.db.sqlite.exec(`UPDATE products SET stock = 1 WHERE id = 'prod_pan'`);
+      return realBatch(statements);
+    });
+
+    const { status, json } = await sell(w, {
+      items: [item('prod_gaseosa', 2), item('prod_pan', 3)],
+    });
+
+    expect(status).toBe(409);
+    expect(json.error).toMatch(/otro dispositivo/);
+    expect(countSales()).toBe(0);
+    expect(w.db.get<{ n: number }>('SELECT COUNT(*) AS n FROM sale_items')!.n).toBe(0);
+    expect(stockOf(w, 'prod_gaseosa')).toBe(20); // se devolvió lo que sí alcanzó a restar
+    expect(stockOf(w, 'prod_pan')).toBe(1);
+  });
+
+  it('se puede vender hasta dejar el stock exactamente en 0', async () => {
+    const { status } = await sell(w, { items: [item('prod_pan', 5)] });
+    expect(status).toBe(201);
+    expect(stockOf(w, 'prod_pan')).toBe(0);
+  });
+
+  it('venta por unidad suelta: descuenta stock_quantity (paquetes) y guarda las unidades', async () => {
+    // 6 unidades de un paquete de 30 = 0,2 paquetes
+    const { status, json } = await sell(w, {
+      items: [{ ...item('prod_gaseosa', 6, 500), stock_quantity: 0.2 }],
+    });
+
+    expect(status).toBe(201);
+    expect(json.data.items[0].quantity).toBe(6);
+    expect(stockOf(w, 'prod_gaseosa')).toBeCloseTo(19.8);
+
+    // Al borrar la venta vuelven los 0,2 paquetes, no 6
+    await w.call('DELETE', `/api/sales/${json.data.id}`);
+    expect(stockOf(w, 'prod_gaseosa')).toBeCloseTo(20);
+  });
+
+  it('rechaza un stock_quantity inválido', async () => {
+    const { status } = await sell(w, { items: [{ ...item('prod_pan', 1), stock_quantity: -1 }] });
+    expect(status).toBe(400);
+  });
+
+  it('una venta hecha sin internet se registra aunque el stock ya no alcance', async () => {
+    const { status } = await sell(w, { allow_oversell: true, items: [item('prod_pan', 7)] });
+    expect(status).toBe(201);
+    expect(stockOf(w, 'prod_pan')).toBe(-2);
+  });
+
+  it('los productos sin control de inventario se venden aunque tengan stock 0', async () => {
+    const { status } = await sell(w, { items: [item('prod_servicio', 3, 10000)] });
+    expect(status).toBe(201);
   });
 });
 

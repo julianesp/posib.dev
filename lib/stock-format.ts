@@ -58,3 +58,19 @@ export function formatStock(p: StockProduct): string {
   const head = `${total} ${plural(unitName, total)}`;
   return packages > 0 ? `${head} (${detail})` : head;
 }
+
+/**
+ * Cuánto descuenta del inventario una línea del carrito, en la unidad del stock.
+ * Venta por unidad suelta: unidades / unidades por paquete (6 huevos → 0,2 cubetas).
+ * Por paquete o por peso: la cantidad tal cual. Se redondea para no arrastrar
+ * 8,649999… (el Worker compara con un margen pequeño).
+ */
+export function stockQuantityOf(item: {
+  quantity: number;
+  isUnitSale?: boolean;
+  product: { units_per_package?: number | null };
+}): number {
+  const perPackage = item.product.units_per_package || 1;
+  const qty = item.isUnitSale ? item.quantity / perPackage : item.quantity;
+  return Math.round(qty * 1e9) / 1e9;
+}

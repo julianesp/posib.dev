@@ -49,7 +49,12 @@ export default function OfflineProvider({ children }: { children: React.ReactNod
       try {
         // Restaurar el tenant con el que se generó la venta.
         if (sale.tenantId) setSelectedTenantId(sale.tenantId);
-        await createSale(sale.payload as Partial<Sale>, getToken);
+        // La venta ya ocurrió en el mostrador sin internet: se registra aunque el
+        // inventario ya no alcance (otro dispositivo pudo vender mientras tanto).
+        await createSale(
+          { ...(sale.payload as object), allow_oversell: true } as Partial<Sale>,
+          getToken,
+        );
         await removeQueuedSale(sale.localId);
         subidas.push(armarRegistroSincronizado(sale, nombresPorId));
         synced++;

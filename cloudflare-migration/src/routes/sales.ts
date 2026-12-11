@@ -12,6 +12,11 @@ import { buildWebOrderInvoiceEmail, parseWebOrderNotes } from '../utils/web-orde
 
 const app = new Hono<AppEnv>();
 
+// Margen para comparar stock con decimales (30 huevos × 1/30 no suma exactamente 1).
+const STOCK_EPSILON = 1e-6;
+const formatStock = (n: number) =>
+  Number(n).toLocaleString('es-CO', { maximumFractionDigits: 2 });
+
 interface Sale {
   amount_pending?: number;
   id: string;
@@ -218,6 +223,55 @@ app.post('/', async (c) => {
       }
     }
 
+    // Cantidad a descontar del inventario, en la unidad del stock (paquetes o kg/lb).
+    // En la venta por unidades sueltas el POS la manda aparte (`stock_quantity`):
+    // `quantity` son las unidades vendidas (6 huevos) y el stock está en cubetas (0,2).
+    for (const item of body.items) {
+      if (item.stock_quantity !== undefined && item.stock_quantity !== null &&
+          (typeof item.stock_quantity !== 'number' || !Number.isFinite(item.stock_quantity) || item.stock_quantity <= 0)) {
+        return c.json<APIResponse>({
+          success: false,
+          error: 'Invalid item data: stock_quantity must be a number > 0',
+        }, 400);
+      }
+      item._stockQty = typeof item.stock_quantity === 'number' ? item.stock_quantity : item.quantity;
+    }
+
+    // Los productos deben ser de esta tienda; se leen para validar el stock.
+    const productIds = [...new Set<string>(body.items.map((i: any) => String(i.product_id)))];
+    const { results: productRows } = await c.env.DB.prepare(
+      `SELECT id, name, stock, COALESCE(track_inventory, 1) AS track_inventory
+       FROM products WHERE tenant_id = ? AND id IN (${productIds.map(() => '?').join(', ')})`
+    ).bind(tenant.id, ...productIds).all<{ id: string; name: string; stock: number; track_inventory: number }>();
+    const productsById = new Map(productRows.map((p) => [p.id, p]));
+    const missing = productIds.filter((id) => !productsById.has(id));
+    if (missing.length > 0) {
+      return c.json<APIResponse>({
+        success: false,
+        error: 'Algunos productos de la venta no existen en esta tienda',
+      }, 400);
+    }
+
+    // Venta sincronizada después de vender sin internet: ya ocurrió en el mostrador,
+    // así que se registra aunque el inventario no alcance (queda en negativo).
+    const allowOversell = body.allow_oversell === true;
+
+    if (!allowOversell) {
+      const needed = new Map<string, number>();
+      for (const item of body.items) {
+        needed.set(item.product_id, (needed.get(item.product_id) ?? 0) + item._stockQty);
+      }
+      for (const [id, qty] of needed) {
+        const p = productsById.get(id)!;
+        if (p.track_inventory !== 0 && Number(p.stock) + STOCK_EPSILON < qty) {
+          return c.json<APIResponse>({
+            success: false,
+            error: `No hay suficiente stock de ${p.name}. Quedan ${formatStock(p.stock)} y la venta necesita ${formatStock(qty)}. Puede que otro dispositivo lo acabe de vender.`,
+          }, 409);
+        }
+      }
+    }
+
     const tenantDB = new TenantDB(c.env.DB, tenant.id);
 
     // Fecha para el número de venta. El consecutivo se calcula DENTRO del INSERT
@@ -265,26 +319,60 @@ app.post('/', async (c) => {
 
     const itemStmts = body.items.map((item: any) =>
       c.env.DB.prepare(
-        `INSERT INTO sale_items (id, tenant_id, sale_id, product_id, quantity, unit_price, discount, subtotal, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        `INSERT INTO sale_items (id, tenant_id, sale_id, product_id, quantity, stock_quantity, unit_price, discount, subtotal, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
       ).bind(
-        generateId('item'), tenant.id, saleData.id, item.product_id, item.quantity,
+        generateId('item'), tenant.id, saleData.id, item.product_id, item.quantity, item._stockQty,
         item.unit_price, item.discount || 0, item.subtotal, now.toISOString()
       )
     );
 
     // Descuento de stock ATÓMICO (stock = stock - N): si dos cajas venden el mismo
-    // producto al mismo tiempo, ninguna pisa el descuento de la otra.
+    // producto al mismo tiempo, ninguna pisa el descuento de la otra. El servidor es
+    // el ÚNICO que descuenta: el POS ya no escribe el stock absoluto después de vender.
+    // Con `stock >= N` la resta solo aplica si aún alcanza (salvo venta sin internet).
     // track_inventory = 0: producto sin control de inventario (se vende sin stock)
     const stockStmts = body.items.map((item: any) =>
       c.env.DB.prepare(
         `UPDATE products SET stock = stock - ?, updated_at = ?
-         WHERE tenant_id = ? AND id = ? AND COALESCE(track_inventory, 1) != 0`
-      ).bind(item.quantity, now.toISOString(), tenant.id, item.product_id)
+         WHERE tenant_id = ? AND id = ? AND COALESCE(track_inventory, 1) != 0
+         ${allowOversell ? '' : 'AND stock + ? >= ?'}`
+      ).bind(
+        item._stockQty, now.toISOString(), tenant.id, item.product_id,
+        ...(allowOversell ? [] : [STOCK_EPSILON, item._stockQty])
+      )
     );
 
     // Todo en un solo batch (transacción): venta + items + stock, o nada.
-    await c.env.DB.batch([saleStmt, ...itemStmts, ...stockStmts]);
+    const batchResults = await c.env.DB.batch([saleStmt, ...itemStmts, ...stockStmts]);
+
+    // Carrera: entre la validación y el batch otro dispositivo vendió lo último.
+    // La resta de ese producto no aplicó → se deshace la venta completa.
+    const stockResults = batchResults.slice(1 + itemStmts.length);
+    const lostIdx = body.items.findIndex((item: any, i: number) =>
+      productsById.get(item.product_id)!.track_inventory !== 0 &&
+      (stockResults[i]?.meta?.changes ?? 0) === 0
+    );
+    if (lostIdx !== -1) {
+      const undoStmts = body.items
+        .map((item: any, i: number) => ({ item, applied: (stockResults[i]?.meta?.changes ?? 0) > 0 }))
+        .filter((x: any) => x.applied)
+        .map(({ item }: any) =>
+          c.env.DB.prepare(
+            `UPDATE products SET stock = stock + ?, updated_at = ? WHERE tenant_id = ? AND id = ?`
+          ).bind(item._stockQty, new Date().toISOString(), tenant.id, item.product_id)
+        );
+      await c.env.DB.batch([
+        c.env.DB.prepare('DELETE FROM sale_items WHERE tenant_id = ? AND sale_id = ?').bind(tenant.id, saleData.id),
+        c.env.DB.prepare('DELETE FROM sales WHERE tenant_id = ? AND id = ?').bind(tenant.id, saleData.id),
+        ...undoStmts,
+      ]);
+      const p = productsById.get(body.items[lostIdx].product_id)!;
+      return c.json<APIResponse>({
+        success: false,
+        error: `No hay suficiente stock de ${p.name}: otro dispositivo lo acaba de vender.`,
+      }, 409);
+    }
 
     // Get complete sale with items
     const sale = await tenantDB.getById<Sale>('sales', saleData.id);
@@ -744,12 +832,13 @@ app.delete('/:id', async (c) => {
     // Obtener los items de la venta para restaurar el inventario
     const saleItems = await tenantDB.query<SaleItem>('sale_items', 'sale_id = ?', [saleId]);
 
-    // Restaurar el stock de forma ATÓMICA (stock = stock + N)
+    // Restaurar el stock de forma ATÓMICA (stock = stock + N). Se devuelve lo que la
+    // venta descontó (stock_quantity: paquetes en ventas por unidad); ventas viejas → quantity.
     for (const item of saleItems) {
       await c.env.DB.prepare(
         `UPDATE products SET stock = stock + ?, updated_at = ?
          WHERE tenant_id = ? AND id = ? AND COALESCE(track_inventory, 1) != 0`
-      ).bind(item.quantity, new Date().toISOString(), tenant.id, item.product_id).run();
+      ).bind((item as any).stock_quantity ?? item.quantity, new Date().toISOString(), tenant.id, item.product_id).run();
     }
 
     // Si la venta tenía puntos ganados y un cliente, restar esos puntos
