@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import { Sidebar } from "@/components/dashboard/sidebar";
 import { Header } from "@/components/dashboard/header";
 import { StoreQuickAccess } from "@/components/dashboard/store-quick-access";
+import { ApprovalResultNotifier } from "@/components/dashboard/approval-result-notifier";
 import { PWAInstallPrompt } from "@/components/dashboard/pwa-install-prompt";
 import { MonthlyReportModal } from "@/components/dashboard/monthly-report-modal";
 import { NewInterfaceAnnouncement } from "@/components/dashboard/new-interface-announcement";
@@ -602,6 +603,9 @@ function DashboardLayoutInner({
 
         {/* Acceso directo flotante a la tienda pública (todas las pantallas) */}
         {!isSuperAdmin && <StoreQuickAccess />}
+
+        {/* Empleados: aviso en pantalla cuando el dueño aprueba o rechaza lo que pidieron. */}
+        {!loading && !offlineMode && isTeamMember && <ApprovalResultNotifier />}
 
         {/* Invitación a instalar la PWA + bienvenida tras instalar. */}
         {!isSuperAdmin && <PWAInstallPrompt />}
