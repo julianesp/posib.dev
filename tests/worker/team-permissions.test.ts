@@ -172,3 +172,30 @@ describe('rutas solo del dueño y reglas generales', () => {
     expect(await appFor(soloVende)('POST', '/api/sales')).toBe(200);
   });
 });
+
+describe('GET /api/team-members/me', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const teamRoutes = require('../../cloudflare-migration/src/routes/team-invitations').default;
+
+  it('devuelve el empleado con sus permisos (antes /:id capturaba "me" y el menú salía vacío)', async () => {
+    db.insert('team_members', {
+      id: 'tm_ana', tenant_id: TENANT_ID, owner_id: TENANT_ID, clerk_user_id: 'clerk_ana',
+      email: 'ana@correo.com', full_name: 'Ana', role: 'cajero',
+      permissions: JSON.stringify(['access_pos', 'process_sales']),
+      status: 'active', invitation_status: 'accepted',
+    });
+    const app = new Hono();
+    app.use('*', async (c, next) => {
+      c.set('tenant' as never, { id: TENANT_ID } as never);
+      c.set('clerkUserId' as never, 'clerk_ana' as never);
+      await next();
+    });
+    app.route('/api/team-members', teamRoutes);
+
+    const res = await app.request('/api/team-members/me', {}, { DB: db });
+    const json = await res.json();
+
+    expect(res.status).toBe(200);
+    expect(json.data).toMatchObject({ id: 'tm_ana', role: 'cajero', permissions: ['access_pos', 'process_sales'] });
+  });
+});

@@ -137,6 +137,74 @@ app.get('/', async (c) => {
   }
 });
 
+// IMPORTANTE: /test y /me van ANTES de /:id; si no, /:id los captura ("me" como id)
+// y el empleado nunca recibía sus permisos (menú vacío).
+// GET /api/team-invitations/test - Endpoint de prueba público
+app.get('/test', async (c) => {
+  return c.json({
+    success: true,
+    message: 'El endpoint de team-invitations está funcionando',
+    timestamp: new Date().toISOString()
+  });
+});
+
+// GET /api/team-invitations/me - Obtener perfil del team member actual
+app.get('/me', async (c) => {
+  const clerkUserId: string = c.get('clerkUserId');
+  console.log('🔍 [GET /api/team-invitations/me] Llamado con clerkUserId:', clerkUserId);
+
+  try {
+    console.log('🔍 [GET /api/team-invitations/me] Buscando en DB con clerk_user_id:', clerkUserId);
+
+    // Buscar el team member por clerk_user_id
+    const member = await c.env.DB
+      .prepare(`
+        SELECT * FROM team_members
+        WHERE clerk_user_id = ?
+          AND owner_id = ?
+          AND invitation_status = 'accepted'
+          AND status = 'active'
+      `)
+      .bind(clerkUserId, c.get('tenant')?.id ?? '')
+      .first<TeamMember>();
+
+    console.log('📦 [GET /api/team-invitations/me] Resultado de DB:', {
+      found: !!member,
+      email: member?.email,
+      role: member?.role,
+      permissionsLength: member?.permissions?.length
+    });
+
+    if (!member) {
+      console.log('❌ [GET /api/team-invitations/me] No se encontró team member activo');
+      return c.json({
+        success: false,
+        error: 'No es un miembro del equipo activo',
+        clerkUserId
+      }, 404);
+    }
+
+    // Parsear permissions si vienen como string
+    const parsedMember = {
+      ...member,
+      permissions: typeof member.permissions === 'string'
+        ? JSON.parse(member.permissions)
+        : member.permissions || []
+    };
+
+    return c.json({
+      success: true,
+      data: parsedMember,
+    });
+  } catch (error: any) {
+    console.error('Error obteniendo perfil de team member:', error);
+    return c.json({
+      success: false,
+      error: error.message || 'Error al obtener perfil',
+    }, 500);
+  }
+});
+
 // GET /api/team-invitations/:id - Obtener una invitación específica
 app.get('/:id', async (c) => {
   const tenant: Tenant = c.get('tenant');
@@ -361,70 +429,5 @@ app.get('/validate', async (c) => {
 
 // NOTE: POST /accept endpoint is now handled directly in index.ts as a public route
 // This is to avoid auth middleware conflicts when users already have accounts
-
-// GET /api/team-invitations/test - Endpoint de prueba público
-app.get('/test', async (c) => {
-  return c.json({
-    success: true,
-    message: 'El endpoint de team-invitations está funcionando',
-    timestamp: new Date().toISOString()
-  });
-});
-
-// GET /api/team-invitations/me - Obtener perfil del team member actual
-app.get('/me', async (c) => {
-  const clerkUserId: string = c.get('clerkUserId');
-  console.log('🔍 [GET /api/team-invitations/me] Llamado con clerkUserId:', clerkUserId);
-
-  try {
-    console.log('🔍 [GET /api/team-invitations/me] Buscando en DB con clerk_user_id:', clerkUserId);
-
-    // Buscar el team member por clerk_user_id
-    const member = await c.env.DB
-      .prepare(`
-        SELECT * FROM team_members
-        WHERE clerk_user_id = ?
-          AND invitation_status = 'accepted'
-          AND status = 'active'
-      `)
-      .bind(clerkUserId)
-      .first<TeamMember>();
-
-    console.log('📦 [GET /api/team-invitations/me] Resultado de DB:', {
-      found: !!member,
-      email: member?.email,
-      role: member?.role,
-      permissionsLength: member?.permissions?.length
-    });
-
-    if (!member) {
-      console.log('❌ [GET /api/team-invitations/me] No se encontró team member activo');
-      return c.json({
-        success: false,
-        error: 'No es un miembro del equipo activo',
-        clerkUserId
-      }, 404);
-    }
-
-    // Parsear permissions si vienen como string
-    const parsedMember = {
-      ...member,
-      permissions: typeof member.permissions === 'string'
-        ? JSON.parse(member.permissions)
-        : member.permissions || []
-    };
-
-    return c.json({
-      success: true,
-      data: parsedMember,
-    });
-  } catch (error: any) {
-    console.error('Error obteniendo perfil de team member:', error);
-    return c.json({
-      success: false,
-      error: error.message || 'Error al obtener perfil',
-    }, 500);
-  }
-});
 
 export default app;
