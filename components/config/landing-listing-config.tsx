@@ -125,18 +125,18 @@ export function LandingListingConfig() {
           nombre, foto y municipio. Es gratis y la puedes quitar cuando quieras.
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-2">
         {status && <p className="text-sm text-gray-700">{status.help}</p>}
 
-        <div className="flex flex-col sm:flex-row gap-4">
+        <div className="flex flex-col sm:flex-row gap-3">
           {/* Vista previa de la tarjeta */}
-          <div className="flex flex-col items-center text-center w-40 shrink-0 self-center sm:self-start">
-            <div className="relative w-36 h-36 rounded-2xl overflow-hidden bg-gray-800 border flex items-center justify-center">
+          <div className="flex flex-col items-center text-center w-28 shrink-0 self-center sm:self-start">
+            <div className="relative w-24 h-24 rounded-xl overflow-hidden bg-gray-800 border flex items-center justify-center">
               {image ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={image} alt="Foto de la tienda" className="h-full w-full object-cover" />
               ) : (
-                <Store className="h-14 w-14 text-white" />
+                <Store className="h-10 w-10 text-white" />
               )}
               {image && (
                 <button
@@ -149,11 +149,11 @@ export function LandingListingConfig() {
                 </button>
               )}
             </div>
-            <p className="mt-2 font-semibold text-sm">{listing.store_name}</p>
+            <p className="mt-1.5 font-semibold text-sm leading-tight">{listing.store_name}</p>
             <p className="text-xs text-gray-600">{location || 'Municipio'}</p>
           </div>
 
-          <div className="flex-1 space-y-3">
+          <div className="flex-1 space-y-2">
             <div className="space-y-1">
               <Label htmlFor="landing_location">Municipio</Label>
               <Input
@@ -181,21 +181,20 @@ export function LandingListingConfig() {
             <p className="text-xs text-gray-500">
               El nombre es el de tu tienda en Configuración. Antes de publicarla la revisamos.
             </p>
+            <div className="flex flex-wrap gap-2">
+              {(!listing.status || listing.status === 'rejected' || changed) && (
+                <Button className="bg-brand hover:bg-brand-hover" onClick={() => save(true)} disabled={saving || uploading}>
+                  {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  {listing.status && listing.status !== 'rejected' ? 'Enviar cambios' : 'Quiero aparecer en posib.dev'}
+                </Button>
+              )}
+              {listing.status && listing.status !== 'rejected' && (
+                <Button variant="outline" onClick={() => save(false)} disabled={saving}>
+                  Quitar de posib.dev
+                </Button>
+              )}
+            </div>
           </div>
-        </div>
-
-        <div className="flex flex-wrap gap-2">
-          {(!listing.status || listing.status === 'rejected' || changed) && (
-            <Button className="bg-brand hover:bg-brand-hover" onClick={() => save(true)} disabled={saving || uploading}>
-              {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {listing.status && listing.status !== 'rejected' ? 'Enviar cambios' : 'Quiero aparecer en posib.dev'}
-            </Button>
-          )}
-          {listing.status && listing.status !== 'rejected' && (
-            <Button variant="outline" onClick={() => save(false)} disabled={saving}>
-              Quitar de posib.dev
-            </Button>
-          )}
         </div>
       </CardContent>
     </Card>

@@ -121,14 +121,14 @@ export function PaymentQrConfig() {
           para que el cliente lo escanee y te pague.
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-2">
         {profile?.payment_qr_url ? (
           <div className="flex flex-col sm:flex-row items-center gap-4">
             <Image
               src={profile.payment_qr_url}
               alt="QR de pagos registrado"
-              width={160}
-              height={160}
+              width={120}
+              height={120}
               className="rounded-lg border"
             />
             <div className="space-y-2">
@@ -167,7 +167,7 @@ export function PaymentQrConfig() {
             </div>
           </div>
         ) : (
-          <div className="border-2 border-dashed rounded-lg p-6 text-center">
+          <div className="border-2 border-dashed rounded-lg p-4 text-center">
             <QrCode className="h-10 w-10 text-gray-300 mx-auto mb-2" />
             <p className="text-sm text-gray-600 mb-3">
               Aún no has subido tu QR. Lo encuentras en la app de tu banco o

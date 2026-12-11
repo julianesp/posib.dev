@@ -243,15 +243,14 @@ export default function ConfigPage() {
         </div>
       </div>
 
-      {/* El resto, en dos columnas: cada tarjeta ocupa una fila y se despliega al tocarla */}
+      {/* Color a la izquierda; a su derecha, menú lateral y bienvenida (cortos, apilados) */}
       <div className="grid items-start gap-3 lg:grid-cols-2">
-        {/* Columna 1: cómo se ve y se usa el sistema */}
-        <div className="min-w-0 space-y-3">
-          {/* Color del sistema elegido por el tendero */}
-          <div id="color-sistema">
-            <AccentConfig />
-          </div>
+        {/* Color del sistema elegido por el tendero */}
+        <div id="color-sistema">
+          <AccentConfig />
+        </div>
 
+        <div className="min-w-0 space-y-3">
           {/* Menú lateral: mostrar u ocultar «Vende más» y «Mis empleados» */}
           <div id="menu-lateral">
             <MenuGroupsConfig />
@@ -262,68 +261,12 @@ export default function ConfigPage() {
             <WelcomeTourConfig />
           </div>
 
-          {/* Reseña del sistema POS con estrellas */}
-          <PosReviewCard />
-
-          {/* Sugerencias, contadora DIAN y soporte */}
-          <Card summary="WhatsApp y correo">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <MessageCircle className="h-5 w-5 text-brand" />
-                Ayuda y contacto
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="divide-y text-sm">
-              <div className="flex flex-col gap-2 pb-3 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <p className="font-medium text-gray-900">¿Tienes ideas para mejorar?</p>
-                  <p className="text-gray-600">Envía tu sugerencia directamente al desarrollador.</p>
-                </div>
-                <Button
-                  size="sm"
-                  className="shrink-0 bg-brand text-white hover:bg-brand-hover"
-                  onClick={() => {
-                    const message = encodeURIComponent(
-                      `Hola! Tengo una sugerencia para mejorar el sistema POS:\n\n[Escribe tu sugerencia aquí]`,
-                    );
-                    window.open(`https://wa.me/573174503604?text=${message}`, "_blank");
-                  }}
-                >
-                  <MessageCircle className="mr-2 h-4 w-4" />
-                  Enviar sugerencia
-                </Button>
-              </div>
-
-              <div className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <p className="font-medium text-gray-900">Reportes a la DIAN</p>
-                  <p className="text-gray-600">
-                    Nuestra contadora te ayuda con tus declaraciones y reportes.
-                  </p>
-                </div>
-                <a
-                  href={`https://wa.me/573152523498?text=${encodeURIComponent("Hola, necesito ayuda con reportes a la DIAN. Soy usuario de posib.dev")}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex shrink-0 items-center gap-2 rounded-md bg-brand px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-brand-hover"
-                >
-                  <MessageCircle className="h-4 w-4" />
-                  Escríbeme
-                </a>
-              </div>
-
-              <div className="pt-3">
-                <p className="font-medium text-gray-900">Soporte</p>
-                <ul className="mt-1 space-y-0.5 text-gray-600">
-                  <li>WhatsApp: +57 317 450 3604</li>
-                  <li>Email: {landingConfig.contact.email}</li>
-                </ul>
-              </div>
-            </CardContent>
-          </Card>
         </div>
+      </div>
 
-        {/* Columna 2: avisos, copias y cuentas del negocio */}
+      {/* El resto, en dos columnas: cada tarjeta ocupa una fila y se despliega al tocarla */}
+      <div className="grid items-start gap-3 lg:grid-cols-2">
+        {/* Avisos, copias y reseña */}
         <div className="min-w-0 space-y-3">
           {/* Alertas por Telegram (productos próximos a vencer) */}
           <div data-guide="config-telegram">
@@ -344,6 +287,12 @@ export default function ConfigPage() {
             <GoogleDriveBackupConfig />
           </div>
 
+          {/* Reseña del sistema POS con estrellas */}
+          <PosReviewCard />
+        </div>
+
+        {/* Puntos, socios, facturación, IA y ayuda */}
+        <div className="min-w-0 space-y-3">
           {/* Sistema de puntos: encendido/apagado en una sola fila */}
           <div
             data-guide="config-loyalty"
@@ -576,6 +525,63 @@ export default function ConfigPage() {
               </CardContent>
             </Card>
           </div>
+
+          {/* Sugerencias, contadora DIAN y soporte */}
+          <Card summary="WhatsApp y correo">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <MessageCircle className="h-5 w-5 text-brand" />
+                Ayuda y contacto
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="divide-y text-sm">
+              <div className="flex flex-col gap-2 pb-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <p className="font-medium text-gray-900">¿Tienes ideas para mejorar?</p>
+                  <p className="text-gray-600">Envía tu sugerencia directamente al desarrollador.</p>
+                </div>
+                <Button
+                  size="sm"
+                  className="shrink-0 bg-brand text-white hover:bg-brand-hover"
+                  onClick={() => {
+                    const message = encodeURIComponent(
+                      `Hola! Tengo una sugerencia para mejorar el sistema POS:\n\n[Escribe tu sugerencia aquí]`,
+                    );
+                    window.open(`https://wa.me/573174503604?text=${message}`, "_blank");
+                  }}
+                >
+                  <MessageCircle className="mr-2 h-4 w-4" />
+                  Enviar sugerencia
+                </Button>
+              </div>
+
+              <div className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <p className="font-medium text-gray-900">Reportes a la DIAN</p>
+                  <p className="text-gray-600">
+                    Nuestra contadora te ayuda con tus declaraciones y reportes.
+                  </p>
+                </div>
+                <a
+                  href={`https://wa.me/573152523498?text=${encodeURIComponent("Hola, necesito ayuda con reportes a la DIAN. Soy usuario de posib.dev")}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex shrink-0 items-center gap-2 rounded-md bg-brand px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-brand-hover"
+                >
+                  <MessageCircle className="h-4 w-4" />
+                  Escríbeme
+                </a>
+              </div>
+
+              <div className="pt-3">
+                <p className="font-medium text-gray-900">Soporte</p>
+                <ul className="mt-1 space-y-0.5 text-gray-600">
+                  <li>WhatsApp: +57 317 450 3604</li>
+                  <li>Email: {landingConfig.contact.email}</li>
+                </ul>
+              </div>
+            </CardContent>
+          </Card>
         </div>
       </div>
     </div>

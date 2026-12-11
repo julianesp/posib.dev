@@ -130,7 +130,34 @@ export function AccentConfig() {
       <CardContent className="space-y-3">
         {/* Paleta completa: 12 tonos × 4 intensidades + neutros */}
         <div>
-          <p className="mb-1.5 text-xs font-medium text-gray-600">Paleta completa</p>
+          <div className="mb-1.5 flex items-center justify-between gap-2">
+            <p className="text-xs font-medium text-gray-600">Paleta completa</p>
+            {/* Cualquier otro color */}
+            <label
+              className={cn(
+                'inline-flex cursor-pointer items-center gap-1.5 rounded-md border bg-white px-2 py-1 text-xs font-medium text-gray-700 hover:border-gray-300',
+                'focus-within:ring-2 focus-within:ring-brand/60',
+                customSelected ? 'border-gray-900' : 'border-gray-200'
+              )}
+            >
+              <span
+                className="h-3.5 w-3.5 rounded-full ring-1 ring-black/10"
+                style={{
+                  background:
+                    'conic-gradient(#ef4444, #f59e0b, #eab308, #22c55e, #06b6d4, #3b82f6, #8b5cf6, #ec4899, #ef4444)',
+                }}
+                aria-hidden="true"
+              />
+              Otro color…
+              <input
+                type="color"
+                aria-label="Elegir otro color"
+                value={customSelected ? accent.light.brand : '#007c80'}
+                onChange={(e) => pickLive(e.target.value)}
+                className="sr-only"
+              />
+            </label>
+          </div>
           <div role="radiogroup" aria-label="Paleta completa de colores" className="grid grid-cols-12 gap-1">
             {palette.flat().map((hex) => {
               const id = customAccentId(hex);
@@ -146,8 +173,8 @@ export function AccentConfig() {
                   disabled={busy}
                   onClick={() => choose(id)}
                   className={cn(
-                    'relative flex aspect-square min-h-5 items-center justify-center rounded-md text-white transition-transform',
-                    'hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 focus-visible:ring-offset-1',
+                    'relative flex h-6 items-center justify-center rounded text-white transition-transform',
+                    'hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 focus-visible:ring-offset-1',
                     selected && 'ring-2 ring-gray-900 ring-offset-1'
                   )}
                   style={{ backgroundColor: hex }}
@@ -157,32 +184,6 @@ export function AccentConfig() {
               );
             })}
           </div>
-
-          {/* Cualquier otro color */}
-          <label
-            className={cn(
-              'mt-2 inline-flex cursor-pointer items-center gap-2 rounded-lg border bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:border-gray-300',
-              'focus-within:ring-2 focus-within:ring-brand/60',
-              customSelected ? 'border-gray-900' : 'border-gray-200'
-            )}
-          >
-            <span
-              className="h-4 w-4 rounded-full ring-1 ring-black/10"
-              style={{
-                background:
-                  'conic-gradient(#ef4444, #f59e0b, #eab308, #22c55e, #06b6d4, #3b82f6, #8b5cf6, #ec4899, #ef4444)',
-              }}
-              aria-hidden="true"
-            />
-            Otro color…
-            <input
-              type="color"
-              aria-label="Elegir otro color"
-              value={customSelected ? accent.light.brand : '#007c80'}
-              onChange={(e) => pickLive(e.target.value)}
-              className="sr-only"
-            />
-          </label>
         </div>
 
         {/* Colores principales */}
