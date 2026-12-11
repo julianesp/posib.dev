@@ -241,6 +241,8 @@ export interface Sale {
   sale_number: string;
   customer_id?: string;
   cashier_id: string;
+  team_member_id?: string | null; // Empleado que vendió (lo pone el Worker)
+  cashier_name?: string | null;
   subtotal: number;
   tax: number;
   discount: number;

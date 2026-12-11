@@ -68,6 +68,18 @@ export interface AppVariables {
   tenant: Tenant;
   clerkUserId: string;
   userProfileId: string;
+  // Solo si quien llama es un empleado (team member) de la tienda; el dueño no lo trae.
+  teamMember?: TeamMemberContext;
+}
+
+// Empleado que está usando la tienda: su rol y permisos se revisan en el Worker
+// (middleware/team-permissions.ts), no solo en la pantalla.
+export interface TeamMemberContext {
+  id: string;
+  role: 'admin' | 'cajero' | 'custom';
+  permissions: string[];
+  full_name: string | null;
+  email: string;
 }
 
 // Tipo de entorno compartido por todos los routers y middlewares

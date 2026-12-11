@@ -265,13 +265,14 @@ const defaultStoreMenuItems = [
     permissions: ["access_email_marketing"] as const,
     requiresAddon: "email" as const,
   },
-  // {
-  //   title: "Gestión de Equipo",
-  //   href: "/dashboard/team",
-  //   icon: UserCog,
-  //   roles: ["admin"],
-  //   ownerOnly: true,
-  // },
+  {
+    id: "team",
+    title: "Equipo",
+    href: "/dashboard/team",
+    icon: UserCog,
+    roles: ["admin"],
+    ownerOnly: true,
+  },
 ];
 
 /** Ventas por internet y publicidad: van juntas y separadas del resto del menú. */

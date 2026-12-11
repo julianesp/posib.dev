@@ -295,6 +295,13 @@ app.post('/', async (c) => {
       notes: body.notes ?? null,
     };
 
+    // Empleado que vende: sale de la sesión (authMiddleware), no del body.
+    const member = c.get('teamMember');
+    if (member) {
+      saleData.team_member_id = member.id;
+      saleData.cashier_name = member.full_name || member.email;
+    }
+
     // Add credit sale fields only if payment method is credit
     if (body.payment_method === 'credito') {
       saleData.payment_status = body.payment_status ?? 'pendiente';

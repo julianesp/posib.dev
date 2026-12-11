@@ -7,6 +7,7 @@ import { Context, Next } from 'hono';
 import { createRemoteJWKSet, jwtVerify, decodeJwt } from 'jose';
 import type { Env, AppEnv, Tenant } from '../types';
 import { TenantManager } from '../utils/tenant-manager';
+import { toTeamMemberContext } from './team-permissions';
 
 // Cache de JWKS por issuer. createRemoteJWKSet ya cachea las claves en memoria
 // y solo vuelve a buscar en la red cuando aparece un `kid` desconocido, así que
@@ -165,6 +166,7 @@ export async function authMiddleware(c: Context<AppEnv>, next: Next) {
     let tenant: Tenant | null = null;
     let userProfileId = null;
     let isTeamMember = false; // Flag to track if user is accessing as team member
+    let teamMemberRow: any = null; // Fila de team_members si entra como empleado
 
     // If a specific tenant is requested, validate access
     if (requestedTenantId) {
@@ -186,6 +188,7 @@ export async function authMiddleware(c: Context<AppEnv>, next: Next) {
         // User is a team member - load the owner's tenant
         // The tenant system uses user_profile.id as tenant_id
         isTeamMember = true;
+        teamMemberRow = teamMember;
         tenant = await tenantManager.getTenantById(requestedTenantId);
         if (!tenant) {
           // If tenant doesn't exist in TENANTS_DB, create a minimal one
@@ -253,6 +256,7 @@ export async function authMiddleware(c: Context<AppEnv>, next: Next) {
         console.log('👥 [authMiddleware] Usuario es team member de:', teamMembership.store_name);
         // User is a team member - use the owner's tenant
         isTeamMember = true;
+        teamMemberRow = teamMembership;
         userProfileId = teamMembership.owner_profile_id;
         tenant = await tenantManager.getTenantById(userProfileId);
 
@@ -535,6 +539,11 @@ export async function authMiddleware(c: Context<AppEnv>, next: Next) {
     c.set('tenant', tenant);
     c.set('clerkUserId', clerkUserId);
     c.set('userProfileId', userProfile.id);
+    // Solo si la fila es de ESTE usuario: la consulta también acepta el
+    // clerk_user_id_test del dueño (entorno dev) y ese no es un empleado.
+    if (isTeamMember && teamMemberRow && teamMemberRow.clerk_user_id === clerkUserId) {
+      c.set('teamMember', toTeamMemberContext(teamMemberRow));
+    }
 
     await next();
   } catch (error) {

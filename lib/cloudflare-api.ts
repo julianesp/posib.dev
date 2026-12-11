@@ -743,6 +743,8 @@ export interface Sale {
   tenant_id: string;
   sale_number: string;
   cashier_id: string;
+  team_member_id?: string | null; // Empleado que vendió (lo pone el Worker)
+  cashier_name?: string | null;
   customer_id?: string;
   subtotal: number;
   tax: number;

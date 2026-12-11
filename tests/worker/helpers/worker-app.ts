@@ -2,6 +2,9 @@ import { Hono } from 'hono';
 import salesRoutes from '../../../cloudflare-migration/src/routes/sales';
 import creditPaymentRoutes from '../../../cloudflare-migration/src/routes/credit-payments';
 import customerRoutes from '../../../cloudflare-migration/src/routes/customers';
+import productRoutes from '../../../cloudflare-migration/src/routes/products';
+import { teamPermissionsMiddleware } from '../../../cloudflare-migration/src/middleware/team-permissions';
+import type { TeamMemberContext } from '../../../cloudflare-migration/src/types';
 import { D1DatabaseFake } from './d1-sqlite';
 
 export const TENANT_ID = 'tenant_tienda';
@@ -11,15 +14,23 @@ export const OTHER_TENANT_ID = 'tenant_vecina';
  * Monta las rutas reales del Worker con un tenant ya autenticado (en producción
  * lo resuelve authMiddleware a partir del JWT de Clerk) y una base D1 en memoria.
  */
-export function createWorker(tenantId = TENANT_ID, db = new D1DatabaseFake()) {
+export function createWorker(
+  tenantId = TENANT_ID,
+  db = new D1DatabaseFake(),
+  teamMember?: TeamMemberContext,
+) {
   const app = new Hono();
   app.use('*', async (c, next) => {
     c.set('tenant' as never, { id: tenantId } as never);
+    // Empleado de la tienda (en producción lo deja authMiddleware).
+    if (teamMember) c.set('teamMember' as never, teamMember as never);
     await next();
   });
+  app.use('/api/*', teamPermissionsMiddleware as never);
   app.route('/api/sales', salesRoutes);
   app.route('/api/credit-payments', creditPaymentRoutes);
   app.route('/api/customers', customerRoutes);
+  app.route('/api/products', productRoutes);
 
   const call = async (method: string, url: string, body?: unknown) => {
     const res = await app.request(

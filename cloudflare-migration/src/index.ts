@@ -13,6 +13,7 @@ import type { ScheduledEvent, ExecutionContext } from '@cloudflare/workers-types
 import productsRoutes from './routes/products';
 import customersRoutes from './routes/customers';
 import salesRoutes from './routes/sales';
+import { teamPermissionsMiddleware } from './middleware/team-permissions';
 import categoriesRoutes from './routes/categories';
 import monthlyReportsRoutes from './routes/monthly-reports';
 import suppliersRoutes from './routes/suppliers';
@@ -320,6 +321,9 @@ app.get('/api/team-invitations/validate', async (c) => {
 
 // Apply authentication middleware to all API routes
 app.use('/api/*', authMiddleware);
+// Empleados: su rol y permisos se revisan aquí, no solo en la pantalla.
+app.use('/api/*', teamPermissionsMiddleware);
+app.use('/loyalty-settings/*', teamPermissionsMiddleware);
 
 
 // Subscriptions routes (protected - requieren autenticación)

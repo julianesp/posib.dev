@@ -923,7 +923,7 @@ function SalesContent() {
                           )}
                         </td>
                         <td className="py-3 px-4">
-                          {sale.cashier?.full_name || "N/A"}
+                          {sale.cashier_name || sale.cashier?.full_name || "N/A"}
                         </td>
                         <td className="py-3 px-4 capitalize">
                           {sale.payment_method}
@@ -1100,7 +1100,7 @@ function SalesContent() {
                         <div>
                           <span className="text-gray-500">Cajero:</span>
                           <p className="truncate">
-                            {sale.cashier?.full_name || "N/A"}
+                            {sale.cashier_name || sale.cashier?.full_name || "N/A"}
                           </p>
                         </div>
                         <div>
@@ -1268,7 +1268,7 @@ function SalesContent() {
                       Cajero
                     </h3>
                     <p className="text-sm">
-                      {selectedSale.cashier?.full_name || "N/A"}
+                      {selectedSale.cashier_name || selectedSale.cashier?.full_name || "N/A"}
                     </p>
                   </CardContent>
                 </Card>
