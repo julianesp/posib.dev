@@ -70,9 +70,9 @@ export function StoreQuickAccess() {
       rel="noopener noreferrer"
       title="Ver mi tienda online"
       aria-label="Ver mi tienda online"
-      className="fixed bottom-6 right-6 z-50 flex items-center justify-center rounded-full bg-brand p-4 text-white shadow-lg hover:scale-105 hover:shadow-xl transition-transform"
+      className="fixed bottom-3 right-3 z-50 flex items-center justify-center rounded-full bg-brand p-3 text-white shadow-lg hover:scale-105 hover:shadow-xl transition-transform md:bottom-6 md:right-6 md:p-4"
     >
-      <Store className="h-6 w-6" />
+      <Store className="h-5 w-5 md:h-6 md:w-6" />
     </a>
   );
 }
