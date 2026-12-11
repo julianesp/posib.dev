@@ -357,7 +357,7 @@ export function Sidebar({ isMobile = false, onLinkClick }: SidebarProps) {
   const [storeMenuItems, setStoreMenuItems] = useState(defaultStoreMenuItems);
   const [draggedItem, setDraggedItem] = useState<number | null>(null);
 
-  // Grupos plegables ("Vende más", "Mi equipo"). null = el usuario no lo ha tocado:
+  // Grupos plegables ("Vende más", "Mis empleados"). null = el usuario no lo ha tocado:
   // se abre solo si está en una de sus páginas, para que la opción activa no quede oculta.
   const [groupOpenChoice, setGroupOpenChoice] = useState<Record<GroupKey, boolean | null>>({
     online: null,
