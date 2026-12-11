@@ -34,6 +34,7 @@ const MIGRATIONS = [
   'migrations/041_purchase_invoice_number.sql',
   'migrations/042_sale_items_stock_quantity.sql',
   'migrations/043_sales_team_member.sql',
+  'migrations/044_approval_requests.sql',
   'migrations/016_reviews_require_approval.sql',
 ];
 

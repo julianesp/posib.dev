@@ -80,6 +80,17 @@ app.post('/', async (c) => {
   try {
     const body = await c.req.json();
 
+    // Un empleado puede crear clientes, pero no darles cupo, deuda ni puntos:
+    // eso lo decide el dueño (o un empleado con esos permisos).
+    const member = c.get('teamMember');
+    if (member && member.role !== 'admin' && !c.get('approvedRequestId')) {
+      if (!member.permissions.includes('manage_credit_limits') && !member.permissions.includes('manage_customer_credit')) {
+        delete body.credit_limit;
+      }
+      if (!member.permissions.includes('manage_loyalty_points')) delete body.loyalty_points;
+      delete body.current_debt;
+    }
+
     // Validar campos obligatorios
     if (!body.name) {
       return c.json<APIResponse>({

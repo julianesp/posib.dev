@@ -29,6 +29,7 @@ import {
   PiggyBank,
   GripVertical,
   UserCog,
+  ShieldCheck,
   ChevronLeft,
   ChevronDown,
   Calendar,
@@ -264,6 +265,15 @@ const defaultStoreMenuItems = [
     roles: ["admin"],
     permissions: ["access_email_marketing"] as const,
     requiresAddon: "email" as const,
+  },
+  {
+    id: "approvals",
+    title: "Autorizaciones",
+    href: "/dashboard/autorizaciones",
+    icon: ShieldCheck,
+    roles: ["admin"],
+    // El dueño siempre la ve; el empleado, para seguir lo que pidió.
+    permissions: ["access_pos", "process_sales", "view_sales_history"] as const,
   },
   {
     id: "team",

@@ -51,15 +51,12 @@ import {
 import { cn, formatCurrency } from "@/lib/utils";
 import {
   calculatePointsForPurchase,
-  addPointsToCustomer,
   canRedeemDiscount,
-  redeemPointsForDiscount,
   getPointsMilestoneMessage,
   REWARD_CONSTANTS,
 } from "@/lib/loyalty-helpers";
 import {
   canCustomerGetCredit,
-  updateCustomerDebt,
 } from "@/lib/cloudflare-credit-helpers";
 import { posibLogoIconHtml } from "@/components/brand/posib-logo-html";
 import Swal from "@/lib/sweetalert";
@@ -1774,14 +1771,21 @@ export default function POSPage() {
       // Canjear puntos por descuento si aplica
       let appliedDiscount = 0;
       let pointsRedeemed = 0;
+      // El servidor descuenta los puntos al guardar la venta (points_redeemed);
+      // aquí solo se calcula el descuento para mostrarlo y enviarlo.
       if (selectedCustomer && applyDiscount) {
-        const redeemResult = await redeemPointsForDiscount(
-          selectedCustomer.id,
-          subtotal,
-          getToken,
+        if ((selectedCustomer.loyalty_points || 0) < REWARD_CONSTANTS.POINTS_FOR_DISCOUNT) {
+          Swal.warning(
+            "Puntos insuficientes",
+            `El cliente necesita ${REWARD_CONSTANTS.POINTS_FOR_DISCOUNT} puntos para el descuento.`,
+          );
+          setProcessing(false);
+          return;
+        }
+        appliedDiscount = Math.round(
+          subtotal * (REWARD_CONSTANTS.DISCOUNT_PERCENTAGE / 100),
         );
-        appliedDiscount = redeemResult.discount;
-        pointsRedeemed = redeemResult.pointsRedeemed;
+        pointsRedeemed = REWARD_CONSTANTS.POINTS_FOR_DISCOUNT;
       }
 
       const total = subtotal - appliedDiscount;
@@ -1815,7 +1819,10 @@ export default function POSPage() {
         subtotal: number;
       };
 
-      type SalePayload = Partial<Sale> & { items?: SaleItemCreate[] };
+      type SalePayload = Partial<Sale> & {
+        items?: SaleItemCreate[];
+        points_redeemed?: number;
+      };
 
       const saleData: SalePayload = {
         // sale_number se genera automáticamente en la API
@@ -1829,6 +1836,7 @@ export default function POSPage() {
         status: paymentMethod === "credito" ? "pendiente" : "completada",
         points_earned: pointsEarned || 0,
         notes: undefined,
+        ...(pointsRedeemed ? { points_redeemed: pointsRedeemed } : {}),
       };
 
       // Campos específicos para ventas a crédito
@@ -1925,13 +1933,8 @@ export default function POSPage() {
       let customerReachedRewardThreshold = false;
       let customerNewPoints = 0;
 
+      // Los puntos ya los sumó el servidor al guardar la venta (routes/sales.ts).
       if (selectedCustomer && pointsToAssignNow > 0) {
-        await addPointsToCustomer(
-          selectedCustomer.id,
-          pointsToAssignNow,
-          getToken,
-        );
-
         // Verificar si el cliente alcanzó el umbral para obtener descuento
         const updatedCustomer = await getCustomerById(
           selectedCustomer.id,
@@ -1951,10 +1954,7 @@ export default function POSPage() {
         }
       }
 
-      // Actualizar deuda del cliente si es venta a crédito
-      if (paymentMethod === "credito" && selectedCustomer) {
-        await updateCustomerDebt(selectedCustomer.id, total, getToken);
-      }
+      // La deuda del fiado también la suma el servidor al guardar la venta.
 
       // Mostrar notificación especial si el cliente alcanzó el umbral de recompensa
       if (customerReachedRewardThreshold && selectedCustomer) {

@@ -13,6 +13,7 @@ import type { ScheduledEvent, ExecutionContext } from '@cloudflare/workers-types
 import productsRoutes from './routes/products';
 import customersRoutes from './routes/customers';
 import salesRoutes from './routes/sales';
+import approvalsRoutes from './routes/approvals';
 import { teamPermissionsMiddleware } from './middleware/team-permissions';
 import categoriesRoutes from './routes/categories';
 import monthlyReportsRoutes from './routes/monthly-reports';
@@ -333,6 +334,7 @@ app.route('/api/subscriptions', subscriptionsRoutes);
 app.route('/api/products', productsRoutes);
 app.route('/api/customers', customersRoutes);
 app.route('/api/sales', salesRoutes);
+app.route('/api/approvals', approvalsRoutes);
 app.route('/api/dian-thresholds', dianThresholdsRoutes);
 app.route('/api/partnership', partnershipRoutes);
 app.route('/api/fe-config', feConfigRoutes);

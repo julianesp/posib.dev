@@ -45,6 +45,67 @@ export class ApiError extends Error {
   }
 }
 
+/** La acción quedó como solicitud pendiente de que el dueño la autorice. */
+export class ApprovalRequestedError extends ApiError {
+  constructor() {
+    super('Quedó pendiente: se le pidió autorización al dueño de la tienda. Cuando la apruebe, el cambio se hace solo.', 202);
+    this.name = 'ApprovalRequestedError';
+  }
+}
+
+/**
+ * Pregunta al empleado si quiere pedir autorización (con el motivo) y, si
+ * acepta, crea la solicitud con la petición EXACTA que se le negó.
+ */
+async function offerApprovalRequest(
+  endpoint: string,
+  options: RequestInit,
+  message: string,
+  getToken: GetTokenFn,
+): Promise<boolean> {
+  try {
+    const { default: Swal } = await import('sweetalert2');
+    const answer = await Swal.fire({
+      icon: 'info',
+      title: 'Necesita autorización del dueño',
+      text: message,
+      input: 'textarea',
+      inputLabel: '¿Por qué lo necesitas?',
+      inputPlaceholder: 'Ej.: el cliente devolvió el producto',
+      inputValidator: (v) => (!v || !v.trim() ? 'Escribe el motivo para el dueño' : undefined),
+      showCancelButton: true,
+      confirmButtonText: 'Pedir autorización',
+      cancelButtonText: 'Cancelar',
+      reverseButtons: true,
+    });
+    if (!answer.isConfirmed) return false;
+
+    let body: unknown = undefined;
+    if (typeof options.body === 'string' && options.body) {
+      try { body = JSON.parse(options.body); } catch { body = undefined; }
+    }
+    await fetchAPI('/api/approvals', getToken, {
+      method: 'POST',
+      body: JSON.stringify({
+        method: (options.method || 'GET').toUpperCase(),
+        path: endpoint.split('?')[0],
+        body,
+        reason: String(answer.value).trim(),
+      }),
+    });
+    await Swal.fire({
+      icon: 'success',
+      title: 'Solicitud enviada',
+      text: 'El dueño recibió tu solicitud. Cuando la apruebe, el cambio se hace solo. Puedes ver cómo va en «Autorizaciones».',
+      confirmButtonText: 'Entendido',
+    });
+    return true;
+  } catch (error) {
+    console.error('[approvals] No se pudo enviar la solicitud:', error);
+    return false;
+  }
+}
+
 /**
  * Get the selected tenant ID from localStorage
  */
@@ -151,6 +212,14 @@ async function fetchAPI<T = unknown>(
       else if (data && typeof data.message === 'string' && data.message.trim()) msg = data.message;
       else if (data) msg = JSON.stringify(data);
       msg = msg || `Error ${response.status}: ${response.statusText || response.status}`;
+
+      // Un empleado intentó algo que necesita autorización del dueño: se le
+      // ofrece pedirla ahí mismo (ver routes/approvals.ts en el Worker).
+      const canRequest = !!(data as { can_request_approval?: boolean } | undefined)?.can_request_approval;
+      if (response.status === 403 && canRequest && typeof window !== 'undefined') {
+        const sent = await offerApprovalRequest(endpoint, options, msg, getToken);
+        if (sent) throw new ApprovalRequestedError();
+      }
       throw new ApiError(msg, response.status);
     }
 
@@ -1917,4 +1986,44 @@ export async function savePayableInvoice(
   cash_open: boolean;
 }> {
   return fetchAPI('/api/payables/invoice', getToken, { method: 'POST', body: JSON.stringify(data) });
+}
+
+
+// ============================================
+// AUTORIZACIONES DEL DUEÑO
+// ============================================
+
+export interface ApprovalRequest {
+  id: string;
+  team_member_id: string;
+  requester_name: string;
+  method: string;
+  path: string;
+  summary: string;
+  reason: string | null;
+  status: 'pending' | 'approved' | 'rejected' | 'failed' | 'cancelled';
+  result: string | null;
+  created_at: string;
+  resolved_at: string | null;
+}
+
+export function getApprovalRequests(getToken: GetTokenFn, status?: ApprovalRequest['status']) {
+  return fetchAPI<ApprovalRequest[]>(`/api/approvals${status ? `?status=${status}` : ''}`, getToken);
+}
+
+export async function approveRequest(id: string, getToken: GetTokenFn) {
+  const result = await fetchAPI<{ result: string }>(`/api/approvals/${id}/approve`, getToken, { method: 'POST' });
+  // La acción aprobada pudo cambiar ventas, productos o clientes.
+  invalidateSalesCache();
+  invalidateProductsCache();
+  invalidateCustomersCache();
+  return result;
+}
+
+export function rejectRequest(id: string, note: string, getToken: GetTokenFn) {
+  return fetchAPI<void>(`/api/approvals/${id}/reject`, getToken, { method: 'POST', body: JSON.stringify({ note }) });
+}
+
+export function cancelRequest(id: string, getToken: GetTokenFn) {
+  return fetchAPI<void>(`/api/approvals/${id}/cancel`, getToken, { method: 'POST' });
 }

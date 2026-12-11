@@ -70,6 +70,8 @@ export interface AppVariables {
   userProfileId: string;
   // Solo si quien llama es un empleado (team member) de la tienda; el dueño no lo trae.
   teamMember?: TeamMemberContext;
+  // Petición que se está ejecutando porque el dueño la autorizó (routes/approvals.ts).
+  approvedRequestId?: string;
 }
 
 // Empleado que está usando la tienda: su rol y permisos se revisan en el Worker

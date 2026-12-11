@@ -9,6 +9,8 @@ import { TenantDB, generateId } from '../utils/db-helpers';
 import { isUniqueViolation, normalizePaymentReference } from '../utils/payment-reference';
 import { sendEmail, logEmail } from '../utils/email';
 import { buildWebOrderInvoiceEmail, parseWebOrderNotes } from '../utils/web-order-invoice';
+import { POINTS_FOR_DISCOUNT, maxRedeemDiscount, minAllowedUnitPrice, pointsForPurchase } from '../utils/sale-rules';
+import type { ActiveOffer } from '../utils/sale-rules';
 
 const app = new Hono<AppEnv>();
 
@@ -240,9 +242,13 @@ app.post('/', async (c) => {
     // Los productos deben ser de esta tienda; se leen para validar el stock.
     const productIds = [...new Set<string>(body.items.map((i: any) => String(i.product_id)))];
     const { results: productRows } = await c.env.DB.prepare(
-      `SELECT id, name, stock, COALESCE(track_inventory, 1) AS track_inventory
+      `SELECT id, name, stock, COALESCE(track_inventory, 1) AS track_inventory,
+              sale_price, sell_by_unit, units_per_package, price_per_unit
        FROM products WHERE tenant_id = ? AND id IN (${productIds.map(() => '?').join(', ')})`
-    ).bind(tenant.id, ...productIds).all<{ id: string; name: string; stock: number; track_inventory: number }>();
+    ).bind(tenant.id, ...productIds).all<{
+      id: string; name: string; stock: number; track_inventory: number;
+      sale_price: number; sell_by_unit: number | null; units_per_package: number | null; price_per_unit: number | null;
+    }>();
     const productsById = new Map(productRows.map((p) => [p.id, p]));
     const missing = productIds.filter((id) => !productsById.has(id));
     if (missing.length > 0) {
@@ -272,6 +278,90 @@ app.post('/', async (c) => {
       }
     }
 
+    // ── Cliente, puntos, fiado y precios ─────────────────────────────────────
+    // El servidor calcula/valida esto por su cuenta: antes el POS actualizaba la
+    // deuda y los puntos del cliente con PUT /api/customers, así que un empleado
+    // necesitaba permiso para editar clientes (y podía borrar deudas).
+    const member = c.get('teamMember');
+    // Venta que el dueño ya autorizó (routes/approvals.ts): no se vuelve a frenar.
+    const approved = !!c.get('approvedRequestId');
+
+    let customer: { id: string; name: string; loyalty_points: number | null; current_debt: number | null; credit_limit: number | null } | null = null;
+    if (body.customer_id) {
+      customer = await c.env.DB.prepare(
+        'SELECT id, name, loyalty_points, current_debt, credit_limit FROM customers WHERE tenant_id = ? AND id = ?'
+      ).bind(tenant.id, body.customer_id).first();
+      if (!customer) {
+        return c.json<APIResponse>({ success: false, error: 'El cliente no existe en esta tienda' }, 400);
+      }
+    }
+    if (body.payment_method === 'credito' && !customer) {
+      return c.json<APIResponse>({ success: false, error: 'Una venta fiada necesita un cliente' }, 400);
+    }
+
+    const pointsRedeemed = Number(body.points_redeemed) || 0;
+    if (pointsRedeemed) {
+      if (!customer || pointsRedeemed !== POINTS_FOR_DISCOUNT) {
+        return c.json<APIResponse>({ success: false, error: `El canje es de ${POINTS_FOR_DISCOUNT} puntos y necesita un cliente` }, 400);
+      }
+      if ((customer.loyalty_points || 0) < POINTS_FOR_DISCOUNT) {
+        return c.json<APIResponse>({ success: false, error: `${customer.name} no tiene ${POINTS_FOR_DISCOUNT} puntos para canjear` }, 409);
+      }
+    }
+
+    const discount = Number(body.discount) || 0;
+    if (discount < 0 || body.items.some((i: any) => (Number(i.discount) || 0) < 0)) {
+      return c.json<APIResponse>({ success: false, error: 'El descuento no puede ser negativo' }, 400);
+    }
+
+    if (member && !approved) {
+      const fmt = (n: number) => '$' + Math.round(n).toLocaleString('es-CO');
+      const problems: string[] = [];
+
+      const nowIso = new Date().toISOString();
+      const { results: offerRows } = await c.env.DB.prepare(
+        `SELECT product_id, discount_percentage, discount_amount FROM offers
+         WHERE tenant_id = ? AND is_active = 1 AND date(start_date) <= date(?) AND date(end_date) >= date(?)
+           AND product_id IN (${productIds.map(() => '?').join(', ')})`
+      ).bind(tenant.id, nowIso, nowIso, ...productIds).all<ActiveOffer & { product_id: string }>();
+      const offersByProduct = new Map<string, ActiveOffer[]>();
+      for (const o of offerRows) {
+        offersByProduct.set(o.product_id, [...(offersByProduct.get(o.product_id) ?? []), o]);
+      }
+
+      let itemsSubtotal = 0;
+      for (const item of body.items) {
+        const p = productsById.get(item.product_id)!;
+        const min = minAllowedUnitPrice(p, offersByProduct.get(p.id) ?? []);
+        if (item.unit_price < min - 1) {
+          problems.push(`${p.name} a ${fmt(item.unit_price)} (su precio es ${fmt(min)})`);
+        }
+        if (Math.abs(item.subtotal - item.unit_price * item.quantity) > 1) {
+          problems.push(`el valor de ${p.name} no cuadra con precio × cantidad`);
+        }
+        itemsSubtotal += item.subtotal;
+      }
+      const maxDiscount = pointsRedeemed ? maxRedeemDiscount(itemsSubtotal) : 0;
+      if (discount > maxDiscount + 1) {
+        problems.push(`descuento de ${fmt(discount)}` + (maxDiscount ? ` (el canje de puntos da hasta ${fmt(maxDiscount)})` : ''));
+      }
+      if (Math.abs(body.total - (itemsSubtotal - discount)) > 1) {
+        problems.push(`el total ${fmt(body.total)} no cuadra con los productos (${fmt(itemsSubtotal - discount)})`);
+      }
+      if (body.payment_method === 'credito' && customer && (customer.credit_limit || 0) > 0 &&
+          (customer.current_debt || 0) + body.total > (customer.credit_limit || 0) + 0.5) {
+        problems.push(`${customer.name} supera su cupo de fiado (debe ${fmt(customer.current_debt || 0)}, cupo ${fmt(customer.credit_limit || 0)})`);
+      }
+
+      if (problems.length > 0) {
+        return c.json({
+          success: false,
+          error: 'Esta venta necesita autorización del dueño: ' + problems.join('; ') + '.',
+          can_request_approval: true,
+        }, 403);
+      }
+    }
+
     const tenantDB = new TenantDB(c.env.DB, tenant.id);
 
     // Fecha para el número de venta. El consecutivo se calcula DENTRO del INSERT
@@ -281,7 +371,8 @@ app.post('/', async (c) => {
 
     const saleData: any = {
       id: generateId('sale'),
-      cashier_id: body.cashier_id || tenant.id,
+      // Un empleado no elige a nombre de quién queda (cashier_id es FK al dueño).
+      cashier_id: member ? tenant.id : (body.cashier_id || tenant.id),
       customer_id: body.customer_id ?? null,
       subtotal: body.subtotal ?? 0,
       tax: body.tax ?? 0,
@@ -291,12 +382,12 @@ app.post('/', async (c) => {
       // IMPORTANTE: Las ventas a crédito se marcan como 'pendiente', no como 'completada'
       // Esto hace que NO cuenten en las estadísticas de ventas hasta que se paguen
       status: body.payment_method === 'credito' ? 'pendiente' : (body.status || 'completada'),
-      points_earned: body.points_earned ?? 0,
+      // Los puntos los calcula el servidor (antes los mandaba el POS).
+      points_earned: customer ? await pointsForPurchase(c.env, tenant.id, body.total) : 0,
       notes: body.notes ?? null,
     };
 
     // Empleado que vende: sale de la sesión (authMiddleware), no del body.
-    const member = c.get('teamMember');
     if (member) {
       saleData.team_member_id = member.id;
       saleData.cashier_name = member.full_name || member.email;
@@ -304,9 +395,9 @@ app.post('/', async (c) => {
 
     // Add credit sale fields only if payment method is credit
     if (body.payment_method === 'credito') {
-      saleData.payment_status = body.payment_status ?? 'pendiente';
-      saleData.amount_paid = body.amount_paid ?? 0;
-      saleData.amount_pending = body.amount_pending ?? body.total;
+      saleData.payment_status = member ? 'pendiente' : (body.payment_status ?? 'pendiente');
+      saleData.amount_paid = member ? 0 : (body.amount_paid ?? 0);
+      saleData.amount_pending = member ? body.total : (body.amount_pending ?? body.total);
       saleData.due_date = body.due_date ?? null;
     } else {
       saleData.payment_status = null;
@@ -350,8 +441,29 @@ app.post('/', async (c) => {
       )
     );
 
+    // Canje de puntos: se descuentan de forma atómica y solo si aún alcanzan.
+    if (pointsRedeemed && customer) {
+      const redeem = await c.env.DB.prepare(
+        `UPDATE customers SET loyalty_points = loyalty_points - ?, updated_at = ?
+         WHERE tenant_id = ? AND id = ? AND loyalty_points >= ?`
+      ).bind(pointsRedeemed, now.toISOString(), tenant.id, customer.id, pointsRedeemed).run();
+      if (!redeem.meta?.changes) {
+        return c.json<APIResponse>({ success: false, error: `${customer.name} ya no tiene ${POINTS_FOR_DISCOUNT} puntos para canjear` }, 409);
+      }
+    }
+    const undoRedeem = () => pointsRedeemed && customer
+      ? [c.env.DB.prepare('UPDATE customers SET loyalty_points = loyalty_points + ? WHERE tenant_id = ? AND id = ?')
+          .bind(pointsRedeemed, tenant.id, customer.id)]
+      : [];
+
     // Todo en un solo batch (transacción): venta + items + stock, o nada.
-    const batchResults = await c.env.DB.batch([saleStmt, ...itemStmts, ...stockStmts]);
+    let batchResults;
+    try {
+      batchResults = await c.env.DB.batch([saleStmt, ...itemStmts, ...stockStmts]);
+    } catch (error) {
+      if (pointsRedeemed && customer) await c.env.DB.batch(undoRedeem());
+      throw error;
+    }
 
     // Carrera: entre la validación y el batch otro dispositivo vendió lo último.
     // La resta de ese producto no aplicó → se deshace la venta completa.
@@ -373,12 +485,27 @@ app.post('/', async (c) => {
         c.env.DB.prepare('DELETE FROM sale_items WHERE tenant_id = ? AND sale_id = ?').bind(tenant.id, saleData.id),
         c.env.DB.prepare('DELETE FROM sales WHERE tenant_id = ? AND id = ?').bind(tenant.id, saleData.id),
         ...undoStmts,
+        ...undoRedeem(),
       ]);
       const p = productsById.get(body.items[lostIdx].product_id)!;
       return c.json<APIResponse>({
         success: false,
         error: `No hay suficiente stock de ${p.name}: otro dispositivo lo acaba de vender.`,
       }, 409);
+    }
+
+    // Deuda y puntos del cliente: los actualiza el servidor, de forma atómica.
+    // Fiado: suma lo pendiente a la deuda (los puntos llegan cuando lo pague).
+    if (customer) {
+      if (body.payment_method === 'credito') {
+        await c.env.DB.prepare(
+          'UPDATE customers SET current_debt = COALESCE(current_debt, 0) + ?, updated_at = ? WHERE tenant_id = ? AND id = ?'
+        ).bind(saleData.amount_pending, now.toISOString(), tenant.id, customer.id).run();
+      } else if (saleData.points_earned > 0) {
+        await c.env.DB.prepare(
+          'UPDATE customers SET loyalty_points = COALESCE(loyalty_points, 0) + ?, updated_at = ? WHERE tenant_id = ? AND id = ?'
+        ).bind(saleData.points_earned, now.toISOString(), tenant.id, customer.id).run();
+      }
     }
 
     // Get complete sale with items

@@ -2,6 +2,8 @@ import { Hono } from 'hono';
 import salesRoutes from '../../../cloudflare-migration/src/routes/sales';
 import creditPaymentRoutes from '../../../cloudflare-migration/src/routes/credit-payments';
 import customerRoutes from '../../../cloudflare-migration/src/routes/customers';
+import cashSessionRoutes from '../../../cloudflare-migration/src/routes/cash-sessions';
+import approvalRoutes from '../../../cloudflare-migration/src/routes/approvals';
 import productRoutes from '../../../cloudflare-migration/src/routes/products';
 import { teamPermissionsMiddleware } from '../../../cloudflare-migration/src/middleware/team-permissions';
 import type { TeamMemberContext } from '../../../cloudflare-migration/src/types';
@@ -31,6 +33,8 @@ export function createWorker(
   app.route('/api/credit-payments', creditPaymentRoutes);
   app.route('/api/customers', customerRoutes);
   app.route('/api/products', productRoutes);
+  app.route('/api/cash-sessions', cashSessionRoutes);
+  app.route('/api/approvals', approvalRoutes);
 
   const call = async (method: string, url: string, body?: unknown) => {
     const res = await app.request(

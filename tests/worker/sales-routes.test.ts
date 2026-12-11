@@ -261,19 +261,25 @@ describe('DELETE /api/sales/:id', () => {
     expect((await w.call('GET', `/api/sales/${json.data.id}`)).status).toBe(404);
   });
 
-  it('descuenta los puntos que el cliente ganó con esa venta (sin bajar de 0)', async () => {
+  it('suma los puntos que calcula el servidor y los quita al borrar la venta', async () => {
+    // 20 gaseosas = $50.000 → 10 puntos (los calcula el servidor; el POS no los manda)
     const { json } = await sell(w, {
       customer_id: 'cli_rosa',
-      points_earned: 120,
-      items: [item('prod_gaseosa', 1)],
+      points_earned: 9999, // se ignora
+      items: [item('prod_gaseosa', 20)],
     });
+    expect(json.data.points_earned).toBe(10);
+    expect(w.db.get<{ loyalty_points: number }>(
+      'SELECT loyalty_points FROM customers WHERE id = ?',
+      'cli_rosa'
+    )!.loyalty_points).toBe(105); // tenía 95
 
     await w.call('DELETE', `/api/sales/${json.data.id}`);
 
     expect(w.db.get<{ loyalty_points: number }>(
       'SELECT loyalty_points FROM customers WHERE id = ?',
       'cli_rosa'
-    )!.loyalty_points).toBe(0);
+    )!.loyalty_points).toBe(95);
   });
 
   it('al borrar una venta fiada le quita ese saldo a la deuda del cliente', async () => {
@@ -283,14 +289,19 @@ describe('DELETE /api/sales/:id', () => {
       items: [item('prod_gaseosa', 4)],
     });
 
-    await w.call('DELETE', `/api/sales/${json.data.id}`);
-
-    // Pedro debía 30.000; la venta (10.000) se registró aparte en el front, así
-    // que el Worker resta el saldo pendiente: 30.000 − 10.000.
+    // Pedro debía 30.000; el servidor le suma la venta fiada (10.000)…
     expect(w.db.get<{ current_debt: number }>(
       'SELECT current_debt FROM customers WHERE id = ?',
       'cli_pedro'
-    )!.current_debt).toBe(20000);
+    )!.current_debt).toBe(40000);
+
+    await w.call('DELETE', `/api/sales/${json.data.id}`);
+
+    // …y al borrarla se la quita: vuelve a 30.000.
+    expect(w.db.get<{ current_debt: number }>(
+      'SELECT current_debt FROM customers WHERE id = ?',
+      'cli_pedro'
+    )!.current_debt).toBe(30000);
   });
 
   it('responde 404 si la venta no existe', async () => {

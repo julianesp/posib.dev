@@ -92,21 +92,21 @@ describe('POST /api/credit-payments', () => {
     expect(customer('cli_rosa').current_debt).toBe(0);
   });
 
-  // BUGS conocidos de validación. Cuando se corrijan en el Worker, quitar `.failing`.
+  // Validaciones (antes eran bugs conocidos marcados con it.failing).
 
-  it.failing('no acepta un abono mayor que el saldo pendiente', async () => {
+  it('no acepta un abono mayor que el saldo pendiente', async () => {
     const { status } = await abonar(80000);
     expect(status).toBe(400);
     expect(sale().amount_pending).toBe(50000);
   });
 
-  it.failing('no acepta abonos negativos (aumentarían la deuda)', async () => {
+  it('no acepta abonos negativos (aumentarían la deuda)', async () => {
     const { status } = await abonar(-10000);
     expect(status).toBe(400);
     expect(customer('cli_rosa').current_debt).toBe(50000);
   });
 
-  it.failing('no deja abonar a la venta de un cliente con el id de otro cliente', async () => {
+  it('no deja abonar a la venta de un cliente con el id de otro cliente', async () => {
     const { status } = await abonar(10000, { customer_id: 'cli_pedro' });
     expect(status).toBe(400);
     expect(customer('cli_pedro').current_debt).toBe(30000);

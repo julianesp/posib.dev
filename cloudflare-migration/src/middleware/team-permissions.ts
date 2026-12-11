@@ -20,12 +20,15 @@ type Method = 'GET' | 'WRITE' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 interface Rule {
   methods: Method[] | 'ANY';
-  /** Prefijo de la ruta, p. ej. '/api/sales'. Se compara por segmentos completos. */
+  /**
+   * Prefijo de la ruta, p. ej. '/api/sales'. Se compara por segmentos completos;
+   * un asterisco vale por un segmento cualquiera (ver la regla de unir clientes).
+   */
   path: string;
   /** Basta con UNO de estos permisos. Vacío = solo dueño. */
   anyOf: string[];
-  /** Si existe y devuelve true, se permite sin mirar anyOf (casos puntuales). */
-  allowIf?: (c: Context<AppEnv>, member: TeamMemberContext) => Promise<boolean> | boolean;
+  /** Si existe y devuelve true, se niega aunque tenga el permiso. */
+  denyIf?: (c: Context<AppEnv>, member: TeamMemberContext) => Promise<boolean> | boolean;
 }
 
 // Igual que ROLE_DEFINITIONS 'cajero' en lib/permissions.ts del front.
@@ -36,9 +39,30 @@ const CAJERO_DEFAULT_PERMISSIONS = [
   'receive_credit_payments',
 ];
 
-// Campos del perfil que el front escribe solo para cuadrar el periodo de prueba
-// (lib/subscription-helpers.ts). El Worker ya limita qué valores aceptan.
-const TRIAL_FIELDS = new Set(['trial_end_date', 'subscription_status']);
+/**
+ * Rutas cuyas escrituras, si el empleado no tiene permiso, se pueden PEDIR al
+ * dueño (routes/approvals.ts las ejecuta tal cual cuando él aprueba). Lo que es
+ * solo del dueño (equipo, socios, cobros…) no está aquí: ni se puede pedir.
+ */
+export const APPROVABLE_PREFIXES = [
+  '/api/sales', '/api/products', '/api/customers', '/api/cash-sessions',
+  '/api/offers', '/api/categories', '/api/product-losses', '/api/suppliers',
+  '/api/purchase-orders', '/api/payables', '/api/credit-payments',
+];
+const NOT_APPROVABLE = ['/api/sales/import', '/api/products/import'];
+
+export function isApprovable(method: string, pathname: string): boolean {
+  if (method === 'GET' || method === 'HEAD' || method === 'OPTIONS') return false;
+  if (NOT_APPROVABLE.some((p) => matchesPath(pathname, p))) return false;
+  return APPROVABLE_PREFIXES.some((p) => matchesPath(pathname, p));
+}
+
+// Campos de suscripción/cobro del perfil: ningún empleado los toca.
+const SUBSCRIPTION_FIELDS = new Set([
+  'subscription_status', 'trial_end_date', 'next_billing_date', 'plan', 'plan_id',
+  'has_ai_addon', 'has_store_addon', 'has_email_addon', 'has_fe_addon', 'store_enabled',
+  'is_superadmin', 'last_payment_date', 'subscription_id',
+]);
 
 // El orden importa: gana la PRIMERA regla que coincida.
 const RULES: Rule[] = [
@@ -64,21 +88,28 @@ const RULES: Rule[] = [
   { methods: ['POST'], path: '/api/products/merge', anyOf: [] },
   { methods: ['DELETE'], path: '/api/user-profiles', anyOf: [] },
   { methods: ['POST'], path: '/api/user-profiles', anyOf: [] }, // apply-payment
+  // Configuración de la tienda: solo el empleado admin, y nunca campos de cobro
+  // ni de periodo de prueba (un empleado podría dejar vencida la tienda).
   {
     methods: ['PUT'],
     path: '/api/user-profiles',
     anyOf: ['edit_store_settings', 'manage_store_config', 'manage_payment_methods'],
-    allowIf: async (c) => {
+    denyIf: async (c) => {
       const body = await c.req.json().catch(() => null);
-      return !!body && typeof body === 'object' &&
-        Object.keys(body).length > 0 && Object.keys(body).every((k) => TRIAL_FIELDS.has(k));
+      return !body || typeof body !== 'object' ||
+        Object.keys(body).some((k) => SUBSCRIPTION_FIELDS.has(k));
     },
   },
+
+  { methods: 'ANY', path: '/api/approvals', anyOf: ['*'] },
 
   // ── Ventas ───────────────────────────────────────────────────────────────
   { methods: ['GET'], path: '/api/sales', anyOf: ['view_sales_history', 'access_pos', 'view_reports'] },
   { methods: ['POST'], path: '/api/sales', anyOf: ['process_sales'] },
   { methods: ['PUT', 'DELETE'], path: '/api/sales', anyOf: ['cancel_sales'] },
+  // Borrar un movimiento de caja (p. ej. una salida de efectivo) descuadra el cierre:
+  // 'manage_cash' no lo trae ningún rol de cajero, así que solo el empleado admin.
+  { methods: ['DELETE'], path: '/api/cash-sessions', anyOf: ['manage_cash'] },
   { methods: ['WRITE'], path: '/api/cash-sessions', anyOf: ['access_pos', 'process_sales'] },
   { methods: ['POST'], path: '/api/facturas', anyOf: ['process_sales'] },
 
@@ -101,9 +132,12 @@ const RULES: Rule[] = [
   { methods: ['DELETE'], path: '/api/offers', anyOf: ['delete_offers'] },
 
   // ── Clientes y fiado ─────────────────────────────────────────────────────
+  // Unir clientes borra uno de los dos: es una edición, no una creación.
+  { methods: ['POST'], path: '/api/customers/*/merge', anyOf: ['edit_customers'] },
   { methods: ['POST'], path: '/api/customers', anyOf: ['create_customers'] },
-  // Al vender, el POS suma puntos y deuda del cliente con PUT /api/customers/:id.
-  { methods: ['PUT'], path: '/api/customers', anyOf: ['edit_customers', 'process_sales', 'receive_credit_payments', 'manage_loyalty_points'] },
+  // La deuda y los puntos ya los actualiza el servidor al vender (routes/sales.ts):
+  // editar un cliente (cupo, deuda, puntos) es solo con permiso de edición.
+  { methods: ['PUT'], path: '/api/customers', anyOf: ['edit_customers'] },
   { methods: ['DELETE'], path: '/api/customers', anyOf: ['delete_customers'] },
   { methods: ['WRITE'], path: '/api/credit-payments', anyOf: ['receive_credit_payments'] },
   { methods: ['WRITE'], path: '/api/debtors', anyOf: ['receive_credit_payments'] },
@@ -122,7 +156,11 @@ const RULES: Rule[] = [
 ];
 
 function matchesPath(pathname: string, prefix: string): boolean {
-  return pathname === prefix || pathname.startsWith(prefix + '/');
+  if (!prefix.includes('*')) return pathname === prefix || pathname.startsWith(prefix + '/');
+  const want = prefix.split('/');
+  const have = pathname.split('/');
+  if (have.length < want.length) return false;
+  return want.every((seg, i) => seg === '*' ? have[i] !== '' : seg === have[i]);
 }
 
 function matchesMethod(method: string, methods: Rule['methods']): boolean {
@@ -131,7 +169,9 @@ function matchesMethod(method: string, methods: Rule['methods']): boolean {
   return method !== 'GET' && method !== 'HEAD' && method !== 'OPTIONS' && methods.includes('WRITE');
 }
 
-export type TeamDecision = { allowed: true } | { allowed: false; reason: string };
+export type TeamDecision =
+  | { allowed: true }
+  | { allowed: false; reason: string; canRequestApproval: boolean };
 
 /** Decide si el empleado puede hacer esta petición. Exportado para las pruebas. */
 export async function decideTeamAccess(
@@ -144,29 +184,46 @@ export async function decideTeamAccess(
 
   const rule = RULES.find((r) => matchesPath(pathname, r.path) && matchesMethod(method, r.methods));
 
+  const approvable = isApprovable(method, pathname);
+  const denied = (): TeamDecision => ({
+    allowed: false,
+    reason: approvable
+      ? 'Esto necesita autorización del dueño de la tienda.'
+      : 'Tu usuario no tiene permiso para hacer esto. Pídeselo al dueño de la tienda.',
+    canRequestApproval: approvable,
+  });
+
   if (rule) {
     if (rule.anyOf.includes('*')) return { allowed: true };
-    if (rule.allowIf && (await rule.allowIf(c, member))) return { allowed: true };
     if (rule.anyOf.length === 0) {
-      return { allowed: false, reason: 'Solo el dueño de la tienda puede hacer esto.' };
+      return { allowed: false, reason: 'Solo el dueño de la tienda puede hacer esto.', canRequestApproval: false };
+    }
+    if (rule.denyIf && (await rule.denyIf(c, member))) {
+      return { allowed: false, reason: 'Solo el dueño de la tienda puede hacer esto.', canRequestApproval: false };
     }
     if (member.role === 'admin') return { allowed: true };
     if (rule.anyOf.some((p) => member.permissions.includes(p))) return { allowed: true };
-    return { allowed: false, reason: 'Tu usuario no tiene permiso para hacer esto. Pídeselo al dueño de la tienda.' };
+    return denied();
   }
 
   // Sin regla: leer sí, escribir solo el rol admin.
   if (method === 'GET' || member.role === 'admin') return { allowed: true };
-  return { allowed: false, reason: 'Tu usuario no tiene permiso para hacer esto. Pídeselo al dueño de la tienda.' };
+  return denied();
 }
 
 export async function teamPermissionsMiddleware(c: Context<AppEnv>, next: Next) {
   const member = c.get('teamMember');
   if (!member) return next();
+  // Petición que el dueño ya autorizó (routes/approvals.ts): pasa.
+  if (c.get('approvedRequestId')) return next();
 
   const decision = await decideTeamAccess(c, member);
   if (!decision.allowed) {
-    return c.json({ success: false, error: decision.reason }, 403);
+    return c.json({
+      success: false,
+      error: decision.reason,
+      can_request_approval: decision.canRequestApproval,
+    }, 403);
   }
   return next();
 }

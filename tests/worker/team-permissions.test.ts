@@ -63,7 +63,8 @@ describe('cajero', () => {
 
     const del = await asCajera().call('DELETE', `/api/sales/${json.data.id}`);
     expect(del.status).toBe(403);
-    expect(del.json.error).toMatch(/permiso/);
+    expect(del.json.error).toMatch(/autorización del dueño/);
+    expect(del.json.can_request_approval).toBe(true);
     expect((await asCajera().call('PUT', `/api/sales/${json.data.id}`, { notes: 'x' })).status).toBe(403);
     expect((await asOwner().call('GET', `/api/sales/${json.data.id}`)).status).toBe(200);
   });
@@ -75,8 +76,75 @@ describe('cajero', () => {
     expect(db.get<{ sale_price: number }>('SELECT sale_price FROM products WHERE id = ?', 'prod_pan')!.sale_price).toBe(2500);
   });
 
-  it('puede crear clientes y actualizar su deuda/puntos al vender (PUT cliente)', async () => {
-    expect((await asCajera().call('PUT', '/api/customers/cli_rosa', { loyalty_points: 10 })).status).toBe(200);
+  it('no puede editar clientes (deuda, cupo, puntos): lo puede pedir al dueño', async () => {
+    const res = await asCajera().call('PUT', '/api/customers/cli_pedro', { current_debt: 0 });
+    expect(res.status).toBe(403);
+    expect(res.json.can_request_approval).toBe(true);
+    expect(db.get<{ current_debt: number }>('SELECT current_debt FROM customers WHERE id = ?', 'cli_pedro')!.current_debt).toBe(30000);
+  });
+
+  it('no puede unir clientes', async () => {
+    expect((await asCajera().call('POST', '/api/customers/cli_rosa/merge', { source_id: 'cli_pedro' })).status).toBe(403);
+  });
+
+  it('puede crear clientes', async () => {
+    const res = await asCajera().call('POST', '/api/customers', { name: 'Cliente nuevo' });
+    expect(res.status).toBe(201);
+  });
+
+  it('al vender fiado, el servidor le suma la deuda al cliente (sin editar el cliente)', async () => {
+    const res = await asCajera().call('POST', '/api/sales', {
+      total: 5000, payment_method: 'credito', customer_id: 'cli_pedro', items: [item('prod_pan', 2)],
+    });
+    expect(res.status).toBe(201);
+    expect(db.get<{ current_debt: number }>('SELECT current_debt FROM customers WHERE id = ?', 'cli_pedro')!.current_debt).toBe(35000);
+  });
+
+  it('no puede vender por debajo del precio ni inventar descuentos', async () => {
+    const barato = await asCajera().call('POST', '/api/sales', {
+      total: 100, payment_method: 'efectivo', items: [item('prod_pan', 1, 100)],
+    });
+    expect(barato.status).toBe(403);
+    expect(barato.json.error).toMatch(/Pan tajado a \$100/);
+    expect(barato.json.can_request_approval).toBe(true);
+
+    const descuento = await asCajera().call('POST', '/api/sales', {
+      total: 500, discount: 2000, payment_method: 'efectivo', items: [item('prod_pan', 1)],
+    });
+    expect(descuento.status).toBe(403);
+
+    const totalFalso = await asCajera().call('POST', '/api/sales', {
+      total: 10, payment_method: 'efectivo', items: [item('prod_pan', 1)],
+    });
+    expect(totalFalso.status).toBe(403);
+
+    expect(db.get<{ n: number }>('SELECT COUNT(*) AS n FROM sales')!.n).toBe(0);
+    expect(db.get<{ stock: number }>('SELECT stock FROM products WHERE id = ?', 'prod_pan')!.stock).toBe(5);
+  });
+
+  it('no puede fiar por encima del cupo del cliente', async () => {
+    // Rosa tiene cupo de 100.000 y no debe nada: 20 gaseosas (50.000) sí; 41 no.
+    db.sqlite.exec(`UPDATE customers SET current_debt = 60000 WHERE id = 'cli_rosa'`);
+    const res = await asCajera().call('POST', '/api/sales', {
+      total: 50000, payment_method: 'credito', customer_id: 'cli_rosa', items: [item('prod_gaseosa', 20)],
+    });
+    expect(res.status).toBe(403);
+    expect(res.json.error).toMatch(/cupo/);
+  });
+
+  it('el canje de puntos: 100 puntos dan hasta 10 % y se descuentan en el servidor', async () => {
+    db.sqlite.exec(`UPDATE customers SET loyalty_points = 150 WHERE id = 'cli_rosa'`);
+    const res = await asCajera().call('POST', '/api/sales', {
+      total: 22500, discount: 2500, points_redeemed: 100, payment_method: 'efectivo',
+      customer_id: 'cli_rosa', items: [item('prod_gaseosa', 10)],
+    });
+    expect(res.status).toBe(201);
+    // 150 − 100 canjeados + 5 ganados (compra de 22.500)
+    expect(db.get<{ loyalty_points: number }>('SELECT loyalty_points FROM customers WHERE id = ?', 'cli_rosa')!.loyalty_points).toBe(55);
+  });
+
+  it('no puede borrar movimientos de caja', async () => {
+    expect((await asCajera().call('DELETE', '/api/cash-sessions/caja1/movements/mov1')).status).toBe(403);
   });
 
   it('no puede borrar clientes', async () => {
@@ -150,10 +218,10 @@ describe('rutas solo del dueño y reglas generales', () => {
     expect(await appFor(cajera)('PUT', '/api/user-profiles/tenant_tienda', { store_name: 'x' })).toBe(403);
   });
 
-  it('el perfil se puede tocar solo para cuadrar el periodo de prueba', async () => {
-    const call = appFor(cajera);
-    expect(await call('PUT', '/api/user-profiles/tenant_tienda', { trial_end_date: '2027-01-01' })).toBe(200);
-    expect(await call('PUT', '/api/user-profiles/tenant_tienda', { trial_end_date: '2027-01-01', ui_accent: 'x' })).toBe(403);
+  it('ningún empleado toca la suscripción ni el periodo de prueba (podría dejar vencida la tienda)', async () => {
+    expect(await appFor(cajera)('PUT', '/api/user-profiles/tenant_tienda', { subscription_status: 'expired' })).toBe(403);
+    expect(await appFor(admin)('PUT', '/api/user-profiles/tenant_tienda', { subscription_status: 'expired' })).toBe(403);
+    expect(await appFor(admin)('PUT', '/api/user-profiles/tenant_tienda', { trial_end_date: '2020-01-01' })).toBe(403);
   });
 
   it('escritura sin regla: solo el rol admin; lectura sin regla: todos', async () => {

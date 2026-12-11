@@ -112,6 +112,23 @@ app.post('/', async (c) => {
       );
     }
 
+    // Validaciones: un abono negativo aumentaría la deuda, uno mayor que el saldo
+    // la dejaría negativa, y el cliente debe ser el de esa venta.
+    if (typeof amount !== 'number' || !Number.isFinite(amount) || amount <= 0) {
+      return c.json({ success: false, error: 'El abono debe ser un valor mayor que 0' }, 400);
+    }
+    if (sale.customer_id !== customer_id) {
+      return c.json({ success: false, error: 'La venta no es de ese cliente' }, 400);
+    }
+    const pendingNow = sale.amount_pending ?? (sale.total - (sale.amount_paid || 0));
+    if (amount > pendingNow + 0.5) {
+      const fmt = (n: number) => Math.round(n).toLocaleString('es-CO');
+      return c.json({
+        success: false,
+        error: 'El abono ($' + fmt(amount) + ') es mayor que lo que se debe de esa venta ($' + fmt(pendingNow) + ')',
+      }, 400);
+    }
+
     // Calculate new amounts
     const currentAmountPaid = sale.amount_paid || 0;
     const newAmountPaid = currentAmountPaid + amount;
