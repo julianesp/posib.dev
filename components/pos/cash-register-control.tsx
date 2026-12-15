@@ -255,11 +255,11 @@ export function CashRegisterControl({
                 : "Caja cerrada"
             }
             className={cn(
-              "absolute -right-2.5 top-[1.75rem] z-10 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-white shadow-md ring-2 ring-white transition-transform hover:scale-110",
+              "absolute -right-2.5 top-9 z-10 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-white shadow-md ring-2 ring-white transition-transform hover:scale-110",
               state.kind === "open" ? "bg-brand hover:bg-brand-hover" : "bg-amber-500 hover:bg-amber-600",
             )}
           >
-            {state.kind === "open" ? <LockOpen className="h-4 w-4" /> : <Lock className="h-4 w-4" />}
+            {state.kind === "open" ? <LockOpen className="h-5 w-5" /> : <Lock className="h-5 w-5" />}
           </button>
         </>
       )}
@@ -269,7 +269,7 @@ export function CashRegisterControl({
         data-guide={compact ? undefined : "cash-status"}
         className={cn(
           compact
-            ? "absolute right-2 top-[3.5rem] z-30 flex w-[min(22rem,calc(100%-1rem))] flex-wrap items-center gap-x-2 gap-y-1.5 rounded-lg border bg-white px-2.5 py-2 shadow-lg"
+            ? "absolute right-2 top-[4.75rem] z-30 flex w-[min(22rem,calc(100%-1rem))] flex-wrap items-center gap-x-2 gap-y-1.5 rounded-lg border bg-white px-2.5 py-2 shadow-lg"
             : "flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border px-3 py-2",
           state.kind === "open" ? "border-brand/40" : "border-amber-300",
           !compact && (state.kind === "open" ? "bg-brand-light/40" : "bg-amber-50"),

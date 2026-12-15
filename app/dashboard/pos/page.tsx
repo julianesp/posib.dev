@@ -2876,7 +2876,7 @@ export default function POSPage() {
           id="pos-cart-panel"
           className={cn(
             "space-y-4 order-1 lg:order-2",
-            "max-md:fixed max-md:inset-y-0 max-md:right-0 max-md:z-50 max-md:m-0 max-md:w-[92vw] max-md:max-w-md max-md:overflow-y-auto max-md:bg-[var(--shell-canvas)] max-md:px-3 max-md:pb-28 max-md:pt-5 max-md:shadow-2xl max-md:transition-[transform,visibility] max-md:duration-300 max-md:ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+            "max-md:fixed max-md:inset-y-0 max-md:right-0 max-md:z-50 max-md:m-0 max-md:w-[92vw] max-md:max-w-md max-md:overflow-y-auto max-md:bg-[var(--shell-canvas)] max-md:px-3 max-md:pb-8 max-md:pt-5 max-md:shadow-2xl max-md:transition-[transform,visibility] max-md:duration-300 max-md:ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
             !cartOpen && "max-md:invisible max-md:translate-x-full",
           )}
         >
@@ -2897,9 +2897,9 @@ export default function POSPage() {
               disabled={processing}
               aria-label="Nueva venta"
               title="Nueva venta"
-              className="absolute -top-2.5 -right-2.5 z-10 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full bg-brand text-white shadow-md ring-2 ring-white transition-transform hover:scale-110 hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100"
+              className="absolute -top-2.5 -right-2.5 z-10 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-brand text-white shadow-md ring-2 ring-white transition-transform hover:scale-110 hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100"
             >
-              <Plus className="h-4 w-4" />
+              <Plus className="h-5 w-5" strokeWidth={2.5} />
             </button>
             <CardHeader className="pb-3 shrink-0">
               {/* Ventas en espera: una pestaña por cliente */}
@@ -3576,18 +3576,20 @@ export default function POSPage() {
         />
       )}
 
-      {/* Celular: X abajo a la derecha para cerrar el carrito y seguir agregando.
-          Va fuera del panel porque el panel se desliza con translate y eso
-          rompería el "fixed". */}
+      {/* Celular: X pequeña en la esquina superior izquierda del carrito (sobre su
+          borde) para cerrarlo y seguir agregando. Va fuera del panel porque el
+          panel se desliza con translate y eso rompería el "fixed"; el "right"
+          sigue el ancho del panel (92vw, máximo 28rem). */}
       {cartOpen && (
         <button
           type="button"
           onClick={() => setCartOpen(false)}
           aria-label="Cerrar carrito"
           title="Cerrar carrito"
-          className="fixed bottom-6 right-5 z-[60] flex h-14 w-14 touch-manipulation items-center justify-center rounded-full bg-brand text-white shadow-xl ring-4 ring-[var(--shell-canvas)] md:hidden"
+          style={{ right: "calc(min(92vw, 28rem) - 1.125rem)" }}
+          className="fixed top-3 z-[60] flex h-9 w-9 touch-manipulation items-center justify-center rounded-full bg-brand text-white shadow-lg ring-2 ring-[var(--shell-canvas)] md:hidden"
         >
-          <X className="h-7 w-7" strokeWidth={2.5} />
+          <X className="h-5 w-5" strokeWidth={2.5} />
         </button>
       )}
 
