@@ -68,6 +68,7 @@ import { UnitSelectorModal } from "@/components/pos/unit-selector-modal";
 import { WeightSaleModal } from "@/components/pos/weight-sale-modal";
 import { CashChangeModal } from "@/components/pos/cash-change-modal";
 import { NequiQrButton } from "@/components/pos/nequi-qr-button";
+import { NequiQrNotice } from "@/components/pos/nequi-qr-notice";
 import { isSoldByWeight, weightUnitOf, formatWeight, lineAmount } from "@/lib/weight";
 import { CashRegisterControl } from "@/components/pos/cash-register-control";
 import { AccessibilityMenu } from "@/components/a11y/AccessibilityMenu";
@@ -3465,8 +3466,9 @@ export default function POSPage() {
                       <span className="flex items-center gap-3">
                         Total
                         {/* Nequi a un lado del total desde el primer producto
-                            escaneado: al tocarlo se abre el QR en grande */}
-                        {userProfile?.payment_qr_url && (
+                            escaneado: al tocarlo se abre el QR en grande (o,
+                            si la tienda no tiene QR, cómo registrarlo) */}
+                        {userProfile && (
                           <NequiQrButton onOpen={openQrFromCart} />
                         )}
                       </span>
@@ -3474,6 +3476,11 @@ export default function POSPage() {
                         {formatCurrency(calculateTotal())}
                       </span>
                     </div>
+
+                    {/* Aviso a las tiendas de que la N sirve para cobrar con Nequi */}
+                    {userProfile && !practiceMode && (
+                      <NequiQrNotice hasQr={!!userProfile.payment_qr_url} />
+                    )}
 
                     <div data-guide="pos-payment" className="flex items-center gap-2">
                       <label htmlFor="pos-payment-method" className="shrink-0 text-xs md:text-sm font-medium">
