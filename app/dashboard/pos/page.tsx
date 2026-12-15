@@ -19,7 +19,7 @@ import {
   ChevronLeft,
   ChevronRight,
   GraduationCap,
-  Banknote,
+  HandCoins,
 } from "lucide-react";
 // import { HelpCircle } from 'lucide-react'; // COMENTADO: Tour deshabilitado
 import { Button } from "@/components/ui/button";
@@ -3005,6 +3005,24 @@ export default function POSPage() {
               {/* Caja: debajo de las pestañas de ventas (y del botón "+"), con el
                   detalle de la sesión integrado. Sin permiso de caja no se ve. */}
               {!offlineMode && <CashRegisterControl compact />}
+              {/* Pantallas grandes (≥1024px): "¿Con cuánto paga?" como botón
+                  redondo debajo de "+" y la caja, para que el carrito use su
+                  espacio solo en los productos. En celular y tablet sigue el
+                  botón ancho junto al pago. */}
+              {paymentMethod === "efectivo" && (
+                <button
+                  type="button"
+                  onClick={() => setShowCashChange(true)}
+                  aria-label="¿Con cuánto paga? Calcular el cambio"
+                  title="¿Con cuánto paga? Calcular el cambio"
+                  className={cn(
+                    "absolute -right-2.5 z-10 hidden h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-brand text-white shadow-md ring-2 ring-white transition-transform hover:scale-110 hover:bg-brand-hover lg:flex",
+                    offlineMode ? "top-9" : "top-[5.125rem]",
+                  )}
+                >
+                  <HandCoins className="h-5 w-5" />
+                </button>
+              )}
               <OfflineReadyButton onPrepare={prepareOffline} />
               <CardTitle className="flex items-center gap-2 text-base md:text-lg">
                 <div ref={cartIconRef} className="relative">
@@ -3504,9 +3522,9 @@ export default function POSPage() {
                       <button
                         type="button"
                         onClick={() => setShowCashChange(true)}
-                        className="flex w-full items-center justify-center gap-2 rounded-lg border-2 border-brand/40 py-2.5 text-sm font-semibold text-brand hover:bg-brand-light/60 cursor-pointer"
+                        className="flex w-full items-center justify-center gap-2 rounded-lg border-2 border-brand/40 py-2.5 text-sm font-semibold text-brand hover:bg-brand-light/60 cursor-pointer lg:hidden"
                       >
-                        <Banknote className="h-5 w-5" />
+                        <HandCoins className="h-5 w-5" />
                         ¿Con cuánto paga? Calcular el cambio
                       </button>
                     )}
