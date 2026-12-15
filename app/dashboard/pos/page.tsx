@@ -2890,13 +2890,13 @@ export default function POSPage() {
             style={cartCardHeight ? { height: cartCardHeight } : undefined}
             className="receipt-edge relative rounded-b-none border-b-0 md:flex md:flex-col md:max-h-[calc(100dvh-9rem)] lg:sticky! lg:top-2 lg:max-h-none"
           >
-            {/* Nueva venta: en la esquina de la tarjeta para dejar la fila a las pestañas */}
+            {/* Nuevo cliente (nueva venta en espera): en la esquina de la tarjeta para dejar la fila a las pestañas */}
             <button
               type="button"
               onClick={addHeldSale}
               disabled={processing}
-              aria-label="Nueva venta"
-              title="Nueva venta"
+              aria-label="Nuevo cliente"
+              title="Nuevo cliente"
               className="absolute -top-2.5 -right-2.5 z-10 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-brand text-white shadow-md ring-2 ring-white transition-transform hover:scale-110 hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100"
             >
               <Plus className="h-5 w-5" strokeWidth={2.5} />
