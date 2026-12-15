@@ -908,25 +908,25 @@ html[data-theme="dark"] .sidebar-collapse-btn:not(:hover) {
 @keyframes more-actions-pulse {
   0%,
   100% {
-    transform: translateY(-50%) translateX(0);
+    transform: translateX(0);
     box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.15), 0 0 0 0 color-mix(in srgb, var(--brand) 55%, transparent);
   }
   4% {
-    transform: translateY(-50%) translateX(-6px) scale(1.06);
+    transform: translateX(-6px) scale(1.06);
   }
   8% {
-    transform: translateY(-50%) translateX(0);
+    transform: translateX(0);
   }
   12% {
-    transform: translateY(-50%) translateX(-4px) scale(1.03);
+    transform: translateX(-4px) scale(1.03);
   }
   16% {
-    transform: translateY(-50%) translateX(0);
+    transform: translateX(0);
     box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.15), 0 0 0 12px color-mix(in srgb, var(--brand) 0%, transparent);
   }
 }
 .more-actions-tab {
-  transform: translateY(-50%);
+  translate: 0 -50%;
   animation: more-actions-pulse 5s ease-in-out 1.5s infinite;
 }
 .more-actions-tab:hover {
@@ -991,7 +991,9 @@ html[data-theme="dark"] .sidebar-collapse-btn:not(:hover) {
 /* Punto de Venta en el celular: botón lateral del carrito; da un "salto" cada
    vez que cambia la cantidad de productos (la key del span reinicia la animación). */
 .cart-side-tab {
-  transform: translateY(-50%);
+  /* Se centra con "translate" y no con "transform": al tocar un botón, la regla
+     global de :active cambia el transform y el botón saltaba hacia abajo. */
+  translate: 0 -50%;
 }
 @keyframes cart-tab-bump {
   0% {

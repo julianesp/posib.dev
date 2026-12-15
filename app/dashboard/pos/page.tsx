@@ -2876,22 +2876,10 @@ export default function POSPage() {
           id="pos-cart-panel"
           className={cn(
             "space-y-4 order-1 lg:order-2",
-            "max-md:fixed max-md:inset-y-0 max-md:right-0 max-md:z-50 max-md:m-0 max-md:w-[92vw] max-md:max-w-md max-md:overflow-y-auto max-md:bg-[var(--shell-canvas)] max-md:px-3 max-md:pb-8 max-md:pt-16 max-md:shadow-2xl max-md:transition-[transform,visibility] max-md:duration-300 max-md:ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+            "max-md:fixed max-md:inset-y-0 max-md:right-0 max-md:z-50 max-md:m-0 max-md:w-[92vw] max-md:max-w-md max-md:overflow-y-auto max-md:bg-[var(--shell-canvas)] max-md:px-3 max-md:pb-28 max-md:pt-5 max-md:shadow-2xl max-md:transition-[transform,visibility] max-md:duration-300 max-md:ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
             !cartOpen && "max-md:invisible max-md:translate-x-full",
           )}
         >
-          {/* Encabezado del panel en el celular */}
-          <div className="md:hidden absolute inset-x-3 top-3 flex items-center justify-between">
-            <p className="text-base font-semibold text-gray-900">Tu venta</p>
-            <button
-              type="button"
-              onClick={() => setCartOpen(false)}
-              className="flex h-10 items-center gap-1 rounded-xl px-3 text-sm font-medium text-gray-800 ring-1 ring-[var(--shell-line)] hover:bg-white"
-            >
-              Seguir agregando
-              <ChevronRight className="h-4 w-4" />
-            </button>
-          </div>
           {/* En escritorio la tarjeta no pasa del alto de la pantalla: la lista de
               productos tiene su propio scroll y el total con "Procesar Venta"
               queda siempre a la vista. En pantallas grandes la tarjeta ocupa todo
@@ -3588,6 +3576,21 @@ export default function POSPage() {
         />
       )}
 
+      {/* Celular: X abajo a la derecha para cerrar el carrito y seguir agregando.
+          Va fuera del panel porque el panel se desliza con translate y eso
+          rompería el "fixed". */}
+      {cartOpen && (
+        <button
+          type="button"
+          onClick={() => setCartOpen(false)}
+          aria-label="Cerrar carrito"
+          title="Cerrar carrito"
+          className="fixed bottom-6 right-5 z-[60] flex h-14 w-14 touch-manipulation items-center justify-center rounded-full bg-brand text-white shadow-xl ring-4 ring-[var(--shell-canvas)] md:hidden"
+        >
+          <X className="h-7 w-7" strokeWidth={2.5} />
+        </button>
+      )}
+
       {/* Celular: botón lateral que abre el carrito, con cantidad y total */}
       {!cartOpen && (
         <button
@@ -3597,7 +3600,7 @@ export default function POSPage() {
           aria-controls="pos-cart-panel"
           aria-expanded={cartOpen}
           aria-label={`Ver carrito: ${cartItemCount} ${cartItemCount === 1 ? "producto" : "productos"}, ${formatCurrency(calculateTotal())}`}
-          className="cart-side-tab fixed right-0 top-1/2 z-40 flex flex-col items-center gap-1.5 rounded-l-2xl bg-brand py-3 pl-2.5 pr-2 text-white shadow-lg md:hidden"
+          className="cart-side-tab fixed right-0 top-1/2 z-40 flex min-w-12 touch-manipulation flex-col items-center gap-1.5 rounded-l-2xl bg-brand py-4 pl-3.5 pr-2.5 text-white shadow-lg md:hidden"
         >
           {/* La key reinicia la animación de "salto" cada vez que cambia la cantidad */}
           <span key={cartItemCount} className={cartItemCount > 0 ? "cart-tab-bump flex flex-col items-center gap-1.5" : "flex flex-col items-center gap-1.5"}>
