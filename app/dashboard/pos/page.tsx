@@ -67,6 +67,7 @@ import { InvoiceModal } from "@/components/sales/invoice-modal";
 import { UnitSelectorModal } from "@/components/pos/unit-selector-modal";
 import { WeightSaleModal } from "@/components/pos/weight-sale-modal";
 import { CashChangeModal } from "@/components/pos/cash-change-modal";
+import { NequiQrInline } from "@/components/pos/nequi-qr-inline";
 import { isSoldByWeight, weightUnitOf, formatWeight, lineAmount } from "@/lib/weight";
 import { CashRegisterControl } from "@/components/pos/cash-register-control";
 import { AccessibilityMenu } from "@/components/a11y/AccessibilityMenu";
@@ -101,6 +102,9 @@ interface CartItem {
 
 type PosPaymentMethod =
   "efectivo" | "nequi" | "tarjeta" | "transferencia" | "credito";
+
+// Preferencia del tendero: mostrar u ocultar el QR de Nequi en el carrito
+const INLINE_QR_STORAGE_KEY = "posib-pos-inline-qr";
 
 // Venta en espera: cada pestaña del POS guarda su propio carrito, cliente y pago,
 // para atender a varios clientes a la vez sin perder lo que ya se marcó.
@@ -170,6 +174,12 @@ export default function POSPage() {
   const [processing, setProcessing] = useState(false);
   // Modal de cobro con QR (Nequi/Daviplata/transferencia)
   const [showQrModal, setShowQrModal] = useState(false);
+  // QR de Nequi dentro del carrito, visible mientras se pasan productos por el
+  // lector. El tendero lo puede ocultar; la preferencia queda en este equipo.
+  const [showInlineQr, setShowInlineQr] = useState(true);
+  // Si el QR grande se abrió desde el carrito con otro método de pago, al
+  // cancelar se vuelve a ese método.
+  const qrPrevPaymentMethod = useRef<PosPaymentMethod | null>(null);
   // "¿Con cuánto paga?": ayuda para calcular el cambio en efectivo
   const [showCashChange, setShowCashChange] = useState(false);
   const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(
@@ -1463,6 +1473,47 @@ export default function POSPage() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [cartOpen]);
+
+  useEffect(() => {
+    try {
+      if (localStorage.getItem(INLINE_QR_STORAGE_KEY) === "0") {
+        // Leer localStorage solo puede hacerse tras montar (SSR)
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setShowInlineQr(false);
+      }
+    } catch {
+      // Sin acceso a localStorage: el QR queda visible
+    }
+  }, []);
+
+  const toggleInlineQr = (visible: boolean) => {
+    setShowInlineQr(visible);
+    try {
+      localStorage.setItem(INLINE_QR_STORAGE_KEY, visible ? "1" : "0");
+    } catch {
+      // Sin acceso a localStorage: la preferencia dura solo esta sesión
+    }
+  };
+
+  // Abre el QR grande desde el carrito: el cliente va a pagar con Nequi.
+  const openQrFromCart = () => {
+    if (paymentMethod !== "nequi" && paymentMethod !== "transferencia") {
+      qrPrevPaymentMethod.current = paymentMethod;
+      setPaymentMethod("nequi");
+    } else {
+      qrPrevPaymentMethod.current = null;
+    }
+    setShowQrModal(true);
+  };
+
+  // Cerrar el QR grande sin cobrar
+  const cancelQrModal = () => {
+    setShowQrModal(false);
+    if (qrPrevPaymentMethod.current) {
+      setPaymentMethod(qrPrevPaymentMethod.current);
+      qrPrevPaymentMethod.current = null;
+    }
+  };
 
   const calculateTotal = () => {
     const subtotal = cart.reduce((sum, item) => {
@@ -3444,6 +3495,17 @@ export default function POSPage() {
                       </span>
                     </div>
 
+                    {/* QR de Nequi a la vista desde el primer producto escaneado */}
+                    {userProfile?.payment_qr_url && (
+                      <NequiQrInline
+                        qrUrl={userProfile.payment_qr_url}
+                        total={calculateTotal()}
+                        visible={showInlineQr}
+                        onOpen={openQrFromCart}
+                        onToggle={toggleInlineQr}
+                      />
+                    )}
+
                     <div data-guide="pos-payment" className="flex items-center gap-2">
                       <label htmlFor="pos-payment-method" className="shrink-0 text-xs md:text-sm font-medium">
                         Pago:
@@ -3593,7 +3655,7 @@ export default function POSPage() {
       {showQrModal && (
         <div
           className="fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4"
-          onClick={() => setShowQrModal(false)}
+          onClick={cancelQrModal}
         >
           <div
             className="bg-white rounded-xl shadow-2xl max-w-sm w-full p-6 space-y-4"
@@ -3630,6 +3692,7 @@ export default function POSPage() {
                   disabled={processing}
                   onClick={() => {
                     setShowQrModal(false);
+                    qrPrevPaymentMethod.current = null;
                     processSale();
                   }}
                 >
@@ -3638,7 +3701,7 @@ export default function POSPage() {
                 <Button
                   variant="outline"
                   className="w-full"
-                  onClick={() => setShowQrModal(false)}
+                  onClick={cancelQrModal}
                 >
                   Cancelar
                 </Button>
@@ -3672,6 +3735,7 @@ export default function POSPage() {
                   disabled={processing}
                   onClick={() => {
                     setShowQrModal(false);
+                    qrPrevPaymentMethod.current = null;
                     processSale();
                   }}
                 >
