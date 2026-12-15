@@ -24,13 +24,6 @@ import {
 // import { HelpCircle } from 'lucide-react'; // COMENTADO: Tour deshabilitado
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   getProducts,
@@ -196,6 +189,28 @@ export default function POSPage() {
   const [applyDiscount, setApplyDiscount] = useState(false);
   const [discountAmount, setDiscountAmount] = useState(0);
   const [showNewCustomerForm, setShowNewCustomerForm] = useState(false);
+  // Lista de clientes desplegable: se cierra al tocar afuera o con Escape.
+  const customerPickerRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!showCustomerSearch) return;
+    const close = () => {
+      setShowCustomerSearch(false);
+      setCustomerSearchTerm("");
+      setShowNewCustomerForm(false);
+    };
+    const onPointer = (e: PointerEvent) => {
+      if (!customerPickerRef.current?.contains(e.target as Node)) close();
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") close();
+    };
+    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [showCustomerSearch]);
   const [newCustomerData, setNewCustomerData] = useState({
     name: "",
     phone: "",
@@ -3140,13 +3155,13 @@ export default function POSPage() {
                     )}
                   </div>
                 ) : (
-                  <div>
+                  <div ref={customerPickerRef} className="relative">
                     {/* Una sola fila: el cliente es opcional y no debe robarle
                         espacio a la lista de productos. */}
                     <button
                       type="button"
-                      onClick={() => setShowCustomerSearch(true)}
-                      aria-haspopup="dialog"
+                      onClick={() => setShowCustomerSearch(!showCustomerSearch)}
+                      aria-expanded={showCustomerSearch}
                       className="flex w-full cursor-pointer items-center gap-2 rounded-lg border border-dashed border-brand/60 px-3 py-2 text-left transition-colors hover:bg-brand-light/50"
                     >
                       <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-light text-brand">
@@ -3156,33 +3171,15 @@ export default function POSPage() {
                         Cliente <span className="font-normal text-gray-800">(opcional)</span>
                       </span>
                       <span className="text-xs font-semibold text-brand">
-                        Elegir
+                        {showCustomerSearch ? "Cerrar" : "Elegir"}
                       </span>
                     </button>
 
-                    {/* Elegir cliente: ventana encima del carrito (no empuja la
-                        lista de productos), con el fondo desenfocado. */}
-                    <Dialog
-                      open={showCustomerSearch}
-                      onOpenChange={(open) => {
-                        setShowCustomerSearch(open);
-                        if (!open) {
-                          setCustomerSearchTerm("");
-                          setShowNewCustomerForm(false);
-                        }
-                      }}
-                    >
-                      <DialogContent
-                        overlayClassName="z-[70] backdrop-blur-sm"
-                        className="z-[70] max-h-[85vh] overflow-y-auto p-4 sm:max-w-md"
-                      >
-                        <DialogHeader>
-                          <DialogTitle>Elegir cliente</DialogTitle>
-                          <DialogDescription>
-                            Busque al cliente o créelo. Es opcional, salvo para fiar.
-                          </DialogDescription>
-                        </DialogHeader>
-                        <div className="space-y-2">
+                    {/* Lista de clientes: se despliega justo debajo de "Cliente",
+                        flotando sobre los productos (no los empuja), con su
+                        propio fondo desenfocado. */}
+                    {showCustomerSearch && (
+                      <div className="absolute inset-x-0 top-full z-30 mt-2 space-y-2 rounded-xl border border-brand/30 bg-[var(--shell-canvas)]/80 p-3 shadow-xl backdrop-blur-sm">
                         <Input
                           autoFocus
                           placeholder="Buscar cliente..."
@@ -3292,7 +3289,7 @@ export default function POSPage() {
                         )}
 
                         {/* Lista de clientes */}
-                        <div className="max-h-[50vh] overflow-y-auto space-y-1">
+                        <div className="max-h-64 overflow-y-auto space-y-1">
                           {customers
                             .filter(
                               (c) =>
@@ -3332,9 +3329,8 @@ export default function POSPage() {
                               </button>
                             ))}
                         </div>
-                        </div>
-                      </DialogContent>
-                    </Dialog>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
