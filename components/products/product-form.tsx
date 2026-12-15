@@ -33,7 +33,6 @@ type ProductPayload = Partial<Product> & {
 import { toast } from "sonner";
 import { Scan, Camera, X, Plus, Minus, Package, Scale } from "lucide-react";
 import { ImageUploader } from './image-uploader';
-import { SuggestNameFromPhoto } from './suggest-name-from-photo';
 import { Html5Qrcode } from "html5-qrcode";
 import { normalizeBarcode, barcodeEquals } from "@/lib/barcode-utils";
 import { findProductsWithSameName, normalizeName } from "@/lib/duplicate-helpers";
@@ -77,14 +76,6 @@ const productSchema = z.object({
   track_inventory: z.boolean().optional(),
   is_active: z.boolean().optional(),
 });
-
-// Impuestos que maneja una tienda en Colombia (el precio de venta los incluye).
-const TAX_OPTIONS = [
-  { rate: 0, label: "Sin IVA (excluido / exento)" },
-  { rate: 5, label: "IVA 5%" },
-  { rate: 19, label: "IVA 19%" },
-  { rate: 8, label: "Impuesto al consumo (INC) 8%" },
-];
 
 type ProductFormData = z.infer<typeof productSchema>;
 
@@ -609,9 +600,11 @@ export function ProductForm({ initialData, productId }: ProductFormProps) {
     <form onSubmit={(e) => {
       console.log('📝 Form submit event triggered');
       handleSubmit(onSubmit)(e);
-    }} className="space-y-6">
-      <Card>
-        <CardHeader>
+    }} className="space-y-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-4 lg:space-y-0">
+      {/* Desde 1024px: dos columnas para no hacer un formulario tan largo.
+          Izquierda: información básica e imágenes. Derecha: precios e inventario. */}
+      <Card className="lg:col-start-1 lg:row-start-1">
+        <CardHeader className="lg:pb-2">
           <CardTitle>Información Básica</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -694,10 +687,6 @@ export function ProductForm({ initialData, productId }: ProductFormProps) {
               {errors.name && (
                 <p className="text-sm text-red-600">{errors.name.message}</p>
               )}
-              <SuggestNameFromPhoto
-                currentName={watch("name")}
-                onUse={(name) => setValue("name", name, { shouldValidate: true, shouldDirty: true })}
-              />
             </div>
           </div>
 
@@ -706,7 +695,7 @@ export function ProductForm({ initialData, productId }: ProductFormProps) {
             <textarea
               id="description"
               {...register("description")}
-              className="w-full min-h-[100px] rounded-md border border-gray-300 px-3 py-2 text-sm"
+              className="w-full min-h-[100px] lg:min-h-[64px] rounded-md border border-gray-300 px-3 py-2 text-sm"
               placeholder="Descripción del producto..."
             />
           </div>
@@ -879,8 +868,8 @@ export function ProductForm({ initialData, productId }: ProductFormProps) {
         </CardContent>
       </Card>
 
-      <Card>
-        <CardHeader>
+      <Card className="lg:col-start-2 lg:row-start-1 lg:row-span-2">
+        <CardHeader className="lg:pb-2">
           <CardTitle>Precios e Inventario</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -894,11 +883,11 @@ export function ProductForm({ initialData, productId }: ProductFormProps) {
                   setSoldByWeight(false);
                   setValue("sold_by_weight", false);
                 }}
-                className={`flex flex-col items-center gap-1 rounded-xl border-2 p-4 text-center cursor-pointer transition-colors ${
+                className={`flex flex-col items-center gap-1 rounded-xl border-2 p-4 lg:p-2.5 text-center cursor-pointer transition-colors ${
                   !soldByWeight ? "border-brand bg-brand-light/50" : "border-gray-200 bg-white hover:border-brand/40"
                 }`}
               >
-                <Package className="h-7 w-7 text-brand" />
+                <Package className="h-7 w-7 lg:h-5 lg:w-5 text-brand" />
                 <span className="font-semibold text-sm">Por unidad</span>
                 <span className="text-xs text-gray-600">Paquetes, botellas, latas, cajas</span>
               </button>
@@ -910,11 +899,11 @@ export function ProductForm({ initialData, productId }: ProductFormProps) {
                   setSellByUnit(false);
                   setValue("sell_by_unit", false);
                 }}
-                className={`flex flex-col items-center gap-1 rounded-xl border-2 p-4 text-center cursor-pointer transition-colors ${
+                className={`flex flex-col items-center gap-1 rounded-xl border-2 p-4 lg:p-2.5 text-center cursor-pointer transition-colors ${
                   soldByWeight ? "border-brand bg-brand-light/50" : "border-gray-200 bg-white hover:border-brand/40"
                 }`}
               >
-                <Scale className="h-7 w-7 text-brand" />
+                <Scale className="h-7 w-7 lg:h-5 lg:w-5 text-brand" />
                 <span className="font-semibold text-sm">Por peso</span>
                 <span className="text-xs text-gray-600">Tomate, papa, aguacate, piña, atados, arroz a granel</span>
               </button>
@@ -1051,45 +1040,10 @@ export function ProductForm({ initialData, productId }: ProductFormProps) {
             );
           })()}
 
-          {/* Facturación: lo que Siigo / la DIAN piden por producto */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="tax_rate">Impuesto (IVA)</Label>
-              <select
-                id="tax_rate"
-                {...register("tax_rate", { setValueAs: (value) => Number(value) || 0 })}
-                className="w-full h-9 rounded-md border border-gray-300 px-3 text-sm"
-              >
-                {TAX_OPTIONS.map((t) => (
-                  <option key={t.rate} value={t.rate}>
-                    {t.label}
-                  </option>
-                ))}
-              </select>
-              <p className="text-xs text-gray-500">El precio de venta ya lo incluye.</p>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="sale_price_2">Precio de Venta 2 (opcional)</Label>
-              <Input
-                id="sale_price_2"
-                type="number"
-                inputMode="decimal"
-                {...register("sale_price_2", {
-                  setValueAs: (value) => (value === "" || value == null ? undefined : Number(value)),
-                })}
-                placeholder="Ej. precio por mayor"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="factory_reference">Referencia de fábrica</Label>
-              <Input
-                id="factory_reference"
-                {...register("factory_reference")}
-                placeholder="Opcional"
-              />
-            </div>
-          </div>
-
+          {/* IVA, precio de venta 2 y referencia de fábrica ya no se piden aquí
+              (ninguna tienda los usaba; 2026-12-15). Siguen en la base y el
+              importador de Siigo los llena; al editar se conservan. El IVA
+              volverá con la facturación electrónica. */}
           {/* Sección de Venta por Unidades (no aplica a productos por peso) */}
           {!soldByWeight && (
           <Card className="border-brand/40 bg-brand-light/50/30">
@@ -1369,8 +1323,8 @@ export function ProductForm({ initialData, productId }: ProductFormProps) {
         </CardContent>
       </Card>
 
-      <Card>
-        <CardHeader>
+      <Card className="lg:col-start-1 lg:row-start-2">
+        <CardHeader className="lg:pb-2">
           <CardTitle>Imágenes del Producto</CardTitle>
         </CardHeader>
         <CardContent>
@@ -1390,7 +1344,7 @@ export function ProductForm({ initialData, productId }: ProductFormProps) {
           la extienden de borde a borde del área con scroll (<main>), y el
           bottom negativo cancela el padding inferior de <main> (pb-6 / md:pb-10)
           para que quede pegada al borde real y no deje pasar el formulario. */}
-      <div className="sticky -bottom-6 z-20 -mx-4 flex justify-center gap-4 border-t border-gray-200 bg-[var(--shell-canvas)]/95 px-4 py-3 backdrop-blur md:-bottom-10 md:-mx-8 md:px-8">
+      <div className="sticky -bottom-6 z-20 -mx-4 lg:col-span-2 lg:row-start-3 flex justify-center gap-4 border-t border-gray-200 bg-[var(--shell-canvas)]/95 px-4 py-3 backdrop-blur md:-bottom-10 md:-mx-8 md:px-8">
         <Button type="submit" disabled={loading}>
           {loading ? "Guardando..." : productId ? "Actualizar" : "Crear"}{" "}
           {businessType.vocabulary.itemSingular}

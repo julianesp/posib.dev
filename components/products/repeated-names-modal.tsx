@@ -8,7 +8,6 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { updateProduct } from '@/lib/cloudflare-api';
 import { findRepeatedNameGroups, normalizeName } from '@/lib/duplicate-helpers';
-import { SuggestNameFromPhoto } from './suggest-name-from-photo';
 import { formatCurrency } from '@/lib/utils';
 import { toast } from 'sonner';
 
@@ -197,12 +196,6 @@ export function RepeatedNamesModal({
                               {savingId === product.id ? 'Guardando...' : 'Guardar'}
                             </Button>
                             </div>
-                            <SuggestNameFromPhoto
-                              currentName={product.name}
-                              onUse={(name) =>
-                                setDrafts((prev) => ({ ...prev, [product.id]: name }))
-                              }
-                            />
                           </div>
                         );
                       })}

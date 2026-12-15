@@ -343,8 +343,8 @@ export function ImageUploader({
                 </ol>
               </div>
 
-              <div class="bg-yellow-50 border border-yellow-200 rounded p-2">
-                <p class="text-xs text-yellow-800">
+              <div class="bg-brand-light border border-brand/30 rounded p-2">
+                <p class="text-xs text-gray-800">
                   <strong>💡 Alternativa:</strong> Si no puedes dar permisos, usa el botón <strong>"Galería"</strong> para subir fotos desde tu dispositivo.
                 </p>
               </div>
@@ -522,9 +522,9 @@ export function ImageUploader({
   return (
     <div className="space-y-4">
       {/* Grid de imágenes */}
-      <div className={`grid gap-4 ${maxImages === 1 ? 'grid-cols-1 max-w-xs mx-auto' : 'grid-cols-2 sm:grid-cols-4'}`}>
+      <div className={`grid gap-4 ${maxImages === 1 ? 'grid-cols-1 max-w-xs lg:max-w-[10rem] mx-auto' : 'grid-cols-2 sm:grid-cols-4 lg:grid-cols-6'}`}>
         {images.map((imageUrl, index) => (
-          <Card key={index} className={`relative group ${index === mainImageIndex ? 'ring-2 ring-yellow-500' : ''}`}>
+          <Card key={index} className={`relative group ${index === mainImageIndex ? 'ring-2 ring-brand' : ''}`}>
             <CardContent className="p-2">
               <div className="relative aspect-square overflow-hidden rounded-md">
                 <Image
@@ -538,7 +538,7 @@ export function ImageUploader({
 
                 {/* Badge de imagen principal */}
                 {index === mainImageIndex && (
-                  <div className="absolute top-1 left-1 bg-yellow-500 text-white px-2 py-0.5 rounded-md text-xs font-semibold flex items-center gap-1 z-10">
+                  <div className="absolute top-1 left-1 bg-brand text-white px-2 py-0.5 rounded-md text-xs font-semibold flex items-center gap-1 z-10">
                     <Star className="h-3 w-3 fill-white" />
                     Principal
                   </div>
@@ -552,7 +552,7 @@ export function ImageUploader({
                       type="button"
                       variant="secondary"
                       size="icon"
-                      className="h-7 w-7 bg-yellow-500 hover:bg-yellow-600 text-white"
+                      className="h-7 w-7 bg-brand hover:bg-brand-hover text-white"
                       onClick={() => handleSetMainImage(index)}
                       title="Establecer como imagen principal"
                     >
@@ -614,18 +614,6 @@ export function ImageUploader({
             disabled={uploading}
           />
 
-          {/* Mensaje informativo */}
-          <div className="bg-brand-light/50 border border-brand/40 rounded-lg p-3">
-            <p className="text-xs text-brand font-medium mb-1">
-              💡 Consejos para las imágenes:
-            </p>
-            <ul className="text-xs text-brand space-y-1 list-disc list-inside">
-              <li>La primera imagen será la principal (se muestra en la tienda online)</li>
-              <li>Puedes cambiar la imagen principal haciendo clic en la estrella</li>
-              <li>Agrega hasta {maxImages} imágenes para mostrar diferentes ángulos</li>
-            </ul>
-          </div>
-
           {/* Botones principales */}
           <div className="grid grid-cols-2 gap-3">
             {/* Botón de cámara */}
@@ -633,9 +621,10 @@ export function ImageUploader({
               type="button"
               onClick={startCamera}
               disabled={uploading}
-              className="w-full bg-purple-600 hover:bg-purple-700 h-auto py-3"
+              variant="outline"
+              className="w-full h-auto py-3 lg:py-2 border-brand text-brand hover:bg-brand-light"
             >
-              <div className="flex flex-col items-center gap-1">
+              <div className="flex flex-col items-center gap-1 lg:flex-row lg:gap-2">
                 <Camera className="h-5 w-5" />
                 <span className="text-sm">Tomar Foto</span>
               </div>
@@ -644,7 +633,7 @@ export function ImageUploader({
             {/* Botón de galería */}
             <label
               htmlFor="image-upload"
-              className={`inline-flex flex-col items-center justify-center gap-1 rounded-md border border-gray-300 bg-brand text-white px-4 py-3 text-sm font-medium transition-colors hover:bg-brand-hover ${
+              className={`inline-flex flex-col lg:flex-row items-center justify-center gap-1 lg:gap-2 rounded-md border border-brand bg-brand text-white px-4 py-3 lg:py-2 text-sm font-medium transition-colors hover:bg-brand-hover ${
                 uploading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
               }`}
             >
@@ -670,8 +659,8 @@ export function ImageUploader({
 
       {/* Estado completo */}
       {images.length === maxImages && (
-        <div className="bg-green-50 border border-green-200 rounded-lg p-3">
-          <p className="text-sm text-green-800 text-center">
+        <div className="bg-brand-light/50 border border-brand/30 rounded-lg p-2">
+          <p className="text-sm text-brand text-center">
             ✓ {maxImages === 1 ? 'Imagen agregada' : `Máximo de imágenes alcanzado (${maxImages}/${maxImages})`}
           </p>
         </div>
@@ -682,7 +671,7 @@ export function ImageUploader({
         <div className="fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-lg max-w-3xl w-full overflow-hidden">
             {/* Header */}
-            <div className="bg-purple-600 text-white p-4 flex items-center justify-between">
+            <div className="bg-brand text-white p-4 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Camera className="h-6 w-6" />
                 <h2 className="text-xl font-bold">Tomar Foto del Producto</h2>
@@ -692,7 +681,7 @@ export function ImageUploader({
                 variant="ghost"
                 size="sm"
                 onClick={stopCamera}
-                className="text-white hover:bg-purple-700"
+                className="text-white hover:bg-brand-hover"
               >
                 <X className="h-6 w-6" />
               </Button>
@@ -731,8 +720,8 @@ export function ImageUploader({
             <div className="p-4 bg-gray-50">
               {/* Indicador de estado de cámara */}
               {!cameraReady && !uploading && (
-                <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-2 mb-3">
-                  <p className="text-xs text-yellow-800 text-center flex items-center justify-center gap-2">
+                <div className="bg-brand-light/50 border border-brand/30 rounded-lg p-2 mb-3">
+                  <p className="text-xs text-gray-700 text-center flex items-center justify-center gap-2">
                     <Loader2 className="h-3 w-3 animate-spin" />
                     Iniciando cámara, espera un momento...
                   </p>
@@ -752,7 +741,7 @@ export function ImageUploader({
                   type="button"
                   onClick={capturePhoto}
                   disabled={!cameraReady || uploading}
-                  className="min-w-[120px] bg-purple-600 hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="min-w-[120px] bg-brand text-white hover:bg-brand-hover disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {uploading ? (
                     <>

@@ -1,6 +1,6 @@
 // Revisión de categorías con Gemini: encuentra productos guardados en una
 // categoría que no les corresponde (ej. "Monster energy" en "Frutas y verduras").
-// Misma key (del tendero o del sistema) y modelo que lib/ai-product-name-helpers.ts.
+// Usa la key de Gemini del tendero o, si no tiene, la del sistema.
 
 import { fetchGemini, GeminiTimeoutError } from './gemini-model';
 
