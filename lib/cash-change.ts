@@ -22,10 +22,10 @@ export const DENOMINATIONS: Denomination[] = [
   { value: 500, kind: 'moneda' },
   { value: 200, kind: 'moneda' },
   { value: 100, kind: 'moneda' },
-  { value: 50, kind: 'moneda' },
 ];
 
-export const SMALLEST = 50;
+/** La moneda de $50 ya casi no se usa: el cambio se da desde $100. */
+export const SMALLEST = 100;
 
 export interface ChangePiece {
   value: number;
@@ -49,8 +49,8 @@ export function sumReceived(received: number[]): number {
 }
 
 /**
- * Cambio que se puede dar con monedas: lo que no alcanza a $50 no se puede
- * devolver (ej. cambio $2.690 → se dan $2.650 y quedan $40 sueltos).
+ * Cambio que se puede dar con monedas: lo que no alcanza a $100 no se puede
+ * devolver (ej. cambio $2.690 → se dan $2.600 y quedan $90 sueltos).
  */
 export function splitChange(change: number): { givable: number; leftover: number } {
   if (!(change > 0)) return { givable: 0, leftover: 0 };
@@ -147,6 +147,11 @@ export function optionSpoken(option: ChangeOption): string {
   const parts = option.pieces.map(pieceSpoken);
   if (parts.length <= 1) return parts.join('');
   return `${parts.slice(0, -1).join(', ')} y ${parts[parts.length - 1]}`;
+}
+
+/** Lo que dice la voz al elegir una forma de devolver: "Devuelva dos billetes de 5.000." */
+export function optionChosenSpoken(option: ChangeOption): string {
+  return `Devuelva ${optionSpoken(option)}.`;
 }
 
 /** Lo que dice la voz cuando ya se tocaron los billetes que entregó el cliente. */

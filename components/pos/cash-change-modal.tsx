@@ -11,6 +11,10 @@
 // - Una voz en español dice el billete que se tocó y luego cuánto devolver y
 //   con qué billetes. El parlante del resultado lo repite; el de arriba
 //   apaga o enciende la voz (se recuerda en el equipo).
+// - Abajo, cada forma de devolver se puede tocar: queda marcada y la voz la
+//   dice (ej. "Devuelva dos billetes de 5.000"), por si no tiene el billete
+//   de la forma más fácil.
+// - Sin moneda de $50: ya casi no circula.
 // Ver lib/cash-change.ts.
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
@@ -21,6 +25,7 @@ import {
   DENOMINATIONS,
   changeOptions,
   changeSpoken,
+  optionChosenSpoken,
   quickPayments,
   splitChange,
   sumReceived,
@@ -62,7 +67,6 @@ export const COIN_METAL: Record<number, { center: string; ring: string }> = {
   500: { center: GOLD, ring: SILVER }, // centro dorado, borde plateado
   200: { center: SILVER, ring: SILVER },
   100: { center: GOLD, ring: GOLD },
-  50: { center: SILVER, ring: SILVER },
 };
 
 export const VOICE_KEY = "posib-cash-voice";
@@ -164,6 +168,8 @@ interface CashChangeModalProps {
 
 export function CashChangeModal({ isOpen, total, onClose, onCharge }: CashChangeModalProps) {
   const [received, setReceived] = useState<number[]>([]);
+  /** Forma de devolver marcada abajo (0 = la más fácil). */
+  const [chosen, setChosen] = useState(0);
   const [voiceOn, setVoiceOn] = useState(true);
   const [hasVoice, setHasVoice] = useState(false);
   const speakTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -207,10 +213,19 @@ export function CashChangeModal({ isOpen, total, onClose, onCharge }: CashChange
 
   const update = (next: number[], tapped?: number) => {
     setReceived(next);
+    setChosen(0);
     announce(next, tapped);
   };
 
   const add = (v: number) => update([...received, v], v);
+
+  /** Marca una forma de devolver y la dice en voz alta. */
+  const choose = (i: number) => {
+    setChosen(i);
+    if (speakTimer.current) clearTimeout(speakTimer.current);
+    const opt = options[i];
+    if (hasVoice && opt) speak(optionChosenSpoken(opt));
+  };
 
   const toggleVoice = () => {
     const next = !voiceOn;
@@ -368,28 +383,50 @@ export function CashChangeModal({ isOpen, total, onClose, onCharge }: CashChange
                     Los últimos {formatCurrency(leftover)} no se pueden dar en monedas: redondee.
                   </p>
                 )}
+                {options.length > 1 && (
+                  <p className="text-center text-xs text-gray-600">
+                    Toque la forma en que va a devolver{hasVoice ? " para escucharla" : ""}.
+                  </p>
+                )}
                 {options.map((opt, i) => (
-                  <div
+                  <button
                     key={i}
+                    type="button"
                     data-option={i + 1}
+                    aria-pressed={chosen === i}
+                    aria-label={`${i === 0 ? "Forma más fácil" : `Forma ${i + 1}`}: ${optionChosenSpoken(opt)}`}
+                    onClick={() => choose(i)}
                     className={cn(
-                      "space-y-1 rounded-lg p-2",
-                      i === 0 ? "bg-white ring-2 ring-green-500" : "bg-white/50",
+                      "relative block w-full cursor-pointer space-y-1 rounded-lg p-2 text-left transition-colors",
+                      chosen === i
+                        ? "bg-white ring-2 ring-green-500"
+                        : "bg-white/50 ring-1 ring-green-200 hover:bg-white",
                     )}
                   >
-                    <p className="flex items-center gap-1 text-xs font-medium text-gray-600">
+                    <span className="flex items-center gap-1 pr-9 text-xs font-medium text-gray-600">
                       {/* Puntos para contar la forma sin leer: ● ●● ●●● */}
                       <span aria-hidden="true" className="font-bold tracking-tighter text-green-700">
                         {"●".repeat(i + 1)}
                       </span>
                       {i === 0 ? "Forma más fácil" : `Si no tiene ese billete, forma ${i + 1}`}
-                    </p>
-                    <div className="flex flex-wrap items-center gap-2">
+                    </span>
+                    {hasVoice && (
+                      <span
+                        aria-hidden="true"
+                        className={cn(
+                          "absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full",
+                          chosen === i ? "bg-green-600 text-white" : "bg-green-100 text-green-800",
+                        )}
+                      >
+                        <Volume2 className="h-5 w-5" />
+                      </span>
+                    )}
+                    <span className="flex flex-wrap items-center gap-2">
                       {opt.pieces.map((p) => (
                         <CashPile key={p.value} value={p.value} kind={p.kind} count={p.count} />
                       ))}
-                    </div>
-                  </div>
+                    </span>
+                  </button>
                 ))}
               </div>
             )}

@@ -1,4 +1,4 @@
-import { changeOptions, changeSpoken, pieceSpoken, quickPayments, splitChange, sumReceived } from '../cash-change';
+import { DENOMINATIONS, changeOptions, changeSpoken, optionChosenSpoken, pieceSpoken, quickPayments, splitChange, sumReceived } from '../cash-change';
 
 const fmt = (o: { pieces: { value: number; count: number }[] }) =>
   o.pieces.map((p) => (p.count > 1 ? `${p.value}x${p.count}` : `${p.value}`)).join(' + ');
@@ -25,10 +25,15 @@ describe('ayuda para dar el cambio', () => {
     }
   });
 
-  it('lo que no alcanza a $50 se avisa aparte', () => {
-    expect(splitChange(2690)).toEqual({ givable: 2650, leftover: 40 });
-    expect(changeOptions(2690)[0].pieces.reduce((s, p) => s + p.value * p.count, 0)).toBe(2650);
-    expect(changeOptions(30)).toEqual([]);
+  it('ya no usa la moneda de $50', () => {
+    expect(DENOMINATIONS.map((d) => d.value)).not.toContain(50);
+    expect(changeOptions(150).flatMap((o) => o.pieces.map((p) => p.value))).not.toContain(50);
+  });
+
+  it('lo que no alcanza a $100 se avisa aparte', () => {
+    expect(splitChange(2690)).toEqual({ givable: 2600, leftover: 90 });
+    expect(changeOptions(2690)[0].pieces.reduce((s, p) => s + p.value * p.count, 0)).toBe(2600);
+    expect(changeOptions(50)).toEqual([]);
     expect(changeOptions(0)).toEqual([]);
   });
 
@@ -57,6 +62,11 @@ describe('la ayuda del cambio dicha en voz alta', () => {
     expect(pieceSpoken({ value: 5000, kind: 'billete', count: 2 })).toBe('dos billetes de 5.000');
   });
 
+  it('dice en voz alta la forma que se elija', () => {
+    const [, segunda] = changeOptions(10000);
+    expect(optionChosenSpoken(segunda)).toBe('Devuelva dos billetes de 5.000.');
+  });
+
   it('avisa si falta plata o si pagó exacto', () => {
     expect(changeSpoken(15000, 10000)).toBe('Le dieron 10.000 pesos. Faltan 5.000 pesos.');
     expect(changeSpoken(10000, 10000)).toBe('Le dieron 10.000 pesos. Pagó exacto. No hay que devolver.');
@@ -64,6 +74,6 @@ describe('la ayuda del cambio dicha en voz alta', () => {
   });
 
   it('avisa lo que no se puede dar en monedas', () => {
-    expect(changeSpoken(7310, 10000)).toContain('Los últimos 40 pesos no se pueden dar en monedas.');
+    expect(changeSpoken(7310, 10000)).toContain('Los últimos 90 pesos no se pueden dar en monedas.');
   });
 });
