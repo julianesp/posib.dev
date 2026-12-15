@@ -117,3 +117,49 @@ export function quickPayments(total: number): number[] {
   }
   return [...out].filter((v) => v > total).sort((a, b) => a - b).slice(0, 4);
 }
+
+// ---------------------------------------------------------------------------
+// Voz: la misma ayuda dicha en palabras, para quien no sabe leer.
+// ---------------------------------------------------------------------------
+
+/** "13.000 pesos": los números con punto los lee bien la voz del navegador. */
+export function pesosSpoken(amount: number): string {
+  return `${Math.round(amount).toLocaleString('es-CO')} pesos`;
+}
+
+const COUNT_WORDS = [
+  '', 'un', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez',
+  'once', 'doce', 'trece', 'catorce', 'quince',
+];
+
+/** "un billete de 10.000", "tres monedas de 500". */
+export function pieceSpoken(p: ChangePiece): string {
+  const n = p.count;
+  const many = n > 1;
+  const word = COUNT_WORDS[n] ?? String(n);
+  const count = n === 1 && p.kind === 'moneda' ? 'una' : word;
+  const noun = p.kind === 'billete' ? (many ? 'billetes' : 'billete') : many ? 'monedas' : 'moneda';
+  return `${count} ${noun} de ${Math.round(p.value).toLocaleString('es-CO')}`;
+}
+
+/** "un billete de 5.000 y dos monedas de 500". */
+export function optionSpoken(option: ChangeOption): string {
+  const parts = option.pieces.map(pieceSpoken);
+  if (parts.length <= 1) return parts.join('');
+  return `${parts.slice(0, -1).join(', ')} y ${parts[parts.length - 1]}`;
+}
+
+/** Lo que dice la voz cuando ya se tocaron los billetes que entregó el cliente. */
+export function changeSpoken(total: number, paid: number): string {
+  if (!(paid > 0)) return '';
+  const change = paid - total;
+  const heard = `Le dieron ${pesosSpoken(paid)}.`;
+  if (change < 0) return `${heard} Faltan ${pesosSpoken(-change)}.`;
+  if (change === 0) return `${heard} Pagó exacto. No hay que devolver.`;
+  const [easiest] = changeOptions(change);
+  const { leftover } = splitChange(change);
+  let text = `${heard} Devuelva ${pesosSpoken(change)}.`;
+  if (easiest) text += ` Puede dar ${optionSpoken(easiest)}.`;
+  if (leftover > 0) text += ` Los últimos ${pesosSpoken(leftover)} no se pueden dar en monedas.`;
+  return text;
+}
