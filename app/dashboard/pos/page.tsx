@@ -3179,7 +3179,7 @@ export default function POSPage() {
                         flotando sobre los productos (no los empuja), con su
                         propio fondo desenfocado. */}
                     {showCustomerSearch && (
-                      <div className="absolute inset-x-0 top-full z-30 mt-2 space-y-2 rounded-xl border border-brand/30 bg-[var(--shell-canvas)]/50 p-3 shadow-xl backdrop-blur-sm">
+                      <div className="absolute inset-x-0 top-full z-30 mt-2 space-y-2 rounded-xl border border-brand/30 bg-[var(--shell-canvas)]/20 p-3 shadow-xl backdrop-blur-sm">
                         <Input
                           autoFocus
                           placeholder="Buscar cliente..."
