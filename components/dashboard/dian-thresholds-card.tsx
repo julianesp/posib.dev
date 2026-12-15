@@ -25,7 +25,7 @@ const STYLES: Record<DianLevel, { card: string; bar: string; badge: string; labe
   ok: { card: "border-gray-200 bg-white", bar: "bg-brand", badge: "bg-gray-100 text-gray-700", label: "Lejos del tope" },
   aviso: { card: "border-brand/30 bg-brand-light/40", bar: "bg-brand", badge: "bg-brand-light text-brand", label: "Aviso" },
   importante: { card: "border-brand/60 bg-brand-light/70", bar: "bg-brand", badge: "bg-brand text-white", label: "Importante" },
-  obligado: { card: "border-red-400 bg-red-50", bar: "bg-red-600", badge: "bg-red-100 text-red-800", label: "Obligado a facturar" },
+  obligado: { card: "border-brand bg-brand-light", bar: "bg-brand", badge: "bg-brand text-white", label: "Obligado a facturar" },
 };
 
 /**
@@ -132,7 +132,7 @@ export function DianThresholdsCard() {
       >
         <Icon
           className={`h-5 w-5 flex-shrink-0 ${
-            level === "obligado" ? "text-red-600" : "text-brand"
+            "text-brand"
           }`}
           aria-hidden="true"
         />
@@ -201,7 +201,7 @@ export function DianThresholdsCard() {
               <div className="space-y-1.5 text-sm text-gray-800">
                 {level === "obligado" ? (
                   <>
-                    <p className="font-semibold text-red-700">
+                    <p className="font-semibold text-brand">
                       {data.previousYear.exceeded
                         ? `En ${data.previousYear.year} vendiste ${formatCurrency(data.previousYear.sales)}, por encima del tope de ese año.`
                         : `Superaste el tope de ${formatCurrency(data.eInvoiceCap)} de ${data.year}.`}

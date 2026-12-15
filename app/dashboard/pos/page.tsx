@@ -80,7 +80,7 @@ import {
   queueSale,
 } from "@/lib/offline-store";
 import { OfflineReadyButton } from "@/components/pos/offline-ready-button";
-import { formatStock, stockQuantityOf } from "@/lib/stock-format";
+import { formatStock, plural as pluralName, stockQuantityOf } from "@/lib/stock-format";
 import {
   cachePosPageForOffline,
   isOfflineMode,
@@ -577,7 +577,7 @@ export default function POSPage() {
   const handleCreateCustomer = async () => {
     // Validar nombre
     if (!newCustomerData.name.trim()) {
-      Swal.warning("Nombre requerido", "Debes ingresar el nombre del cliente");
+      Swal.warning("Debes ingresar el nombre del cliente", "Nombre requerido");
       return;
     }
 
@@ -585,7 +585,7 @@ export default function POSPage() {
     // si se escriben, se revisa el formato.
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (newCustomerData.email.trim() && !emailRegex.test(newCustomerData.email.trim())) {
-      Swal.warning("Email inválido", "Por favor ingresa un email válido");
+      Swal.warning("Por favor ingresa un email válido", "Email inválido");
       return;
     }
 
@@ -593,8 +593,8 @@ export default function POSPage() {
     const phoneDigits = newCustomerData.phone.replace(/\D/g, "");
     if (newCustomerData.phone.trim() && phoneDigits.length < 7) {
       Swal.warning(
-        "Teléfono inválido",
         "El teléfono debe tener al menos 7 dígitos",
+        "Teléfono inválido",
       );
       return;
     }
@@ -611,8 +611,8 @@ export default function POSPage() {
       const newCustomer = await createCustomer(customerData, getToken);
 
       Swal.success(
-        "Cliente creado",
         `${newCustomer.name} ha sido agregado exitosamente`,
+        "Cliente creado",
       );
 
       // Seleccionar automáticamente el nuevo cliente
@@ -632,7 +632,7 @@ export default function POSPage() {
         error instanceof Error
           ? error.message
           : "Por favor verifica los datos ingresados";
-      Swal.error("Error al crear cliente", errorMessage);
+      Swal.error(errorMessage, "Error al crear cliente");
     }
   };
 
@@ -866,7 +866,7 @@ export default function POSPage() {
 
     if (!scannedBarcode) {
       posBeep("error");
-      Swal.error("Código inválido", "El código de barras no es válido");
+      Swal.error("El código de barras no es válido", "Código inválido");
       setBarcodeInput("");
       barcodeRef.current?.focus();
       return;
@@ -893,8 +893,8 @@ export default function POSPage() {
           console.log("❌ [LECTOR USB] Producto encontrado pero sin stock");
           posBeep("error");
           Swal.error(
-            "Producto sin stock",
             `${product.name} no tiene unidades disponibles (Stock: ${product.stock})`,
+            "Producto sin stock",
           );
           setBarcodeInput("");
           barcodeRef.current?.focus();
@@ -949,7 +949,7 @@ export default function POSPage() {
     if (!scannedBarcode) {
       console.log("❌ [CÁMARA] Código inválido después de normalizar");
       posBeep("error");
-      Swal.error("Código inválido", "El código de barras no es válido");
+      Swal.error("El código de barras no es válido", "Código inválido");
       setTimeout(() => setLastCameraScannedCode(""), 2000);
       return;
     }
@@ -1013,8 +1013,8 @@ export default function POSPage() {
           );
           posBeep("error");
           Swal.error(
-            "Producto sin stock",
             `${product.name} no tiene unidades disponibles (Stock: ${product.stock})`,
+            "Producto sin stock",
           );
           setTimeout(() => setLastCameraScannedCode(""), 2000);
           return;
@@ -1137,8 +1137,8 @@ export default function POSPage() {
         const newQuantity = existing.quantity + quantity;
         if (newQuantity > availableStock) {
           Swal.warning(
+            `Solo hay ${availableStock} ${pluralName(finalIsUnitSale ? product.unit_name || "unidad" : product.package_name || "paquete", availableStock)} disponibles`,
             "Cantidad insuficiente",
-            `Solo hay ${availableStock} ${finalIsUnitSale ? product.unit_name || "unidades" : product.package_name || "paquetes"} disponibles`,
           );
           return prev;
         }
@@ -1245,25 +1245,25 @@ export default function POSPage() {
         : 1;
 
     if (!name) {
-      Swal.warning("Nombre requerido", "Ingresa el nombre del producto");
+      Swal.warning("Ingresa el nombre del producto", "Nombre requerido");
       return;
     }
     if (isNaN(salePrice) || salePrice <= 0) {
       Swal.warning(
-        "Precio inválido",
         "Ingresa un precio de venta mayor a cero",
+        "Precio inválido",
       );
       return;
     }
     if (isNaN(costPrice) || costPrice < 0) {
       Swal.warning(
-        "Costo inválido",
         "El precio de costo no puede ser negativo",
+        "Costo inválido",
       );
       return;
     }
     if (!noInventory && (isNaN(stock) || stock <= 0)) {
-      Swal.warning("Stock inválido", "La cantidad debe ser mayor a cero");
+      Swal.warning("La cantidad debe ser mayor a cero", "Stock inválido");
       return;
     }
 
@@ -1349,15 +1349,15 @@ export default function POSPage() {
 
       setShowQuickRegister(false);
       Swal.success(
-        "Producto registrado",
         `${created.name} se creó y se agregó al carrito`,
+        "Producto registrado",
       );
       barcodeRef.current?.focus();
     } catch (error) {
       console.error("Error registrando producto rápido:", error);
       const errorMessage =
         error instanceof Error ? error.message : "Intenta de nuevo";
-      Swal.error("No se pudo registrar el producto", errorMessage);
+      Swal.error(errorMessage, "No se pudo registrar el producto");
     } finally {
       setQuickRegisterSaving(false);
     }
@@ -1385,12 +1385,15 @@ export default function POSPage() {
                 : Math.floor(item.product.stock);
 
           if (newQuantity > availableStock) {
-            const unitLabel = item.isUnitSale
-              ? item.product.unit_name || "unidades"
-              : item.product.package_name || "paquetes";
+            const unitLabel = pluralName(
+              item.isUnitSale
+                ? item.product.unit_name || "unidad"
+                : item.product.package_name || "paquete",
+              availableStock,
+            );
             Swal.warning(
-              "Cantidad insuficiente",
               `Solo hay ${availableStock} ${unitLabel} disponibles`,
+              "Cantidad insuficiente",
             );
             return item;
           }
@@ -1410,7 +1413,7 @@ export default function POSPage() {
       prev.map((item) => {
         if (item.product.id === productId && item.isUnitSale === isUnitSale) {
           if (quantity <= 0) {
-            Swal.warning("Cantidad inválida", "La cantidad debe ser mayor a 0");
+            Swal.warning("La cantidad debe ser mayor a 0", "Cantidad inválida");
             return item;
           }
 
@@ -1426,18 +1429,21 @@ export default function POSPage() {
 
           if (quantity > availableStock && isSoldByWeight(item.product)) {
             Swal.warning(
-              "Cantidad insuficiente",
               `Solo hay ${formatWeight(Math.max(0, availableStock), weightUnitOf(item.product))} disponibles`,
+              "Cantidad insuficiente",
             );
             return item;
           }
           if (quantity > availableStock) {
-            const unitLabel = item.isUnitSale
-              ? item.product.unit_name || "unidades"
-              : item.product.package_name || "paquetes";
+            const unitLabel = pluralName(
+              item.isUnitSale
+                ? item.product.unit_name || "unidad"
+                : item.product.package_name || "paquete",
+              availableStock,
+            );
             Swal.warning(
-              "Cantidad insuficiente",
               `Solo hay ${availableStock} ${unitLabel} disponibles`,
+              "Cantidad insuficiente",
             );
             return { ...item, quantity: availableStock };
           }
@@ -1502,8 +1508,8 @@ export default function POSPage() {
   const processSaleOffline = async () => {
     if (paymentMethod === "credito") {
       Swal.warning(
-        "Crédito no disponible sin conexión",
         "Las ventas a crédito requieren internet. Usa efectivo, tarjeta o transferencia.",
+        "Crédito no disponible sin conexión",
       );
       return;
     }
@@ -1578,7 +1584,7 @@ export default function POSPage() {
         title: "Venta guardada sin conexión",
         html: `
           <p class="text-lg mb-2">Total: ${formatCurrency(total)}</p>
-          <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-3 text-sm text-yellow-800">
+          <div class="bg-brand-light border border-brand/30 rounded-lg p-3 text-sm text-gray-800">
             📴 Esta venta se guardó localmente y se sincronizará automáticamente
             cuando recuperes la conexión a internet.
           </div>
@@ -1599,8 +1605,8 @@ export default function POSPage() {
     } catch (error) {
       console.error("Error processing offline sale:", error);
       Swal.error(
-        "No se pudo guardar la venta offline",
         error instanceof Error ? error.message : "Error desconocido",
+        "No se pudo guardar la venta offline",
       );
     } finally {
       setProcessing(false);
@@ -1612,8 +1618,8 @@ export default function POSPage() {
   const processPracticeSale = async () => {
     if (paymentMethod === "credito" && !selectedCustomer) {
       Swal.warning(
-        "Cliente requerido",
         "Para vender fiado hay que escoger un cliente. En la práctica no se le suma la deuda.",
+        "Cliente requerido",
       );
       return;
     }
@@ -1678,7 +1684,7 @@ export default function POSPage() {
         <p class="text-sm text-gray-800 mb-1">Venta de práctica #${count}</p>
         <p class="text-xl font-bold text-brand mb-2">Total: ${formatCurrency(total)}</p>
         ${customer ? `<p class="text-sm text-gray-800 mb-2">Cliente: <strong>${customer.name}</strong></p>` : ""}
-        <div class="bg-amber-50 border border-amber-200 rounded-lg p-3 text-sm text-amber-900 text-left">
+        <div class="bg-brand-light border border-brand/30 rounded-lg p-3 text-sm text-gray-800 text-left">
           🎓 Así se ve una venta. Como es de práctica, <strong>no se guardó</strong> ni se descontó del inventario.
         </div>
         <div class="mt-3 pt-3 border-t border-gray-200">
@@ -1707,8 +1713,8 @@ export default function POSPage() {
   const processSale = async () => {
     if (cart.length === 0) {
       Swal.warning(
-        "El carrito está vacío",
         "Agrega productos antes de procesar la venta",
+        "El carrito está vacío",
       );
       return;
     }
@@ -1721,8 +1727,8 @@ export default function POSPage() {
     // Un producto temporal de práctica no existe en el inventario real.
     if (cart.some((i) => isPracticeProduct(i.product))) {
       Swal.warning(
-        "Hay productos de práctica en el carrito",
         "Quítalos o vuelve a activar el modo práctica para terminar esa venta.",
+        "Hay productos de práctica en el carrito",
       );
       return;
     }
@@ -1740,8 +1746,8 @@ export default function POSPage() {
     if (paymentMethod === "credito") {
       if (!selectedCustomer) {
         Swal.warning(
-          "Cliente requerido",
           "Debes seleccionar un cliente para vender a crédito",
+          "Cliente requerido",
         );
         return;
       }
@@ -1755,8 +1761,8 @@ export default function POSPage() {
 
       if (!creditCheck.canGetCredit) {
         Swal.error(
-          "Crédito no disponible",
           creditCheck.message || "Este cliente no puede recibir más crédito",
+          "Crédito no disponible",
         );
         return;
       }
@@ -1771,8 +1777,8 @@ export default function POSPage() {
       } catch (error) {
         console.error("User profile not found:", error);
         Swal.error(
-          "Error",
           "Perfil de usuario no encontrado. Asegúrate de haber iniciado sesión correctamente.",
+          "Error",
         );
         setProcessing(false);
         return;
@@ -1780,8 +1786,8 @@ export default function POSPage() {
 
       if (!userProfile || !userProfile.id) {
         Swal.error(
-          "Perfil inválido",
           "No se pudo obtener información del usuario autenticado.",
+          "Perfil inválido",
         );
         setProcessing(false);
         return;
@@ -1801,8 +1807,8 @@ export default function POSPage() {
       if (selectedCustomer && applyDiscount) {
         if ((selectedCustomer.loyalty_points || 0) < REWARD_CONSTANTS.POINTS_FOR_DISCOUNT) {
           Swal.warning(
-            "Puntos insuficientes",
             `El cliente necesita ${REWARD_CONSTANTS.POINTS_FOR_DISCOUNT} puntos para el descuento.`,
+            "Puntos insuficientes",
           );
           setProcessing(false);
           return;
@@ -1910,8 +1916,8 @@ export default function POSPage() {
         saleData.items!.length === 0
       ) {
         Swal.error(
-          "Datos de venta inválidos",
           "Faltan campos requeridos (total, payment_method o items)",
+          "Datos de venta inválidos",
         );
         setProcessing(false);
         return;
@@ -1926,8 +1932,8 @@ export default function POSPage() {
           typeof item.subtotal !== "number"
         ) {
           Swal.error(
-            "Datos de producto inválidos",
             "Revisa los productos en el carrito (id, cantidad o precio inválidos)",
+            "Datos de producto inválidos",
           );
           setProcessing(false);
           return;
@@ -2261,12 +2267,12 @@ export default function POSPage() {
                 });
                 const data = await response.json();
                 if (response.ok) {
-                  Swal.success("¡Productos creados!", data.message);
+                  Swal.success(data.message, "¡Productos creados!");
                   fetchProducts();
                 } else {
                   Swal.error(
-                    "Error",
                     data.error || "No se pudieron crear productos de ejemplo",
+                    "Error",
                   );
                 }
               }}
@@ -2480,7 +2486,7 @@ export default function POSPage() {
       {/* Modo práctica: aviso fijo mientras está activo; si no, un botón discreto */}
       <div className="flex items-start justify-end gap-2">
       {practiceMode ? (
-        <div className="flex flex-1 flex-wrap items-center gap-3 rounded-xl border-2 border-dashed border-amber-400 bg-amber-50 px-4 py-3 text-amber-900">
+        <div className="flex flex-1 flex-wrap items-center gap-3 rounded-xl border-2 border-dashed border-brand/60 bg-brand-light/50 px-4 py-3 text-gray-900">
           <GraduationCap className="h-6 w-6 shrink-0" />
           <div className="min-w-0 flex-1 text-sm">
             <p className="font-bold">Estás en modo práctica</p>
@@ -2496,7 +2502,7 @@ export default function POSPage() {
             type="button"
             size="sm"
             onClick={togglePracticeMode}
-            className="shrink-0 bg-amber-600 text-white hover:bg-amber-700"
+            className="shrink-0 bg-brand text-white hover:bg-brand-hover"
           >
             Salir de la práctica
           </Button>
@@ -2505,7 +2511,7 @@ export default function POSPage() {
           <button
             type="button"
             onClick={togglePracticeMode}
-            className="inline-flex items-center gap-1.5 rounded-full border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-800 hover:border-amber-400 hover:bg-amber-50"
+            className="inline-flex items-center gap-1.5 rounded-full border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-800 hover:border-brand/50 hover:bg-brand-light"
             title="Vende de mentiras para aprender, sin tocar inventario ni reportes"
           >
             <GraduationCap className="h-4 w-4" />

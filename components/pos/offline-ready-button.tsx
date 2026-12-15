@@ -84,14 +84,14 @@ export function OfflineReadyButton({
 
   let icon = <CloudDownload className="h-3.5 w-3.5" />;
   let label = "Preparar para trabajar sin internet";
-  let tone = "border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100";
+  let tone = "border-brand/40 bg-white text-brand hover:bg-brand-light";
   if (busy) {
     icon = <Loader2 className="h-3.5 w-3.5 animate-spin" />;
     label = "Guardando copia en este equipo…";
   } else if (offlineMode) {
     icon = <CloudOff className="h-3.5 w-3.5" />;
     label = ready ? `Sin internet · copia de ${formatWhen(ready.at)}` : "Sin internet";
-    tone = "border-amber-400 bg-amber-100 text-amber-900";
+    tone = "border-brand bg-brand-light text-brand";
   } else if (ready) {
     icon = <CheckCircle2 className="h-3.5 w-3.5" />;
     label = `Listo sin internet · ${formatWhen(ready.at)}`;

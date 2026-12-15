@@ -19,9 +19,11 @@ function sellsByUnit(p: StockProduct): boolean {
 }
 
 /** Plural sencillo en español; en nombres de varias palabras cambia solo la primera ("Cubeta huevos" → "Cubetas huevos"). */
-function plural(name: string, n: number): string {
+/** "paquete" → "paquetes", "unidad" → "unidades" (si ya está en plural, igual). */
+export function plural(name: string, n: number): string {
   if (Math.abs(n) === 1) return name;
   const [first, ...rest] = name.split(' ');
+  if (/s$/i.test(first)) return name;
   const pl = /[aeiouáéó]$/i.test(first) ? `${first}s` : `${first}es`;
   return [pl, ...rest].join(' ');
 }

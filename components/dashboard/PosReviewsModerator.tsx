@@ -21,7 +21,7 @@ function Stars({ rating }: { rating: number }) {
         <Star
           key={s}
           className={`h-4 w-4 ${
-            s <= rating ? "text-yellow-500 fill-yellow-500" : "text-gray-300"
+            s <= rating ? "text-brand fill-brand" : "text-gray-300"
           }`}
         />
       ))}
@@ -110,7 +110,7 @@ export default function PosReviewsModerator() {
           <MessageSquare className="h-5 w-5 text-brand" />
           Reseñas del sistema POS
           {pending > 0 && (
-            <span className="rounded-full bg-yellow-100 px-2 py-0.5 text-xs font-medium text-yellow-800">
+            <span className="rounded-full bg-brand-light px-2 py-0.5 text-xs font-medium text-brand">
               {pending} pendiente{pending > 1 ? "s" : ""}
             </span>
           )}
@@ -138,7 +138,7 @@ export default function PosReviewsModerator() {
                 className={`rounded-lg border p-4 ${
                   review.isApproved
                     ? "border-gray-200 bg-white"
-                    : "border-yellow-300 bg-yellow-50/50"
+                    : "border-brand/40 bg-brand-light/40"
                 }`}
               >
                 <div className="flex items-start justify-between gap-3">
@@ -154,7 +154,7 @@ export default function PosReviewsModerator() {
                         className={`rounded px-1.5 py-0.5 text-[10px] font-medium ${
                           review.isApproved
                             ? "bg-green-100 text-green-700"
-                            : "bg-yellow-100 text-yellow-800"
+                            : "bg-brand-light text-brand"
                         }`}
                       >
                         {review.isApproved ? "Aprobada" : "Pendiente"}

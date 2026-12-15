@@ -271,10 +271,10 @@ export default function DashboardPage() {
               <CardTitle className="text-sm font-medium">
                 Tiendas Activas
               </CardTitle>
-              <Activity className="h-4 w-4 text-green-600" />
+              <Activity className="h-4 w-4 text-brand" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-green-600">
+              <div className="text-2xl font-bold text-brand">
                 {saasMetrics.activeStores}
               </div>
               <p className="text-xs text-gray-500 mt-1">
@@ -331,10 +331,10 @@ export default function DashboardPage() {
               <CardTitle className="text-sm font-medium">
                 Tasa de Conversión
               </CardTitle>
-              <TrendingUp className="h-4 w-4 text-green-600" />
+              <TrendingUp className="h-4 w-4 text-brand" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-green-600">
+              <div className="text-2xl font-bold text-brand">
                 {saasMetrics.conversionRate.toFixed(1)}%
               </div>
               <p className="text-xs text-gray-500 mt-1">Trial → Activo</p>
@@ -385,7 +385,7 @@ export default function DashboardPage() {
               <div className="space-y-2 md:space-y-3">
                 <div className="flex items-center justify-between p-2 md:p-3 bg-brand-light/50 rounded-lg">
                   <div className="flex items-center gap-2 md:gap-3">
-                    <Activity className="h-4 w-4 md:h-5 md:w-5 text-green-600 flex-shrink-0" />
+                    <Activity className="h-4 w-4 md:h-5 md:w-5 text-brand flex-shrink-0" />
                     <div>
                       <p className="font-medium text-xs md:text-sm">
                         Sistema Operativo
@@ -505,7 +505,7 @@ export default function DashboardPage() {
                     className={`font-num text-3xl md:text-4xl font-bold ${
                       (dailyProfit?.profit ?? 0) >= 0
                         ? "text-brand"
-                        : "text-red-600"
+                        : "text-gray-900"
                     }`}
                   >
                     {formatCurrency(dailyProfit?.profit ?? 0)}
@@ -639,7 +639,7 @@ export default function DashboardPage() {
             </CardHeader>
             <CardContent className="p-3 pt-0 sm:p-6 sm:pt-0">
               <div
-                className={`font-num truncate text-xl sm:text-3xl font-semibold ${metrics.monthlyGrowth >= 0 ? "text-green-600" : "text-red-600"}`}
+                className={`font-num truncate text-xl sm:text-3xl font-semibold ${metrics.monthlyGrowth >= 0 ? "text-brand" : "text-gray-900"}`}
               >
                 {metrics.monthlyGrowth >= 0 ? "+" : ""}
                 {metrics.monthlyGrowth}%

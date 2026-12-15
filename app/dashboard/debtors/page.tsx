@@ -15,6 +15,7 @@ import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { toast } from 'sonner';
 import { PageGlossary } from "@/components/dashboard/page-glossary";
+import { openEmailCompose } from '@/lib/compose-email';
 
 type SaleWithItems = Sale & { items?: SaleItemWithProduct[] };
 
@@ -404,12 +405,12 @@ export default function DebtorsPage() {
                           toast.error('Este cliente no tiene email registrado');
                           return;
                         }
-                        const subject = encodeURIComponent('Recordatorio de pago');
-                        const body = encodeURIComponent(
-                          `Estimado/a ${debtor.name},\n\nTe recordamos que tienes una deuda pendiente de $${currentDebt.toLocaleString('es-CO')}.\n\nPor favor, cuando puedas realiza el pago.\n\n¡Gracias por tu preferencia!`
+                        // Computador: Gmail en pestaña nueva. Celular: la app de correo.
+                        openEmailCompose(
+                          debtor.email,
+                          'Recordatorio de pago',
+                          `Estimado/a ${debtor.name},\n\nTe recordamos que tienes una deuda pendiente de $${currentDebt.toLocaleString('es-CO')}.\n\nPor favor, cuando puedas realiza el pago.\n\n¡Gracias por tu preferencia!`,
                         );
-                        const mailtoUrl = `mailto:${debtor.email}?subject=${subject}&body=${body}`;
-                        window.location.href = mailtoUrl;
                       };
 
                       return (
@@ -498,12 +499,12 @@ export default function DebtorsPage() {
                       toast.error('Este cliente no tiene email registrado');
                       return;
                     }
-                    const subject = encodeURIComponent('Recordatorio de pago');
-                    const body = encodeURIComponent(
-                      `Estimado/a ${debtor.name},\n\nTe recordamos que tienes una deuda pendiente de $${currentDebt.toLocaleString('es-CO')}.\n\nPor favor, cuando puedas realiza el pago.\n\n¡Gracias por tu preferencia!`
+                    // Computador: Gmail en pestaña nueva. Celular: la app de correo.
+                    openEmailCompose(
+                      debtor.email,
+                      'Recordatorio de pago',
+                      `Estimado/a ${debtor.name},\n\nTe recordamos que tienes una deuda pendiente de $${currentDebt.toLocaleString('es-CO')}.\n\nPor favor, cuando puedas realiza el pago.\n\n¡Gracias por tu preferencia!`,
                     );
-                    const mailtoUrl = `mailto:${debtor.email}?subject=${subject}&body=${body}`;
-                    window.location.href = mailtoUrl;
                   };
 
                   return (

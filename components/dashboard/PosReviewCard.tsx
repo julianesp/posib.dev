@@ -80,7 +80,7 @@ export default function PosReviewCard() {
     <Card summary={rating > 0 ? `${rating} de 5` : undefined}>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Star className="h-5 w-5 text-yellow-500 fill-yellow-500" />
+          <Star className="h-5 w-5 text-brand fill-brand" />
           Califica el sistema POS
         </CardTitle>
         <p className="mb-3 text-sm text-gray-600">
@@ -112,7 +112,7 @@ export default function PosReviewCard() {
                   <Star
                     className={`h-8 w-8 transition-colors ${
                       star <= displayRating
-                        ? "text-yellow-500 fill-yellow-500"
+                        ? "text-brand fill-brand"
                         : "text-gray-300"
                     }`}
                   />
