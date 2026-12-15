@@ -25,6 +25,7 @@ import { formatStock } from '@/lib/stock-format';
 import { MoreActions } from '@/components/products/more-actions';
 import { useBusinessType } from '@/hooks/useBusinessType';
 import { normalizeBarcode } from '@/lib/barcode-utils';
+import { categoryInitials } from '@/lib/category-initials';
 
 // Cámara del celular (solo en el navegador)
 const BarcodeScanner = dynamic(
@@ -642,36 +643,58 @@ export default function ProductsPage() {
           )}
         </CardHeader>
         <CardContent>
-          {/* Filtros de categoría */}
+          {/* Filtros de categoría: solo la inicial, como en el POS, para que con
+              muchas categorías no se haga una fila infinita. El nombre completo
+              sale al pasar el mouse y debajo de la fila al elegir una. */}
           <div className="mb-6 pb-4 border-b">
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               <button
                 onClick={() => setSelectedCategory('all')}
-                className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+                className={`shrink-0 h-8 px-3 inline-flex items-center justify-center cursor-pointer rounded-full text-xs md:text-sm font-semibold transition-colors ${
                   selectedCategory === 'all'
-                    ? 'bg-brand text-white shadow-md'
-                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                    ? 'bg-brand text-white'
+                    : 'bg-gray-100 text-gray-900 hover:bg-brand hover:text-white'
                 }`}
               >
-                Todos ({products.length})
+                Todos
               </button>
-              {categories.map((category) => {
-                const categoryCount = countByCategory.get(category.id) || 0;
-                return (
-                  <button
-                    key={category.id}
-                    onClick={() => setSelectedCategory(category.id)}
-                    className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
-                      selectedCategory === category.id
-                        ? 'bg-brand text-white shadow-md'
-                        : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                    }`}
-                  >
-                    {category.name} ({categoryCount})
-                  </button>
-                );
-              })}
+              {(() => {
+                const initials = categoryInitials(categories.map((c) => c.name));
+                return categories.map((category, i) => {
+                  const categoryCount = countByCategory.get(category.id) || 0;
+                  const empty = categoryCount === 0;
+                  return (
+                    <button
+                      key={category.id}
+                      onClick={() => setSelectedCategory(category.id)}
+                      title={`${category.name} (${categoryCount})`}
+                      aria-label={`${category.name}: ${categoryCount} productos`}
+                      className={`shrink-0 h-8 min-w-8 px-2 inline-flex items-center justify-center cursor-pointer rounded-full text-xs md:text-sm font-semibold transition-colors ${
+                        selectedCategory === category.id
+                          ? 'bg-brand text-white'
+                          : 'bg-gray-100 text-gray-900 hover:bg-brand hover:text-white'
+                      } ${empty && selectedCategory !== category.id ? 'opacity-40' : ''}`}
+                    >
+                      {initials[i]}
+                    </button>
+                  );
+                });
+              })()}
             </div>
+            <p className="mt-2 text-sm text-gray-600">
+              {(() => {
+                const selected = categories.find((c) => c.id === selectedCategory);
+                const n = selected ? countByCategory.get(selected.id) || 0 : products.length;
+                const label = `${n} ${n === 1 ? 'producto' : 'productos'}`;
+                return selected ? (
+                  <>
+                    <span className="font-semibold text-brand">{selected.name}</span> · {label}
+                  </>
+                ) : (
+                  <>Todas las categorías · {label}</>
+                );
+              })()}
+            </p>
           </div>
           {loading ? (
             <div className="text-center py-8">Cargando productos...</div>

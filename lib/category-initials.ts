@@ -1,5 +1,5 @@
 /**
- * Iniciales de las categorías para los filtros por letra (POS y Publicidad):
+ * Iniciales de las categorías para los filtros por letra (POS, Productos y Publicidad):
  * la primera letra, y si dos categorías empiezan igual, las letras justas para
  * distinguirlas
  * ("Abarrotes" → "Ab", "Aseo" → "As"). Mayúscula inicial, resto en minúscula.
