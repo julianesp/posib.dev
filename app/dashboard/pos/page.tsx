@@ -67,7 +67,7 @@ import { InvoiceModal } from "@/components/sales/invoice-modal";
 import { UnitSelectorModal } from "@/components/pos/unit-selector-modal";
 import { WeightSaleModal } from "@/components/pos/weight-sale-modal";
 import { CashChangeModal } from "@/components/pos/cash-change-modal";
-import { NequiQrInline } from "@/components/pos/nequi-qr-inline";
+import { NequiQrButton } from "@/components/pos/nequi-qr-button";
 import { isSoldByWeight, weightUnitOf, formatWeight, lineAmount } from "@/lib/weight";
 import { CashRegisterControl } from "@/components/pos/cash-register-control";
 import { AccessibilityMenu } from "@/components/a11y/AccessibilityMenu";
@@ -102,9 +102,6 @@ interface CartItem {
 
 type PosPaymentMethod =
   "efectivo" | "nequi" | "tarjeta" | "transferencia" | "credito";
-
-// Preferencia del tendero: mostrar u ocultar el QR de Nequi en el carrito
-const INLINE_QR_STORAGE_KEY = "posib-pos-inline-qr";
 
 // Venta en espera: cada pestaña del POS guarda su propio carrito, cliente y pago,
 // para atender a varios clientes a la vez sin perder lo que ya se marcó.
@@ -174,9 +171,6 @@ export default function POSPage() {
   const [processing, setProcessing] = useState(false);
   // Modal de cobro con QR (Nequi/Daviplata/transferencia)
   const [showQrModal, setShowQrModal] = useState(false);
-  // QR de Nequi dentro del carrito, visible mientras se pasan productos por el
-  // lector. El tendero lo puede ocultar; la preferencia queda en este equipo.
-  const [showInlineQr, setShowInlineQr] = useState(true);
   // Si el QR grande se abrió desde el carrito con otro método de pago, al
   // cancelar se vuelve a ese método.
   const qrPrevPaymentMethod = useRef<PosPaymentMethod | null>(null);
@@ -1473,27 +1467,6 @@ export default function POSPage() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [cartOpen]);
-
-  useEffect(() => {
-    try {
-      if (localStorage.getItem(INLINE_QR_STORAGE_KEY) === "0") {
-        // Leer localStorage solo puede hacerse tras montar (SSR)
-        // eslint-disable-next-line react-hooks/set-state-in-effect
-        setShowInlineQr(false);
-      }
-    } catch {
-      // Sin acceso a localStorage: el QR queda visible
-    }
-  }, []);
-
-  const toggleInlineQr = (visible: boolean) => {
-    setShowInlineQr(visible);
-    try {
-      localStorage.setItem(INLINE_QR_STORAGE_KEY, visible ? "1" : "0");
-    } catch {
-      // Sin acceso a localStorage: la preferencia dura solo esta sesión
-    }
-  };
 
   // Abre el QR grande desde el carrito: el cliente va a pagar con Nequi.
   const openQrFromCart = () => {
@@ -3488,23 +3461,19 @@ export default function POSPage() {
                         </div>
                       </div>
                     )}
-                    <div className="flex items-baseline justify-between text-base md:text-lg font-bold">
-                      <span>Total</span>
+                    <div className="flex items-center justify-between gap-2 text-base md:text-lg font-bold">
+                      <span className="flex items-center gap-3">
+                        Total
+                        {/* Nequi a un lado del total desde el primer producto
+                            escaneado: al tocarlo se abre el QR en grande */}
+                        {userProfile?.payment_qr_url && (
+                          <NequiQrButton onOpen={openQrFromCart} />
+                        )}
+                      </span>
                       <span className="font-num text-2xl md:text-3xl text-brand">
                         {formatCurrency(calculateTotal())}
                       </span>
                     </div>
-
-                    {/* QR de Nequi a la vista desde el primer producto escaneado */}
-                    {userProfile?.payment_qr_url && (
-                      <NequiQrInline
-                        qrUrl={userProfile.payment_qr_url}
-                        total={calculateTotal()}
-                        visible={showInlineQr}
-                        onOpen={openQrFromCart}
-                        onToggle={toggleInlineQr}
-                      />
-                    )}
 
                     <div data-guide="pos-payment" className="flex items-center gap-2">
                       <label htmlFor="pos-payment-method" className="shrink-0 text-xs md:text-sm font-medium">
