@@ -3597,7 +3597,7 @@ export default function POSPage() {
           aria-controls="pos-cart-panel"
           aria-expanded={cartOpen}
           aria-label={`Ver carrito: ${cartItemCount} ${cartItemCount === 1 ? "producto" : "productos"}, ${formatCurrency(calculateTotal())}`}
-          className="cart-side-tab fixed right-0 top-1/2 z-40 flex flex-col items-center gap-1.5 rounded-l-2xl bg-brand py-3 pl-2.5 pr-2 text-white shadow-lg md:hidden"
+          className="cart-side-tab fixed right-0 top-1/2 z-40 flex min-w-12 touch-manipulation flex-col items-center gap-1.5 rounded-l-2xl bg-brand py-4 pl-3.5 pr-2.5 text-white shadow-lg md:hidden"
         >
           {/* La key reinicia la animación de "salto" cada vez que cambia la cantidad */}
           <span key={cartItemCount} className={cartItemCount > 0 ? "cart-tab-bump flex flex-col items-center gap-1.5" : "flex flex-col items-center gap-1.5"}>
