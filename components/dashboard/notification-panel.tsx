@@ -162,15 +162,15 @@ export function NotificationPanel() {
   const getNotificationIcon = (type: Notification['type']) => {
     switch (type) {
       case 'stock':
-        return <Package className="h-5 w-5 text-orange-600" />;
+        return <Package className="h-5 w-5 text-brand" />;
       case 'expiration':
-        return <Calendar className="h-5 w-5 text-red-600" />;
+        return <Calendar className="h-5 w-5 text-brand" />;
       case 'debt':
-        return <DollarSign className="h-5 w-5 text-amber-600" />;
+        return <DollarSign className="h-5 w-5 text-brand" />;
       case 'loyalty':
-        return <Award className="h-5 w-5 text-yellow-600" />;
+        return <Award className="h-5 w-5 text-brand" />;
       case 'sale':
-        return <TrendingUp className="h-5 w-5 text-green-600" />;
+        return <TrendingUp className="h-5 w-5 text-brand" />;
       case 'system':
         return <AlertCircle className="h-5 w-5 text-brand" />;
       default:
@@ -181,15 +181,15 @@ export function NotificationPanel() {
   const getNotificationColor = (type: Notification['type']) => {
     switch (type) {
       case 'stock':
-        return 'bg-orange-50 border-orange-200 hover:bg-orange-100';
+        return 'bg-brand-light/50 border-brand/40 hover:bg-brand-light';
       case 'expiration':
-        return 'bg-red-50 border-red-200 hover:bg-red-100';
+        return 'bg-brand-light/50 border-brand/40 hover:bg-brand-light';
       case 'debt':
-        return 'bg-amber-50 border-amber-200 hover:bg-amber-100';
+        return 'bg-brand-light/50 border-brand/40 hover:bg-brand-light';
       case 'loyalty':
-        return 'bg-yellow-50 border-yellow-200 hover:bg-yellow-100';
+        return 'bg-brand-light/50 border-brand/40 hover:bg-brand-light';
       case 'sale':
-        return 'bg-green-50 border-green-200 hover:bg-green-100';
+        return 'bg-brand-light/50 border-brand/40 hover:bg-brand-light';
       case 'system':
         return 'bg-brand-light/50 border-brand/40 hover:bg-brand-light';
       default:

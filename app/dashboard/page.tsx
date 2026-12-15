@@ -303,10 +303,10 @@ export default function DashboardPage() {
               <CardTitle className="text-sm font-medium">
                 En Período de Prueba
               </CardTitle>
-              <Calendar className="h-4 w-4 text-yellow-600" />
+              <Calendar className="h-4 w-4 text-brand" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-yellow-600">
+              <div className="text-2xl font-bold text-brand">
                 {saasMetrics.trialStores}
               </div>
               <p className="text-xs text-gray-500 mt-1">Potenciales clientes</p>
@@ -383,7 +383,7 @@ export default function DashboardPage() {
             </CardHeader>
             <CardContent>
               <div className="space-y-2 md:space-y-3">
-                <div className="flex items-center justify-between p-2 md:p-3 bg-green-50 rounded-lg">
+                <div className="flex items-center justify-between p-2 md:p-3 bg-brand-light/50 rounded-lg">
                   <div className="flex items-center gap-2 md:gap-3">
                     <Activity className="h-4 w-4 md:h-5 md:w-5 text-green-600 flex-shrink-0" />
                     <div>
@@ -397,9 +397,9 @@ export default function DashboardPage() {
                   </div>
                 </div>
                 {saasMetrics.trialStores > 0 && (
-                  <div className="flex items-center justify-between p-2 md:p-3 bg-yellow-50 rounded-lg">
+                  <div className="flex items-center justify-between p-2 md:p-3 bg-brand-light/50 rounded-lg">
                     <div className="flex items-center gap-2 md:gap-3">
-                      <AlertTriangle className="h-4 w-4 md:h-5 md:w-5 text-yellow-600 flex-shrink-0" />
+                      <AlertTriangle className="h-4 w-4 md:h-5 md:w-5 text-brand flex-shrink-0" />
                       <div>
                         <p className="font-medium text-xs md:text-sm">
                           {saasMetrics.trialStores} tiendas en trial
@@ -522,7 +522,7 @@ export default function DashboardPage() {
               </div>
             </div>
             {dailyProfit?.hasMissingCost && (
-              <div className="mt-4 flex items-start gap-2 text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2">
+              <div className="mt-4 flex items-start gap-2 text-xs text-gray-700 bg-brand-light/50 border border-brand/30 rounded-lg p-2">
                 <AlertTriangle className="h-4 w-4 flex-shrink-0 mt-0.5" />
                 <span>
                   Algunos productos vendidos hoy no tienen precio de costo
@@ -655,12 +655,12 @@ export default function DashboardPage() {
 
       {/* Fiado / Deudores — dolor #1 de la tienda de barrio */}
       {debtors.length > 0 && (
-        <Card className="border-2 border-amber-200">
+        <Card className="border-2 border-brand/30">
           <CardHeader className="pb-3">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-3">
-                <div className="p-2 bg-amber-100 rounded-lg">
-                  <HandCoins className="h-5 w-5 text-amber-700" />
+                <div className="p-2 bg-brand-light rounded-lg">
+                  <HandCoins className="h-5 w-5 text-brand" />
                 </div>
                 <div>
                   <CardTitle className="text-base md:text-lg">
@@ -691,15 +691,15 @@ export default function DashboardPage() {
                 <Link
                   key={customer.id}
                   href={`/dashboard/customers/${customer.id}`}
-                  className="flex items-center justify-between p-3 rounded-lg bg-amber-50/60 hover:bg-amber-50 transition-colors"
+                  className="flex items-center justify-between p-3 rounded-lg bg-brand-light/40 hover:bg-brand-light transition-colors"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <Users className="h-4 w-4 text-amber-700 flex-shrink-0" />
+                    <Users className="h-4 w-4 text-brand flex-shrink-0" />
                     <span className="text-sm font-medium text-gray-800 truncate">
                       {customer.name}
                     </span>
                   </div>
-                  <span className="text-sm font-bold text-amber-800 flex-shrink-0">
+                  <span className="text-sm font-bold text-brand flex-shrink-0">
                     {formatCurrency(customer.current_debt || 0)}
                   </span>
                 </Link>
@@ -711,18 +711,18 @@ export default function DashboardPage() {
 
       {/* Productos Próximos a Vencer - Alerta Destacada */}
       {expiringProducts.length > 0 && (
-        <Card className="border-2 border-red-300 bg-gradient-to-r from-red-50 via-orange-50 to-yellow-50 shadow-lg">
-          <CardHeader className="pb-3 bg-gradient-to-r from-red-100 to-orange-100 border-b-2 border-red-200">
+        <Card className="border-2 border-brand/30">
+          <CardHeader className="pb-3 border-b border-brand/20">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="p-2 bg-red-600 rounded-lg animate-pulse">
+                <div className="p-2 bg-brand rounded-lg">
                   <AlertTriangle className="h-6 w-6 text-white" />
                 </div>
                 <div>
-                  <CardTitle className="text-lg md:text-xl font-bold text-red-900">
-                    ⚠️ Productos Próximos a Vencer
+                  <CardTitle className="text-lg md:text-xl font-bold">
+                    Productos Próximos a Vencer
                   </CardTitle>
-                  <p className="text-sm text-red-700 mt-1">
+                  <p className="text-sm text-gray-600 mt-1">
                     {expiringProducts.length} productos vencen en los próximos
                     30 días
                   </p>
@@ -730,7 +730,6 @@ export default function DashboardPage() {
               </div>
               <Link href="/dashboard/offers">
                 <Button
-                  variant="destructive"
                   size="sm"
                   className="hidden md:flex"
                 >
@@ -747,20 +746,13 @@ export default function DashboardPage() {
                   new Date(),
                 );
 
-                // Determinar color según días restantes
-                let bgColor = "bg-yellow-50 border-yellow-300";
-                let textColor = "text-yellow-900";
-                let badgeColor = "bg-yellow-600";
-
-                if (daysToExpire <= 7) {
-                  bgColor = "bg-red-50 border-red-300";
-                  textColor = "text-red-900";
-                  badgeColor = "bg-red-600";
-                } else if (daysToExpire <= 15) {
-                  bgColor = "bg-orange-50 border-orange-300";
-                  textColor = "text-orange-900";
-                  badgeColor = "bg-orange-600";
-                }
+                // Color del tendero; lo más urgente (≤ 7 días) se marca más fuerte
+                const urgent = daysToExpire <= 7;
+                const bgColor = urgent
+                  ? "bg-brand-light/60 border-brand/60"
+                  : "bg-white border-brand/20";
+                const textColor = "text-gray-900";
+                const badgeColor = urgent ? "bg-brand" : "bg-brand/70";
 
                 return (
                   <div
@@ -816,7 +808,7 @@ export default function DashboardPage() {
             {expiringProductsCount > 5 && (
               <div className="mt-4 text-center">
                 <Link href="/dashboard/offers">
-                  <Button variant="destructive" className="w-full md:w-auto">
+                  <Button className="w-full md:w-auto">
                     Ver todos los {expiringProductsCount} productos próximos a
                     vencer →
                   </Button>
@@ -838,9 +830,9 @@ export default function DashboardPage() {
           <CardContent>
             <div className="space-y-2 md:space-y-3">
               {metrics.lowStockProducts > 0 ? (
-                <div className="flex items-center justify-between p-2 md:p-3 bg-orange-50 border-2 border-orange-200 rounded-lg">
+                <div className="flex items-center justify-between p-2 md:p-3 bg-brand-light/50 border-2 border-brand/30 rounded-lg">
                   <div className="flex items-center gap-2 md:gap-3">
-                    <AlertTriangle className="h-4 w-4 md:h-5 md:w-5 text-orange-600 flex-shrink-0" />
+                    <AlertTriangle className="h-4 w-4 md:h-5 md:w-5 text-brand flex-shrink-0" />
                     <div>
                       <p className="font-medium text-xs md:text-sm">
                         {metrics.lowStockProducts} productos con cantidad baja
@@ -854,16 +846,16 @@ export default function DashboardPage() {
                     <Button
                       size="sm"
                       variant="outline"
-                      className="bg-white hover:bg-orange-100 border-orange-300 text-orange-700 font-semibold"
+                      className="bg-white hover:bg-brand-light border-brand/40 text-brand font-semibold"
                     >
                       VER PRODUCTOS
                     </Button>
                   </Link>
                 </div>
               ) : (
-                <div className="flex items-center justify-between p-2 md:p-3 bg-green-50 rounded-lg">
+                <div className="flex items-center justify-between p-2 md:p-3 bg-brand-light/50 rounded-lg">
                   <div className="flex items-center gap-2 md:gap-3">
-                    <Package className="h-4 w-4 md:h-5 md:w-5 text-green-600 flex-shrink-0" />
+                    <Package className="h-4 w-4 md:h-5 md:w-5 text-brand flex-shrink-0" />
                     <div>
                       <p className="font-medium text-xs md:text-sm">
                         Inventario saludable
@@ -876,9 +868,9 @@ export default function DashboardPage() {
                 </div>
               )}
               {expiringProductsCount > 0 ? (
-                <div className="flex items-center justify-between p-2 md:p-3 bg-red-50 border-2 border-red-200 rounded-lg">
+                <div className="flex items-center justify-between p-2 md:p-3 bg-brand-light/50 border-2 border-brand/30 rounded-lg">
                   <div className="flex items-center gap-2 md:gap-3">
-                    <Package className="h-4 w-4 md:h-5 md:w-5 text-red-600 flex-shrink-0" />
+                    <Package className="h-4 w-4 md:h-5 md:w-5 text-brand flex-shrink-0" />
                     <div>
                       <p className="font-medium text-xs md:text-sm">
                         {expiringProductsCount} productos próximos a vencer
@@ -892,7 +884,7 @@ export default function DashboardPage() {
                     <Button
                       size="sm"
                       variant="outline"
-                      className="bg-white hover:bg-red-100 border-red-300 text-red-700 font-semibold"
+                      className="bg-white hover:bg-brand-light border-brand/40 text-brand font-semibold"
                     >
                       CREAR OFERTAS
                     </Button>

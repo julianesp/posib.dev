@@ -23,8 +23,8 @@ const formatDay = (isoDay: string) => {
 
 const STYLES: Record<DianLevel, { card: string; bar: string; badge: string; label: string }> = {
   ok: { card: "border-gray-200 bg-white", bar: "bg-brand", badge: "bg-gray-100 text-gray-700", label: "Lejos del tope" },
-  aviso: { card: "border-amber-300 bg-amber-50", bar: "bg-amber-500", badge: "bg-amber-100 text-amber-800", label: "Aviso" },
-  importante: { card: "border-orange-400 bg-orange-50", bar: "bg-orange-500", badge: "bg-orange-100 text-orange-800", label: "Importante" },
+  aviso: { card: "border-brand/30 bg-brand-light/40", bar: "bg-brand", badge: "bg-brand-light text-brand", label: "Aviso" },
+  importante: { card: "border-brand/60 bg-brand-light/70", bar: "bg-brand", badge: "bg-brand text-white", label: "Importante" },
   obligado: { card: "border-red-400 bg-red-50", bar: "bg-red-600", badge: "bg-red-100 text-red-800", label: "Obligado a facturar" },
 };
 
@@ -132,7 +132,7 @@ export function DianThresholdsCard() {
       >
         <Icon
           className={`h-5 w-5 flex-shrink-0 ${
-            level === "obligado" ? "text-red-600" : level === "ok" ? "text-brand" : "text-amber-600"
+            level === "obligado" ? "text-red-600" : "text-brand"
           }`}
           aria-hidden="true"
         />
