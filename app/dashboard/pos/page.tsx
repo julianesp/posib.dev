@@ -3585,7 +3585,7 @@ export default function POSPage() {
           onClick={() => setCartOpen(false)}
           aria-label="Cerrar carrito"
           title="Cerrar carrito"
-          className="fixed bottom-6 right-5 z-[60] flex h-14 w-14 touch-manipulation items-center justify-center rounded-full bg-brand text-white shadow-xl ring-4 ring-[var(--shell-canvas)] md:hidden"
+          className="fixed bottom-[max(0.5rem,env(safe-area-inset-bottom))] right-2 z-[60] flex h-14 w-14 touch-manipulation items-center justify-center rounded-full bg-brand text-white shadow-xl ring-4 ring-[var(--shell-canvas)] md:hidden"
         >
           <X className="h-7 w-7" strokeWidth={2.5} />
         </button>
