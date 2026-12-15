@@ -3327,7 +3327,7 @@ export default function POSPage() {
                           // Cantidad mayor a 1: resalta para notar un escaneo doble
                           item.quantity > 1 &&
                             !isSoldByWeight(item.product) &&
-                            "bg-amber-50 border-amber-300",
+                            "bg-brand-light/40 border-brand/50",
                         )}
                       >
                         <p
@@ -3408,7 +3408,7 @@ export default function POSPage() {
                             className={cn(
                               "h-9 md:h-7 w-10 rounded-md border border-gray-300 text-center text-[16px] md:text-sm font-bold font-num p-0",
                               item.quantity > 1 &&
-                                "border-amber-400 text-amber-700",
+                                "border-brand text-brand",
                             )}
                           />
                           <button

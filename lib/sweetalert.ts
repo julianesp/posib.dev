@@ -61,8 +61,10 @@ export const showWarning = (message: string, title: string = 'Advertencia') => {
     showConfirmButton: false,
     position: 'top-end',
     toast: true,
-    background: '#fffbeb',
-    iconColor: '#f59e0b',
+    // Color del sistema (el que eligió el tendero), no amarillo: var() sigue
+    // el acento y el tema claro/oscuro.
+    background: 'var(--shell-canvas, #f6f3ec)',
+    iconColor: 'var(--brand, #007c80)',
   });
 };
 
