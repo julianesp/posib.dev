@@ -285,12 +285,12 @@ export default function DebtorDetailPage() {
         <Card>
           <CardHeader>
             <CardTitle className="text-lg flex items-center gap-2">
-              <DollarSign className="h-5 w-5 text-red-600" />
+              <DollarSign className="h-5 w-5 text-brand" />
               Deuda Actual
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold text-red-600">
+            <div className="text-3xl font-bold text-brand">
               ${currentDebt.toLocaleString('es-CO')}
             </div>
             <p className="text-sm text-gray-500 mt-1">
@@ -302,12 +302,12 @@ export default function DebtorDetailPage() {
         <Card>
           <CardHeader>
             <CardTitle className="text-lg flex items-center gap-2">
-              <CheckCircle className="h-5 w-5 text-green-600" />
+              <CheckCircle className="h-5 w-5 text-brand" />
               Crédito Disponible
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className={`text-3xl font-bold ${availableCredit > 0 ? 'text-green-600' : 'text-red-600'}`}>
+            <div className={`text-3xl font-bold ${availableCredit > 0 ? 'text-brand' : 'text-gray-900'}`}>
               ${availableCredit.toLocaleString('es-CO')}
             </div>
             <p className="text-sm text-gray-500 mt-1">
@@ -319,13 +319,13 @@ export default function DebtorDetailPage() {
 
       {/* Estado del crédito */}
       {debtPercentage >= 90 && (
-        <Card className="border-red-200 bg-red-50">
+        <Card className="border-brand/40 bg-brand-light/50">
           <CardContent className="pt-6">
             <div className="flex items-center gap-3">
-              <AlertCircle className="h-6 w-6 text-red-600" />
+              <AlertCircle className="h-6 w-6 text-brand" />
               <div>
-                <h3 className="font-semibold text-red-900">Crédito Crítico</h3>
-                <p className="text-sm text-red-700">
+                <h3 className="font-semibold text-gray-900">Crédito Crítico</h3>
+                <p className="text-sm text-gray-700">
                   Este cliente ha alcanzado el {debtPercentage.toFixed(0)}% de su límite de crédito
                 </p>
               </div>
@@ -345,7 +345,7 @@ export default function DebtorDetailPage() {
         <CardContent>
           {creditSales.length === 0 ? (
             <div className="text-center py-8">
-              <CheckCircle className="h-12 w-12 mx-auto mb-4 text-green-500 opacity-50" />
+              <CheckCircle className="h-12 w-12 mx-auto mb-4 text-brand opacity-50" />
               <p className="text-gray-500">No tiene ventas a crédito pendientes</p>
             </div>
           ) : (
@@ -362,7 +362,7 @@ export default function DebtorDetailPage() {
                         {format(new Date(sale.created_at), 'PPP', { locale: es })}
                       </p>
                       {sale.due_date && (
-                        <p className="text-sm text-orange-600">
+                        <p className="text-sm text-brand">
                           Vence: {format(new Date(sale.due_date), 'PPP', { locale: es })}
                         </p>
                       )}
@@ -370,8 +370,8 @@ export default function DebtorDetailPage() {
                     <span
                       className={`px-3 py-1 rounded-full text-xs font-semibold ${
                         sale.payment_status === 'pendiente'
-                          ? 'bg-red-100 text-red-800'
-                          : 'bg-yellow-100 text-yellow-800'
+                          ? 'bg-brand text-white'
+                          : 'bg-brand-light text-brand'
                       }`}
                     >
                       {sale.payment_status === 'pendiente' ? 'Pendiente' : 'Pago Parcial'}
@@ -384,13 +384,13 @@ export default function DebtorDetailPage() {
                     </div>
                     <div>
                       <p className="text-gray-500">Pagado</p>
-                      <p className="font-semibold text-green-600">
+                      <p className="font-semibold text-gray-900">
                         ${(sale.amount_paid || 0).toLocaleString('es-CO')}
                       </p>
                     </div>
                     <div>
                       <p className="text-gray-500">Pendiente</p>
-                      <p className="font-semibold text-red-600">
+                      <p className="font-semibold text-brand">
                         ${(sale.amount_pending || 0).toLocaleString('es-CO')}
                       </p>
                     </div>
@@ -466,13 +466,13 @@ export default function DebtorDetailPage() {
                 </div>
                 <div>
                   <p className="text-sm text-gray-500">Pagado</p>
-                  <p className="font-semibold text-green-600">
+                  <p className="font-semibold text-gray-900">
                     ${(selectedSale.amount_paid || 0).toLocaleString('es-CO')}
                   </p>
                 </div>
                 <div>
                   <p className="text-sm text-gray-500">Pendiente</p>
-                  <p className="font-semibold text-red-600">
+                  <p className="font-semibold text-brand">
                     ${(selectedSale.amount_pending || 0).toLocaleString('es-CO')}
                   </p>
                 </div>
@@ -522,7 +522,7 @@ export default function DebtorDetailPage() {
                   {paymentMode === 'abono' && parseFloat(paymentAmount) > 0 && (
                     <p className="text-sm text-gray-500 mt-1">
                       Quedaría debiendo:{' '}
-                      <span className="font-semibold text-red-600">
+                      <span className="font-semibold text-brand">
                         $
                         {Math.max(
                           (selectedSale.amount_pending || 0) - parseFloat(paymentAmount),

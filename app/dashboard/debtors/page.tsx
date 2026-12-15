@@ -274,7 +274,7 @@ export default function DebtorsPage() {
           data-guide="debtors-export"
           onClick={handleExportToExcel}
           disabled={exporting || debtors.length === 0}
-          className="bg-green-600 hover:bg-green-700 flex items-center gap-2"
+          className="bg-brand text-white hover:bg-brand-hover flex items-center gap-2"
         >
           {exporting ? (
             <>
@@ -298,7 +298,7 @@ export default function DebtorsPage() {
             <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-red-600">
+            <div className="text-2xl font-bold text-brand">
               ${totalDebt.toLocaleString('es-CO')}
             </div>
           </CardContent>
@@ -427,7 +427,7 @@ export default function DebtorsPage() {
                             </div>
                           </td>
                           <td className="py-3 px-4 text-right">
-                            <span className="font-semibold text-red-600">
+                            <span className="font-semibold text-brand">
                               ${currentDebt.toLocaleString('es-CO')}
                             </span>
                           </td>
@@ -439,9 +439,9 @@ export default function DebtorsPage() {
                                 onClick={handleWhatsAppReminder}
                                 disabled={!debtor.phone}
                                 title={debtor.phone ? 'Enviar recordatorio por WhatsApp' : 'No tiene teléfono'}
-                                className="bg-green-50 hover:bg-green-100 border-green-200"
+                                className="bg-brand-light/50 hover:bg-brand-light border-brand/40"
                               >
-                                <MessageCircle className="h-4 w-4 text-green-600" />
+                                <MessageCircle className="h-4 w-4 text-brand" />
                               </Button>
                               <Button
                                 variant="outline"
@@ -526,7 +526,7 @@ export default function DebtorsPage() {
                           )}
                           <div className="flex justify-between">
                             <span className="text-gray-500">Deuda:</span>
-                            <span className="font-semibold text-red-600">
+                            <span className="font-semibold text-brand">
                               ${currentDebt.toLocaleString('es-CO')}
                             </span>
                           </div>
@@ -538,9 +538,9 @@ export default function DebtorsPage() {
                             size="sm"
                             onClick={handleWhatsAppReminder}
                             disabled={!debtor.phone}
-                            className="flex-1 bg-green-50 hover:bg-green-100 border-green-200"
+                            className="flex-1 bg-brand-light/50 hover:bg-brand-light border-brand/40"
                           >
-                            <MessageCircle className="h-4 w-4 mr-1 text-green-600" />
+                            <MessageCircle className="h-4 w-4 mr-1 text-brand" />
                             WhatsApp
                           </Button>
                           <Button
