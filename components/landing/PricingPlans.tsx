@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Sparkles, Mail } from "lucide-react";
+import { Check, Sparkles, Mail, FileCheck2 } from "lucide-react";
 import {
   Card,
   CardContent,
@@ -10,6 +10,12 @@ import {
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import {
+  FE_ANNUAL_PRICE,
+  FE_ANNUAL_MONTHLY_EQUIVALENT,
+} from "@/lib/fe-annual-plan";
+
+const cop = (n: number) => "$" + n.toLocaleString("es-CO");
 
 const basePlan = {
   name: "Plan Básico",
@@ -150,6 +156,61 @@ export default function PricingPlans() {
           </Card>
         </div>
 
+        {/* Plan anual con facturación electrónica: un solo pago por 12 meses */}
+        <div className="max-w-2xl mx-auto mb-12">
+          <Card className="relative border-2 border-brand shadow-xl bg-gray-800">
+            <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
+              <span className="bg-brand text-white text-sm font-bold px-4 py-1 rounded-full whitespace-nowrap">
+                Con facturación electrónica
+              </span>
+            </div>
+
+            <CardHeader className="text-center pb-4 pt-8">
+              <div className="w-14 h-14 mx-auto mb-3 rounded-full bg-brand/10 flex items-center justify-center border-2 border-brand/80">
+                <FileCheck2 className="h-7 w-7 text-brand" />
+              </div>
+              <CardTitle className="text-3xl !text-white">
+                Plan anual con facturación electrónica
+              </CardTitle>
+              <CardDescription className="!text-white text-lg">
+                Todo el Plan Básico más la facturación electrónica DIAN
+              </CardDescription>
+              <div className="mt-4">
+                <span className="text-5xl font-bold !text-white">
+                  {cop(FE_ANNUAL_PRICE)}
+                </span>
+                <span className="!text-white text-lg">/año</span>
+              </div>
+              <p className="!text-white/80 text-sm mt-2">
+                Un solo pago por los 12 meses (equivale a{" "}
+                {cop(FE_ANNUAL_MONTHLY_EQUIVALENT)} al mes).
+              </p>
+            </CardHeader>
+
+            <CardContent>
+              <ul className="space-y-3 mb-6">
+                {[
+                  "Facturación electrónica DIAN desde el POS",
+                  "Te acompañamos a habilitarla ante la DIAN",
+                  "Todo lo del Plan Básico, con IA y Email Marketing",
+                  "Tienda Online a precio especial si la agregas",
+                ].map((feature) => (
+                  <li key={feature} className="flex items-start gap-2">
+                    <Check className="h-5 w-5 text-brand flex-shrink-0 mt-0.5" />
+                    <span className="!text-white text-sm">{feature}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <Link href="/sign-up" className="block">
+                <Button className="w-full bg-brand text-white hover:bg-brand-hover text-lg py-6 cursor-pointer">
+                  Empezar con el plan anual
+                </Button>
+              </Link>
+            </CardContent>
+          </Card>
+        </div>
+
         {/* Funcionalidades incluidas (antes eran complementos de pago) */}
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-8">
@@ -214,7 +275,8 @@ export default function PricingPlans() {
             todas las funcionalidades. Sin tarjeta de crédito.
           </p>
           <p className="text-white/60 text-xs mt-2">
-            Un solo precio, sin complementos ni cargos adicionales
+            Plan Básico mes a mes, o el año completo de una vez si necesitas
+            facturación electrónica. Sin cargos ocultos.
           </p>
         </div>
       </div>

@@ -3,6 +3,7 @@ import { BellRing, FileCheck2, MessageCircle, Store } from "lucide-react";
 import { FeatureCard, InfoPageShell } from "@/components/landing/InfoPageShell";
 import { landingConfig } from "@/lib/landing-config";
 import { STORE_ADDON_PRICE_WITH_FE } from "@/lib/store-addon-price";
+import { FE_ANNUAL_PRICE } from "@/lib/fe-annual-plan";
 
 export const metadata: Metadata = {
   title: "Facturación electrónica DIAN para tiendas",
@@ -16,6 +17,11 @@ const WHATSAPP = `https://wa.me/${landingConfig.contact.whatsapp.phoneNumber}?te
 )}`;
 
 const puntos = [
+  {
+    icon: FileCheck2,
+    title: "Plan anual: un solo pago",
+    text: "La facturación electrónica viene en el plan anual de posib: $" + FE_ANNUAL_PRICE.toLocaleString("es-CO") + " por los 12 meses, pagados una sola vez. Lo activas desde Suscripción en tu panel.",
+  },
   {
     icon: BellRing,
     title: "Te avisamos antes del tope",

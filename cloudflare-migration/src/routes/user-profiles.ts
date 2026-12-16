@@ -402,8 +402,12 @@ const ADDON_EXPIRY_COLUMN = {
 // Un mes después de MAX(vencimiento vigente, ahora): pagar antes de vencer suma
 // el mes al final del período en curso en vez de perder los días que faltaban.
 // `column` sale de ADDON_EXPIRY_COLUMN / 'next_billing_date', nunca del cliente.
-const monthFromCurrentExpiry = (column: string) =>
-  `strftime('%Y-%m-%dT%H:%M:%fZ', MAX(COALESCE(julianday(${column}), 0), julianday('now')), '+1 month')`;
+const monthFromCurrentExpiry = (column: string, span = '+1 month') =>
+  `strftime('%Y-%m-%dT%H:%M:%fZ', MAX(COALESCE(julianday(${column}), 0), julianday('now')), '${span}')`;
+
+// Plan anual con facturación electrónica (lib/fe-annual-plan.ts): se paga el
+// año completo de una vez, así que suma 12 meses y enciende has_fe_addon.
+const FE_ANNUAL_PLAN_ID = 'plan-fe-annual';
 
 /**
  * POST /api/user-profiles/:id/apply-payment
@@ -433,7 +437,7 @@ app.post('/:id/apply-payment', async (c) => {
     if (!paymentKey || paymentKey.length > 200) {
       return c.json<APIResponse<null>>({ success: false, error: 'payment_key requerido', data: null }, 400);
     }
-    if (kind !== 'plan' && !(kind in ADDON_EXPIRY_COLUMN)) {
+    if (kind !== 'plan' && kind !== 'plan_fe_annual' && !(kind in ADDON_EXPIRY_COLUMN)) {
       return c.json<APIResponse<null>>({ success: false, error: 'kind inválido', data: null }, 400);
     }
     if (kind === 'plan' && !planId) {
@@ -458,6 +462,9 @@ app.post('/:id/apply-payment', async (c) => {
 
     let updateStatement: D1PreparedStatement;
     if (kind === 'plan') {
+      // Quien venía del plan anual con facturación electrónica y ahora paga el
+      // mensual deja de tenerla. Si el superadmin la activó a mano sobre un plan
+      // mensual, se respeta (el CASE lee el plan_id anterior al UPDATE).
       updateStatement = c.env.DB.prepare(
         `UPDATE user_profiles SET
            subscription_status = 'active',
@@ -465,11 +472,27 @@ app.post('/:id/apply-payment', async (c) => {
            next_billing_date = ${monthFromCurrentExpiry('next_billing_date')},
            trial_start_date = NULL,
            trial_end_date = NULL,
+           has_fe_addon = CASE WHEN plan_id = '${FE_ANNUAL_PLAN_ID}' THEN 0 ELSE has_fe_addon END,
            plan_id = ?,
            business_type = COALESCE(NULLIF(?, ''), business_type),
            updated_at = datetime('now')
          WHERE id = ? AND ${notYetApplied}`
       ).bind(nowIso, planId, businessType, id, id, paymentKey);
+    } else if (kind === 'plan_fe_annual') {
+      // Pago único por 12 meses. Si paga antes de vencer, el año se suma al
+      // final del período vigente (no pierde los días que le quedaban).
+      updateStatement = c.env.DB.prepare(
+        `UPDATE user_profiles SET
+           subscription_status = 'active',
+           last_payment_date = ?,
+           next_billing_date = ${monthFromCurrentExpiry('next_billing_date', '+12 months')},
+           trial_start_date = NULL,
+           trial_end_date = NULL,
+           plan_id = '${FE_ANNUAL_PLAN_ID}',
+           has_fe_addon = 1,
+           updated_at = datetime('now')
+         WHERE id = ? AND ${notYetApplied}`
+      ).bind(nowIso, id, id, paymentKey);
     } else {
       const { flag, expires } = ADDON_EXPIRY_COLUMN[kind as keyof typeof ADDON_EXPIRY_COLUMN];
       updateStatement = c.env.DB.prepare(
@@ -505,7 +528,7 @@ app.post('/:id/apply-payment', async (c) => {
     const applied = (updateResult.meta?.changes ?? 0) > 0;
 
     const profile = await c.env.DB.prepare(
-      `SELECT subscription_status, plan_id, next_billing_date, has_store_addon, store_addon_expires_at,
+      `SELECT subscription_status, plan_id, next_billing_date, has_fe_addon, has_store_addon, store_addon_expires_at,
               has_ai_addon, ai_addon_expires_at, has_email_addon, email_addon_expires_at
        FROM user_profiles WHERE id = ?`
     )

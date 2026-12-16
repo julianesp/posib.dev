@@ -1,4 +1,5 @@
 import { getBusinessTypeByPlanId } from './business-types';
+import { FE_ANNUAL_PLAN_ID } from './fe-annual-plan';
 
 /**
  * Activación de suscripción por pago de ePayco — fuente única de verdad.
@@ -15,7 +16,8 @@ import { getBusinessTypeByPlanId } from './business-types';
  * Pagar antes de vencer suma el mes al final del período en curso.
  *
  * IMPORTANTE: los IDs de plan deben coincidir con SUBSCRIPTION_PLANS (lib/epayco.ts).
- * El addon de tienda es 'addon-store-monthly'.
+ * El addon de tienda es 'addon-store-monthly'. El plan anual con facturación
+ * electrónica es 'plan-fe-annual' (suma 12 meses y enciende has_fe_addon).
  */
 
 const AI_ADDON = 'ai-addon-monthly';
@@ -38,7 +40,8 @@ export interface ActivateEPaycoParams {
   invoice?: string;
 }
 
-function kindOfPlan(planId: string): 'plan' | 'store' | 'ai' | 'email' {
+export function kindOfPlan(planId: string): 'plan' | 'plan_fe_annual' | 'store' | 'ai' | 'email' {
+  if (planId === FE_ANNUAL_PLAN_ID) return 'plan_fe_annual';
   if (planId === STORE_ADDON) return 'store';
   if (planId === AI_ADDON) return 'ai';
   if (planId === EMAIL_ADDON) return 'email';
