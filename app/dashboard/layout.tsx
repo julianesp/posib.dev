@@ -12,6 +12,7 @@ import { PWAInstallPrompt } from "@/components/dashboard/pwa-install-prompt";
 import { MonthlyReportModal } from "@/components/dashboard/monthly-report-modal";
 import { NewInterfaceAnnouncement } from "@/components/dashboard/new-interface-announcement";
 import { PayablesAnnouncement } from "@/components/dashboard/payables-announcement";
+import { ReviewRequestModal } from "@/components/dashboard/review-request-modal";
 import { WelcomeTour } from "@/components/dashboard/welcome-tour";
 import { FirstProductsHelp } from "@/components/dashboard/first-products-help";
 import { TrialBanner } from "@/components/subscription/trial-banner";
@@ -621,6 +622,11 @@ function DashboardLayoutInner({
         {/* Novedad: cuentas por pagar y factura de proveedor por foto (solo dueños). */}
         {!loading && !offlineMode && !isTeamMember && !isSuperAdmin && subscriptionInfo?.canAccess && (
           <PayablesAnnouncement />
+        )}
+
+        {/* Tras un mes de uso, en la mañana: pedir calificación (va a moderación + aviso por Telegram). */}
+        {!loading && !offlineMode && !isTeamMember && !isSuperAdmin && subscriptionInfo?.canAccess && (
+          <ReviewRequestModal />
         )}
 
         {/* Ayuda mínima para tiendas sin productos: un botón "Registrar productos". */}
