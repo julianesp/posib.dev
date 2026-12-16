@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import { BUSINESS_TYPES } from './business-types';
 import { STORE_ADDON_PRICE } from './store-addon-price';
+import { FE_ANNUAL_PLAN_ID, FE_ANNUAL_PRICE } from './fe-annual-plan';
 
 export { STORE_ADDON_PRICE, STORE_ADDON_PRICE_WITH_FE, storeAddonPrice } from './store-addon-price';
 
@@ -38,6 +39,19 @@ export const SUBSCRIPTION_PLANS = [
     price: 24900,
     popular: true,
     features: INCLUDED_FEATURES,
+  },
+  {
+    // Plan anual con facturación electrónica DIAN: se paga el año completo de
+    // una sola vez. El Worker lo activa por 12 meses; la facturación electrónica
+    // se enciende después, cuando el superadmin verifica los documentos.
+    id: FE_ANNUAL_PLAN_ID,
+    name: 'Plan anual con facturación electrónica',
+    price: FE_ANNUAL_PRICE,
+    features: [
+      ...INCLUDED_FEATURES,
+      'Facturación electrónica DIAN',
+      'Pago único por 12 meses',
+    ],
   },
   {
     id: 'ai-addon-monthly',

@@ -13,6 +13,7 @@ import {
   ChevronDown,
   ShieldCheck,
   MessageCircle,
+  FileCheck2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -33,6 +34,14 @@ import { toast } from "sonner";
 import { formatCurrency } from "@/lib/utils";
 import { storeAddonPrice, STORE_ADDON_PRICE } from "@/lib/store-addon-price";
 import { BUSINESS_TYPES, getBusinessType } from "@/lib/business-types";
+import {
+  FE_ANNUAL_PLAN_ID,
+  FE_ANNUAL_PRICE,
+  FE_ANNUAL_MONTHLY_EQUIVALENT,
+  FE_VERIFICATION_NOTICE,
+  isFeAnnualPlan,
+  isFeVerificationPending,
+} from "@/lib/fe-annual-plan";
 
 interface EpaycoWindow {
   ePayco?: {
@@ -53,6 +62,14 @@ const PLAN_FEATURES = [
   "Ofertas y promociones",
   "Soporte técnico por email",
   "Actualizaciones automáticas",
+];
+
+// Plan anual: lo mismo del plan mensual más la facturación electrónica DIAN.
+const FE_ANNUAL_FEATURES = [
+  "Facturación electrónica DIAN desde el POS (se activa tras verificar tus documentos)",
+  "Te acompañamos a habilitarla ante la DIAN",
+  "Tienda Online a precio especial si la agregas",
+  ...PLAN_FEATURES,
 ];
 
 const STORE_FEATURES = [
@@ -301,12 +318,25 @@ export default function SubscriptionPage() {
   const daysUntil = (iso?: string | null) =>
     iso ? Math.ceil((new Date(iso).getTime() - now.getTime()) / 86_400_000) : null;
   const planDaysLeft = daysUntil(profile?.next_billing_date);
+  // Plan anual con facturación electrónica: se paga el año completo de una vez.
+  // Se puede renovar desde 30 días antes de que venza (el año se suma desde ahí).
+  const ANNUAL_RENEWAL_WINDOW_DAYS = 30;
+  const onAnnualPlan = hasActiveSubscription && isFeAnnualPlan(profile);
+  // Pagó el plan anual pero la facturación electrónica espera la verificación.
+  const feVerificationPending = onAnnualPlan && isFeVerificationPending(profile);
+  const annualCanRenew =
+    onAnnualPlan && planDaysLeft !== null && planDaysLeft <= ANNUAL_RENEWAL_WINDOW_DAYS;
+  // Mientras el plan anual esté al día no se ofrece el mensual (ya pagó el año).
   const planCanRenew =
-    hasActiveSubscription && planDaysLeft !== null && planDaysLeft <= RENEWAL_WINDOW_DAYS;
+    hasActiveSubscription &&
+    !onAnnualPlan &&
+    planDaysLeft !== null &&
+    planDaysLeft <= RENEWAL_WINDOW_DAYS;
   // Acceso directo al pago (?pagar=plan): lo usan el correo de recordatorio y
   // la fila "Mi plan" del Panel de control. Abre ePayco apenas carga el perfil.
   const autoPayDone = useRef(false);
-  const planPayable = !!profile && (!hasActiveSubscription || planCanRenew);
+  const planPayable =
+    !!profile && (!hasActiveSubscription || planCanRenew || annualCanRenew);
   useEffect(() => {
     if (autoPayDone.current || !profile) return;
     if (new URLSearchParams(window.location.search).get("pagar") !== "plan") return;
@@ -318,7 +348,11 @@ export default function SubscriptionPage() {
     };
     if (!planPayable) {
       finish();
-      toast.info("Tu plan está al día. Podrás pagar el siguiente mes desde 7 días antes de que venza.");
+      toast.info(
+        onAnnualPlan
+          ? "Tu plan anual está al día. Podrás renovarlo desde 30 días antes de que venza."
+          : "Tu plan está al día. Podrás pagar el siguiente mes desde 7 días antes de que venza.",
+      );
       return;
     }
     // El script de ePayco (app/layout.tsx) puede tardar un poco en cargar.
@@ -328,7 +362,8 @@ export default function SubscriptionPage() {
       if (ready || ++tries >= 20) {
         window.clearInterval(timer);
         finish();
-        handleSubscribe("plan-abarrotes-monthly");
+        // Quien tiene el plan anual renueva el anual, no el mensual.
+        handleSubscribe(onAnnualPlan ? FE_ANNUAL_PLAN_ID : "plan-abarrotes-monthly");
       }
     }, 250);
     return () => window.clearInterval(timer);
@@ -398,7 +433,7 @@ export default function SubscriptionPage() {
         <p className="text-gray-600 mt-2">
           {hasActiveSubscription
             ? "Tu plan está activo. Aquí ves cuándo vence y tus complementos."
-            : "Un solo plan con todo incluido. Pruébalo gratis 30 días."}
+            : "Paga mes a mes, o el año completo si necesitas facturación electrónica. Pruébalo gratis 30 días."}
         </p>
       </div>
 
@@ -412,16 +447,22 @@ export default function SubscriptionPage() {
                 {subscriptionStatus.status === "trial" && (
                   <>Te quedan {subscriptionStatus.daysLeft} días de prueba.</>
                 )}
-                {subscriptionStatus.status === "active" && planCanRenew && (
+                {subscriptionStatus.status === "active" && (planCanRenew || annualCanRenew) && (
                   <>
                     Tu plan vence el {formattedNextBilling}. Si renuevas ahora, el
-                    nuevo mes se suma desde esa fecha.
+                    {annualCanRenew ? " nuevo año" : " nuevo mes"} se suma desde esa fecha.
                   </>
                 )}
-                {subscriptionStatus.status === "active" && !planCanRenew && (
+                {subscriptionStatus.status === "active" && !planCanRenew && !annualCanRenew && (
                   <>
-                    Tu plan está al día.
-                    {formattedNextBilling && <> Se renueva el {formattedNextBilling}.</>}
+                    {feVerificationPending
+                      ? "Tienes el plan anual. Tu facturación electrónica espera la verificación de documentos."
+                      : onAnnualPlan
+                        ? "Tienes el plan anual con facturación electrónica."
+                        : "Tu plan está al día."}
+                    {formattedNextBilling && (
+                      <> {onAnnualPlan ? "Está pagado hasta el" : "Se renueva el"} {formattedNextBilling}.</>
+                    )}
                   </>
                 )}
                 {subscriptionStatus.status === "expired" && <>Tu suscripción venció. Renueva tu plan abajo.</>}
@@ -449,7 +490,7 @@ export default function SubscriptionPage() {
             onClick={() => handleSubscribe('plan-abarrotes-monthly')}
             disabled={
               (hasActiveSubscription && !planCanRenew) ||
-              (loading && selectedItem === 'plan-abarrotes-monthly')
+              loading
             }
           >
             {loading && selectedItem === 'plan-abarrotes-monthly' ? (
@@ -459,6 +500,8 @@ export default function SubscriptionPage() {
               </>
             ) : planCanRenew ? (
               `Renovar plan — ${formatCurrency(getPrice('abarrotes'))}/mes`
+            ) : onAnnualPlan ? (
+              "Ya pagaste el año con el plan anual"
             ) : hasActiveSubscription ? (
               <>
                 <Check className="mr-2 h-5 w-5" />
@@ -474,6 +517,75 @@ export default function SubscriptionPage() {
             </p>
           )}
           <FeatureToggle items={PLAN_FEATURES} />
+        </CardContent>
+      </Card>
+
+      {/* Plan anual con facturación electrónica: un solo pago por los 12 meses */}
+      <Card id="plan-anual-fe" className="border-2 border-brand scroll-mt-24">
+        <CardHeader className="pb-3">
+          <div className="flex items-center gap-2">
+            <div className="rounded-lg bg-brand-light p-2">
+              <FileCheck2 className="h-5 w-5 text-brand" />
+            </div>
+            <CardTitle className="text-xl">Plan anual con facturación electrónica</CardTitle>
+          </div>
+          <div className="mt-3 flex items-baseline gap-1">
+            <span className="text-2xl font-bold">{formatCurrency(FE_ANNUAL_PRICE)}</span>
+            <span className="text-sm text-gray-600">al año</span>
+          </div>
+          <CardDescription>
+            Todo el plan más la facturación electrónica DIAN. Se paga una sola vez por los
+            12 meses (equivale a {formatCurrency(FE_ANNUAL_MONTHLY_EQUIVALENT)} al mes).
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <Button
+            className="w-full bg-brand hover:bg-brand-hover text-white"
+            size="lg"
+            onClick={() => handleSubscribe(FE_ANNUAL_PLAN_ID)}
+            disabled={(onAnnualPlan && !annualCanRenew) || loading}
+          >
+            {loading && selectedItem === FE_ANNUAL_PLAN_ID ? (
+              <>
+                <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                Creando link de pago...
+              </>
+            ) : annualCanRenew ? (
+              `Renovar el año — ${formatCurrency(FE_ANNUAL_PRICE)}`
+            ) : onAnnualPlan ? (
+              <>
+                <Check className="mr-2 h-5 w-5" />
+                Plan anual activo
+              </>
+            ) : (
+              `Pagar el año — ${formatCurrency(FE_ANNUAL_PRICE)}`
+            )}
+          </Button>
+          {feVerificationPending ? (
+            <div className="flex items-start gap-2 rounded-lg border border-brand/30 bg-brand-light/50 p-3">
+              <AlertCircle className="mt-0.5 h-5 w-5 flex-shrink-0 text-brand" />
+              <p className="text-sm text-gray-800">
+                Recibimos tu pago. Tu facturación electrónica está <strong>pendiente de la
+                verificación de documentos</strong>: te escribimos para revisarlos y la activamos
+                cuando estén en regla. Mientras tanto ya puedes usar todo lo demás de posib.
+              </p>
+            </div>
+          ) : !onAnnualPlan ? (
+            <div className="flex items-start gap-2 rounded-lg border border-brand/30 bg-brand-light/50 p-3">
+              <AlertCircle className="mt-0.5 h-5 w-5 flex-shrink-0 text-brand" />
+              <p className="text-sm text-gray-800">{FE_VERIFICATION_NOTICE}</p>
+            </div>
+          ) : null}
+          <p className="text-xs text-gray-500 text-center">
+            {onAnnualPlan && formattedNextBilling
+              ? annualCanRenew
+                ? `Si renuevas ahora no pierdes ningún día: el nuevo año empieza el ${formattedNextBilling}.`
+                : `Pagado hasta el ${formattedNextBilling}.`
+              : hasActiveSubscription
+                ? "Si hoy pagas mes a mes, los 12 meses se suman desde que vence tu mes actual."
+                : "Un solo pago por los 12 meses."}
+          </p>
+          <FeatureToggle items={FE_ANNUAL_FEATURES} />
         </CardContent>
       </Card>
 
@@ -536,7 +648,9 @@ export default function SubscriptionPage() {
             <CardDescription>
               {profile?.subscription_status === "trial"
                 ? "Gratis durante tu prueba. Al terminar, actívala por este valor."
-                : "Se suma a tu plan mensual."}
+                : onAnnualPlan
+                  ? "Se paga aparte, mes a mes."
+                  : "Se suma a tu plan mensual."}
             </CardDescription>
           </CardHeader>
 
@@ -657,10 +771,20 @@ export default function SubscriptionPage() {
         <Card>
           <CardContent className="space-y-2 pt-6">
             <p className="font-semibold">Tu costo mensual</p>
-            <div className="flex items-center justify-between text-sm">
-              <span>Plan {getBusinessType(profile.business_type).name} (todo incluido)</span>
-              <span className="font-semibold">{formatCurrency(getPrice(profile.business_type))}</span>
-            </div>
+            {onAnnualPlan ? (
+              <div className="flex items-center justify-between text-sm">
+                <span>
+                  Plan anual con facturación electrónica
+                  {formattedNextBilling && <> (pagado hasta el {formattedNextBilling})</>}
+                </span>
+                <span className="font-semibold">Pagado</span>
+              </div>
+            ) : (
+              <div className="flex items-center justify-between text-sm">
+                <span>Plan {getBusinessType(profile.business_type).name} (todo incluido)</span>
+                <span className="font-semibold">{formatCurrency(getPrice(profile.business_type))}</span>
+              </div>
+            )}
             {profile.has_store_addon && !storeAddonExpired && (
               <div className="flex items-center justify-between text-sm">
                 <span>Tienda Online</span>
@@ -671,7 +795,7 @@ export default function SubscriptionPage() {
               <span>Total</span>
               <span>
                 {formatCurrency(
-                  getPrice(profile.business_type) +
+                  (onAnnualPlan ? 0 : getPrice(profile.business_type)) +
                     (profile.has_store_addon && !storeAddonExpired ? storeAddonPrice(profile) : 0),
                 )}
                 <span className="text-sm font-normal text-gray-600">/mes</span>

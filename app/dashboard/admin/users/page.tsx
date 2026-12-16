@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { getUserProfileByClerkId } from '@/lib/subscription-helpers';
+import { isFeVerificationPending } from '@/lib/fe-annual-plan';
 
 export default function UsersManagementPage() {
   const { user } = useUser();
@@ -101,7 +102,11 @@ export default function UsersManagementPage() {
       const Swal = (await import('sweetalert2')).default;
       const r = await Swal.fire({
         title: '¿Activar facturación electrónica?',
-        html: `<b>${usr.email}</b> podrá configurar su firma digital y facturar electrónicamente ante la DIAN desde posib.`,
+        html: `<b>${usr.email}</b> podrá configurar su firma digital y facturar electrónicamente ante la DIAN desde posib.${
+          isFeVerificationPending(usr)
+            ? '<br><br>Pagó el plan anual. Actívala solo después de verificar sus documentos.'
+            : ''
+        }`,
         icon: 'question',
         showCancelButton: true,
         confirmButtonText: 'Sí, activar',
@@ -378,7 +383,11 @@ export default function UsersManagementPage() {
                                 title={usr.has_fe_addon ? 'Desactivar facturación electrónica' : 'Activar facturación electrónica DIAN'}
                               >
                                 <Landmark className="h-4 w-4 mr-1" />
-                                {usr.has_fe_addon ? 'Facturación ON' : 'Facturación OFF'}
+                                {usr.has_fe_addon
+                                  ? 'Facturación ON'
+                                  : isFeVerificationPending(usr)
+                                    ? 'Facturación: verificar documentos'
+                                    : 'Facturación OFF'}
                               </Button>
                             )}
                             {!usr.is_superadmin && usr.id !== currentUserProfile?.id && (
