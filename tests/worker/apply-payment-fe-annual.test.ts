@@ -37,6 +37,8 @@ beforeEach(() => {
   for (const col of [
     'has_ai_addon INTEGER DEFAULT 0', 'has_store_addon INTEGER DEFAULT 0', 'has_email_addon INTEGER DEFAULT 0',
     'store_addon_expires_at TEXT', 'ai_addon_expires_at TEXT', 'email_addon_expires_at TEXT',
+    // En producción existe, pero ninguna migración del repo la crea.
+    'business_type TEXT',
   ]) {
     try {
       db.sqlite.exec(`ALTER TABLE user_profiles ADD COLUMN ${col}`);
@@ -81,14 +83,16 @@ describe('plan anual con facturación electrónica', () => {
 
   it('pasar al plan mensual apaga la facturación electrónica del plan anual', async () => {
     await applyPayment({ kind: 'plan_fe_annual', payment_key: 'epayco-ref-1', amount: 469900 });
-    await applyPayment({ kind: 'plan', plan_id: 'plan-abarrotes-monthly', business_type: 'abarrotes', payment_key: 'epayco-ref-3', amount: 24900 });
+    const monthly = await applyPayment({ kind: 'plan', plan_id: 'plan-abarrotes-monthly', business_type: 'abarrotes', payment_key: 'epayco-ref-3', amount: 24900 });
+    expect(monthly.status).toBe(200);
     expect(profile().plan_id).toBe('plan-abarrotes-monthly');
     expect(profile().has_fe_addon).toBe(0);
   });
 
   it('el plan mensual respeta la facturación electrónica activada a mano', async () => {
     db.sqlite.exec(`UPDATE user_profiles SET has_fe_addon = 1, plan_id = 'plan-abarrotes-monthly' WHERE id = 'p1'`);
-    await applyPayment({ kind: 'plan', plan_id: 'plan-abarrotes-monthly', business_type: 'abarrotes', payment_key: 'epayco-ref-4', amount: 24900 });
+    const monthly = await applyPayment({ kind: 'plan', plan_id: 'plan-abarrotes-monthly', business_type: 'abarrotes', payment_key: 'epayco-ref-4', amount: 24900 });
+    expect(monthly.json.data.applied).toBe(true);
     expect(profile().has_fe_addon).toBe(1);
   });
 });
