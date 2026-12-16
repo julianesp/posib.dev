@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { BellRing, FileCheck2, MessageCircle, Store } from "lucide-react";
+import { BellRing, FileCheck2, MessageCircle, ShieldCheck, Store } from "lucide-react";
 import { FeatureCard, InfoPageShell } from "@/components/landing/InfoPageShell";
 import { landingConfig } from "@/lib/landing-config";
 import { STORE_ADDON_PRICE_WITH_FE } from "@/lib/store-addon-price";
-import { FE_ANNUAL_PRICE } from "@/lib/fe-annual-plan";
+import { FE_ANNUAL_PRICE, FE_VERIFICATION_NOTICE } from "@/lib/fe-annual-plan";
 
 export const metadata: Metadata = {
   title: "Facturación electrónica DIAN para tiendas",
@@ -20,7 +20,12 @@ const puntos = [
   {
     icon: FileCheck2,
     title: "Plan anual: un solo pago",
-    text: "La facturación electrónica viene en el plan anual de posib: $" + FE_ANNUAL_PRICE.toLocaleString("es-CO") + " por los 12 meses, pagados una sola vez. Lo activas desde Suscripción en tu panel.",
+    text: "La facturación electrónica viene en el plan anual de posib: $" + FE_ANNUAL_PRICE.toLocaleString("es-CO") + " por los 12 meses, pagados una sola vez. Lo pagas desde Suscripción en tu panel.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Activación tras verificar documentos",
+    text: FE_VERIFICATION_NOTICE,
   },
   {
     icon: BellRing,

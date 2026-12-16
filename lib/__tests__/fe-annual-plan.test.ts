@@ -1,4 +1,4 @@
-import { FE_ANNUAL_PLAN_ID, FE_ANNUAL_PRICE, isFeAnnualPlan } from '../fe-annual-plan';
+import { FE_ANNUAL_PLAN_ID, FE_ANNUAL_PRICE, isFeAnnualPlan, isFeVerificationPending } from '../fe-annual-plan';
 import { kindOfPlan } from '../epayco-activation';
 
 describe('plan anual con facturación electrónica', () => {
@@ -15,5 +15,13 @@ describe('plan anual con facturación electrónica', () => {
     expect(isFeAnnualPlan({ plan_id: 'plan-fe-annual' })).toBe(true);
     expect(isFeAnnualPlan({ plan_id: 'plan-abarrotes-monthly' })).toBe(false);
     expect(isFeAnnualPlan(null)).toBe(false);
+  });
+
+  it('la facturación electrónica queda pendiente hasta verificar documentos', () => {
+    expect(isFeVerificationPending({ plan_id: 'plan-fe-annual', has_fe_addon: false })).toBe(true);
+    expect(isFeVerificationPending({ plan_id: 'plan-fe-annual', has_fe_addon: 0 })).toBe(true);
+    expect(isFeVerificationPending({ plan_id: 'plan-fe-annual', has_fe_addon: true })).toBe(false);
+    expect(isFeVerificationPending({ plan_id: 'plan-fe-annual', has_fe_addon: 1 })).toBe(false);
+    expect(isFeVerificationPending({ plan_id: 'plan-abarrotes-monthly', has_fe_addon: false })).toBe(false);
   });
 });

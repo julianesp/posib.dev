@@ -17,7 +17,8 @@ import { FE_ANNUAL_PLAN_ID } from './fe-annual-plan';
  *
  * IMPORTANTE: los IDs de plan deben coincidir con SUBSCRIPTION_PLANS (lib/epayco.ts).
  * El addon de tienda es 'addon-store-monthly'. El plan anual con facturación
- * electrónica es 'plan-fe-annual' (suma 12 meses y enciende has_fe_addon).
+ * electrónica es 'plan-fe-annual' (suma 12 meses; la facturación electrónica
+ * la activa el superadmin tras verificar documentos).
  */
 
 const AI_ADDON = 'ai-addon-monthly';

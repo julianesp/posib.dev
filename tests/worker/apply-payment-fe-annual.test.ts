@@ -1,7 +1,8 @@
 /**
  * POST /api/user-profiles/:id/apply-payment con el plan anual de facturación
- * electrónica: un solo pago activa el plan por 12 meses y enciende has_fe_addon.
- * Pasar luego al plan mensual apaga la facturación electrónica.
+ * electrónica: un solo pago activa el plan por 12 meses, pero la facturación
+ * electrónica queda pendiente hasta que el superadmin verifica los documentos.
+ * Pasar luego al plan mensual apaga la facturación electrónica del plan anual.
  */
 import { Hono } from 'hono';
 import userProfileRoutes from '../../cloudflare-migration/src/routes/user-profiles';
@@ -53,14 +54,15 @@ beforeEach(() => {
 });
 
 describe('plan anual con facturación electrónica', () => {
-  it('un pago activa 12 meses y la facturación electrónica', async () => {
+  it('un pago activa 12 meses y deja la facturación electrónica pendiente de verificación', async () => {
     const res = await applyPayment({ kind: 'plan_fe_annual', payment_key: 'epayco-ref-1', amount: 469900 });
     expect(res.status).toBe(200);
     expect(res.json.data.applied).toBe(true);
     const p = profile();
     expect(p.subscription_status).toBe('active');
     expect(p.plan_id).toBe('plan-fe-annual');
-    expect(p.has_fe_addon).toBe(1);
+    expect(p.has_fe_addon).toBe(0);
+    expect(res.json.data.profile?.has_fe_addon ?? 0).toBe(0);
     expect(p.trial_end_date).toBeNull();
     expect(daysFromNow(p.next_billing_date)).toBeGreaterThanOrEqual(364);
     expect(daysFromNow(p.next_billing_date)).toBeLessThanOrEqual(366);
@@ -81,8 +83,17 @@ describe('plan anual con facturación electrónica', () => {
     expect(daysFromNow(profile().next_billing_date)).toBeGreaterThanOrEqual(384);
   });
 
+  it('renovar el año no apaga la facturación electrónica ya verificada', async () => {
+    await applyPayment({ kind: 'plan_fe_annual', payment_key: 'epayco-ref-1', amount: 469900 });
+    // El superadmin verificó los documentos y la activó.
+    db.sqlite.exec(`UPDATE user_profiles SET has_fe_addon = 1 WHERE id = 'p1'`);
+    await applyPayment({ kind: 'plan_fe_annual', payment_key: 'epayco-ref-5', amount: 469900 });
+    expect(profile().has_fe_addon).toBe(1);
+  });
+
   it('pasar al plan mensual apaga la facturación electrónica del plan anual', async () => {
     await applyPayment({ kind: 'plan_fe_annual', payment_key: 'epayco-ref-1', amount: 469900 });
+    db.sqlite.exec(`UPDATE user_profiles SET has_fe_addon = 1 WHERE id = 'p1'`);
     const monthly = await applyPayment({ kind: 'plan', plan_id: 'plan-abarrotes-monthly', business_type: 'abarrotes', payment_key: 'epayco-ref-3', amount: 24900 });
     expect(monthly.status).toBe(200);
     expect(profile().plan_id).toBe('plan-abarrotes-monthly');

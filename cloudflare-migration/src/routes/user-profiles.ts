@@ -406,7 +406,9 @@ const monthFromCurrentExpiry = (column: string, span = '+1 month') =>
   `strftime('%Y-%m-%dT%H:%M:%fZ', MAX(COALESCE(julianday(${column}), 0), julianday('now')), '${span}')`;
 
 // Plan anual con facturación electrónica (lib/fe-annual-plan.ts): se paga el
-// año completo de una vez, así que suma 12 meses y enciende has_fe_addon.
+// año completo de una vez, así que suma 12 meses. La facturación electrónica
+// NO se enciende con el pago: queda pendiente hasta que el superadmin verifica
+// los documentos de la tienda y activa has_fe_addon a mano.
 const FE_ANNUAL_PLAN_ID = 'plan-fe-annual';
 
 /**
@@ -481,6 +483,7 @@ app.post('/:id/apply-payment', async (c) => {
     } else if (kind === 'plan_fe_annual') {
       // Pago único por 12 meses. Si paga antes de vencer, el año se suma al
       // final del período vigente (no pierde los días que le quedaban).
+      // has_fe_addon no se toca: lo activa el superadmin tras verificar documentos.
       updateStatement = c.env.DB.prepare(
         `UPDATE user_profiles SET
            subscription_status = 'active',
@@ -489,7 +492,6 @@ app.post('/:id/apply-payment', async (c) => {
            trial_start_date = NULL,
            trial_end_date = NULL,
            plan_id = '${FE_ANNUAL_PLAN_ID}',
-           has_fe_addon = 1,
            updated_at = datetime('now')
          WHERE id = ? AND ${notYetApplied}`
       ).bind(nowIso, id, id, paymentKey);

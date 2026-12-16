@@ -42,7 +42,8 @@ export const SUBSCRIPTION_PLANS = [
   },
   {
     // Plan anual con facturación electrónica DIAN: se paga el año completo de
-    // una sola vez. El Worker lo activa por 12 meses y enciende has_fe_addon.
+    // una sola vez. El Worker lo activa por 12 meses; la facturación electrónica
+    // se enciende después, cuando el superadmin verifica los documentos.
     id: FE_ANNUAL_PLAN_ID,
     name: 'Plan anual con facturación electrónica',
     price: FE_ANNUAL_PRICE,

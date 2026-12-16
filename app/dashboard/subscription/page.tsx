@@ -38,7 +38,9 @@ import {
   FE_ANNUAL_PLAN_ID,
   FE_ANNUAL_PRICE,
   FE_ANNUAL_MONTHLY_EQUIVALENT,
+  FE_VERIFICATION_NOTICE,
   isFeAnnualPlan,
+  isFeVerificationPending,
 } from "@/lib/fe-annual-plan";
 
 interface EpaycoWindow {
@@ -64,7 +66,7 @@ const PLAN_FEATURES = [
 
 // Plan anual: lo mismo del plan mensual más la facturación electrónica DIAN.
 const FE_ANNUAL_FEATURES = [
-  "Facturación electrónica DIAN desde el POS",
+  "Facturación electrónica DIAN desde el POS (se activa tras verificar tus documentos)",
   "Te acompañamos a habilitarla ante la DIAN",
   "Tienda Online a precio especial si la agregas",
   ...PLAN_FEATURES,
@@ -320,6 +322,8 @@ export default function SubscriptionPage() {
   // Se puede renovar desde 30 días antes de que venza (el año se suma desde ahí).
   const ANNUAL_RENEWAL_WINDOW_DAYS = 30;
   const onAnnualPlan = hasActiveSubscription && isFeAnnualPlan(profile);
+  // Pagó el plan anual pero la facturación electrónica espera la verificación.
+  const feVerificationPending = onAnnualPlan && isFeVerificationPending(profile);
   const annualCanRenew =
     onAnnualPlan && planDaysLeft !== null && planDaysLeft <= ANNUAL_RENEWAL_WINDOW_DAYS;
   // Mientras el plan anual esté al día no se ofrece el mensual (ya pagó el año).
@@ -451,9 +455,11 @@ export default function SubscriptionPage() {
                 )}
                 {subscriptionStatus.status === "active" && !planCanRenew && !annualCanRenew && (
                   <>
-                    {onAnnualPlan
-                      ? "Tienes el plan anual con facturación electrónica."
-                      : "Tu plan está al día."}
+                    {feVerificationPending
+                      ? "Tienes el plan anual. Tu facturación electrónica espera la verificación de documentos."
+                      : onAnnualPlan
+                        ? "Tienes el plan anual con facturación electrónica."
+                        : "Tu plan está al día."}
                     {formattedNextBilling && (
                       <> {onAnnualPlan ? "Está pagado hasta el" : "Se renueva el"} {formattedNextBilling}.</>
                     )}
@@ -555,6 +561,21 @@ export default function SubscriptionPage() {
               `Pagar el año — ${formatCurrency(FE_ANNUAL_PRICE)}`
             )}
           </Button>
+          {feVerificationPending ? (
+            <div className="flex items-start gap-2 rounded-lg border border-brand/30 bg-brand-light/50 p-3">
+              <AlertCircle className="mt-0.5 h-5 w-5 flex-shrink-0 text-brand" />
+              <p className="text-sm text-gray-800">
+                Recibimos tu pago. Tu facturación electrónica está <strong>pendiente de la
+                verificación de documentos</strong>: te escribimos para revisarlos y la activamos
+                cuando estén en regla. Mientras tanto ya puedes usar todo lo demás de posib.
+              </p>
+            </div>
+          ) : !onAnnualPlan ? (
+            <div className="flex items-start gap-2 rounded-lg border border-brand/30 bg-brand-light/50 p-3">
+              <AlertCircle className="mt-0.5 h-5 w-5 flex-shrink-0 text-brand" />
+              <p className="text-sm text-gray-800">{FE_VERIFICATION_NOTICE}</p>
+            </div>
+          ) : null}
           <p className="text-xs text-gray-500 text-center">
             {onAnnualPlan && formattedNextBilling
               ? annualCanRenew
@@ -562,7 +583,7 @@ export default function SubscriptionPage() {
                 : `Pagado hasta el ${formattedNextBilling}.`
               : hasActiveSubscription
                 ? "Si hoy pagas mes a mes, los 12 meses se suman desde que vence tu mes actual."
-                : "Un solo pago por los 12 meses, con la facturación electrónica incluida."}
+                : "Un solo pago por los 12 meses."}
           </p>
           <FeatureToggle items={FE_ANNUAL_FEATURES} />
         </CardContent>

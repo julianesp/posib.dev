@@ -13,6 +13,7 @@ import Link from "next/link";
 import {
   FE_ANNUAL_PRICE,
   FE_ANNUAL_MONTHLY_EQUIVALENT,
+  FE_VERIFICATION_NOTICE,
 } from "@/lib/fe-annual-plan";
 
 const cop = (n: number) => "$" + n.toLocaleString("es-CO");
@@ -184,6 +185,9 @@ export default function PricingPlans() {
               <p className="!text-white/80 text-sm mt-2">
                 Un solo pago por los 12 meses (equivale a{" "}
                 {cop(FE_ANNUAL_MONTHLY_EQUIVALENT)} al mes).
+              </p>
+              <p className="!text-white text-sm mt-3 rounded-lg border border-brand/60 bg-brand/10 px-3 py-2">
+                {FE_VERIFICATION_NOTICE}
               </p>
             </CardHeader>
 
