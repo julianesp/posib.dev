@@ -49,8 +49,12 @@ export function usePermissions() {
       }
 
       try {
-        // PRIMERO verificar si es un miembro del equipo
-        const memberResponse = await fetch('/api/team/me');
+        // PRIMERO verificar si es empleado de la tienda ACTIVA (alguien puede
+        // ser dueño de una tienda y cajero de otra).
+        const tenantId = typeof window !== 'undefined' ? localStorage.getItem('selected_tenant_id') : null;
+        const memberResponse = await fetch('/api/team/me', {
+          headers: tenantId ? { 'X-Tenant-ID': tenantId } : {},
+        });
 
         if (memberResponse.ok) {
           const member = await memberResponse.json();
@@ -69,7 +73,6 @@ export function usePermissions() {
         }
 
         // Si no es team member, verificar si es el dueño de la tienda
-        const tenantId = typeof window !== 'undefined' ? localStorage.getItem('selected_tenant_id') : null;
         const profileResponse = await fetch('/api/user/profile', {
           headers: tenantId ? { 'X-Tenant-ID': tenantId } : {},
         });

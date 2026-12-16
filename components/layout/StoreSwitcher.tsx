@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
 import {
   Select,
   SelectContent,
@@ -24,7 +23,6 @@ interface AccessibleStore {
 }
 
 export default function StoreSwitcher() {
-  const router = useRouter();
   const [stores, setStores] = useState<AccessibleStore[]>([]);
   const [selectedStore, setSelectedStore] = useState<string>("");
   const [loading, setLoading] = useState(true);
@@ -73,8 +71,21 @@ export default function StoreSwitcher() {
       setSelectedTenantId(storeId);
       toast.success(`Cambiado a: ${store.store_name}`);
 
-      // Recargar la página para aplicar el cambio de contexto
-      router.refresh();
+      // El menú, los permisos y los avisos dependen del rol en la tienda activa
+      // (dueño o empleado). Se borran las copias guardadas de la tienda
+      // anterior y se recarga completo: router.refresh() no volvía a calcularlos.
+      for (const key of [
+        "posib-access-cache",
+        "posib-permissions-cache",
+        "posib-profile-cache",
+      ]) {
+        try {
+          localStorage.removeItem(key);
+        } catch {
+          /* sin almacenamiento: no es grave */
+        }
+      }
+      window.location.assign("/dashboard");
     }
   };
 

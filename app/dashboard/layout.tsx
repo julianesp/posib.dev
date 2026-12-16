@@ -188,7 +188,6 @@ function DashboardLayoutInner({
           // PASO 1: Obtener tiendas accesibles para configurar el tenant_id
           // Esto debe hacerse ANTES de cualquier otra llamada a la API
           let userIsTeamMember = false;
-          let teamMemberStores: UserStore[] = [];
 
           try {
             // Intentar primero el fetch directo al Worker. Si falla (caída
@@ -234,28 +233,22 @@ function DashboardLayoutInner({
             }
 
             if (stores.length > 0) {
-              // Verificar si tiene acceso como team member a alguna tienda
-              teamMemberStores = stores.filter(
-                (store: UserStore) => store.access_type === "team_member"
-              );
+              // La tienda activa es la guardada (cambio del StoreSwitcher) si es
+              // una de las del usuario; si no, la propia y, si no tiene, la
+              // primera donde es empleado. El rol (dueño o empleado) sale de la
+              // tienda ACTIVA: alguien puede ser dueño de una y cajero de otra.
+              const savedTenantId = localStorage.getItem("selected_tenant_id");
+              const activeStore =
+                stores.find((s: UserStore) => s.id === savedTenantId) ||
+                stores.find((s: UserStore) => s.access_type === "owner") ||
+                stores[0];
+              if (activeStore.id !== savedTenantId) {
+                localStorage.setItem("selected_tenant_id", activeStore.id);
+              }
 
-              if (teamMemberStores.length > 0) {
+              if (activeStore.access_type === "team_member") {
                 userIsTeamMember = true;
                 setIsTeamMember(true);
-
-                // IMPORTANTE: Establecer el tenant_id ANTES de hacer otras llamadas.
-                // Respetamos el guardado solo si es una de las tiendas del usuario
-                // (así sobrevive el cambio de tienda); si no, tomamos la primera.
-                const selectedTenantId = localStorage.getItem("selected_tenant_id");
-                const savedIsValid =
-                  !!selectedTenantId &&
-                  teamMemberStores.some((s) => s.id === selectedTenantId);
-                if (!savedIsValid) {
-                  localStorage.setItem(
-                    "selected_tenant_id",
-                    teamMemberStores[0].id
-                  );
-                }
 
                 // Team members siempre tienen acceso (usan la suscripción del owner)
                 setSubscriptionInfo({
@@ -271,22 +264,8 @@ function DashboardLayoutInner({
                 setTenantReady(true);
                 setLoading(false);
                 return; // Terminar aquí para team members
-              } else {
-                // Owner: respetar el tenant guardado si es una de sus tiendas
-                // (conserva el cambio del StoreSwitcher); si no, usar la propia.
-                const savedTenantId = localStorage.getItem("selected_tenant_id");
-                const savedIsValid =
-                  !!savedTenantId &&
-                  stores.some((s: UserStore) => s.id === savedTenantId);
-                if (!savedIsValid) {
-                  const ownerStore =
-                    stores.find((s: UserStore) => s.access_type === "owner") ||
-                    stores[0];
-                  if (ownerStore) {
-                    localStorage.setItem("selected_tenant_id", ownerStore.id);
-                  }
-                }
               }
+              setIsTeamMember(false);
             }
           } catch (error) {
             console.error("Error obteniendo tiendas:", error);

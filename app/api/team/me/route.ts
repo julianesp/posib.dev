@@ -7,7 +7,7 @@ const API_URL = process.env.NEXT_PUBLIC_CLOUDFLARE_API_URL;
  * GET /api/team/me
  * Obtiene el perfil del TeamMember actual (si el usuario es un colaborador)
  */
-export async function GET() {
+export async function GET(request: Request) {
   try {
     const { userId, getToken } = await auth();
 
@@ -27,10 +27,13 @@ export async function GET() {
     const url = `${API_URL}/api/team-members/me`;
     console.log('📡 [/api/team/me] Llamando a:', url);
 
+    // La tienda activa decide si es empleado (puede ser dueño de otra).
+    const tenantId = request.headers.get('X-Tenant-ID');
     const response = await fetch(url, {
       headers: {
         Authorization: `Bearer ${token}`,
         'Content-Type': 'application/json',
+        ...(tenantId ? { 'X-Tenant-ID': tenantId } : {}),
       },
     });
 
