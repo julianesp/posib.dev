@@ -138,6 +138,7 @@ export default function WhyPosib() {
           {FEATURES.map(({ icon: Icon, title, text, accent, help }) => (
             <div
               key={title}
+              data-slide-in
               className="lp-card lp-border group flex flex-col rounded-2xl ring-1 p-6 transition-all duration-200"
             >
               <div className="lp-icon-bg mb-4 inline-flex w-fit rounded-xl p-2.5">
