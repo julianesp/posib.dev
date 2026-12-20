@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@clerk/nextjs";
-import { Loader2, Star, X } from "lucide-react";
+import { Check, Loader2, Plus, Star, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -12,6 +12,12 @@ import {
   getUserProfile,
   saveMyPosReview,
 } from "@/lib/cloudflare-api";
+import {
+  REVIEW_COMMENT_MAX,
+  hasSuggestion,
+  suggestionsFor,
+  toggleSuggestion,
+} from "@/lib/review-suggestions";
 
 // Se pide la reseña a quien ya lleva un mes usando posib.
 const MIN_DAYS_OF_USE = 30;
@@ -219,13 +225,40 @@ export function ReviewRequestModal() {
             {shown > 0 && <span className="ml-2 text-sm font-medium text-gray-700">{labels[shown]}</span>}
           </div>
 
+          {rating > 0 && (
+            <div className="mt-4">
+              <p className="text-xs font-medium text-gray-600">Toca para agregar a tu comentario</p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {suggestionsFor(rating).map((suggestion) => {
+                  const added = hasSuggestion(comment, suggestion);
+                  return (
+                    <button
+                      key={suggestion}
+                      type="button"
+                      onClick={() => setComment((c) => toggleSuggestion(c, suggestion))}
+                      aria-pressed={added}
+                      className={`inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-sm transition-colors ${
+                        added
+                          ? "border-brand bg-brand text-white"
+                          : "border-gray-300 bg-white text-gray-700 hover:border-brand hover:text-brand"
+                      }`}
+                    >
+                      {added ? <Check className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
+                      {suggestion}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           <Textarea
             className="mt-4"
             value={comment}
             onChange={(e) => setComment(e.target.value)}
             placeholder="Cuéntanos qué te gusta y qué le hace falta (opcional)"
             rows={3}
-            maxLength={500}
+            maxLength={REVIEW_COMMENT_MAX}
           />
           <p className="mt-1 text-xs text-gray-500">
             Tu comentario podría aparecer en nuestra página principal con el nombre de tu tienda,
