@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Sparkles, Mail, FileCheck2 } from "lucide-react";
+import { Check, Sparkles, Mail /*, FileCheck2 */ } from "lucide-react";
 import {
   Card,
   CardContent,
@@ -10,11 +10,12 @@ import {
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import {
-  FE_ANNUAL_PRICE,
-  FE_ANNUAL_MONTHLY_EQUIVALENT,
-  FE_VERIFICATION_NOTICE,
-} from "@/lib/fe-annual-plan";
+// Se usan en la tarjeta del plan anual con facturación electrónica (comentada).
+// import {
+//   FE_ANNUAL_PRICE,
+//   FE_ANNUAL_MONTHLY_EQUIVALENT,
+//   FE_VERIFICATION_NOTICE,
+// } from "@/lib/fe-annual-plan";
 
 const cop = (n: number) => "$" + n.toLocaleString("es-CO");
 
@@ -157,7 +158,8 @@ export default function PricingPlans() {
           </Card>
         </div>
 
-        {/* Plan anual con facturación electrónica: un solo pago por 12 meses */}
+        {/* Facturación electrónica oculta por ahora (dic 2026). Para volver a mostrarla, descomenta este bloque.
+        Plan anual con facturación electrónica: un solo pago por 12 meses
         <div className="max-w-2xl mx-auto mb-12">
           <Card className="relative border-2 border-brand shadow-xl bg-gray-800">
             <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
@@ -214,6 +216,7 @@ export default function PricingPlans() {
             </CardContent>
           </Card>
         </div>
+        */}
 
         {/* Funcionalidades incluidas (antes eran complementos de pago) */}
         <div className="max-w-6xl mx-auto">
@@ -279,9 +282,14 @@ export default function PricingPlans() {
             todas las funcionalidades. Sin tarjeta de crédito.
           </p>
           <p className="text-white/60 text-xs mt-2">
+            Plan Básico mes a mes. Sin cargos ocultos.
+          </p>
+          {/* Texto con facturación electrónica (oculto por ahora):
+          <p className="text-white/60 text-xs mt-2">
             Plan Básico mes a mes, o el año completo de una vez si necesitas
             facturación electrónica. Sin cargos ocultos.
           </p>
+          */}
         </div>
       </div>
     </section>

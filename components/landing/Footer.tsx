@@ -31,7 +31,8 @@ const contactLinks = [
 // Los id correspondientes se definen en app/page.tsx.
 const navLinks = [
   { name: "Tienda online", href: "/tienda-online" },
-  { name: "Facturación electrónica", href: "/facturacion-electronica" },
+  // Oculto por ahora (dic 2026):
+  // { name: "Facturación electrónica", href: "/facturacion-electronica" },
   { name: "Precios", href: "/precios" },
   { name: "Reseñas", href: "/#resenas" },
   { name: "Preguntas frecuentes", href: "/#faq" },
