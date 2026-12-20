@@ -588,99 +588,138 @@ body {
   background: #6b7280;
 }
 
+/* ── Landing page — fondo y textos según el tema ───────────────────────────────
+   El tema se toma de html[data-theme], que THEME_INIT_SCRIPT pone en <head>
+   antes de pintar. Así la página aparece de una vez con su tema, sin pasar
+   primero por oscuro mientras React se hidrata. */
+.landing-root {
+  background: #f8fafb;
+  transition: background 0.5s ease;
+}
+html[data-theme="dark"] .landing-root {
+  background: #1c1f26;
+}
+
+html:not([data-theme="dark"]) .landing-root .lp-text         { color: #0f172a !important; }
+html:not([data-theme="dark"]) .landing-root .lp-muted        { color: rgba(15,23,42,0.58) !important; }
+html:not([data-theme="dark"]) .landing-root .lp-subtle       { color: rgba(15,23,42,0.38) !important; }
+html:not([data-theme="dark"]) .landing-root .lp-card         { background: rgba(15,23,42,0.04) !important; }
+html:not([data-theme="dark"]) .landing-root .lp-border       { border-color: rgba(15,23,42,0.10) !important; }
+html:not([data-theme="dark"]) .landing-root .lp-ghost-btn    { color: rgba(15,23,42,0.65) !important; border-color: rgba(15,23,42,0.18) !important; }
+html:not([data-theme="dark"]) .landing-root .lp-ghost-btn:hover { color: #0f172a !important; background: rgba(15,23,42,0.07) !important; }
+html:not([data-theme="dark"]) .landing-root .lp-badge        { background: rgba(15,23,42,0.06) !important; border-color: rgba(15,23,42,0.12) !important; color: rgba(15,23,42,0.6) !important; }
+html:not([data-theme="dark"]) .landing-root .lp-modal-bg     { background: #ffffff !important; color: #0f172a !important; }
+html:not([data-theme="dark"]) .landing-root .lp-section-sep  { border-color: rgba(15,23,42,0.07) !important; }
+html:not([data-theme="dark"]) .landing-root .lp-icon-bg      { background: rgba(15,23,42,0.07) !important; }
+html:not([data-theme="dark"]) .landing-root .lp-check-bg     { background: rgba(0,124,128,0.12) !important; }
+
+html[data-theme="dark"] .landing-root .lp-text         { color: #ffffff !important; }
+/* En oscuro los textos secundarios van en blanco: en gris no se leían. */
+html[data-theme="dark"] .landing-root .lp-muted        { color: #ffffff !important; }
+html[data-theme="dark"] .landing-root .lp-subtle       { color: #ffffff !important; }
+html[data-theme="dark"] .landing-root .lp-card         { background: rgba(255,255,255,0.03) !important; }
+html[data-theme="dark"] .landing-root .lp-border       { border-color: rgba(255,255,255,0.05) !important; }
+html[data-theme="dark"] .landing-root .lp-ghost-btn    { color: #ffffff !important; border-color: rgba(255,255,255,0.25) !important; }
+html[data-theme="dark"] .landing-root .lp-ghost-btn:hover { color: #ffffff !important; background: rgba(255,255,255,0.08) !important; }
+html[data-theme="dark"] .landing-root .lp-badge        { background: rgba(255,255,255,0.05) !important; border-color: rgba(255,255,255,0.10) !important; color: #ffffff !important; }
+html[data-theme="dark"] .landing-root .lp-modal-bg     { background: #252932 !important; color: #ffffff !important; }
+html[data-theme="dark"] .landing-root .lp-section-sep  { border-color: rgba(255,255,255,0.05) !important; }
+html[data-theme="dark"] .landing-root .lp-icon-bg      { background: rgba(255,255,255,0.06) !important; }
+html[data-theme="dark"] .landing-root .lp-check-bg     { background: rgba(0,124,128,0.20) !important; }
+
 /* ── Landing page — modo claro ────────────────────────────────────────────────
-   Cuando [data-landing-theme="light"] está en el div raíz de la landing,
+   Cuando html:not([data-theme="dark"]) .landing-root está en el div raíz de la landing,
    sobrescribimos los colores que Tailwind emite para white/black.
    Estrategia: usamos `color-scheme` y filtros de inversión selectivos en
    los colores de texto/fondo de la landing. Las clases Tailwind siguen
    generando sus valores; aquí los corregimos con mayor especificidad. */
 
 /* Textos blancos → oscuros en modo claro */
-[data-landing-theme="light"] .text-white {
+html:not([data-theme="dark"]) .landing-root .text-white {
   color: #0f172a !important;
 }
 /* Excepción: sobre fondo de marca (botones CTA) el texto blanco es correcto */
-[data-landing-theme="light"] .bg-brand.text-white,
-[data-landing-theme="light"] .bg-brand .text-white,
-[data-landing-theme="light"] .bg-brand-hover.text-white {
+html:not([data-theme="dark"]) .landing-root .bg-brand.text-white,
+html:not([data-theme="dark"]) .landing-root .bg-brand .text-white,
+html:not([data-theme="dark"]) .landing-root .bg-brand-hover.text-white {
   color: #ffffff !important;
 }
-[data-landing-theme="light"] .text-white\/60,
-[data-landing-theme="light"] .text-white\/50,
-[data-landing-theme="light"] .text-white\/70 {
+html:not([data-theme="dark"]) .landing-root .text-white\/60,
+html:not([data-theme="dark"]) .landing-root .text-white\/50,
+html:not([data-theme="dark"]) .landing-root .text-white\/70 {
   color: rgba(15, 23, 42, 0.6) !important;
 }
-[data-landing-theme="light"] .text-white\/35,
-[data-landing-theme="light"] .text-white\/30 {
+html:not([data-theme="dark"]) .landing-root .text-white\/35,
+html:not([data-theme="dark"]) .landing-root .text-white\/30 {
   color: rgba(15, 23, 42, 0.4) !important;
 }
-[data-landing-theme="light"] .text-white\/80 {
+html:not([data-theme="dark"]) .landing-root .text-white\/80 {
   color: rgba(15, 23, 42, 0.8) !important;
 }
-[data-landing-theme="light"] .text-white\/40 {
+html:not([data-theme="dark"]) .landing-root .text-white\/40 {
   color: rgba(15, 23, 42, 0.45) !important;
 }
 
 /* Fondos blancos translúcidos → superficie clara */
-[data-landing-theme="light"] .bg-white\/3 {
+html:not([data-theme="dark"]) .landing-root .bg-white\/3 {
   background-color: rgba(15, 23, 42, 0.04) !important;
 }
-[data-landing-theme="light"] .bg-white\/5 {
+html:not([data-theme="dark"]) .landing-root .bg-white\/5 {
   background-color: rgba(15, 23, 42, 0.06) !important;
 }
-[data-landing-theme="light"] .bg-white\/6 {
+html:not([data-theme="dark"]) .landing-root .bg-white\/6 {
   background-color: rgba(15, 23, 42, 0.07) !important;
 }
-[data-landing-theme="light"] .bg-white\/8 {
+html:not([data-theme="dark"]) .landing-root .bg-white\/8 {
   background-color: rgba(15, 23, 42, 0.08) !important;
 }
 
 /* Bordes blancos translúcidos → oscuros en modo claro */
-[data-landing-theme="light"] .border-white\/5 {
+html:not([data-theme="dark"]) .landing-root .border-white\/5 {
   border-color: rgba(15, 23, 42, 0.07) !important;
 }
-[data-landing-theme="light"] .border-white\/8 {
+html:not([data-theme="dark"]) .landing-root .border-white\/8 {
   border-color: rgba(15, 23, 42, 0.1) !important;
 }
-[data-landing-theme="light"] .border-white\/10 {
+html:not([data-theme="dark"]) .landing-root .border-white\/10 {
   border-color: rgba(15, 23, 42, 0.12) !important;
 }
-[data-landing-theme="light"] .border-white\/16 {
+html:not([data-theme="dark"]) .landing-root .border-white\/16 {
   border-color: rgba(15, 23, 42, 0.16) !important;
 }
 
 /* Ring blancos translúcidos */
-[data-landing-theme="light"] .ring-white\/6 {
+html:not([data-theme="dark"]) .landing-root .ring-white\/6 {
   --tw-ring-color: rgba(15, 23, 42, 0.08);
 }
-[data-landing-theme="light"] .ring-white\/8 {
+html:not([data-theme="dark"]) .landing-root .ring-white\/8 {
   --tw-ring-color: rgba(15, 23, 42, 0.1);
 }
-[data-landing-theme="light"] .ring-white\/16 {
+html:not([data-theme="dark"]) .landing-root .ring-white\/16 {
   --tw-ring-color: rgba(15, 23, 42, 0.16);
 }
 
 /* Hover: texto blanco → oscuro */
-[data-landing-theme="light"] .hover\:text-white:hover {
+html:not([data-theme="dark"]) .landing-root .hover\:text-white:hover {
   color: #0f172a !important;
 }
-[data-landing-theme="light"] .hover\:bg-white\/8:hover {
+html:not([data-theme="dark"]) .landing-root .hover\:bg-white\/8:hover {
   background-color: rgba(15, 23, 42, 0.08) !important;
 }
-[data-landing-theme="light"] .hover\:ring-white\/16:hover {
+html:not([data-theme="dark"]) .landing-root .hover\:ring-white\/16:hover {
   --tw-ring-color: rgba(15, 23, 42, 0.16);
 }
 
 /* Botón fantasma en modo claro */
-[data-landing-theme="light"] .border-white\/10 {
+html:not([data-theme="dark"]) .landing-root .border-white\/10 {
   border-color: rgba(15, 23, 42, 0.15) !important;
 }
 
 /* Fondo del modal inline (WhyPosib) */
-[data-landing-theme="light"] [style*="rgba(0,0,0,0.75)"] {
+html:not([data-theme="dark"]) .landing-root [style*="rgba(0,0,0,0.75)"] {
   background: rgba(0, 0, 0, 0.45) !important;
 }
-[data-landing-theme="light"] .bg-\[\#161b22\] {
+html:not([data-theme="dark"]) .landing-root .bg-\[\#161b22\] {
   background-color: #ffffff !important;
   color: #0f172a;
 }
