@@ -78,7 +78,7 @@ export default function PosReviews() {
     <section className="py-16 md:py-20 bg-gradient-to-br from-gray-900 to-gray-800">
       <div className="container mx-auto px-4">
         <div className="text-center mb-10">
-          <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
+          <h2 className="text-3xl md:text-4xl font-bold !text-white mb-4">
             Lo que dicen las tiendas
           </h2>
           <div className="flex flex-col items-center gap-2">
@@ -88,7 +88,7 @@ export default function PosReviews() {
               </span>
               <Stars rating={data.average} size={6} />
             </div>
-            <p className="text-white/70">
+            <p className="!text-white/80">
               Basado en {data.count}{" "}
               {data.count === 1 ? "reseña" : "reseñas"} de tiendas reales
             </p>
@@ -104,13 +104,13 @@ export default function PosReviews() {
               >
                 <Quote className="absolute right-4 top-4 h-8 w-8 text-gray-700" />
                 <Stars rating={review.rating} />
-                <p className="mt-3 text-gray-200 leading-relaxed">
+                <p className="mt-3 !text-white/90 leading-relaxed">
                   &ldquo;{review.comment}&rdquo;
                 </p>
                 <div className="mt-4 border-t border-gray-700 pt-3">
-                  <p className="font-semibold text-white">{review.storeName}</p>
+                  <p className="font-semibold !text-white">{review.storeName}</p>
                   {review.storeCity && (
-                    <p className="text-sm text-gray-400">{review.storeCity}</p>
+                    <p className="text-sm !text-white/70">{review.storeCity}</p>
                   )}
                 </div>
               </div>
