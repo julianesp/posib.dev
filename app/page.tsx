@@ -12,7 +12,7 @@ import {
   Gift,
   Smartphone,
   Calendar,
-  MessageCircle,
+  // MessageCircle, // se usa en la sección de facturación electrónica (comentada)
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -418,7 +418,8 @@ export default function Home() {
         </section>
       </FadeInSection>
 
-      {/* Facturación electrónica: contacto directo por WhatsApp */}
+      {/* Facturación electrónica oculta por ahora (dic 2026). Para volver a mostrarla, descomenta este bloque.
+      Facturación electrónica: contacto directo por WhatsApp
       <FadeInSection>
         <section className="lp-section-sep border-t">
           <div className="container mx-auto px-4 py-10 flex flex-col items-center gap-4 text-center sm:flex-row sm:justify-center sm:gap-6">
@@ -439,6 +440,7 @@ export default function Home() {
           </div>
         </section>
       </FadeInSection>
+      */}
 
       {/* Footer */}
       <Footer />

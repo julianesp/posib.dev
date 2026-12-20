@@ -21,7 +21,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     // Páginas informativas públicas.
     ...[
       { path: '/tienda-online', priority: 0.9 },
-      { path: '/facturacion-electronica', priority: 0.9 },
+      // Oculta por ahora (dic 2026):
+      // { path: '/facturacion-electronica', priority: 0.9 },
       { path: '/precios', priority: 0.9 },
       { path: '/sign-in', priority: 0.6 },
       { path: '/sign-up', priority: 0.7 },

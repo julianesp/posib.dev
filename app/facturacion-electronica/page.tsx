@@ -1,16 +1,20 @@
-import type { Metadata } from "next";
+// Página oculta por ahora (dic 2026): responde 404. El contenido original queda
+// en PaginaFacturacionElectronica. Para volver a publicarla, exporta esa
+// función por defecto, descomenta `metadata` y quita la de abajo.
+import { notFound } from "next/navigation";
+// import type { Metadata } from "next";
 import { BellRing, FileCheck2, MessageCircle, ShieldCheck, Store } from "lucide-react";
 import { FeatureCard, InfoPageShell } from "@/components/landing/InfoPageShell";
 import { landingConfig } from "@/lib/landing-config";
 import { STORE_ADDON_PRICE_WITH_FE } from "@/lib/store-addon-price";
 import { FE_ANNUAL_PRICE, FE_VERIFICATION_NOTICE } from "@/lib/fe-annual-plan";
 
-export const metadata: Metadata = {
-  title: "Facturación electrónica DIAN para tiendas",
-  description:
-    "Pide la facturación electrónica para tu tienda con posib. Te avisamos antes de llegar al tope de ventas de la DIAN y te ayudamos a habilitarla.",
-  alternates: { canonical: "https://posib.dev/facturacion-electronica" },
-};
+// export const metadata: Metadata = {
+//   title: "Facturación electrónica DIAN para tiendas",
+//   description:
+//     "Pide la facturación electrónica para tu tienda con posib. Te avisamos antes de llegar al tope de ventas de la DIAN y te ayudamos a habilitarla.",
+//   alternates: { canonical: "https://posib.dev/facturacion-electronica" },
+// };
 
 const WHATSAPP = `https://wa.me/${landingConfig.contact.whatsapp.phoneNumber}?text=${encodeURIComponent(
   "Hola, necesito facturación electrónica",
@@ -50,6 +54,11 @@ const puntos = [
 ];
 
 export default function FacturacionElectronicaPage() {
+  notFound();
+}
+
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+function PaginaFacturacionElectronica() {
   return (
     <InfoPageShell
       title="Facturación electrónica"

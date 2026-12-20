@@ -15,7 +15,8 @@ import styles from "./NavbarRueda.module.scss";
 const sectionLinks = [
   { href: "/#como-funciona", label: "Cómo se usa" },
   { href: "/tienda-online", label: "Tienda online" },
-  { href: "/facturacion-electronica", label: "Facturación electrónica" },
+  // Oculto por ahora (dic 2026):
+  // { href: "/facturacion-electronica", label: "Facturación electrónica" },
   { href: "/precios", label: "Precios" },
   { href: "/#faq", label: "Preguntas frecuentes" },
 ];
