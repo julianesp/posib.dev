@@ -48,7 +48,8 @@ export function InfoPageShell({
         <nav aria-label="Más de posib" className="mt-12 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm">
           {[
             { href: "/tienda-online", label: "Tienda online" },
-            { href: "/facturacion-electronica", label: "Facturación electrónica" },
+            // Oculto por ahora (dic 2026):
+            // { href: "/facturacion-electronica", label: "Facturación electrónica" },
             { href: "/precios", label: "Precios" },
             { href: "/funcionalidades", label: "Funcionalidades" },
             { href: "/como-empezar", label: "Cómo empezar" },

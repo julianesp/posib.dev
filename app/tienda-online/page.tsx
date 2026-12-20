@@ -70,12 +70,15 @@ export default function TiendaOnlinePage() {
       <div className="mt-6 rounded-2xl bg-white p-6 shadow-xl ring-1 ring-black/5">
         <h2 className="text-lg font-bold text-gray-900">¿Cuánto cuesta?</h2>
         <p className="mt-1 text-sm leading-relaxed text-gray-700">
-          Es un complemento opcional del plan: <strong>{peso(STORE_ADDON_PRICE)} al mes</strong>, o{" "}
+          Es un complemento opcional del plan: <strong>{peso(STORE_ADDON_PRICE)} al mes</strong>.
+          {/* Precio con facturación electrónica, oculto por ahora (dic 2026):
+          , o{" "}
           <strong>{peso(STORE_ADDON_PRICE_WITH_FE)} al mes</strong> si también tienes la{" "}
           <a href="/facturacion-electronica" className="text-brand underline-offset-2 hover:underline">
             facturación electrónica
           </a>{" "}
-          con posib. Durante los 30 días de prueba la tienda online es gratis.
+          con posib. */}{" "}
+          Durante los 30 días de prueba la tienda online es gratis.
         </p>
       </div>
     </InfoPageShell>

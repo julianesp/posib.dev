@@ -322,6 +322,12 @@ export default function SubscriptionPage() {
   // Se puede renovar desde 30 días antes de que venza (el año se suma desde ahí).
   const ANNUAL_RENEWAL_WINDOW_DAYS = 30;
   const onAnnualPlan = hasActiveSubscription && isFeAnnualPlan(profile);
+  // La oferta del plan anual con facturación electrónica está oculta por ahora
+  // (dic 2026). La tarjeta solo se muestra a quien ya tiene ese plan, para que
+  // vea su estado y pueda renovarlo. Para volver a ofrecerlo a todos, pon
+  // SHOW_FE_ANNUAL_OFFER en true.
+  const SHOW_FE_ANNUAL_OFFER = false;
+  const showAnnualCard = SHOW_FE_ANNUAL_OFFER || isFeAnnualPlan(profile);
   // Pagó el plan anual pero la facturación electrónica espera la verificación.
   const feVerificationPending = onAnnualPlan && isFeVerificationPending(profile);
   const annualCanRenew =
@@ -433,7 +439,9 @@ export default function SubscriptionPage() {
         <p className="text-gray-600 mt-2">
           {hasActiveSubscription
             ? "Tu plan está activo. Aquí ves cuándo vence y tus complementos."
-            : "Paga mes a mes, o el año completo si necesitas facturación electrónica. Pruébalo gratis 30 días."}
+            : showAnnualCard
+              ? "Paga mes a mes, o el año completo si necesitas facturación electrónica. Pruébalo gratis 30 días."
+              : "Paga mes a mes. Pruébalo gratis 30 días."}
         </p>
       </div>
 
@@ -520,7 +528,9 @@ export default function SubscriptionPage() {
         </CardContent>
       </Card>
 
-      {/* Plan anual con facturación electrónica: un solo pago por los 12 meses */}
+      {/* Plan anual con facturación electrónica: un solo pago por los 12 meses.
+          Oculto por ahora salvo para quien ya lo tiene (ver SHOW_FE_ANNUAL_OFFER). */}
+      {showAnnualCard && (
       <Card id="plan-anual-fe" className="border-2 border-brand scroll-mt-24">
         <CardHeader className="pb-3">
           <div className="flex items-center gap-2">
@@ -588,6 +598,7 @@ export default function SubscriptionPage() {
           <FeatureToggle items={FE_ANNUAL_FEATURES} />
         </CardContent>
       </Card>
+      )}
 
       {/* Funcionalidades incluidas (antes eran addons de pago) */}
       <div>
