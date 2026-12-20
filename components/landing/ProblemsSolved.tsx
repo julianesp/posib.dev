@@ -97,7 +97,7 @@ export default function ProblemsSolved() {
 
         <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 max-w-6xl mx-auto">
           {PROBLEMS.map(({ icon: Icon, problem, solution }) => (
-            <li key={problem} className="lp-card lp-border rounded-2xl ring-1 p-5 md:p-6">
+            <li key={problem} data-slide-in className="lp-card lp-border rounded-2xl ring-1 p-5 md:p-6">
               <div className="flex items-start gap-3">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-brand">
                   <Icon className="h-5 w-5" aria-hidden="true" />

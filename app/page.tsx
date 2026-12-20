@@ -41,11 +41,13 @@ import PosReviews from "@/components/landing/PosReviews";
 import FAQ from "@/components/landing/FAQ";
 import Footer from "@/components/landing/Footer";
 import LandingShell from "@/components/landing/LandingShell";
+import SlideInCards from "@/components/landing/SlideInCards";
 import { landingConfig } from "@/lib/landing-config";
 
 export default function Home() {
   return (
     <LandingShell>
+      <SlideInCards />
       {/* Header */}
       <NavbarRueda />
 
@@ -315,6 +317,7 @@ export default function Home() {
               ].map(({ icon: Icon, title, desc, accent }) => (
                 <div
                   key={title}
+                  data-slide-in
                   className={`group rounded-2xl p-6 ring-1 transition-all duration-200 hover:ring-brand/40 ${
                     accent ? "bg-brand/10 ring-brand/20" : "lp-card lp-border"
                   }`}

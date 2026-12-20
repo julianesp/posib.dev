@@ -753,6 +753,43 @@ html:not([data-theme="dark"]) .landing-root .bg-\[\#161b22\] {
 }
 
 /*
+ * Tarjetas de la landing que entran por los lados al bajar
+ * (components/landing/SlideInCards.tsx). Las impares desde la izquierda y las
+ * pares desde la derecha, una sola vez. Solo se esconden cuando el script ya
+ * cargó (html.slide-in-ready): sin JavaScript se ven normal.
+ */
+html.slide-in-ready [data-slide-in] {
+  transition:
+    opacity 550ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 550ms cubic-bezier(0.23, 1, 0.32, 1),
+    box-shadow 200ms ease,
+    background-color 200ms ease,
+    border-color 200ms ease;
+}
+html.slide-in-ready [data-slide-in]:not(.is-in) {
+  opacity: 0;
+  transform: translateX(-40px);
+}
+html.slide-in-ready [data-slide-in]:nth-child(even):not(.is-in) {
+  transform: translateX(40px);
+}
+/* Que el desplazamiento no abra scroll horizontal en el celular. */
+.landing-root {
+  overflow-x: clip;
+}
+/* Con movimiento reducido (sistema o botón de accesibilidad): solo aparecen. */
+@media (prefers-reduced-motion: reduce) {
+  html.slide-in-ready [data-slide-in]:not(.is-in),
+  html.slide-in-ready [data-slide-in]:nth-child(even):not(.is-in) {
+    transform: none;
+  }
+}
+html.a11y-reduce-motion.slide-in-ready [data-slide-in]:not(.is-in),
+html.a11y-reduce-motion.slide-in-ready [data-slide-in]:nth-child(even):not(.is-in) {
+  transform: none;
+}
+
+/*
  * Feedback al agregar un producto al carrito (tienda pública).
  * Dos piezas, solo transform/opacity (compositor-friendly):
  *   1. .cart-add-pulse  → pulso rápido del botón "Agregar" al hacer clic.
