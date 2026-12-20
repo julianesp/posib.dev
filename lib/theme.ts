@@ -5,8 +5,8 @@ export const THEME_EVENT = "posib-theme-change";
 // Preferencia del tendero: siempre claro, siempre oscuro o según la hora.
 export type ThemeMode = "auto" | "light" | "dark";
 
-// En modo "auto": claro de 07:00 a 18:59, oscuro de 19:00 a 06:59.
-export const NIGHT_START = 19;
+// En modo "auto": claro de 07:00 a 17:59, oscuro de 18:00 a 06:59.
+export const NIGHT_START = 18;
 export const NIGHT_END = 7;
 
 // La tienda pública es de cada comerciante y va siempre en claro.
@@ -52,7 +52,7 @@ export function setThemeMode(mode: ThemeMode): void {
 }
 
 // Con un modo fijo manda ese modo. En "auto", la elección manual del botón solo
-// vale hasta el siguiente cambio automático (7am/7pm); pasado eso vuelve a
+// vale hasta el siguiente cambio automático (7am/6pm); pasado eso vuelve a
 // mandar la hora. Así una elección vieja no deja el POS oscuro por la mañana.
 export function resolveDark(now: Date = new Date()): boolean {
   const mode = getThemeMode();
@@ -101,7 +101,7 @@ export function setManualTheme(dark: boolean): void {
 export function subscribeTheme(onChange: () => void): () => void {
   window.addEventListener(THEME_EVENT, onChange);
   window.addEventListener("storage", onChange);
-  // Revisar cada minuto por si se cruza 7am/7pm con la página abierta.
+  // Revisar cada minuto por si se cruza 7am/6pm con la página abierta.
   const interval = setInterval(onChange, 60_000);
   return () => {
     window.removeEventListener(THEME_EVENT, onChange);

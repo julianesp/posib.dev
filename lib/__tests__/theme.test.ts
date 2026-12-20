@@ -11,11 +11,11 @@ beforeEach(() => {
 });
 
 describe('modo según la hora', () => {
-  it('es claro de 7am hasta antes de las 7pm', () => {
+  it('es claro de 7am hasta antes de las 6pm', () => {
     expect(resolveDark(at(6, 59))).toBe(true);
     expect(resolveDark(at(7, 0))).toBe(false);
-    expect(resolveDark(at(18, 59))).toBe(false);
-    expect(resolveDark(at(19, 0))).toBe(true);
+    expect(resolveDark(at(17, 59))).toBe(false);
+    expect(resolveDark(at(18, 0))).toBe(true);
   });
 
   it('el modo por defecto es automático', () => {
