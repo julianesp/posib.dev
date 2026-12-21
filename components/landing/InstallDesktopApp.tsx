@@ -110,10 +110,11 @@ export function InstallDesktopApp() {
       <button
         type="button"
         onClick={instalar}
-        className="inline-flex h-14 items-center gap-3 rounded-xl bg-brand px-8 text-lg font-semibold text-white shadow-lg transition-colors hover:bg-brand-hover"
+        className="inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-xl bg-brand px-6 py-3 text-base font-semibold text-white shadow-lg transition-colors hover:bg-brand-hover sm:w-auto sm:px-8 sm:text-lg"
       >
-        <Download className="h-6 w-6" />
-        Instalar posib en este computador
+        <Download className="h-6 w-6 shrink-0" />
+        <span className="sm:hidden">Instalar posib</span>
+        <span className="hidden sm:inline">Instalar posib en este computador</span>
       </button>
     );
   }
