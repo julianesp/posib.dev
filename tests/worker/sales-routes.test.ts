@@ -220,6 +220,117 @@ describe('POST /api/sales — stock con varios dispositivos', () => {
   });
 });
 
+describe('POST /api/sales — ventas hechas sin internet que se suben después', () => {
+  const salesCount = () =>
+    w.db.get<{ n: number }>('SELECT COUNT(*) AS n FROM sales')!.n;
+
+  it('si la misma venta llega dos veces, no se duplica ni descuenta el stock otra vez', async () => {
+    const venta = {
+      allow_oversell: true,
+      client_sale_id: 'offline-1734700000000-abc123def456',
+      items: [item('prod_gaseosa', 3)],
+    };
+
+    const first = await sell(w, venta);
+    const second = await sell(w, venta);
+
+    expect(first.status).toBe(201);
+    expect(second.status).toBe(200);
+    expect(second.json.duplicate).toBe(true);
+    expect(second.json.data.id).toBe(first.json.data.id);
+    expect(second.json.data.items).toHaveLength(1);
+    expect(salesCount()).toBe(1);
+    expect(stockOf(w, 'prod_gaseosa')).toBe(17);
+  });
+
+  it('dos envíos a la vez de la misma venta dejan una sola', async () => {
+    const venta = {
+      allow_oversell: true,
+      client_sale_id: 'offline-1734700000000-paralelo0001',
+      items: [item('prod_gaseosa', 2)],
+    };
+
+    const results = await Promise.all([sell(w, venta), sell(w, venta), sell(w, venta)]);
+
+    expect(results.every((r) => r.status === 200 || r.status === 201)).toBe(true);
+    expect(new Set(results.map((r) => r.json.data.id)).size).toBe(1);
+    expect(salesCount()).toBe(1);
+    expect(stockOf(w, 'prod_gaseosa')).toBe(18);
+  });
+
+  it('el mismo id en otra tienda es otra venta', async () => {
+    const venta = {
+      allow_oversell: true,
+      client_sale_id: 'offline-1734700000000-mismoid00001',
+      items: [item('prod_gaseosa', 1)],
+    };
+    await sell(w, venta);
+    const vecina = createWorker(OTHER_TENANT_ID, w.db);
+    const { status, json } = await vecina.call('POST', '/api/sales', {
+      total: 2500,
+      payment_method: 'efectivo',
+      allow_oversell: true,
+      client_sale_id: venta.client_sale_id,
+      items: [item('prod_ajeno', 1)],
+    });
+    expect(status).toBe(201);
+    expect(json.duplicate).toBeUndefined();
+    expect(json.data.tenant_id).toBe(OTHER_TENANT_ID);
+    expect(salesCount()).toBe(2);
+  });
+
+  it('queda con la hora en que se vendió, no con la hora en que volvió el internet', async () => {
+    const soldAt = new Date(Date.now() - 26 * 60 * 60 * 1000); // ayer
+    const { status, json } = await sell(w, {
+      allow_oversell: true,
+      client_sale_id: 'offline-1734700000000-ayer00000001',
+      sold_at: soldAt.toISOString(),
+      items: [item('prod_pan', 1, 4200)],
+    });
+
+    expect(status).toBe(201);
+    expect(json.data.created_at).toBe(soldAt.toISOString());
+    expect(json.data.items[0].created_at).toBe(soldAt.toISOString());
+    const ymd = soldAt.toISOString().slice(0, 10).replace(/-/g, '');
+    expect(json.data.sale_number).toMatch(new RegExp(`^VTA-${ymd}-`));
+  });
+
+  it('ignora fechas futuras o de hace más de 30 días', async () => {
+    const before = Date.now();
+    const futura = await sell(w, {
+      allow_oversell: true,
+      sold_at: new Date(before + 3 * 24 * 60 * 60 * 1000).toISOString(),
+      items: [item('prod_pan', 1, 4200)],
+    });
+    const vieja = await sell(w, {
+      allow_oversell: true,
+      sold_at: new Date(before - 40 * 24 * 60 * 60 * 1000).toISOString(),
+      items: [item('prod_pan', 1, 4200)],
+    });
+
+    for (const r of [futura, vieja]) {
+      expect(new Date(r.json.data.created_at).getTime()).toBeGreaterThanOrEqual(before - 1000);
+    }
+  });
+
+  it('una venta normal (con internet) no puede cambiar su fecha', async () => {
+    const before = Date.now();
+    const { json } = await sell(w, {
+      sold_at: new Date(before - 5 * 24 * 60 * 60 * 1000).toISOString(),
+      items: [item('prod_pan', 1, 4200)],
+    });
+    expect(new Date(json.data.created_at).getTime()).toBeGreaterThanOrEqual(before - 1000);
+  });
+
+  it('rechaza ids raros como client_sale_id (se ignoran)', async () => {
+    const a = await sell(w, { allow_oversell: true, client_sale_id: "x'; DROP", items: [item('prod_pan', 1, 4200)] });
+    const b = await sell(w, { allow_oversell: true, client_sale_id: "x'; DROP", items: [item('prod_pan', 1, 4200)] });
+    expect(a.status).toBe(201);
+    expect(b.status).toBe(201);
+    expect(salesCount()).toBe(2);
+  });
+});
+
 describe('GET /api/sales', () => {
   it('devuelve las ventas con el nombre de cada producto y sin el token del pedido', async () => {
     await sell(w, { items: [item('prod_gaseosa', 1)] });

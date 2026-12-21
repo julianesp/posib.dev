@@ -21,6 +21,7 @@ const isPublicRoute = createRouteMatcher([
   '/facturacion-electronica(.*)',
   '/precios(.*)',
   '/como-empezar(.*)',
+  '/descargar(.*)',
   '/payment-confirmation(.*)',
   '/api/payments(.*)',
   '/manifest.webmanifest',

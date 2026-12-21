@@ -11,6 +11,7 @@ import { sendEmail, logEmail } from '../utils/email';
 import { buildWebOrderInvoiceEmail, parseWebOrderNotes } from '../utils/web-order-invoice';
 import { POINTS_FOR_DISCOUNT, maxRedeemDiscount, minAllowedUnitPrice, pointsForPurchase } from '../utils/sale-rules';
 import type { ActiveOffer } from '../utils/sale-rules';
+import { parseClientSaleId, resolveSoldAt } from '../utils/offline-sale';
 
 const app = new Hono<AppEnv>();
 
@@ -201,6 +202,18 @@ app.get('/:id', async (c) => {
   }
 });
 
+/** Venta ya registrada con este id del equipo (venta sin internet reenviada). */
+async function findSaleByClientId(db: D1Database, tenantId: string, clientSaleId: string) {
+  const row = await db.prepare(
+    'SELECT id FROM sales WHERE tenant_id = ? AND client_sale_id = ?'
+  ).bind(tenantId, clientSaleId).first<{ id: string }>();
+  if (!row) return null;
+  const tenantDB = new TenantDB(db, tenantId);
+  const sale = await tenantDB.getById<Sale>('sales', row.id);
+  const items = await tenantDB.query<SaleItem>('sale_items', 'sale_id = ?', [row.id]);
+  return { ...sale!, items };
+}
+
 // POST /api/sales - Create new sale (POS transaction)
 app.post('/', async (c) => {
   const tenant: Tenant = c.get('tenant');
@@ -213,6 +226,22 @@ app.post('/', async (c) => {
         success: false,
         error: 'Missing required fields: total, payment_method, items',
       }, 400);
+    }
+
+    // Venta hecha sin internet que el POS reenvía: si ya llegó antes (se cortó la
+    // conexión justo después de guardarla), se devuelve la misma y no se duplica
+    // ni se descuenta el stock otra vez.
+    const clientSaleId = parseClientSaleId(body.client_sale_id);
+    if (clientSaleId) {
+      const existing = await findSaleByClientId(c.env.DB, tenant.id, clientSaleId);
+      if (existing) {
+        return c.json({
+          success: true,
+          data: existing,
+          duplicate: true,
+          message: 'La venta ya estaba registrada',
+        }, 200);
+      }
     }
 
     // Validar cada item para evitar que se inserten valores undefined en D1
@@ -367,7 +396,10 @@ app.post('/', async (c) => {
     // Fecha para el número de venta. El consecutivo se calcula DENTRO del INSERT
     // (subconsulta) para que dos computadores vendiendo a la vez no repitan número.
     const now = new Date();
-    const dateStr = now.toISOString().split('T')[0].replace(/-/g, '');
+    // Venta sincronizada: queda con la hora en que se vendió en el mostrador, no
+    // con la hora en que volvió el internet (reportes del día y caja cuadran).
+    const soldAt = allowOversell ? resolveSoldAt(body.sold_at, now) : now;
+    const dateStr = soldAt.toISOString().split('T')[0].replace(/-/g, '');
 
     const saleData: any = {
       id: generateId('sale'),
@@ -406,7 +438,8 @@ app.post('/', async (c) => {
       saleData.due_date = null;
     }
     saleData.tenant_id = tenant.id;
-    saleData.created_at = now.toISOString();
+    saleData.created_at = soldAt.toISOString();
+    if (clientSaleId) saleData.client_sale_id = clientSaleId;
 
     const saleCols = Object.keys(saleData);
     const saleStmt = c.env.DB.prepare(
@@ -421,7 +454,7 @@ app.post('/', async (c) => {
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
       ).bind(
         generateId('item'), tenant.id, saleData.id, item.product_id, item.quantity, item._stockQty,
-        item.unit_price, item.discount || 0, item.subtotal, now.toISOString()
+        item.unit_price, item.discount || 0, item.subtotal, soldAt.toISOString()
       )
     );
 
@@ -462,6 +495,19 @@ app.post('/', async (c) => {
       batchResults = await c.env.DB.batch([saleStmt, ...itemStmts, ...stockStmts]);
     } catch (error) {
       if (pointsRedeemed && customer) await c.env.DB.batch(undoRedeem());
+      // Dos envíos de la misma venta sin internet al mismo tiempo: el índice único
+      // frenó el segundo (y el batch no aplicó nada). Se devuelve la que quedó.
+      if (clientSaleId && isUniqueViolation(error)) {
+        const existing = await findSaleByClientId(c.env.DB, tenant.id, clientSaleId);
+        if (existing) {
+          return c.json({
+            success: true,
+            data: existing,
+            duplicate: true,
+            message: 'La venta ya estaba registrada',
+          }, 200);
+        }
+      }
       throw error;
     }
 

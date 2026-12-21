@@ -19,15 +19,14 @@ import {
 } from '@/lib/offline-sales-report';
 import { OfflineSyncedSalesHost } from './OfflineSyncedSalesDialog';
 import { createSale, setSelectedTenantId, getSelectedTenantId } from '@/lib/cloudflare-api';
+import { buildSyncPayload, runExclusiveSync } from '@/lib/offline-sync';
 import type { Sale } from '@/lib/cloudflare-api';
 
 export default function OfflineProvider({ children }: { children: React.ReactNode }) {
   const { getToken } = useAuth();
 
-  // Sincroniza las ventas que se hicieron sin conexión.
-  const syncQueuedSales = useCallback(async () => {
-    if (typeof navigator === 'undefined' || !navigator.onLine) return;
-
+  // Sube las ventas que se hicieron sin conexión.
+  const uploadQueuedSales = useCallback(async () => {
     const queued = await getQueuedSales();
     if (queued.length === 0) return;
 
@@ -49,12 +48,9 @@ export default function OfflineProvider({ children }: { children: React.ReactNod
       try {
         // Restaurar el tenant con el que se generó la venta.
         if (sale.tenantId) setSelectedTenantId(sale.tenantId);
-        // La venta ya ocurrió en el mostrador sin internet: se registra aunque el
-        // inventario ya no alcance (otro dispositivo pudo vender mientras tanto).
-        await createSale(
-          { ...(sale.payload as object), allow_oversell: true } as Partial<Sale>,
-          getToken,
-        );
+        // La venta ya ocurrió en el mostrador sin internet: se registra con su
+        // hora real y aunque el inventario ya no alcance (ver lib/offline-sync).
+        await createSale(buildSyncPayload(sale) as Partial<Sale>, getToken);
         await removeQueuedSale(sale.localId);
         subidas.push(armarRegistroSincronizado(sale, nombresPorId));
         synced++;
@@ -86,6 +82,13 @@ export default function OfflineProvider({ children }: { children: React.ReactNod
       );
     }
   }, [getToken]);
+
+  // Una sola ventana a la vez sube la cola (runExclusiveSync) y cada venta lleva
+  // su id local, así que un reenvío no la duplica en el servidor.
+  const syncQueuedSales = useCallback(async () => {
+    if (typeof navigator === 'undefined' || !navigator.onLine) return;
+    await runExclusiveSync(uploadQueuedSales);
+  }, [uploadQueuedSales]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
