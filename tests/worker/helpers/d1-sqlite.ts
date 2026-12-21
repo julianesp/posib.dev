@@ -36,6 +36,7 @@ const MIGRATIONS = [
   'migrations/043_sales_team_member.sql',
   'migrations/044_approval_requests.sql',
   'migrations/045_sales_client_sale_id.sql',
+  'migrations/046_referrals.sql',
   'migrations/016_reviews_require_approval.sql',
 ];
 

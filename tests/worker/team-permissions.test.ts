@@ -202,6 +202,8 @@ describe('rutas solo del dueño y reglas generales', () => {
     ['PUT', '/api/team-invitations/tm_ana'],
     ['GET', '/api/team-invitations'],
     ['GET', '/api/partnership'],
+    ['GET', '/api/referrals/me'],
+    ['POST', '/api/referrals/claim'],
     ['GET', '/api/fe-config'],
     ['POST', '/api/payment-transactions'],
   ])('%s %s: ni la cajera ni un empleado admin', async (method, url) => {

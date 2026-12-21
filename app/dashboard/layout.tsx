@@ -12,6 +12,8 @@ import { PWAInstallPrompt } from "@/components/dashboard/pwa-install-prompt";
 import { MonthlyReportModal } from "@/components/dashboard/monthly-report-modal";
 import { NewInterfaceAnnouncement } from "@/components/dashboard/new-interface-announcement";
 import { PayablesAnnouncement } from "@/components/dashboard/payables-announcement";
+import { ReferralAnnouncement } from "@/components/dashboard/referral-announcement";
+import { ReferralClaimer } from "@/components/dashboard/referral-claimer";
 import { ReviewRequestModal } from "@/components/dashboard/review-request-modal";
 import { WelcomeTour } from "@/components/dashboard/welcome-tour";
 import { FirstProductsHelp } from "@/components/dashboard/first-products-help";
@@ -601,6 +603,14 @@ function DashboardLayoutInner({
         {/* Novedad: cuentas por pagar y factura de proveedor por foto (solo dueños). */}
         {!loading && !offlineMode && !isTeamMember && !isSuperAdmin && subscriptionInfo?.canAccess && (
           <PayablesAnnouncement />
+        )}
+
+        {/* Llegó con un enlace de referido: registrar quién lo recomendó (solo dueños). */}
+        {!loading && !offlineMode && !isTeamMember && !isSuperAdmin && <ReferralClaimer />}
+
+        {/* Programa de referidos: "Trae otra tienda y gana un mes gratis" (solo dueños). */}
+        {!loading && !offlineMode && !isTeamMember && !isSuperAdmin && subscriptionInfo?.canAccess && (
+          <ReferralAnnouncement />
         )}
 
         {/* Tras un mes de uso, en la mañana: pedir calificación (va a moderación + aviso por Telegram). */}

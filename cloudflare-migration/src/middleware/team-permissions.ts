@@ -73,6 +73,7 @@ const RULES: Rule[] = [
   { methods: 'ANY', path: '/api/team-invitations', anyOf: [] },
   { methods: 'ANY', path: '/api/team-members', anyOf: [] },
   { methods: 'ANY', path: '/api/partnership', anyOf: [] },
+  { methods: 'ANY', path: '/api/referrals', anyOf: [] },
   { methods: 'ANY', path: '/api/fe-config', anyOf: [] },
   { methods: 'ANY', path: '/api/backup', anyOf: [] },
   { methods: 'ANY', path: '/api/whatsapp', anyOf: [] },

@@ -38,6 +38,7 @@ import VideoTutorials from "@/components/landing/VideoTutorials";
 import OvercomeResistance from "@/components/landing/OvercomeResistance";
 import ClientStores from "@/components/landing/ClientStores";
 import PosReviews from "@/components/landing/PosReviews";
+import ReferralProgram from "@/components/landing/ReferralProgram";
 import FAQ from "@/components/landing/FAQ";
 import Footer from "@/components/landing/Footer";
 import LandingShell from "@/components/landing/LandingShell";
@@ -374,6 +375,13 @@ export default function Home() {
       <FadeInSection>
         <div id="precios" className="scroll-mt-24">
           <PricingPlans />
+        </div>
+      </FadeInSection>
+
+      {/* Recomienda y gana: mes gratis por traer otra tienda */}
+      <FadeInSection>
+        <div id="recomienda" className="scroll-mt-24">
+          <ReferralProgram />
         </div>
       </FadeInSection>
 
