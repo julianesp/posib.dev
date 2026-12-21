@@ -41,6 +41,7 @@ import { PartnershipConfig } from "@/components/config/partnership-config";
 import { FacturacionElectronicaConfig } from "@/components/config/facturacion-electronica-config";
 import { GoogleDriveBackupConfig } from "@/components/config/google-drive-backup-config";
 import { AccentConfig } from "@/components/config/accent-config";
+import { DesktopAppConfig } from "@/components/config/desktop-app-config";
 import { MenuGroupsConfig } from "@/components/config/menu-groups-config";
 import { WelcomeTourConfig } from "@/components/dashboard/welcome-tour";
 import PosReviewCard from "@/components/dashboard/PosReviewCard";
@@ -231,6 +232,9 @@ export default function ConfigPage() {
           {saving ? "Guardando..." : "Guardar Cambios"}
         </Button>
       </div>
+
+      {/* Descargar posib: instalarlo en este equipo para vender sin internet */}
+      <DesktopAppConfig />
 
       {/* Tu tienda en posib.dev y el QR para cobrar: lo primero, lado a lado */}
       <div className="grid items-start gap-3 lg:grid-cols-2 lg:[&>*:only-child]:col-span-2">
