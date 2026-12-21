@@ -51,7 +51,7 @@ export default function ReferralProgram() {
 
         <ol className="mx-auto grid max-w-4xl grid-cols-1 gap-4 md:grid-cols-3">
           {STEPS.map(({ icon: Icon, title, text }, i) => (
-            <li key={title} className="lp-card lp-border rounded-2xl p-5 ring-1">
+            <li key={title} className="lp-card lp-border rounded-2xl border p-5">
               <div className="flex items-center gap-3">
                 <span className="lp-check-bg flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-brand">
                   <Icon className="h-5 w-5" aria-hidden="true" />

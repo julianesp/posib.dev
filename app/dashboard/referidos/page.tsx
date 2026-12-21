@@ -149,7 +149,7 @@ export default function ReferidosPage() {
                 </li>
                 <li className="flex gap-3">
                   <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-light text-xs font-bold text-brand">2</span>
-                  Crea su cuenta con tu enlace y prueba posib 30 días gratis.
+                  La otra tienda crea su cuenta con tu enlace y prueba posib 30 días gratis.
                 </li>
                 <li className="flex gap-3">
                   <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-light text-xs font-bold text-brand">3</span>
@@ -166,7 +166,7 @@ export default function ReferidosPage() {
             <CardContent className="pt-6">
               <div className="flex items-center justify-between gap-3">
                 <p className="font-semibold">Tiendas que recomendaste</p>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-light px-3 py-1 text-sm font-semibold text-brand">
+                <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-brand-light px-3 py-1 text-sm font-semibold text-brand">
                   <Gift className="h-4 w-4" aria-hidden="true" />
                   {data.free_months_earned === 1 ? "1 mes ganado" : `${data.free_months_earned} meses ganados`}
                 </span>
@@ -176,17 +176,20 @@ export default function ReferidosPage() {
               ) : (
                 <ul className="mt-3 divide-y divide-gray-100">
                   {data.referrals.map((r, i) => (
-                    <li key={`${r.created_at}-${i}`} className="flex items-center justify-between gap-3 py-2.5 text-sm">
+                    <li
+                      key={`${r.created_at}-${i}`}
+                      className="flex flex-col gap-0.5 py-2.5 text-sm sm:flex-row sm:items-center sm:justify-between sm:gap-3"
+                    >
                       <span className="flex min-w-0 items-center gap-2">
                         <Store className="h-4 w-4 shrink-0 text-gray-400" aria-hidden="true" />
                         <span className="truncate text-gray-900">{r.name}</span>
                       </span>
                       {r.rewarded ? (
-                        <span className="shrink-0 text-xs font-medium text-brand">
+                        <span className="pl-6 text-xs font-medium text-brand sm:shrink-0 sm:pl-0">
                           Mes gratis ganado · {formatDate(r.rewarded_at)}
                         </span>
                       ) : (
-                        <span className="shrink-0 text-xs text-gray-500">En prueba, aún no paga</span>
+                        <span className="pl-6 text-xs text-gray-500 sm:shrink-0 sm:pl-0">En prueba, aún no paga</span>
                       )}
                     </li>
                   ))}
