@@ -29,6 +29,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       { path: '/acerca', priority: 0.7 },
       { path: '/funcionalidades', priority: 0.8 },
       { path: '/como-empezar', priority: 0.8 },
+      { path: '/descargar', priority: 0.7 },
       { path: '/contacto', priority: 0.6 },
       { path: '/terminos', priority: 0.3 },
       { path: '/privacidad', priority: 0.3 },

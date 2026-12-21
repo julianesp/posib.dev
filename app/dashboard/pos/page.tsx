@@ -80,6 +80,7 @@ import {
   queueSale,
 } from "@/lib/offline-store";
 import { OfflineReadyButton } from "@/components/pos/offline-ready-button";
+import { newOfflineSaleId } from "@/lib/offline-sync";
 import { formatStock, plural as pluralName, stockQuantityOf } from "@/lib/stock-format";
 import {
   cachePosPageForOffline,
@@ -1556,9 +1557,14 @@ export default function POSPage() {
         };
       });
 
-      const localId = `offline-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      // El id local viaja como client_sale_id: si la venta se sube dos veces,
+      // el servidor la reconoce. sold_at guarda la hora real de la venta.
+      const createdAt = Date.now();
+      const localId = newOfflineSaleId(createdAt);
 
       const payload = {
+        client_sale_id: localId,
+        sold_at: new Date(createdAt).toISOString(),
         customer_id: selectedCustomer?.id ?? undefined,
         subtotal,
         tax: 0,
@@ -1574,7 +1580,7 @@ export default function POSPage() {
         localId,
         payload,
         tenantId: getSelectedTenantId(),
-        createdAt: Date.now(),
+        createdAt,
         // Con nombres, para listar lo vendido cuando vuelva el internet.
         summary: {
           paymentMethod,
