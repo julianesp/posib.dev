@@ -40,6 +40,9 @@ export interface Env {
   META_APP_ID?: string;
   META_APP_SECRET?: string;
   WHATSAPP_TOKEN_KEY?: string;
+  // '1' = WhatsApp disponible para todas las tiendas. Sin él, solo el superadmin
+  // (mientras Meta aprueba la app como Tech Provider).
+  WHATSAPP_PUBLIC?: string;
 
   // D1 shared database
   DB: D1Database;

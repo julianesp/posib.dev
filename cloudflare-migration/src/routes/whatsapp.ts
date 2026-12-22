@@ -26,6 +26,14 @@ import {
 
 const app = new Hono<AppEnv>();
 
+// Hasta que Meta apruebe la app, solo el superadmin puede conectar WhatsApp
+// (para grabar la revisión); a las demás tiendas les sale "Muy pronto".
+function whatsappEnabledFor(c: any): boolean {
+  const keys = !!(c.env.META_APP_ID && c.env.META_APP_SECRET && c.env.WHATSAPP_TOKEN_KEY);
+  if (!keys) return false;
+  return c.env.WHATSAPP_PUBLIC === '1' || c.get('tenant')?.is_superadmin === true;
+}
+
 const ID_RE = /^\d{5,30}$/;
 
 async function isStoreOwner(db: D1Database, tenantId: string, clerkUserId: string): Promise<boolean> {
@@ -94,13 +102,16 @@ app.get('/status', async (c) => {
   return c.json({
     success: true,
     data: {
-      available: !!(c.env.META_APP_ID && c.env.META_APP_SECRET && c.env.WHATSAPP_TOKEN_KEY),
+      available: whatsappEnabledFor(c),
       connection: publicConnection(row),
     },
   });
 });
 
 app.post('/connect', async (c) => {
+  if (!whatsappEnabledFor(c)) {
+    return c.json({ success: false, error: 'WhatsApp todavía no está disponible.' }, 403);
+  }
   const tenantId = c.get('tenant').id;
   const body = await c.req
     .json<{ code?: string; waba_id?: string; phone_number_id?: string; coexistence?: boolean }>()
