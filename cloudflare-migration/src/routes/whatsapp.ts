@@ -22,6 +22,9 @@ import {
   ensureReminderTemplate,
   getReminderTemplateStatus,
   GraphError,
+  normalizeWhatsAppPhone,
+  sendReminderTemplate,
+  buildReminderParams,
 } from '../utils/whatsapp';
 
 const app = new Hono<AppEnv>();
@@ -39,6 +42,14 @@ function whatsappEnabledFor(c: any): boolean {
 }
 
 const ID_RE = /^\d{5,30}$/;
+
+/** Superadmin o tienda de WHATSAPP_BETA_TENANTS: puede usar el número de prueba de Meta. */
+function isWhatsAppTester(c: any): boolean {
+  const tenant = c.get('tenant');
+  if (tenant?.is_superadmin === true) return true;
+  const beta = String(c.env.WHATSAPP_BETA_TENANTS || '').split(',').map((s: string) => s.trim());
+  return !!tenant?.id && beta.includes(tenant.id);
+}
 
 async function isStoreOwner(db: D1Database, tenantId: string, clerkUserId: string): Promise<boolean> {
   if (!clerkUserId || clerkUserId === 'internal-webhook') return false;
@@ -107,6 +118,7 @@ app.get('/status', async (c) => {
     success: true,
     data: {
       available: whatsappEnabledFor(c),
+      test_mode: isWhatsAppTester(c),
       connection: publicConnection(row),
     },
   });
@@ -213,6 +225,142 @@ app.post('/connect', async (c) => {
     .bind(tenantId)
     .first();
   return c.json({ success: true, data: publicConnection(row), warnings });
+});
+
+/**
+ * Conexión de prueba (solo superadmin y tiendas de WHATSAPP_BETA_TENANTS):
+ * usa el número de prueba de Meta y el token de WHATSAPP_SYSTEM_TOKEN, sin
+ * Embedded Signup. Sirve para grabar la revisión de la app mientras Meta no
+ * aprueba la coexistencia. El token nunca viaja desde el navegador.
+ */
+app.post('/connect-test', async (c) => {
+  const tenant = c.get('tenant');
+  if (!isWhatsAppTester(c)) {
+    return c.json({ success: false, error: 'No autorizado' }, 403);
+  }
+  const token = c.env.WHATSAPP_SYSTEM_TOKEN;
+  if (!token || !c.env.WHATSAPP_TOKEN_KEY) {
+    return c.json({ success: false, error: 'Falta WHATSAPP_SYSTEM_TOKEN en el Worker' }, 503);
+  }
+  const body = await c.req.json<{ waba_id?: string; phone_number_id?: string }>().catch(() => ({} as any));
+  const wabaId = String(body.waba_id || c.env.WHATSAPP_TEST_WABA_ID || '').trim();
+  const phoneNumberId = String(body.phone_number_id || c.env.WHATSAPP_TEST_PHONE_ID || '').trim();
+  if (!ID_RE.test(wabaId) || !ID_RE.test(phoneNumberId)) {
+    return c.json({ success: false, error: 'Falta el número de prueba (WHATSAPP_TEST_WABA_ID / WHATSAPP_TEST_PHONE_ID)' }, 400);
+  }
+
+  const warnings: string[] = [];
+  try {
+    await subscribeAppToWaba(wabaId, token);
+  } catch (err) {
+    warnings.push(`suscripción: ${errorMessage(err)}`);
+  }
+  let info: { display_phone_number?: string; verified_name?: string } = {};
+  try {
+    info = await getPhoneNumberInfo(phoneNumberId, token);
+  } catch (err) {
+    warnings.push(`datos del número: ${errorMessage(err)}`);
+  }
+  let templateStatus: string | null = null;
+  try {
+    templateStatus = await ensureReminderTemplate(wabaId, token);
+  } catch (err) {
+    warnings.push(`plantilla: ${errorMessage(err)}`);
+  }
+
+  const tokenEnc = await encryptSecret(token, c.env.WHATSAPP_TOKEN_KEY);
+  await c.env.DB
+    .prepare(
+      `INSERT INTO whatsapp_connections
+         (user_profile_id, waba_id, phone_number_id, display_phone_number, verified_name,
+          access_token_enc, two_step_pin_enc, coexistence, template_status, enabled, last_error,
+          connected_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, NULL, 0, ?, 1, ?, datetime('now'), datetime('now'))
+       ON CONFLICT(user_profile_id) DO UPDATE SET
+         waba_id = excluded.waba_id,
+         phone_number_id = excluded.phone_number_id,
+         display_phone_number = excluded.display_phone_number,
+         verified_name = excluded.verified_name,
+         access_token_enc = excluded.access_token_enc,
+         coexistence = 0,
+         template_status = excluded.template_status,
+         enabled = 1,
+         last_error = excluded.last_error,
+         connected_at = datetime('now'),
+         updated_at = datetime('now')`
+    )
+    .bind(
+      tenant.id,
+      wabaId,
+      phoneNumberId,
+      info.display_phone_number || null,
+      info.verified_name || null,
+      tokenEnc,
+      templateStatus,
+      warnings.length ? warnings.join(' | ') : null
+    )
+    .run();
+
+  const row = await c.env.DB
+    .prepare('SELECT * FROM whatsapp_connections WHERE user_profile_id = ?')
+    .bind(tenant.id)
+    .first();
+  return c.json({ success: true, data: publicConnection(row), warnings });
+});
+
+/**
+ * Envía YA el recordatorio de fiado a un cliente (solo superadmin y tiendas de
+ * WHATSAPP_BETA_TENANTS), para probar y grabar la revisión de Meta sin esperar
+ * al cron de la mañana. Exige el permiso del cliente igual que el envío normal.
+ */
+app.post('/send-test', async (c) => {
+  const tenant = c.get('tenant');
+  if (!isWhatsAppTester(c)) {
+    return c.json({ success: false, error: 'No autorizado' }, 403);
+  }
+  const body = await c.req.json<{ customer_id?: string }>().catch(() => ({} as any));
+  const customerId = String(body.customer_id || '').trim();
+  if (!customerId) return c.json({ success: false, error: 'Falta customer_id' }, 400);
+
+  const conn: any = await c.env.DB
+    .prepare('SELECT * FROM whatsapp_connections WHERE user_profile_id = ? AND enabled = 1')
+    .bind(tenant.id)
+    .first();
+  if (!conn) return c.json({ success: false, error: 'No hay WhatsApp conectado' }, 404);
+  if (conn.template_status !== 'APPROVED') {
+    return c.json({ success: false, error: `La plantilla aún no está aprobada (${conn.template_status || 'sin estado'})` }, 409);
+  }
+
+  const customer: any = await c.env.DB
+    .prepare('SELECT id, name, phone, current_debt, whatsapp_opt_in FROM customers WHERE id = ? AND tenant_id = ?')
+    .bind(customerId, tenant.id)
+    .first();
+  if (!customer) return c.json({ success: false, error: 'Cliente no encontrado' }, 404);
+  if (customer.whatsapp_opt_in !== 1) {
+    return c.json({ success: false, error: 'El cliente no ha aceptado recibir recordatorios por WhatsApp' }, 400);
+  }
+  const to = normalizeWhatsAppPhone(customer.phone);
+  if (!to) return c.json({ success: false, error: 'El cliente no tiene un celular válido' }, 400);
+  const debt = Number(customer.current_debt) || 0;
+  if (debt <= 0) return c.json({ success: false, error: 'El cliente no tiene deuda' }, 400);
+
+  const profile: any = await c.env.DB
+    .prepare('SELECT store_name FROM user_profiles WHERE id = ?')
+    .bind(tenant.id)
+    .first();
+
+  try {
+    const token = await decryptSecret(conn.access_token_enc, c.env.WHATSAPP_TOKEN_KEY);
+    const messageId = await sendReminderTemplate(
+      conn.phone_number_id,
+      token,
+      to,
+      buildReminderParams({ customerName: customer.name, storeName: profile?.store_name || '', debt, days: 0 })
+    );
+    return c.json({ success: true, data: { message_id: messageId, to } });
+  } catch (err) {
+    return c.json({ success: false, error: `Meta rechazó el envío: ${errorMessage(err)}` }, 502);
+  }
 });
 
 app.patch('/settings', async (c) => {
