@@ -43,6 +43,8 @@ export interface Env {
   // '1' = WhatsApp disponible para todas las tiendas. Sin él, solo el superadmin
   // (mientras Meta aprueba la app como Tech Provider).
   WHATSAPP_PUBLIC?: string;
+  // Ids de tienda separados por coma que pueden conectar WhatsApp antes de abrirlo a todos.
+  WHATSAPP_BETA_TENANTS?: string;
 
   // D1 shared database
   DB: D1Database;

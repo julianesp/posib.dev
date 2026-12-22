@@ -31,7 +31,11 @@ const app = new Hono<AppEnv>();
 function whatsappEnabledFor(c: any): boolean {
   const keys = !!(c.env.META_APP_ID && c.env.META_APP_SECRET && c.env.WHATSAPP_TOKEN_KEY);
   if (!keys) return false;
-  return c.env.WHATSAPP_PUBLIC === '1' || c.get('tenant')?.is_superadmin === true;
+  if (c.env.WHATSAPP_PUBLIC === '1') return true;
+  const tenant = c.get('tenant');
+  if (tenant?.is_superadmin === true) return true;
+  const beta = String(c.env.WHATSAPP_BETA_TENANTS || '').split(',').map((s: string) => s.trim());
+  return !!tenant?.id && beta.includes(tenant.id);
 }
 
 const ID_RE = /^\d{5,30}$/;
