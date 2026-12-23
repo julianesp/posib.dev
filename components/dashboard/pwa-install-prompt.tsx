@@ -1,28 +1,18 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Download, X, SquarePlus, ArrowRight } from 'lucide-react';
+import { Download, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 // Guarda el aviso de instalar para los botones "Descargar posib" (Configuración):
 // este componente carga con el layout, así que el aviso no se pierde.
 import { promptInstall } from '@/lib/install-prompt';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from '@/components/ui/dialog';
 
 /**
- * Invitación a instalar posib como PWA + bienvenida tras instalar.
+ * Invitación a instalar posib como PWA.
  *
- * Dos partes:
- *  1. Si el tendero AÚN NO ha instalado la app (y el navegador lo permite),
- *     muestra un aviso flotante "Instala posib" que dispara el prompt nativo de
- *     instalación. Así aprovecha funciones como abrir varias ventanas.
- *  2. Cuando instala la app, muestra un modal explicando que ahora puede abrir
- *     posib en varias ventanas con el botón del header.
+ * Si el tendero AÚN NO ha instalado la app (y el navegador lo permite),
+ * muestra un aviso flotante "Instala posib" que dispara el prompt nativo de
+ * instalación.
  *
  * Notas de plataforma:
  *  - `beforeinstallprompt` solo lo emiten navegadores basados en Chromium
@@ -38,7 +28,6 @@ interface BeforeInstallPromptEvent extends Event {
 }
 
 const DISMISSED_KEY = 'pwa_install_dismissed';
-const WELCOME_SHOWN_KEY = 'pwa_welcome_shown';
 
 function isStandalone(): boolean {
   if (typeof window === 'undefined') return false;
@@ -51,18 +40,10 @@ function isStandalone(): boolean {
 export function PWAInstallPrompt() {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [showInstall, setShowInstall] = useState(false);
-  const [showWelcome, setShowWelcome] = useState(false);
 
   useEffect(() => {
-    // Si ya está instalada (standalone), no invitamos a instalar. Pero puede que
-    // acabe de instalar y aún no haya visto la bienvenida.
-    if (isStandalone()) {
-      if (localStorage.getItem(WELCOME_SHOWN_KEY) !== 'true') {
-        // eslint-disable-next-line react-hooks/set-state-in-effect
-        setShowWelcome(true);
-      }
-      return;
-    }
+    // Si ya está instalada (standalone), no invitamos a instalar.
+    if (isStandalone()) return;
 
     // Capturar el prompt de instalación (Chromium). Guardarlo para dispararlo
     // cuando el tendero toque nuestro botón.
@@ -74,11 +55,10 @@ export function PWAInstallPrompt() {
       }
     };
 
-    // Cuando termina la instalación: ocultar el aviso y preparar la bienvenida.
+    // Cuando termina la instalación: ocultar el aviso.
     const onInstalled = () => {
       setShowInstall(false);
       setDeferredPrompt(null);
-      localStorage.removeItem(WELCOME_SHOWN_KEY); // que se muestre al reabrir en standalone
     };
 
     window.addEventListener('beforeinstallprompt', onBeforeInstall);
@@ -106,11 +86,6 @@ export function PWAInstallPrompt() {
     localStorage.setItem(DISMISSED_KEY, 'true');
   };
 
-  const closeWelcome = () => {
-    setShowWelcome(false);
-    localStorage.setItem(WELCOME_SHOWN_KEY, 'true');
-  };
-
   return (
     <>
       {/* Aviso flotante para instalar (solo si el navegador ofreció el prompt) */}
@@ -123,8 +98,7 @@ export function PWAInstallPrompt() {
             <div className="flex-1">
               <h4 className="font-bold text-gray-900">Instala posib en tu dispositivo</h4>
               <p className="mt-1 text-sm text-gray-600">
-                Úsalo como una app: más rápido, en pantalla completa y con la
-                opción de abrir varias ventanas a la vez.
+                Úsalo como una app: más rápido y en pantalla completa.
               </p>
               <div className="mt-3 flex gap-2">
                 <Button
@@ -154,40 +128,6 @@ export function PWAInstallPrompt() {
           </div>
         </div>
       )}
-
-      {/* Modal de bienvenida tras instalar: explica la función de varias ventanas */}
-      <Dialog open={showWelcome} onOpenChange={(o) => !o && closeWelcome()}>
-        <DialogContent className="sm:max-w-md border-t-4 border-brand">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-xl text-brand">
-              <SquarePlus className="h-5 w-5" />
-              ¡Ya tienes posib instalado!
-            </DialogTitle>
-            <DialogDescription className="text-gray-600">
-              Ahora posib funciona como una app. Como no hay pestañas del
-              navegador, agregamos una forma de abrir varias ventanas.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="rounded-xl bg-brand-light p-4">
-            <p className="flex items-center gap-2 font-semibold text-gray-900">
-              <SquarePlus className="h-5 w-5 text-brand" />
-              Abrir en otra ventana
-            </p>
-            <p className="mt-1 text-sm text-gray-600">
-              Toca el ícono <span className="font-semibold">de la ventana</span>{' '}
-              en la barra superior para abrir otra vista de posib. Así puedes
-              tener, por ejemplo, el punto de venta en una y tus productos en
-              otra.
-            </p>
-          </div>
-          <div className="mt-2 flex justify-end">
-            <Button onClick={closeWelcome} className="bg-brand hover:bg-brand-hover text-white">
-              Entendido
-              <ArrowRight className="ml-2 h-4 w-4" />
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
     </>
   );
 }

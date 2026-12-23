@@ -16,6 +16,10 @@ import {
 import { Switch } from "@/components/ui/switch";
 import {
   connectWhatsApp,
+  connectWhatsAppTest,
+  getCustomers,
+  sendWhatsAppTestReminder,
+  type Customer,
   disconnectWhatsApp,
   getWhatsAppStatus,
   setWhatsAppRemindersEnabled,
@@ -91,6 +95,9 @@ export function WhatsAppConfig() {
   const [loading, setLoading] = useState(true);
   const [connecting, setConnecting] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [testCustomers, setTestCustomers] = useState<Customer[]>([]);
+  const [testCustomerId, setTestCustomerId] = useState("");
+  const [sendingTest, setSendingTest] = useState(false);
   const sessionRef = useRef<SessionInfo | null>(null);
 
   const configured = !!(META_APP_ID && WHATSAPP_CONFIG_ID);
@@ -215,6 +222,47 @@ export function WhatsAppConfig() {
     }
   };
 
+  // Modo prueba (superadmin / tiendas de prueba): clientes con fiado que
+  // aceptaron WhatsApp, para enviarles el recordatorio en el momento.
+  const testMode = !!status?.test_mode;
+  const hasConnection = !!status?.connection;
+  useEffect(() => {
+    if (!testMode || !hasConnection) return;
+    getCustomers(getToken)
+      .then((list) =>
+        setTestCustomers(
+          list.filter((c) => c.whatsapp_opt_in === 1 && Number(c.current_debt) > 0 && c.phone)
+        )
+      )
+      .catch((error) => console.error("Error cargando clientes:", error));
+  }, [testMode, hasConnection, getToken]);
+
+  const handleConnectTest = async () => {
+    setConnecting(true);
+    try {
+      await connectWhatsAppTest(getToken);
+      toast.success("Número de prueba conectado");
+      await refresh();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "No se pudo conectar el número de prueba");
+    } finally {
+      setConnecting(false);
+    }
+  };
+
+  const handleSendTest = async () => {
+    if (!testCustomerId) return;
+    setSendingTest(true);
+    try {
+      const res = await sendWhatsAppTestReminder(testCustomerId, getToken);
+      toast.success(`Recordatorio enviado a ${res.to}`);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "No se pudo enviar el recordatorio");
+    } finally {
+      setSendingTest(false);
+    }
+  };
+
   const handleDisconnect = async () => {
     const ok = await Swal.confirm(
       "posib dejará de enviar recordatorios desde tu número. Tu WhatsApp sigue funcionando normal.",
@@ -312,6 +360,45 @@ export function WhatsAppConfig() {
               Meta al conectar.
             </p>
 
+            {testMode && (
+              <div className="space-y-2 rounded-lg border border-dashed p-4">
+                <p className="font-medium">Enviar recordatorio ahora (prueba)</p>
+                <p className="text-sm text-gray-500">
+                  Clientes con fiado que aceptaron recibir recordatorios por WhatsApp.
+                </p>
+                {testCustomers.length === 0 ? (
+                  <p className="text-sm text-gray-500">
+                    No hay clientes con deuda y permiso de WhatsApp.
+                  </p>
+                ) : (
+                  <div className="flex flex-col gap-2 sm:flex-row">
+                    <select
+                      className="h-9 flex-1 rounded-md border bg-transparent px-2 text-sm"
+                      value={testCustomerId}
+                      onChange={(e) => setTestCustomerId(e.target.value)}
+                      aria-label="Cliente"
+                    >
+                      <option value="">Elige un cliente…</option>
+                      {testCustomers.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.name} · {c.phone}
+                        </option>
+                      ))}
+                    </select>
+                    <Button
+                      size="sm"
+                      className="bg-brand text-white hover:bg-brand-hover"
+                      disabled={!testCustomerId || sendingTest}
+                      onClick={handleSendTest}
+                    >
+                      {sendingTest ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                      Enviar recordatorio
+                    </Button>
+                  </div>
+                )}
+              </div>
+            )}
+
             <Button variant="outline" size="sm" onClick={handleDisconnect}>
               Desconectar WhatsApp
             </Button>
@@ -340,6 +427,11 @@ export function WhatsAppConfig() {
               Si usas el WhatsApp normal (verde sin la “B”), pásate primero a WhatsApp
               Business: tus chats se conservan.
             </p>
+            {testMode && (
+              <Button variant="outline" size="sm" disabled={connecting} onClick={handleConnectTest}>
+                Conectar número de prueba de Meta (solo pruebas)
+              </Button>
+            )}
           </>
         ) : (
           <div className="rounded-lg border border-dashed p-4 text-sm text-gray-600">

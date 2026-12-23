@@ -40,6 +40,16 @@ export interface Env {
   META_APP_ID?: string;
   META_APP_SECRET?: string;
   WHATSAPP_TOKEN_KEY?: string;
+  // '1' = WhatsApp disponible para todas las tiendas. Sin él, solo el superadmin
+  // (mientras Meta aprueba la app como Tech Provider).
+  WHATSAPP_PUBLIC?: string;
+  // Ids de tienda separados por coma que pueden conectar WhatsApp antes de abrirlo a todos.
+  WHATSAPP_BETA_TENANTS?: string;
+  // Token de usuario del sistema de neurai (secreto) para la conexión de prueba.
+  WHATSAPP_SYSTEM_TOKEN?: string;
+  // Número de prueba de Meta para /api/whatsapp/connect-test.
+  WHATSAPP_TEST_WABA_ID?: string;
+  WHATSAPP_TEST_PHONE_ID?: string;
 
   // D1 shared database
   DB: D1Database;

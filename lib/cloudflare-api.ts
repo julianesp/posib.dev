@@ -16,6 +16,11 @@ import type { BusinessTypeId } from '@/lib/business-types';
 // URL base de la API de Cloudflare Workers
 const API_BASE_URL = process.env.NEXT_PUBLIC_CLOUDFLARE_API_URL || 'https://tienda-pos-api.julii1295.workers.dev';
 
+/** URL base de la API (para chequeos que no pasan por fetchAPI, p. ej. GET /health). */
+export function getApiBaseUrl(): string {
+  return API_BASE_URL;
+}
+
 /**
  * Tipo para la función que obtiene el token de Clerk
  */
@@ -1816,6 +1821,8 @@ export interface WhatsAppConnection {
 export interface WhatsAppStatus {
   /** false mientras el Worker no tenga las llaves de Meta configuradas. */
   available: boolean;
+  /** Superadmin o tienda de prueba: puede usar el número de prueba de Meta. */
+  test_mode?: boolean;
   connection: WhatsAppConnection | null;
 }
 
@@ -1830,6 +1837,25 @@ export function connectWhatsApp(
   return fetchAPI<WhatsAppConnection>('/api/whatsapp/connect', getToken, {
     method: 'POST',
     body: JSON.stringify(input),
+  });
+}
+
+/** Conecta el número de prueba de Meta (solo superadmin / tiendas de prueba). */
+export function connectWhatsAppTest(getToken: GetTokenFn): Promise<WhatsAppConnection> {
+  return fetchAPI<WhatsAppConnection>('/api/whatsapp/connect-test', getToken, {
+    method: 'POST',
+    body: JSON.stringify({}),
+  });
+}
+
+/** Envía ya el recordatorio de fiado a un cliente (solo superadmin / tiendas de prueba). */
+export function sendWhatsAppTestReminder(
+  customerId: string,
+  getToken: GetTokenFn
+): Promise<{ message_id: string | null; to: string }> {
+  return fetchAPI('/api/whatsapp/send-test', getToken, {
+    method: 'POST',
+    body: JSON.stringify({ customer_id: customerId }),
   });
 }
 
