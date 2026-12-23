@@ -40,6 +40,7 @@ import {
   HeartPulse,
   HandCoins,
   Megaphone,
+  Gift,
 } from "lucide-react";
 import {
   getUserProfileByClerkId,
@@ -777,6 +778,11 @@ export function Sidebar({ isMobile = false, onLinkClick }: SidebarProps) {
     ...(!isSuperAdmin && isOwner
       ? [
           {
+            title: "Recomienda y gana",
+            href: "/dashboard/referidos",
+            icon: Gift,
+          },
+          {
             title: "Suscripción",
             href: "/dashboard/subscription",
             icon: CreditCard,
@@ -1134,6 +1140,29 @@ export function Sidebar({ isMobile = false, onLinkClick }: SidebarProps) {
 
       {/* Footer Desktop */}
       <div className={cn("hidden md:block px-3 py-4 border-t border-[var(--shell-line)] space-y-1", !collapsedView && "overflow-hidden")}>
+        {/* Programa de referidos: trae otra tienda y gana un mes gratis (solo el dueño). */}
+        {!isSuperAdmin && isOwner && (
+          <Link
+            href="/dashboard/referidos"
+            onClick={onLinkClick}
+            title={collapsedView ? "Recomienda y gana" : undefined}
+            className={cn(
+              "flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors relative group",
+              pathname === "/dashboard/referidos"
+                ? "bg-white text-gray-900 ring-1 ring-[var(--shell-line)] shadow-[var(--shell-shadow)] [&>svg]:text-brand"
+                : "text-gray-600 hover:bg-white hover:text-gray-900",
+              collapsedView && "justify-center",
+            )}
+          >
+            <Gift className="h-5 w-5 shrink-0" />
+            {!collapsedView && <span className="sidebar-label-in whitespace-nowrap">Recomienda y gana</span>}
+            {collapsedView && (
+              <div className="absolute left-full ml-2 px-2 py-1 bg-gray-800 text-white text-xs rounded opacity-0 group-hover:opacity-100 pointer-events-none whitespace-nowrap z-50 transition-opacity">
+                Recomienda y gana
+              </div>
+            )}
+          </Link>
+        )}
         {!isSuperAdmin && (
           <Link
             href="/dashboard/subscription"

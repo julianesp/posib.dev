@@ -526,7 +526,35 @@ app.post('/:id/apply-payment', async (c) => {
       paymentKey,
     );
 
-    const [updateResult] = await c.env.DB.batch([updateStatement, insertStatement]);
+    // Programa de referidos (routes/referrals.ts): si esta tienda llegó
+    // recomendada y este es su primer pago de plan, quien la recomendó gana un
+    // mes gratis. Va en el mismo batch y con la misma condición notYetApplied
+    // (antes del INSERT del pago), así un webhook repetido no regala otro mes.
+    // Los complementos (tienda online, IA, email) no cuentan: solo el plan.
+    const referralStatements: D1PreparedStatement[] = [];
+    if (kind === 'plan' || kind === 'plan_fe_annual') {
+      // En prueba, o vencido sin haber pagado nunca: se alarga la prueba.
+      // Con plan pagado (activo o vencido): se suma un mes al plan.
+      const trialLike = `(subscription_status = 'trial' OR (subscription_status IN ('expired', 'canceled') AND next_billing_date IS NULL))`;
+      referralStatements.push(
+        c.env.DB.prepare(
+          `UPDATE user_profiles SET
+             subscription_status = CASE WHEN ${trialLike} THEN 'trial' ELSE 'active' END,
+             trial_end_date = CASE WHEN ${trialLike} THEN ${monthFromCurrentExpiry('trial_end_date')} ELSE trial_end_date END,
+             next_billing_date = CASE WHEN ${trialLike} THEN next_billing_date ELSE ${monthFromCurrentExpiry('next_billing_date')} END,
+             updated_at = datetime('now')
+           WHERE id = (SELECT referrer_id FROM referrals WHERE referred_id = ? AND rewarded_at IS NULL)
+             AND COALESCE(is_superadmin, 0) = 0
+             AND ${notYetApplied}`
+        ).bind(id, id, paymentKey),
+        c.env.DB.prepare(
+          `UPDATE referrals SET rewarded_at = ?, reward_payment_key = ?
+           WHERE referred_id = ? AND rewarded_at IS NULL AND ${notYetApplied}`
+        ).bind(nowIso, paymentKey, id, id, paymentKey),
+      );
+    }
+
+    const [updateResult] = await c.env.DB.batch([updateStatement, ...referralStatements, insertStatement]);
     const applied = (updateResult.meta?.changes ?? 0) > 0;
 
     const profile = await c.env.DB.prepare(

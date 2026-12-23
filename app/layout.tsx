@@ -10,6 +10,7 @@ import AppToaster from '@/components/AppToaster';
 import SignupConversionTracker from '@/components/SignupConversionTracker';
 import MetaPixel from '@/components/MetaPixel';
 import SiteVisitTracker from '@/components/SiteVisitTracker';
+import ReferralCapture from '@/components/ReferralCapture';
 import { THEME_INIT_SCRIPT } from '@/lib/theme';
 import { ACCENT_INIT_SCRIPT } from '@/lib/accent';
 import { A11Y_INIT_SCRIPT } from '@/lib/a11y';
@@ -262,6 +263,7 @@ export default function RootLayout({
           <Analytics />
           <HourTheme />
           <SiteVisitTracker />
+          <ReferralCapture />
           <MetaPixel />
           <SignupConversionTracker />
           <AppToaster />

@@ -38,6 +38,8 @@ const SUBSCRIPTION_EXEMPT_PREFIXES = [
   // Precios de planes por tipo de negocio: el flujo de pago los consulta para
   // armar el enlace de renovación, así que deben leerse aun estando vencido.
   '/api/business-type-prices',
+  // Recomendar otra tienda: quien está vencido también puede ganarse el mes gratis.
+  '/api/referrals',
 ];
 
 function isSubscriptionExemptPath(pathname: string): boolean {

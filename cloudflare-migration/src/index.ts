@@ -30,6 +30,7 @@ import dianThresholdsRoutes, { runDianThresholdAlerts } from './routes/dian-thre
 import { runMonthEndSummary } from './utils/month-end-summary';
 import feConfigRoutes, { feInternal } from './routes/fe-config';
 import partnershipRoutes from './routes/partnership';
+import referralsRoutes from './routes/referrals';
 import cashSessionsRoutes from './routes/cash-sessions';
 import productLossesRoutes from './routes/product-losses';
 import payablesRoutes from './routes/payables';
@@ -337,6 +338,7 @@ app.route('/api/sales', salesRoutes);
 app.route('/api/approvals', approvalsRoutes);
 app.route('/api/dian-thresholds', dianThresholdsRoutes);
 app.route('/api/partnership', partnershipRoutes);
+app.route('/api/referrals', referralsRoutes);
 app.route('/api/fe-config', feConfigRoutes);
 app.route('/api/cash-sessions', cashSessionsRoutes);
 app.route('/api/product-losses', productLossesRoutes);

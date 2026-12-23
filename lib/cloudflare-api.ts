@@ -1161,6 +1161,24 @@ export async function savePartnership(data: Partnership, getToken: GetTokenFn): 
   return fetchAPI('/api/partnership', getToken, { method: 'PUT', body: JSON.stringify(data) });
 }
 
+/** Programa de referidos ("Recomienda y gana"). Ver routes/referrals.ts del Worker. */
+export interface ReferralSummary {
+  code: string;
+  referrals: { name: string; created_at: string; rewarded: boolean; rewarded_at: string | null }[];
+  free_months_earned: number;
+  referred_by: { name: string } | null;
+  can_claim: boolean;
+}
+
+export async function getMyReferrals(getToken: GetTokenFn): Promise<ReferralSummary> {
+  return fetchAPI('/api/referrals/me', getToken);
+}
+
+/** Registra quién recomendó a esta tienda (antes de su primer pago). */
+export async function claimReferralCode(code: string, getToken: GetTokenFn): Promise<ReferralSummary> {
+  return fetchAPI('/api/referrals/claim', getToken, { method: 'POST', body: JSON.stringify({ code }) });
+}
+
 /** Facturación electrónica DIAN (software propio). Ver routes/fe-config.ts del Worker. */
 export type FeTributo = '01' | '04' | 'ZA' | 'ZZ';
 
