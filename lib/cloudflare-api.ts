@@ -16,6 +16,11 @@ import type { BusinessTypeId } from '@/lib/business-types';
 // URL base de la API de Cloudflare Workers
 const API_BASE_URL = process.env.NEXT_PUBLIC_CLOUDFLARE_API_URL || 'https://tienda-pos-api.julii1295.workers.dev';
 
+/** URL base de la API (para chequeos que no pasan por fetchAPI, p. ej. GET /health). */
+export function getApiBaseUrl(): string {
+  return API_BASE_URL;
+}
+
 /**
  * Tipo para la función que obtiene el token de Clerk
  */
