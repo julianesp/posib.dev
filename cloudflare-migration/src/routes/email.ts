@@ -20,6 +20,7 @@ import {
   decryptSecret,
   normalizeWhatsAppPhone,
   sendReminderTemplate,
+  connectionToken,
   shouldSendWhatsAppReminder,
 } from '../utils/whatsapp';
 import {
@@ -1221,7 +1222,7 @@ export async function sendWhatsAppReminders(
 
   let token: string;
   try {
-    token = await decryptSecret(conn.access_token_enc, env.WHATSAPP_TOKEN_KEY);
+    token = await connectionToken(env, conn);
   } catch (err) {
     console.error(`WhatsApp: no se pudo descifrar el token de ${tenantId}`, err);
     return result;

@@ -131,6 +131,21 @@ export async function encryptSecret(plain: string, keyB64: string | undefined): 
   return `v1:${bytesToB64(iv)}:${bytesToB64(ct)}`;
 }
 
+/**
+ * Token para usar con una conexión guardada. La conexión de prueba (cuenta
+ * WHATSAPP_TEST_WABA_ID) usa siempre el WHATSAPP_SYSTEM_TOKEN vigente, para que
+ * cambiar ese secreto baste sin volver a conectar; las demás, su token cifrado.
+ */
+export async function connectionToken(
+  env: { WHATSAPP_TOKEN_KEY?: string; WHATSAPP_SYSTEM_TOKEN?: string; WHATSAPP_TEST_WABA_ID?: string },
+  conn: { waba_id?: string; access_token_enc: string }
+): Promise<string> {
+  if (env.WHATSAPP_SYSTEM_TOKEN && env.WHATSAPP_TEST_WABA_ID && conn.waba_id === env.WHATSAPP_TEST_WABA_ID) {
+    return env.WHATSAPP_SYSTEM_TOKEN;
+  }
+  return decryptSecret(conn.access_token_enc, env.WHATSAPP_TOKEN_KEY);
+}
+
 export async function decryptSecret(enc: string, keyB64: string | undefined): Promise<string> {
   const [version, ivB64, ctB64] = enc.split(':');
   if (version !== 'v1' || !ivB64 || !ctB64) throw new Error('Formato de secreto cifrado desconocido');

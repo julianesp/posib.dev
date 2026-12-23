@@ -23,6 +23,7 @@ import {
   getReminderTemplateStatus,
   GraphError,
   normalizeWhatsAppPhone,
+  connectionToken,
   sendReminderTemplate,
   buildReminderParams,
 } from '../utils/whatsapp';
@@ -100,7 +101,7 @@ app.get('/status', async (c) => {
   // Si la plantilla seguía en revisión, se consulta otra vez a Meta.
   if (row && row.template_status !== 'APPROVED') {
     try {
-      const token = await decryptSecret(row.access_token_enc, c.env.WHATSAPP_TOKEN_KEY);
+      const token = await connectionToken(c.env, row);
       const status = await getReminderTemplateStatus(row.waba_id, token);
       if (status && status !== row.template_status) {
         await c.env.DB
@@ -328,6 +329,20 @@ app.post('/send-test', async (c) => {
     .first();
   if (!conn) return c.json({ success: false, error: 'No hay WhatsApp conectado' }, 404);
   if (conn.template_status !== 'APPROVED') {
+    try {
+      const fresh = await getReminderTemplateStatus(conn.waba_id, await connectionToken(c.env, conn));
+      if (fresh && fresh !== conn.template_status) {
+        await c.env.DB
+          .prepare(`UPDATE whatsapp_connections SET template_status = ?, updated_at = datetime('now') WHERE user_profile_id = ?`)
+          .bind(fresh, tenant.id)
+          .run();
+        conn.template_status = fresh;
+      }
+    } catch (err) {
+      return c.json({ success: false, error: `No se pudo consultar la plantilla en Meta: ${errorMessage(err)}` }, 502);
+    }
+  }
+  if (conn.template_status !== 'APPROVED') {
     return c.json({ success: false, error: `La plantilla aún no está aprobada (${conn.template_status || 'sin estado'})` }, 409);
   }
 
@@ -350,7 +365,7 @@ app.post('/send-test', async (c) => {
     .first();
 
   try {
-    const token = await decryptSecret(conn.access_token_enc, c.env.WHATSAPP_TOKEN_KEY);
+    const token = await connectionToken(c.env, conn);
     const messageId = await sendReminderTemplate(
       conn.phone_number_id,
       token,
