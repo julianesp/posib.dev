@@ -19,6 +19,7 @@ const sectionLinks = [
   // { href: "/facturacion-electronica", label: "Facturación electrónica" },
   { href: "/precios", label: "Precios" },
   { href: "/#faq", label: "Preguntas frecuentes" },
+  { href: "/descargar", label: "Descargar posib" },
 ];
 
 /**
@@ -71,8 +72,11 @@ export default function NavbarRueda() {
 
           {/* Botones a la derecha: tema + hamburguesa */}
           <div className="absolute right-0 z-[70] flex items-center gap-2">
-            {/* Accesibilidad: letra, contraste, leer en voz alta */}
-            <AccessibilityMenu className="p-2 bg-white rounded-full text-gray-700 hover:bg-gray-100 transition-colors duration-200 shadow-md border-2 border-gray-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand" />
+            {/* Accesibilidad: letra, contraste, leer en voz alta. En el celular
+                va dentro del menú desplegable para no llenar la barra. */}
+            <div className="hidden sm:block">
+              <AccessibilityMenu className="p-2 bg-white rounded-full text-gray-700 hover:bg-gray-100 transition-colors duration-200 shadow-md border-2 border-gray-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand" />
+            </div>
 
             {/* Botón alternar tema */}
             <button
@@ -143,6 +147,16 @@ export default function NavbarRueda() {
                   </li>
                 ))}
               </ul>
+              {/* Accesibilidad en el celular (en computador está en la barra) */}
+              <div className={cn("border-t py-1 sm:hidden", dark ? "border-white/10" : "border-gray-100")}>
+                <AccessibilityMenu
+                  label="Accesibilidad"
+                  className={cn(
+                    "flex h-11 w-full items-center gap-2 rounded-lg px-3 text-sm font-medium transition-colors",
+                    dark ? "text-white hover:bg-white/10" : "text-gray-800 hover:bg-gray-100"
+                  )}
+                />
+              </div>
               <div className={cn("grid gap-2 border-t p-2 pt-3", dark ? "border-white/10" : "border-gray-100")}>
                 <Link
                   href="/sign-up"

@@ -12,6 +12,7 @@ import {
   Gift,
   Smartphone,
   Calendar,
+  Download,
   // MessageCircle, // se usa en la sección de facturación electrónica (comentada)
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -81,6 +82,17 @@ export default function Home() {
             celular que ya tienes. Sin cajas registradoras ni equipos costosos.
           </p>
           <AuthCtas />
+
+          {/* Instalar posib en el computador (vende aunque se vaya el internet) */}
+          <div className="mt-4 flex justify-center">
+            <Link
+              href="/descargar"
+              className="lp-ghost-btn inline-flex h-12 items-center justify-center gap-2 rounded-md border-2 border-brand px-7 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+            >
+              <Download className="h-4 w-4 text-brand" aria-hidden="true" />
+              Descargar posib
+            </Link>
+          </div>
 
           {/* Social proof mínimo */}
           <p className="lp-text mt-8 inline-block rounded-2xl border-2 border-brand px-4 py-2 text-xs font-medium leading-relaxed">

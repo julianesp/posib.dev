@@ -17,6 +17,8 @@ interface Props {
   className?: string;
   /** Muestra las opciones del punto de venta (solo dentro del sistema). */
   showPosOptions?: boolean;
+  /** Texto junto al ícono (p. ej. dentro del menú del celular). */
+  label?: string;
 }
 
 function Toggle({ label, hint, checked, onChange }: { label: string; hint?: string; checked: boolean; onChange: (v: boolean) => void }) {
@@ -42,7 +44,7 @@ function Toggle({ label, hint, checked, onChange }: { label: string; hint?: stri
  * subrayados, sin animaciones, leer en voz alta y, en el sistema, sonidos del
  * POS y decir el total de la venta. Se guarda por dispositivo (lib/a11y.ts).
  */
-export function AccessibilityMenu({ className, showPosOptions = false }: Props) {
+export function AccessibilityMenu({ className, showPosOptions = false, label }: Props) {
   const [open, setOpen] = useState(false);
   const [prefs, setPrefs] = useState<A11yPrefs>(DEFAULT_A11Y);
   const [reading, setReading] = useState(false);
@@ -134,6 +136,7 @@ export function AccessibilityMenu({ className, showPosOptions = false }: Props) 
         className={className}
       >
         <Accessibility className="h-5 w-5" aria-hidden="true" />
+        {label && <span>{label}</span>}
       </button>
 
       {open && (

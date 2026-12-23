@@ -3,6 +3,9 @@
 import { useEffect, useState } from 'react';
 import { Download, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+// Guarda el aviso de instalar para los botones "Descargar posib" (Configuración):
+// este componente carga con el layout, así que el aviso no se pierde.
+import { promptInstall } from '@/lib/install-prompt';
 
 /**
  * Invitación a instalar posib como PWA.
@@ -68,8 +71,9 @@ export function PWAInstallPrompt() {
 
   const handleInstall = async () => {
     if (!deferredPrompt) return;
-    await deferredPrompt.prompt();
-    const { outcome } = await deferredPrompt.userChoice;
+    // El aviso es de un solo uso: se abre desde el módulo compartido para que
+    // ningún otro botón intente usarlo otra vez.
+    const outcome = await promptInstall();
     if (outcome === 'accepted') {
       setShowInstall(false);
     }
