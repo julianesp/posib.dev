@@ -7,7 +7,6 @@ import { usePathname } from 'next/navigation';
 import { Menu } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { NotificationPanel } from './notification-panel';
-import { OpenWindowButton } from './open-window-button';
 import HelpButton from '@/components/help/HelpButton';
 import StoreSwitcher from '@/components/layout/StoreSwitcher';
 import { ThemeToggle } from '@/components/HourTheme';
@@ -135,9 +134,6 @@ export function Header({ onMenuClick, floating = false, pinned = false }: Header
         showPosOptions
         className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl text-gray-700 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50"
       />
-
-      {/* Solo visible cuando corre como PWA instalada (standalone). */}
-      <OpenWindowButton />
 
       <HelpButton />
 

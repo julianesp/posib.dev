@@ -20,6 +20,9 @@ import {
   HandCoins,
   ArrowRight,
   PiggyBank,
+  RefreshCw,
+  XCircle,
+  ChevronRight,
 } from "lucide-react";
 import { getUserProfileByClerkId } from "@/lib/cloudflare-subscription-helpers";
 import { getAllUserProfiles } from "@/lib/cloudflare-api";
@@ -27,6 +30,12 @@ import { getDebtorCustomers } from "@/lib/cloudflare-credit-helpers";
 import { Customer, UserProfile } from "@/lib/types";
 import { useTenant } from "@/lib/tenant-context";
 import { formatCurrency } from "@/lib/utils";
+import {
+  checkSystemStatus,
+  countTrialsEndingSoon,
+  TRIAL_SOON_DAYS,
+  type SystemStatus,
+} from "@/lib/system-status";
 import { toast } from "sonner";
 import {
   getDashboardMetrics,
@@ -59,7 +68,11 @@ export default function DashboardPage() {
     monthlyRevenue: 0,
     newStoresToday: 0,
     conversionRate: 0,
+    trialsEndingSoon: 0,
   });
+  // Estado real de la API y la base de datos (solo superadmin).
+  const [systemStatus, setSystemStatus] = useState<SystemStatus | null>(null);
+  const [checkingSystem, setCheckingSystem] = useState(false);
   const [metrics, setMetrics] = useState<DashboardMetrics>({
     dailySales: 0,
     todayOrders: 0,
@@ -128,7 +141,10 @@ export default function DashboardPage() {
               monthlyRevenue,
               newStoresToday,
               conversionRate,
+              trialsEndingSoon: countTrialsEndingSoon(stores, now),
             });
+            // Sin await: el panel no espera al chequeo para mostrarse.
+            void runSystemCheck();
           } else {
             // Fetch store metrics for regular users.
             // Cada fuente se resuelve por separado para que un fallo aislado
@@ -168,6 +184,15 @@ export default function DashboardPage() {
     }
     checkUserAndFetchMetrics();
   }, [user, tenantReady]);
+
+  async function runSystemCheck() {
+    setCheckingSystem(true);
+    try {
+      setSystemStatus(await checkSystemStatus(getToken));
+    } finally {
+      setCheckingSystem(false);
+    }
+  }
 
   const handleSeedProducts = async () => {
     if (
@@ -247,99 +272,47 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* Métricas principales del SaaS */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">
-                Total Tiendas
-              </CardTitle>
-              <Store className="h-4 w-4 text-brand" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">
-                {saasMetrics.totalStores}
-              </div>
-              <p className="text-xs text-gray-500 mt-1">
-                Registradas en el sistema
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">
-                Tiendas Activas
-              </CardTitle>
-              <Activity className="h-4 w-4 text-brand" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-brand">
-                {saasMetrics.activeStores}
-              </div>
-              <p className="text-xs text-gray-500 mt-1">
-                Suscripciones pagando
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">
-                Ingresos Mensuales
-              </CardTitle>
-              <DollarSign className="h-4 w-4 text-brand" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-brand">
-                {formatCurrency(saasMetrics.monthlyRevenue)}
-              </div>
-              <p className="text-xs text-gray-500 mt-1">Recurrentes</p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">
-                En Período de Prueba
-              </CardTitle>
-              <Calendar className="h-4 w-4 text-brand" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-brand">
-                {saasMetrics.trialStores}
-              </div>
-              <p className="text-xs text-gray-500 mt-1">Potenciales clientes</p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Nuevas Hoy</CardTitle>
-              <TrendingUp className="h-4 w-4 text-purple-600" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-purple-600">
-                {saasMetrics.newStoresToday}
-              </div>
-              <p className="text-xs text-gray-500 mt-1">Registros hoy</p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">
-                Tasa de Conversión
-              </CardTitle>
-              <TrendingUp className="h-4 w-4 text-brand" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-brand">
-                {saasMetrics.conversionRate.toFixed(1)}%
-              </div>
-              <p className="text-xs text-gray-500 mt-1">Trial → Activo</p>
-            </CardContent>
-          </Card>
+        {/* Métricas principales del SaaS: 2 columnas también en el celular */}
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
+          <SaasMetricCard
+            title="Total Tiendas"
+            icon={Store}
+            value={saasMetrics.totalStores}
+            caption="Registradas en el sistema"
+            valueClassName=""
+          />
+          <SaasMetricCard
+            title="Tiendas Activas"
+            icon={Activity}
+            value={saasMetrics.activeStores}
+            caption="Suscripciones pagando"
+          />
+          <SaasMetricCard
+            title="Ingresos Mensuales"
+            icon={DollarSign}
+            value={formatCurrency(saasMetrics.monthlyRevenue)}
+            caption="Recurrentes"
+          />
+          <SaasMetricCard
+            title="En Período de Prueba"
+            icon={Calendar}
+            value={saasMetrics.trialStores}
+            caption="Potenciales clientes"
+          />
+          <SaasMetricCard
+            title="Nuevas Hoy"
+            icon={TrendingUp}
+            value={saasMetrics.newStoresToday}
+            caption="Registros hoy"
+            iconClassName="text-purple-600"
+            valueClassName="text-purple-600"
+          />
+          <SaasMetricCard
+            title="Tasa de Conversión"
+            icon={TrendingUp}
+            value={`${saasMetrics.conversionRate.toFixed(1)}%`}
+            caption="Trial → Activo"
+          />
         </div>
 
         {/* Acceso rápido */}
@@ -383,33 +356,38 @@ export default function DashboardPage() {
             </CardHeader>
             <CardContent>
               <div className="space-y-2 md:space-y-3">
-                <div className="flex items-center justify-between p-2 md:p-3 bg-brand-light/50 rounded-lg">
-                  <div className="flex items-center gap-2 md:gap-3">
-                    <Activity className="h-4 w-4 md:h-5 md:w-5 text-brand flex-shrink-0" />
-                    <div>
-                      <p className="font-medium text-xs md:text-sm">
-                        Sistema Operativo
-                      </p>
-                      <p className="text-xs text-gray-500 hidden sm:block">
-                        Todos los servicios funcionando
-                      </p>
-                    </div>
-                  </div>
-                </div>
+                <SystemStatusRow
+                  status={systemStatus}
+                  checking={checkingSystem}
+                  onRecheck={runSystemCheck}
+                />
                 {saasMetrics.trialStores > 0 && (
-                  <div className="flex items-center justify-between p-2 md:p-3 bg-brand-light/50 rounded-lg">
-                    <div className="flex items-center gap-2 md:gap-3">
+                  <Link
+                    href="/dashboard/superadmin?estado=trial"
+                    className="flex items-center justify-between gap-2 p-2 md:p-3 bg-brand-light/50 rounded-lg transition-colors hover:bg-brand-light"
+                  >
+                    <div className="flex min-w-0 items-center gap-2 md:gap-3">
                       <AlertTriangle className="h-4 w-4 md:h-5 md:w-5 text-brand flex-shrink-0" />
-                      <div>
+                      <div className="min-w-0">
                         <p className="font-medium text-xs md:text-sm">
-                          {saasMetrics.trialStores} tiendas en trial
+                          {saasMetrics.trialStores === 1
+                            ? "1 tienda en trial"
+                            : `${saasMetrics.trialStores} tiendas en trial`}
                         </p>
-                        <p className="text-xs text-gray-500 hidden sm:block">
-                          Enviar seguimiento para conversión
+                        <p className="text-xs text-gray-500">
+                          {saasMetrics.trialsEndingSoon === 0
+                            ? `Ninguna termina en los próximos ${TRIAL_SOON_DAYS} días`
+                            : saasMetrics.trialsEndingSoon === 1
+                              ? `1 termina en los próximos ${TRIAL_SOON_DAYS} días`
+                              : `${saasMetrics.trialsEndingSoon} terminan en los próximos ${TRIAL_SOON_DAYS} días`}
                         </p>
                       </div>
                     </div>
-                  </div>
+                    <span className="flex flex-shrink-0 items-center gap-0.5 text-xs font-medium text-brand">
+                      Ver
+                      <ChevronRight className="h-4 w-4" />
+                    </span>
+                  </Link>
                 )}
               </div>
             </CardContent>
@@ -999,6 +977,106 @@ function DashboardSkeleton() {
           <div key={i} className="h-28 bg-gray-100 rounded-xl border" />
         ))}
       </div>
+    </div>
+  );
+}
+
+/**
+ * Tarjeta de una métrica del panel del superadmin. En el celular van dos por
+ * fila, así que el relleno y la cifra se achican un poco para que montos como
+ * "$ 1.500.000" quepan en una sola línea en pantallas angostas.
+ */
+function SaasMetricCard({
+  title,
+  icon: Icon,
+  value,
+  caption,
+  iconClassName = "text-brand",
+  valueClassName = "text-brand",
+}: {
+  title: string;
+  icon: React.ComponentType<{ className?: string }>;
+  value: React.ReactNode;
+  caption: string;
+  iconClassName?: string;
+  valueClassName?: string;
+}) {
+  return (
+    <Card className="min-w-0">
+      <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0 p-3 pb-2 sm:p-6 sm:pb-2">
+        <CardTitle className="text-xs sm:text-sm font-medium leading-snug">
+          {title}
+        </CardTitle>
+        <Icon className={`h-4 w-4 flex-shrink-0 ${iconClassName}`} />
+      </CardHeader>
+      <CardContent className="p-3 pt-0 sm:p-6 sm:pt-0">
+        <div
+          className={`whitespace-nowrap text-lg min-[380px]:text-xl sm:text-2xl font-bold tabular-nums ${valueClassName}`}
+        >
+          {value}
+        </div>
+        <p className="text-xs text-gray-500 mt-1">{caption}</p>
+      </CardContent>
+    </Card>
+  );
+}
+
+const STATUS_STYLES = {
+  ok: { box: "bg-brand-light/50", icon: Activity, iconColor: "text-brand" },
+  slow: { box: "bg-amber-50", icon: AlertTriangle, iconColor: "text-amber-600" },
+  down: { box: "bg-red-50", icon: XCircle, iconColor: "text-red-600" },
+} as const;
+
+/**
+ * Fila "Sistema operativo" del panel del superadmin: muestra el resultado del
+ * chequeo real de la API y la base de datos, y permite repetirlo.
+ */
+function SystemStatusRow({
+  status,
+  checking,
+  onRecheck,
+}: {
+  status: SystemStatus | null;
+  checking: boolean;
+  onRecheck: () => void;
+}) {
+  const style = STATUS_STYLES[status?.level ?? "ok"];
+  const Icon = style.icon;
+  const checkedAt = status
+    ? new Date(status.checkedAt).toLocaleTimeString("es-CO", {
+        hour: "numeric",
+        minute: "2-digit",
+      })
+    : null;
+
+  return (
+    <div
+      className={`flex items-center justify-between gap-2 p-2 md:p-3 rounded-lg ${style.box}`}
+      aria-live="polite"
+    >
+      <div className="flex min-w-0 items-center gap-2 md:gap-3">
+        <Icon className={`h-4 w-4 md:h-5 md:w-5 flex-shrink-0 ${style.iconColor}`} />
+        <div className="min-w-0">
+          <p className="font-medium text-xs md:text-sm">
+            {status ? status.title : "Revisando el sistema…"}
+          </p>
+          <p className="text-xs text-gray-500">
+            {status
+              ? `${status.detail} Revisado a las ${checkedAt}`
+              : "API y base de datos"}
+          </p>
+        </div>
+      </div>
+      <button
+        type="button"
+        onClick={onRecheck}
+        disabled={checking}
+        aria-label="Revisar de nuevo"
+        title="Revisar de nuevo"
+        className="inline-flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg text-gray-600 transition-colors hover:bg-white/60 disabled:opacity-60"
+      >
+        <RefreshCw className={`h-4 w-4 ${checking ? "animate-spin" : ""}`} />
+      </button>
     </div>
   );
 }

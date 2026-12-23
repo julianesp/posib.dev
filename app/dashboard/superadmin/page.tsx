@@ -99,6 +99,27 @@ export default function SuperAdminPage() {
     fetchData();
   }, [user]);
 
+  // ?estado=trial (desde "Estado del Sistema" en el inicio): abre la lista
+  // ya filtrada por ese estado y baja hasta ella cuando termina de cargar.
+  const [statusFromUrl, setStatusFromUrl] = useState(false);
+  useEffect(() => {
+    const estado = new URLSearchParams(window.location.search).get("estado");
+    if (estado && ["trial", "active", "expired", "canceled"].includes(estado)) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setStatusFilter(estado);
+      setStatusFromUrl(true);
+    }
+  }, []);
+  useEffect(() => {
+    if (!loading && statusFromUrl) {
+      document
+        .getElementById("stores-table")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setStatusFromUrl(false);
+    }
+  }, [loading, statusFromUrl]);
+
   const fetchData = async () => {
     if (!user) return;
 
