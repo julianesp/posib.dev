@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useAuth } from '@clerk/nextjs';
 import { useRouter } from 'next/navigation';
 import { BarcodeScannerZXing } from '@/components/products/barcode-scanner-zxing';
@@ -8,10 +8,11 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Package, CheckCircle, ArrowRight, List } from 'lucide-react';
+import { Package, CheckCircle, ArrowRight, List, ImagePlus, Loader2 } from 'lucide-react';
 import { createProduct, getProducts } from '@/lib/cloudflare-api';
 import { Product } from '@/lib/types';
 import Swal from '@/lib/sweetalert';
+import { ImageOpenError, readBarcodesFromImageFile } from '@/lib/barcode-image';
 
 export default function QuickAddProductPage() {
   const { getToken } = useAuth();
@@ -20,6 +21,8 @@ export default function QuickAddProductPage() {
   const [showScanner, setShowScanner] = useState(false);
   const [scannedProducts, setScannedProducts] = useState<Array<{ barcode: string; exists: boolean; id?: string }>>([]);
   const [manualBarcode, setManualBarcode] = useState('');
+  const [readingPhoto, setReadingPhoto] = useState(false);
+  const photoInputRef = useRef<HTMLInputElement>(null);
 
   const handleBarcodeDetected = async (barcode: string) => {
     console.log('Código detectado:', barcode);
@@ -70,6 +73,39 @@ export default function QuickAddProductPage() {
     setManualBarcode('');
   };
 
+  // Foto ya tomada (galería o archivos): se lee el código y sigue el mismo
+  // camino que el escaneo con cámara.
+  const handlePhotoSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    // Permite volver a elegir la misma foto.
+    e.target.value = '';
+    if (!file) return;
+
+    setReadingPhoto(true);
+    try {
+      const codes = await readBarcodesFromImageFile(file);
+      if (codes.length === 0) {
+        Swal.warning(
+          'Prueba con una foto más cerca, enfocada y con buena luz, o escribe el código en la Opción 2.',
+          'No encontramos un código de barras en la foto'
+        );
+        return;
+      }
+      for (const code of codes) {
+        await handleBarcodeDetected(code);
+      }
+    } catch (error) {
+      console.error('Error leyendo la foto:', error);
+      if (error instanceof ImageOpenError) {
+        Swal.error('Prueba con otra foto (JPG o PNG).', 'No se pudo abrir la foto');
+      } else {
+        Swal.error('Intenta de nuevo', 'No se pudo leer la foto');
+      }
+    } finally {
+      setReadingPhoto(false);
+    }
+  };
+
   const goToEditProduct = (productId: string) => {
     router.push(`/dashboard/products/${productId}`);
   };
@@ -80,7 +116,7 @@ export default function QuickAddProductPage() {
       <div>
         <h1 className="text-3xl font-bold">Agregar Productos Rápido</h1>
         <p className="text-gray-600 mt-1">
-          Escanea códigos de barras para crear productos. Luego completa los detalles.
+          Escanea códigos de barras o sube una foto para crear productos. Luego completa los detalles.
         </p>
       </div>
 
@@ -91,7 +127,7 @@ export default function QuickAddProductPage() {
           {!showScanner ? (
             <Card>
               <CardHeader>
-                <CardTitle>Opción 1: Escanear con Cámara</CardTitle>
+                <CardTitle>Opción 1: Escanear o subir foto</CardTitle>
               </CardHeader>
               <CardContent>
                 <Button
@@ -104,6 +140,37 @@ export default function QuickAddProductPage() {
                 </Button>
                 <p className="text-xs text-gray-500 mt-3 text-center">
                   Funciona con celulares, tablets y computadoras con cámara
+                </p>
+
+                <div className="flex items-center gap-3 my-4" aria-hidden="true">
+                  <div className="h-px flex-1 bg-gray-200" />
+                  <span className="text-xs text-gray-400">o</span>
+                  <div className="h-px flex-1 bg-gray-200" />
+                </div>
+
+                <input
+                  ref={photoInputRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={handlePhotoSelected}
+                />
+                <Button
+                  onClick={() => photoInputRef.current?.click()}
+                  size="lg"
+                  variant="outline"
+                  className="w-full"
+                  disabled={readingPhoto}
+                >
+                  {readingPhoto ? (
+                    <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                  ) : (
+                    <ImagePlus className="mr-2 h-5 w-5" />
+                  )}
+                  {readingPhoto ? 'Leyendo la foto…' : 'Subir foto del código'}
+                </Button>
+                <p className="text-xs text-gray-500 mt-3 text-center">
+                  Elige una foto donde se vea el código de barras completo
                 </p>
               </CardContent>
             </Card>
@@ -150,7 +217,7 @@ export default function QuickAddProductPage() {
             <CardContent className="pt-6">
               <h3 className="font-semibold text-sm mb-2 text-brand">💡 Flujo Recomendado</h3>
               <ol className="text-sm text-brand space-y-2 list-decimal list-inside">
-                <li>Escanea todos los productos que quieras agregar</li>
+                <li>Escanea o sube la foto de todos los productos que quieras agregar</li>
                 <li>Se crearán automáticamente con el código de barras</li>
                 <li>Luego, completa los detalles de cada uno (precio, nombre, etc.)</li>
                 <li>¡Listo! Ya puedes venderlos en el POS</li>
@@ -187,7 +254,7 @@ export default function QuickAddProductPage() {
                   <Package className="h-12 w-12 mx-auto text-gray-400 mb-3" />
                   <p className="text-gray-500">Aún no has escaneado productos</p>
                   <p className="text-sm text-gray-400 mt-1">
-                    Usa la cámara o ingresa códigos manualmente
+                    Usa la cámara, sube una foto o ingresa códigos manualmente
                   </p>
                 </div>
               ) : (

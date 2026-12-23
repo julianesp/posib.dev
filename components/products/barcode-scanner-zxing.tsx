@@ -2,13 +2,12 @@
 
 import { useEffect, useRef, useState } from 'react';
 import {
-  BarcodeFormat,
   BrowserMultiFormatReader,
   ChecksumException,
-  DecodeHintType,
   FormatException,
   NotFoundException,
 } from '@zxing/library';
+import { NATIVE_PRODUCT_FORMATS, productBarcodeHints } from '@/lib/barcode-image';
 import { Camera, X, Zap, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -140,20 +139,8 @@ export function BarcodeScannerZXing({ onDetected, onClose }: BarcodeScannerZXing
     if (!isScanning || !videoRef.current) return;
     const video = videoRef.current;
 
-    const hints = new Map<DecodeHintType, unknown>();
-    hints.set(DecodeHintType.POSSIBLE_FORMATS, [
-      BarcodeFormat.EAN_13,
-      BarcodeFormat.EAN_8,
-      BarcodeFormat.UPC_A,
-      BarcodeFormat.UPC_E,
-      BarcodeFormat.CODE_128,
-      BarcodeFormat.CODE_39,
-      BarcodeFormat.ITF,
-      BarcodeFormat.CODABAR,
-    ]);
-    hints.set(DecodeHintType.TRY_HARDER, true);
-
-    const reader = new BrowserMultiFormatReader(hints, 150);
+    // Mismos formatos que al leer una foto subida (lib/barcode-image.ts).
+    const reader = new BrowserMultiFormatReader(productBarcodeHints(), 150);
     codeReaderRef.current = reader;
     let stopped = false;
     let nativeTimer: number | undefined;
@@ -198,7 +185,7 @@ export function BarcodeScannerZXing({ onDetected, onClose }: BarcodeScannerZXing
     if (NativeCtor) {
       try {
         const detector = new NativeCtor({
-          formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'itf', 'codabar'],
+          formats: NATIVE_PRODUCT_FORMATS,
         });
         let busy = false;
         nativeTimer = window.setInterval(async () => {
