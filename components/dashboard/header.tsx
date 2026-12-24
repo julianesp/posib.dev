@@ -30,6 +30,8 @@ interface HeaderProps {
    * (Punto de Venta); la página deja libre ese espacio (ver HEADER_TRAY_SPACE).
    */
   pinned?: boolean;
+  /** Cuenta de superadmin (consola del desarrollador): sin campana de avisos de tienda. */
+  hideNotifications?: boolean;
 }
 
 /** Alto que una página con bandeja fija (`pinned`) debe dejar libre arriba a la derecha. */
@@ -111,7 +113,7 @@ function TypedGreeting({ fecha, saludo }: { fecha: string; saludo: string }) {
   );
 }
 
-export function Header({ onMenuClick, floating = false, pinned = false }: HeaderProps) {
+export function Header({ onMenuClick, floating = false, pinned = false, hideNotifications = false }: HeaderProps) {
   const { user, isLoaded } = useUser();
   const greeting = useGreeting();
   const pathname = usePathname();
@@ -126,7 +128,7 @@ export function Header({ onMenuClick, floating = false, pinned = false }: Header
       {/* La campana es visible también en móvil: si no, el tendero no puede
           abrir el panel para ver/marcar sus notificaciones (y el aviso seguiría
           activo sin forma de atenderlo). */}
-      <NotificationPanel />
+      {!hideNotifications && <NotificationPanel />}
 
       <ThemeToggle className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl text-gray-700 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50" />
 

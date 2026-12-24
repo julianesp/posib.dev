@@ -538,6 +538,7 @@ function DashboardLayoutInner({
               dentro del contenido para no dejar una franja vacía. */}
           {!floatingHeader && (
             <Header
+              hideNotifications={isSuperAdmin}
               onMenuClick={() => {
                 if (sidebarOpen) {
                   closeSidebar();
@@ -555,7 +556,7 @@ function DashboardLayoutInner({
               pinnedHeader && "relative",
             )}
           >
-            {floatingHeader && !pinnedHeader && <Header floating />}
+            {floatingHeader && !pinnedHeader && <Header floating hideNotifications={isSuperAdmin} />}
 
             {/* Alerta de expiración cuando faltan 3 días o menos (no para team members) */}
             {!loading &&
