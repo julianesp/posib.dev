@@ -34,6 +34,9 @@ export interface Env {
   // endpoint /api/backup/run para generar el Excel del día y subirlo a Google
   // Drive (ExcelJS y el SDK OAuth de Google viven en Next.js, no en el Worker).
   APP_URL?: string;
+  // Service binding al Worker de posib.dev (wrangler.toml [[services]]). El cron
+  // del respaldo lo usa para llamar /api/backup/run sin salir a internet.
+  APP?: Fetcher;
 
   // WhatsApp Cloud API (app de neurai como Tech Provider; ver routes/whatsapp.ts).
   // META_APP_SECRET y WHATSAPP_TOKEN_KEY (32 bytes en base64) van con `wrangler secret put`.

@@ -11,7 +11,9 @@ import {
 } from "@/components/config/collapsible-card";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { HardDriveUpload, ExternalLink, CheckCircle2, AlertCircle } from "lucide-react";
+import { HardDriveUpload, ExternalLink, CheckCircle2, AlertCircle, HardDrive, RefreshCw } from "lucide-react";
+import { driveErrorMessage, type DriveErrorCode } from "@/lib/drive-backup-errors";
+import { freeMegabytes } from "@/lib/drive-backup-banner";
 import { toast } from "sonner";
 
 const WORKER_URL =
@@ -25,6 +27,7 @@ interface LastBackup {
   sales_count: number;
   uploaded_at: string | null;
   last_error: string | null;
+  error_code?: DriveErrorCode | null;
 }
 
 interface DriveSettings {
@@ -34,6 +37,16 @@ interface DriveSettings {
   google_email: string | null;
   connected_at: string | null;
   last_backup: LastBackup | null;
+  last_uploaded_date?: string | null;
+  alert?: { code: "storage_full" | "storage_low" | "reconnect"; at: string | null } | null;
+  storage?: { limit: number | null; usage: number; checked_at: string | null } | null;
+}
+
+/** Página de Google que muestra qué ocupa espacio en el Drive. */
+const DRIVE_STORAGE_URL = "https://drive.google.com/drive/quota";
+
+function formatGb(bytes: number): string {
+  return `${(bytes / 1024 ** 3).toLocaleString("es-CO", { maximumFractionDigits: 1 })} GB`;
 }
 
 /**
@@ -133,8 +146,21 @@ export function GoogleDriveBackupConfig() {
 
   const connected = settings?.connected ?? false;
 
+  // Estado en la fila de la tarjeta cerrada.
+  const summary = loading ? null : !connected ? (
+    "Sin conectar"
+  ) : settings?.alert?.code === "storage_full" ? (
+    <span className="font-medium text-red-600">Drive lleno</span>
+  ) : settings?.alert?.code === "reconnect" ? (
+    <span className="font-medium text-red-600">Volver a conectar</span>
+  ) : settings?.enabled ? (
+    "Activo"
+  ) : (
+    "En pausa"
+  );
+
   return (
-    <Card>
+    <Card summary={summary}>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <HardDriveUpload className="h-5 w-5 text-brand" />
@@ -142,8 +168,8 @@ export function GoogleDriveBackupConfig() {
         </CardTitle>
         <CardDescription>
           Sube automáticamente un Excel con las ventas de cada día a tu Google Drive.
-          Funciona solo, aunque no tengas el sistema abierto. Si una noche falla, se
-          reintenta a la mañana siguiente.
+          Funciona solo, aunque no tengas el sistema abierto. Si un día falla, se
+          reintenta a la mañana siguiente, y si tu Drive se llena te avisamos.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -168,6 +194,62 @@ export function GoogleDriveBackupConfig() {
                 <span className="font-medium">{settings?.google_email || "tu cuenta"}</span>
               </span>
             </div>
+
+            {settings?.alert?.code === "storage_full" && (
+              <div role="alert" className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-900">
+                <p className="flex items-center gap-2 font-medium">
+                  <HardDrive className="h-4 w-4" /> Tu Google Drive está lleno
+                </p>
+                <p className="mt-1">
+                  La copia de tus ventas no se pudo guardar. Libera espacio y posib guarda sola
+                  las copias que faltan a la mañana siguiente.
+                </p>
+                <a
+                  href={DRIVE_STORAGE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-2 inline-flex items-center gap-1 font-medium underline"
+                >
+                  Ver qué ocupa espacio <ExternalLink className="h-3 w-3" />
+                </a>
+              </div>
+            )}
+            {settings?.alert?.code === "reconnect" && (
+              <div role="alert" className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-900">
+                <p className="flex items-center gap-2 font-medium">
+                  <RefreshCw className="h-4 w-4" /> Google dejó de darle permiso a posib
+                </p>
+                <p className="mt-1">Vuelve a conectar para que la copia de tus ventas se siga guardando.</p>
+                <Button size="sm" className="mt-2" onClick={connect} disabled={busy}>
+                  Volver a conectar
+                </Button>
+              </div>
+            )}
+            {settings?.alert?.code === "storage_low" && (
+              <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+                <p className="font-medium">A tu Google Drive le queda poco espacio</p>
+                <p className="mt-1">
+                  {freeMegabytes(settings.storage ?? null) !== null
+                    ? `Te quedan ${freeMegabytes(settings.storage ?? null)} MB libres. `
+                    : ""}
+                  Libera espacio para que las copias sigan guardándose.
+                </p>
+                <a
+                  href={DRIVE_STORAGE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-2 inline-flex items-center gap-1 font-medium underline"
+                >
+                  Ver qué ocupa espacio <ExternalLink className="h-3 w-3" />
+                </a>
+              </div>
+            )}
+            {settings?.storage && settings.storage.limit !== null && settings.storage.limit > 0 && (
+              <p className="text-xs text-muted-foreground">
+                Espacio de tu Drive: usas {formatGb(settings.storage.usage)} de{" "}
+                {formatGb(settings.storage.limit)}.
+              </p>
+            )}
 
             <div className="flex items-center justify-between">
               <div>
@@ -242,7 +324,9 @@ export function GoogleDriveBackupConfig() {
                     <AlertCircle className="h-4 w-4" />
                     <span>
                       {settings.last_backup.backup_date}:{" "}
-                      {settings.last_backup.last_error || "pendiente de subir"}
+                      {settings.last_backup.status === "failed"
+                        ? driveErrorMessage(settings.last_backup.error_code || "system")
+                        : "pendiente de subir"}
                     </span>
                   </div>
                 )}

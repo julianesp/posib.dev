@@ -21,6 +21,7 @@ import { ConnectionErrorModal } from "@/components/subscription/connection-error
 import { ExpirationAlert } from "@/components/subscription/expiration-alert";
 import { TrialNotificationWrapper } from "@/components/subscription/trial-notification-wrapper";
 import { AddonExpiryBanner } from "@/components/subscription/addon-expiry-banner";
+import { DriveBackupBanner } from "@/components/dashboard/drive-backup-banner";
 import OfflineProvider from "@/components/OfflineProvider";
 import {
   evaluateSubscriptionStatus,
@@ -557,6 +558,10 @@ function DashboardLayoutInner({
             )}
           >
             {floatingHeader && !pinnedHeader && <Header floating hideNotifications={isSuperAdmin} />}
+
+            {/* Respaldo diario en Google Drive: pedir conectarlo y avisar problemas
+                (Drive lleno, sin permiso). Solo al dueño de la tienda. */}
+            {!loading && !offlineMode && !isSuperAdmin && !isTeamMember && <DriveBackupBanner />}
 
             {/* Alerta de expiración cuando faltan 3 días o menos (no para team members) */}
             {!loading &&

@@ -9,12 +9,19 @@
  * crea. No pide acceso a todo el Drive del tendero (mínimo privilegio).
  */
 
+import {
+  DriveBackupError,
+  classifyDriveApiError,
+  classifyTokenError,
+} from './drive-backup-errors';
+
 export const GOOGLE_DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
 
 const OAUTH_AUTH_URL = 'https://accounts.google.com/o/oauth2/v2/auth';
 const OAUTH_TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const DRIVE_FILES_URL = 'https://www.googleapis.com/drive/v3/files';
 const DRIVE_UPLOAD_URL = 'https://www.googleapis.com/upload/drive/v3/files';
+const DRIVE_ABOUT_URL = 'https://www.googleapis.com/drive/v3/about';
 
 function requiredEnv(name: string): string {
   const value = process.env[name];
@@ -79,20 +86,75 @@ export async function refreshAccessToken(refreshToken: string): Promise<string> 
   });
 
   if (!res.ok) {
-    throw new Error(`Error al refrescar el token de Google: ${await res.text()}`);
+    const text = await res.text();
+    throw new DriveBackupError(
+      classifyTokenError(res.status, text),
+      `Error al refrescar el token de Google: ${text}`
+    );
   }
   const data = (await res.json()) as { access_token: string };
   return data.access_token;
 }
 
-/** Email de la cuenta de Google conectada (para mostrarlo en el dashboard). */
+/**
+ * Email de la cuenta de Google conectada (para mostrarlo en el dashboard).
+ *
+ * Con el scope drive.file el endpoint userinfo no responde (pide el scope
+ * email), así que se lee de Drive (about.user), que sí acepta drive.file.
+ */
 export async function getGoogleEmail(accessToken: string): Promise<string | null> {
-  const res = await fetch('https://www.googleapis.com/oauth2/v2/userinfo', {
+  try {
+    const res = await fetch(`${DRIVE_ABOUT_URL}?fields=user(emailAddress)`, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as { user?: { emailAddress?: string } };
+    return data.user?.emailAddress || null;
+  } catch {
+    return null;
+  }
+}
+
+export interface DriveStorage {
+  /** Bytes en total. null = la cuenta no tiene límite. */
+  limit: number | null;
+  /** Bytes usados (Drive + Gmail + Fotos comparten el espacio). */
+  usage: number;
+}
+
+/** Espacio del Drive del tendero. null si Google no lo entrega. */
+export async function getDriveStorage(accessToken: string): Promise<DriveStorage | null> {
+  try {
+    const res = await fetch(`${DRIVE_ABOUT_URL}?fields=storageQuota(limit,usage)`, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as { storageQuota?: { limit?: string; usage?: string } };
+    const quota = data.storageQuota;
+    if (!quota || quota.usage === undefined) return null;
+    const usage = Number(quota.usage);
+    const limit = quota.limit === undefined ? null : Number(quota.limit);
+    if (!Number.isFinite(usage) || (limit !== null && !Number.isFinite(limit))) return null;
+    return { limit, usage };
+  } catch {
+    return null;
+  }
+}
+
+/** true si la carpeta existe, la app la ve y no está en la papelera. */
+export async function isFolderUsable(accessToken: string, folderId: string): Promise<boolean> {
+  const res = await fetch(`${DRIVE_FILES_URL}/${encodeURIComponent(folderId)}?fields=id,trashed`, {
     headers: { Authorization: `Bearer ${accessToken}` },
   });
-  if (!res.ok) return null;
-  const data = (await res.json()) as { email?: string };
-  return data.email || null;
+  if (res.status === 404) return false;
+  if (!res.ok) {
+    const text = await res.text();
+    const code = classifyDriveApiError(res.status, text);
+    if (code === 'folder_missing') return false;
+    throw new DriveBackupError(code, `No se pudo revisar la carpeta en Drive: ${text}`);
+  }
+  const data = (await res.json()) as { trashed?: boolean };
+  return !data.trashed;
 }
 
 /**
@@ -119,7 +181,12 @@ export async function ensureBackupFolder(accessToken: string, folderName: string
   });
 
   if (!createRes.ok) {
-    throw new Error(`No se pudo crear la carpeta en Drive: ${await createRes.text()}`);
+    const text = await createRes.text();
+    const code = classifyDriveApiError(createRes.status, text);
+    throw new DriveBackupError(
+      code === 'folder_missing' ? 'system' : code,
+      `No se pudo crear la carpeta en Drive: ${text}`
+    );
   }
   const created = (await createRes.json()) as { id: string };
   return created.id;
@@ -184,7 +251,11 @@ export async function uploadFileToDrive(
   });
 
   if (!res.ok) {
-    throw new Error(`No se pudo subir el archivo a Drive: ${await res.text()}`);
+    const text = await res.text();
+    throw new DriveBackupError(
+      classifyDriveApiError(res.status, text),
+      `No se pudo subir el archivo a Drive: ${text}`
+    );
   }
   const data = (await res.json()) as { id: string; webViewLink?: string };
   return { id: data.id, webViewLink: data.webViewLink || '' };
