@@ -88,7 +88,7 @@ export const ACCENT_EVENT = 'posib-accent-change';
 // y versión para el tema oscuro) cuidando que el texto blanco siempre se lea.
 
 const CUSTOM_RE = /^custom:#([0-9a-f]{6})$/i;
-const DARK_SURFACE = '#221f1a'; // fondo de las fichas del tema oscuro (globals.css)
+const DARK_SURFACE = '#34302b'; // fondo de las fichas del tema oscuro (globals.css)
 
 export function isCustomAccent(id: string | null | undefined): boolean {
   return CUSTOM_RE.test(id ?? '');

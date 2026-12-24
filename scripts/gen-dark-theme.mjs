@@ -15,12 +15,12 @@ import { writeFileSync } from "node:fs";
 
 // Paleta "Mostrador" de noche: carbón cálido (grises con tinte café), igual que
 // los tokens de html[data-theme="dark"] en globals.css.
-const SURFACE = "#221f1a";
-const SURFACE_RGB = "34 31 26";
-const NEUTRAL_BG = { 50: "#181612", 100: "#2b2722", 200: "#36312b", 300: "#443e36" };
-const NEUTRAL_HOVER_BG = { 50: "#2b2722", 100: "#312d27", 200: "#3c3730", 300: "#4a433b" };
-const NEUTRAL_BORDER = { 100: "#2c2823", 200: "#3a352e", 300: "#4a443b", 400: "#5d564b" };
-const NEUTRAL_HOVER_BORDER = { 300: "#5d564b", 400: "#6f675b" };
+const SURFACE = "#34302b";
+const SURFACE_RGB = "52 48 43";
+const NEUTRAL_BG = { 50: "#2a2723", 100: "#3c3833", 200: "#47423c", 300: "#554f47" };
+const NEUTRAL_HOVER_BG = { 50: "#3c3833", 100: "#423e38", 200: "#4d4841", 300: "#5b544c" };
+const NEUTRAL_BORDER = { 100: "#3d3934", 200: "#4b463f", 300: "#5b554c", 400: "#6e675c" };
+const NEUTRAL_HOVER_BORDER = { 300: "#6e675c", 400: "#80786c" };
 const NEUTRAL_TEXT = { 500: "#a89f90", 600: "#c2b9aa", 700: "#d8d0c3", 800: "#ece6da", 900: "#f5f0e6", 950: "#f5f0e6" };
 // Sigue el color del sistema elegido por el tendero (lib/accent.ts).
 const BRAND_TEXT = "var(--brand-text-dark, #3cc4c9)";

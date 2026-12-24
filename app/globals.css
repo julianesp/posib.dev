@@ -150,25 +150,25 @@ html[data-theme] {
 @media screen {
   html[data-theme="dark"] {
     color-scheme: dark;
-    --background: #181612;
+    --background: #2a2723;
     --foreground: #ece6da;
     --brand: var(--accent-dark-brand, #007c80);
     --brand-hover: var(--accent-dark-brand-hover, #00696d);
     --brand-light: var(--accent-dark-brand-light, rgba(0, 124, 128, 0.22));
     --brand-text-dark: var(--accent-dark-text, #3cc4c9);
 
-    --secondary: #2b2722;
+    --secondary: #3c3833;
     --secondary-foreground: #ece6da;
-    --muted: #2b2722;
+    --muted: #3c3833;
     --muted-foreground: #a89f90;
-    --accent: #1f3634;
+    --accent: #2e4442;
     --accent-foreground: #ece6da;
-    --card: #221f1a;
+    --card: #34302b;
     --card-foreground: #ece6da;
-    --popover: #221f1a;
+    --popover: #34302b;
     --popover-foreground: #ece6da;
-    --border: #3a352e;
-    --input: #4a443b;
+    --border: #4b463f;
+    --input: #5b554c;
     --ring: var(--accent-dark-text, #3cc4c9);
   }
 
@@ -178,13 +178,13 @@ html[data-theme] {
     html[data-theme="dark"] *,
     html[data-theme="dark"] ::before,
     html[data-theme="dark"] ::after {
-      border-color: #3a352e;
+      border-color: #4b463f;
     }
   }
 
   /* Terceros que traen su propio color claro */
   html[data-theme="dark"] .swal2-popup {
-    background: #221f1a;
+    background: #34302b;
     color: #ece6da;
   }
   html[data-theme="dark"] .swal2-title,
@@ -197,11 +197,11 @@ html[data-theme] {
   }
   html[data-theme="dark"] .recharts-cartesian-grid line,
   html[data-theme="dark"] .recharts-polar-grid-concentric-polygon {
-    stroke: #3a352e;
+    stroke: #4b463f;
   }
   html[data-theme="dark"] .recharts-default-tooltip {
-    background-color: #221f1a !important;
-    border-color: #3a352e !important;
+    background-color: #34302b !important;
+    border-color: #4b463f !important;
   }
   html[data-theme="dark"] .recharts-tooltip-label,
   html[data-theme="dark"] .recharts-legend-item-text {
@@ -281,24 +281,24 @@ html[data-theme] {
   html[data-theme="dark"] .app-shell {
     --color-white: #fffdf8;
     --color-black: #ece6da;
-    --background: #181612;
+    --background: #2a2723;
     --foreground: #ece6da;
-    --card: #221f1a;
+    --card: #34302b;
     --card-foreground: #ece6da;
-    --popover: #221f1a;
+    --popover: #34302b;
     --popover-foreground: #ece6da;
-    --secondary: #2b2722;
+    --secondary: #3c3833;
     --secondary-foreground: #ece6da;
-    --muted: #2b2722;
+    --muted: #3c3833;
     --muted-foreground: #a89f90;
-    --accent: #1f3634;
+    --accent: #2e4442;
     --accent-foreground: #ece6da;
-    --border: #3a352e;
-    --input: #4a443b;
+    --border: #4b463f;
+    --input: #5b554c;
 
-    --shell-canvas: #181612;
-    --shell-rail: #1d1a16;
-    --shell-line: #2f2a24;
+    --shell-canvas: #2a2723;
+    --shell-rail: #312d28;
+    --shell-line: #423c35;
     --shell-ink: #ece6da;
     --shell-ink-soft: #a89f90;
     --shell-shadow: 0 1px 0 rgba(0, 0, 0, 0.3), 0 10px 28px -14px rgba(0, 0, 0, 0.7);

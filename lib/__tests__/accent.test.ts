@@ -60,7 +60,7 @@ describe('paleta de colores del sistema', () => {
   it.each(ACCENTS.map((a) => [a.name, a] as const))(
     '%s: el texto de marca se lee sobre las fichas del tema oscuro (AA ≥ 4.5)',
     (_name, accent) => {
-      expect(contrast(accent.dark.text, '#221f1a')).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(accent.dark.text, '#34302b')).toBeGreaterThanOrEqual(4.5);
     }
   );
 });
@@ -131,7 +131,7 @@ describe('colores a medida (paleta completa y selector)', () => {
       const accent = accentFromHex(hex);
       expect(contrast('#ffffff', accent.light.brand)).toBeGreaterThanOrEqual(4.5);
       expect(contrast('#ffffff', accent.dark.brand)).toBeGreaterThanOrEqual(4.5);
-      expect(contrast(accent.dark.text, '#221f1a')).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(accent.dark.text, '#34302b')).toBeGreaterThanOrEqual(4.5);
     }
   );
 
