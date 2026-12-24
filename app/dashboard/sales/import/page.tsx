@@ -3,10 +3,10 @@
 import { useMemo, useState, useRef } from "react";
 import Link from "next/link";
 import { useAuth } from "@clerk/nextjs";
+import { BackLink } from "@/components/dashboard/back-link";
 import {
   Upload,
   FileSpreadsheet,
-  ArrowLeft,
   CheckCircle2,
   AlertTriangle,
   Loader2,
@@ -164,18 +164,9 @@ export default function ImportSalesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-3">
-        <Link href="/dashboard/sales">
-          <Button
-            variant="outline"
-            size="sm"
-            className="cursor-pointer border-2 border-brand/60 font-semibold text-gray-800 hover:border-brand hover:bg-brand-light"
-          >
-            <ArrowLeft className="w-4 h-4 mr-1 text-brand" />
-            Volver
-          </Button>
-        </Link>
-        <div>
+      <div className="flex items-start gap-3">
+        <BackLink href="/dashboard/sales" className="-mt-1.5 sm:-mt-1" />
+        <div className="min-w-0">
           <h1 className="text-2xl font-bold">Importar ventas desde Siigo</h1>
           <p className="text-sm text-muted-foreground">
             Sube el reporte de ventas exportado desde Siigo (.xlsx o .csv). Las
