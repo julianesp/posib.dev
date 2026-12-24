@@ -15,7 +15,7 @@ APP_URL = "https://posib.dev"
 # Prod (clerk.posib.dev) + instancia de desarrollo que usan `pnpm dev` y la E2E.
 CLERK_JWT_ISSUERS = "https://clerk.posib.dev,https://excited-foal-90.clerk.accounts.dev"
 # Tiendas que pueden conectar WhatsApp antes de que Meta apruebe la app (además del superadmin).
-WHATSAPP_BETA_TENANTS = "usr_julii1295_main"
+WHATSAPP_BETA_TENANTS = "usr_julii1295_main,usr_1798129238877_0v245q"
 # Limpieza de cuentas de prueba/vencidas sin uso en 30 días (aviso + borrado a los 3 días). "0" la apaga.
 INACTIVE_CLEANUP = "1"
 # Número de prueba de Meta (+1 555 667 2049) para grabar la revisión de la app.
