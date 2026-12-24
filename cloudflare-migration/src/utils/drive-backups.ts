@@ -65,9 +65,12 @@ export function nextAlert(params: {
     if (errorCode === 'storage_full' || errorCode === 'reconnect') return errorCode;
     return current;
   }
-  if (storage && storage.limit !== null && storage.limit > 0) {
+  if (storage) {
+    // limit null = la cuenta no tiene tope de espacio.
+    if (storage.limit === null || storage.limit <= 0) return null;
     return storage.limit - storage.usage < STORAGE_LOW_BYTES ? 'storage_low' : null;
   }
+  // No se supo el espacio: se mantiene "casi lleno" si ya estaba.
   return current === 'storage_low' ? 'storage_low' : null;
 }
 
