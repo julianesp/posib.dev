@@ -531,6 +531,13 @@ export default function ProductsPage() {
               href: '/dashboard/products/review',
             },
             {
+              id: 'invoice',
+              label: 'Subir factura con foto',
+              description: 'Toma foto a la factura del proveedor y sus productos entran al inventario.',
+              icon: Camera,
+              href: '/dashboard/payables/factura',
+            },
+            {
               id: 'import',
               label: 'Importar productos',
               description: 'Trae tu catálogo desde el Excel de Siigo u otro sistema.',
