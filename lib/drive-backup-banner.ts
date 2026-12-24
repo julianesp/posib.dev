@@ -49,6 +49,9 @@ export function pickDriveBanner(
   dismissedUntil: Partial<Record<DriveBannerKind, number>> = {}
 ): DriveBannerKind | null {
   if (!status) return null;
+  // API vieja (antes de la migración 047): no dice si hay permiso guardado ni
+  // la última copia, así que no se puede saber qué aviso toca.
+  if (status.last_uploaded_date === undefined) return null;
 
   let kind: DriveBannerKind | null = null;
   if (!status.connected) {

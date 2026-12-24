@@ -18,6 +18,12 @@ describe('aviso del respaldo en Drive', () => {
     expect(pickDriveBanner(status({ connected: false }), NOW)).toBe('connect');
   });
 
+  it('con la API vieja (sin desplegar) no muestra nada', () => {
+    const old = { ...status({ connected: false }) } as Partial<DriveBackupStatus>;
+    delete old.last_uploaded_date;
+    expect(pickDriveBanner(old as DriveBackupStatus, NOW)).toBeNull();
+  });
+
   it('sin problemas no muestra nada', () => {
     expect(pickDriveBanner(status(), NOW)).toBeNull();
     expect(pickDriveBanner(null, NOW)).toBeNull();
