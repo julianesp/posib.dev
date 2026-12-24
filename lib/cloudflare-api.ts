@@ -401,6 +401,8 @@ export interface ImportProductRow {
   factory_reference?: string | null;
   track_inventory?: boolean;
   is_active?: boolean;
+  /** Presentación del archivo ("caja", "paca"...); solo al crear. */
+  package_name?: string;
 }
 
 export interface ImportProductsResult {

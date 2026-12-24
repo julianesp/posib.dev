@@ -55,6 +55,8 @@ export interface SiigoProductRow {
   price2: number;
   /** Costo de compra (Siigo no lo trae; otros sistemas sí). */
   cost: number;
+  /** Presentación en que se vende ("CAJA", "PACA", "KILO"...), si el archivo la trae. */
+  unit: string | null;
 }
 
 export interface SiigoProductsParseResult {
@@ -104,7 +106,7 @@ const HEADERS: Record<string, string[]> = {
   type: ["tipo", "tipo producto", "tipo de producto"],
   code: [
     "codigo", "codigo de barras", "codigo barras", "cod barras", "barcode", "ean",
-    "codigo producto", "codigo del producto", "sku", "cod", "id producto",
+    "codigo producto", "codigo del producto", "sku", "cod", "id producto", "clave",
   ],
   name: [
     "nombre", "nombre producto", "nombre del producto", "producto", "articulo",
@@ -118,7 +120,9 @@ const HEADERS: Record<string, string[]> = {
     "tarifa iva", "iva %", "tasa iva",
   ],
   tax2: ["impuesto cargo 2", "inc", "impoconsumo", "impuesto al consumo"],
-  description: ["descripcion larga", "detalle", "observaciones"],
+  description: ["descripcion larga", "detalle", "observaciones", "informacion adicional"],
+  // Presentación en que se vende (UND, CAJA, PACA, BULTO, KILO...). Ojo: "unidades" es la existencia.
+  unit: ["unidad", "unidad de medida", "presentacion", "medida", "um"],
   taxIncluded: ["es incluido", "iva incluido", "impuesto incluido", "precio incluye iva", "incluye iva"],
   inventoriable: ["inventariable", "controla inventario", "maneja inventario"],
   balance: [
@@ -287,7 +291,15 @@ export async function parseSiigoProductsFile(file: File): Promise<SiigoProductsP
       price1: cellNumber(get(row, "price1")),
       price2: cellNumber(get(row, "price2")),
       cost: Math.max(0, cellNumber(get(row, "cost"))),
+      unit: cellText(get(row, "unit")) || null,
     };
+
+    if (product.balance != null && product.balance < 0 && product.inventoriable) {
+      warnings.push({
+        row: rowNumber,
+        reason: `"${name}" tiene existencia ${product.balance.toLocaleString("es-CO")} en el archivo — entra con 0`,
+      });
+    }
 
     if (product.price1 <= 0 && product.price2 <= 0) {
       warnings.push({ row: rowNumber, reason: `"${name}" no tiene precio de venta — entra en $0` });
@@ -314,6 +326,17 @@ export function finalSalePrice(p: SiigoProductRow, opts: PriceOptions): number {
   return adjustPrice(p.price1 > 0 ? p.price1 : p.price2, p, opts);
 }
 
+/**
+ * Presentación del archivo (caja, paca, bulto, kilo...) => nombre del paquete;
+ * "unidad" => nada. "KILO" NO se vuelve venta por peso: en las tiendas suele
+ * ser la bolsa cerrada de un kilo; el tendero activa el peso a mano si aplica.
+ */
+export function unitFields(unit: string | null): Pick<ImportProductRow, "package_name"> {
+  const u = normalize(unit || "");
+  if (!u || /^(und|un|unid|unidad|unidades|u)$/.test(u)) return {};
+  return { package_name: u.slice(0, 40) };
+}
+
 /** Convierte las filas de Siigo al formato de POST /api/products/import. */
 export function toImportRows(products: SiigoProductRow[], opts: ToImportOptions): ImportProductRow[] {
   return products.map((p) => {
@@ -333,6 +356,7 @@ export function toImportRows(products: SiigoProductRow[], opts: ToImportOptions)
       factory_reference: p.factoryReference,
       track_inventory: opts.noInventory ? false : p.inventoriable,
       is_active: p.active,
+      ...unitFields(p.unit),
     };
   });
 }

@@ -416,7 +416,8 @@ app.post('/import', async (c) => {
         sell_by_unit: 0,
         units_per_package: 1,
         unit_name: 'unidad',
-        package_name: 'paquete',
+        // Presentación que trae el archivo ("caja", "paca", "bulto"...).
+        package_name: String(item.package_name || '').trim().slice(0, 40) || 'paquete',
         price_per_unit: 0,
         created_at: now,
         updated_at: now,
