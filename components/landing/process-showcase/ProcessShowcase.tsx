@@ -12,6 +12,7 @@ import Link from "next/link";
 import { ArrowRight, Pause, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Phone } from "./ui";
+import s from "./ProcessShowcase.module.css";
 import { SCENES, type Scene } from "./scenes";
 import { usePrefersReducedMotion } from "./use-prefers-reduced-motion";
 
@@ -39,32 +40,138 @@ function ScenePlayer({
 }) {
   const [step, setStep] = useState(0);
   const last = scene.steps.length - 1;
+  const stepMs = step === last ? HOLD_MS : STEP_MS;
 
   useEffect(() => {
     if (!playing) return;
-    const id = window.setTimeout(
-      () => {
-        if (step < last) setStep(step + 1);
-        else if (cycle) onEnd();
-        else setStep(0);
-      },
-      step === last ? HOLD_MS : STEP_MS,
-    );
+    const id = window.setTimeout(() => {
+      if (step < last) setStep(step + 1);
+      else if (cycle) onEnd();
+      else setStep(0);
+    }, stepMs);
     return () => window.clearTimeout(id);
-  }, [playing, step, last, cycle, onEnd]);
+  }, [playing, step, last, cycle, stepMs, onEnd]);
+
+  const goTo = (i: number) => {
+    onInteract();
+    setStep(i);
+  };
+
+  const pauseLabel = paused ? "Reproducir animación" : "Pausar animación";
 
   return (
     <div
       id="showcase-panel"
       role="tabpanel"
       aria-labelledby={`showcase-tab-${scene.id}`}
+      // Por debajo de 1024 px: una sola columna (qué se está viendo arriba,
+      // celular más pequeño debajo) para que ambos quepan juntos en pantalla.
       // lg:contents: desde 1024 px el panel no arma su propia grilla; sus piezas
       // se ubican en la grilla de la sección (texto a la izquierda, celular a la derecha).
-      className="mt-5 grid items-start gap-8 md:mt-10 md:grid-cols-2 md:gap-x-14 md:gap-y-6 lg:contents"
+      className="mx-auto mt-4 flex max-w-md flex-col items-stretch gap-4 lg:contents"
     >
-      {/* En el celular se oculta título y descripción: empujaban el celular
-          animado fuera de la pantalla. La pestaña ya dice qué proceso es. */}
-      <div className="hidden md:col-start-1 md:row-start-1 md:block md:self-end lg:row-start-3 lg:mt-8 lg:self-start">
+      {/* Celular y tableta: tarjeta con el proceso, el paso que se reproduce y
+          su avance, justo encima de la animación. */}
+      <div className="lp-card lp-border rounded-2xl border p-3.5 lg:hidden">
+        <div className="flex items-center gap-3">
+          <div className="min-w-0 flex-1">
+            {scene.badge && (
+              <span className="mb-1.5 inline-block rounded-full bg-brand/15 px-2 py-0.5 text-[11px] font-semibold text-brand">
+                {scene.badge}
+              </span>
+            )}
+            <h3 className="lp-text text-[15px] font-bold leading-snug">
+              {scene.title}
+            </h3>
+          </div>
+          {showPauseControl && (
+            <button
+              type="button"
+              onClick={onTogglePause}
+              aria-label={pauseLabel}
+              title={pauseLabel}
+              className="lp-badge -my-1 -mr-1 inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border"
+            >
+              {paused ? (
+                <Play className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Pause className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
+          )}
+        </div>
+
+        <ol className="mt-2 flex gap-1.5" aria-label="Pasos">
+          {scene.steps.map((item, i) => {
+            const active = i === step;
+            const done = i < step;
+            return (
+              <li key={item.title} className="flex-1">
+                <button
+                  type="button"
+                  onClick={() => goTo(i)}
+                  aria-current={active ? "step" : undefined}
+                  aria-label={`Paso ${i + 1}: ${item.title}`}
+                  className="flex h-11 w-full cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg"
+                >
+                  <span
+                    className={`flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-semibold ${
+                      active || done ? "bg-brand text-white" : "lp-badge border"
+                    }`}
+                  >
+                    {i + 1}
+                  </span>
+                  <span className="lp-badge relative h-1 w-full overflow-hidden rounded-full">
+                    {(done || active) && (
+                      <span
+                        // Se reinicia con cada paso y al reanudar, igual que el temporizador.
+                        key={`${step}-${playing}`}
+                        className={`absolute inset-0 rounded-full bg-brand ${
+                          active && playing ? s.progress : ""
+                        }`}
+                        style={
+                          active && playing
+                            ? { animationDuration: `${stepMs}ms` }
+                            : undefined
+                        }
+                      />
+                    )}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+
+        {/* Todos los pasos en la misma celda: la tarjeta toma la altura del
+            texto más largo y no salta al cambiar de paso. */}
+        <div className="mt-2 grid">
+          {scene.steps.map((item, i) => {
+            const active = i === step;
+            return (
+              <div
+                key={item.title}
+                aria-hidden={!active}
+                className={`col-start-1 row-start-1 transition-opacity duration-300 motion-reduce:transition-none ${
+                  active ? "opacity-100" : "invisible opacity-0"
+                }`}
+              >
+                <p className={`text-xs font-semibold ${s.stepLabel}`}>
+                  Paso {i + 1} de {scene.steps.length}
+                </p>
+                <p className="lp-text mt-0.5 text-sm font-semibold">
+                  {item.title}
+                </p>
+                <p className="lp-muted mt-0.5 text-sm leading-snug">
+                  {item.text}
+                </p>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="hidden lg:col-start-1 lg:row-start-3 lg:mt-8 lg:block lg:self-start">
         {scene.badge && (
           <span className="mb-3 inline-block rounded-full bg-brand/15 px-2.5 py-0.5 text-xs font-semibold text-brand">
             {scene.badge}
@@ -74,37 +181,37 @@ function ScenePlayer({
         <p className="lp-muted mt-2 text-base">{scene.blurb}</p>
       </div>
 
-      <div className="flex flex-col items-center md:col-start-2 md:row-span-2 md:row-start-1 md:self-center lg:row-span-5">
-        <Phone>
-          <scene.Screen step={step} />
-        </Phone>
+      <div className="flex flex-col items-center lg:col-start-2 lg:row-span-5 lg:row-start-1 lg:self-center">
+        {/* En el celular la maqueta se dibuja más pequeña (ver .phoneFit). */}
+        <div className={s.phoneFit}>
+          <Phone>
+            <scene.Screen step={step} />
+          </Phone>
+        </div>
         {showPauseControl && (
           <button
             type="button"
             onClick={onTogglePause}
-            className="lp-badge mt-5 inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border px-4 text-sm font-medium lg:mt-3"
+            className="lp-badge mt-3 hidden h-11 cursor-pointer items-center gap-2 rounded-full border px-4 text-sm font-medium lg:inline-flex"
           >
             {paused ? (
               <Play className="h-4 w-4" aria-hidden="true" />
             ) : (
               <Pause className="h-4 w-4" aria-hidden="true" />
             )}
-            {paused ? "Reproducir animación" : "Pausar animación"}
+            {pauseLabel}
           </button>
         )}
       </div>
 
-      <ol className="space-y-1.5 md:col-start-1 md:row-start-2 md:self-start lg:row-start-4 lg:mt-3">
+      <ol className="hidden space-y-1.5 lg:col-start-1 lg:row-start-4 lg:mt-3 lg:block lg:self-start">
         {scene.steps.map((item, i) => {
           const active = i === step;
           return (
             <li key={item.title}>
               <button
                 type="button"
-                onClick={() => {
-                  onInteract();
-                  setStep(i);
-                }}
+                onClick={() => goTo(i)}
                 aria-current={active ? "step" : undefined}
                 className={`flex w-full cursor-pointer items-start gap-3 rounded-xl border p-3 text-left transition-colors ${
                   active

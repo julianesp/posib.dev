@@ -144,10 +144,61 @@
   }
 }
 
+/* Maqueta del celular más pequeña por debajo de 768 px, para que el paso que
+   se está mostrando y la animación quepan juntos en la pantalla. El Phone mide
+   270 × 540 px; aquí se reserva su tamaño ya escalado. */
+.phoneFit {
+  --phone-scale: 0.72;
+  width: calc(270px * var(--phone-scale));
+  height: calc(540px * var(--phone-scale));
+}
+.phoneFit > * {
+  transform: scale(var(--phone-scale));
+  transform-origin: top left;
+}
+@media (max-width: 767px) and (max-height: 700px) {
+  .phoneFit {
+    --phone-scale: 0.62;
+  }
+}
+@media (min-width: 768px) {
+  .phoneFit {
+    width: auto;
+    height: auto;
+  }
+  .phoneFit > * {
+    transform: none;
+  }
+}
+
+/* "Paso N de M": en oscuro el teal de marca queda con poco contraste. */
+.stepLabel {
+  color: var(--brand);
+}
+:global(html[data-theme="dark"]) .stepLabel {
+  color: #5fd0d3;
+}
+
+/* Barra de avance del paso actual (su duración llega por style). */
+.progress {
+  transform-origin: left;
+  animation: progress linear both;
+}
+
+@keyframes progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .tap {
     display: none;
   }
+  .progress,
   .pop,
   .rise,
   .mark,
