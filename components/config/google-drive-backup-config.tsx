@@ -146,8 +146,21 @@ export function GoogleDriveBackupConfig() {
 
   const connected = settings?.connected ?? false;
 
+  // Estado en la fila de la tarjeta cerrada.
+  const summary = loading ? null : !connected ? (
+    "Sin conectar"
+  ) : settings?.alert?.code === "storage_full" ? (
+    <span className="font-medium text-red-600">Drive lleno</span>
+  ) : settings?.alert?.code === "reconnect" ? (
+    <span className="font-medium text-red-600">Volver a conectar</span>
+  ) : settings?.enabled ? (
+    "Activo"
+  ) : (
+    "En pausa"
+  );
+
   return (
-    <Card>
+    <Card summary={summary}>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <HardDriveUpload className="h-5 w-5 text-brand" />
