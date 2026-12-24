@@ -1,10 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { useAuth } from "@clerk/nextjs";
-import { ArrowLeft, Loader2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { BackLink } from "@/components/dashboard/back-link";
+import { Loader2 } from "lucide-react";
 import { getProducts, getCategories, getUserProfile } from "@/lib/cloudflare-api";
 import { reviewFromPosib, type CatalogReview } from "@/lib/catalog-review";
 import { CatalogReviewReport } from "@/components/products/catalog-review-report";
@@ -43,18 +42,9 @@ export default function CatalogReviewPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-3">
-        <Link href="/dashboard/products">
-          <Button
-            variant="outline"
-            size="sm"
-            className="cursor-pointer border-2 border-brand/60 font-semibold text-gray-800 hover:border-brand hover:bg-brand-light"
-          >
-            <ArrowLeft className="w-4 h-4 mr-1 text-brand" />
-            Volver
-          </Button>
-        </Link>
-        <div>
+      <div className="flex items-start gap-3">
+        <BackLink href="/dashboard/products" className="-mt-1.5 sm:-mt-1" />
+        <div className="min-w-0">
           <h1 className="text-2xl font-bold">Revisar catálogo</h1>
           <p className="text-sm text-muted-foreground">
             Cómo están sus productos: precios, unidades, repetidos y categorías.

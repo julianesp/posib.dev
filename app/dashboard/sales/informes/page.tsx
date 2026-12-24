@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { useAuth } from "@clerk/nextjs";
-import { ArrowLeft, CheckCircle2, Download, FileBarChart, Loader2 } from "lucide-react";
+import { BackLink } from "@/components/dashboard/back-link";
+import { CheckCircle2, Download, FileBarChart, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -92,18 +92,9 @@ export default function MonthlyReportsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-3">
-        <Link href="/dashboard/sales">
-          <Button
-            variant="outline"
-            size="sm"
-            className="cursor-pointer border-2 border-brand/60 font-semibold text-gray-800 hover:border-brand hover:bg-brand-light"
-          >
-            <ArrowLeft className="w-4 h-4 mr-1 text-brand" />
-            Volver
-          </Button>
-        </Link>
-        <div>
+      <div className="flex items-start gap-3">
+        <BackLink href="/dashboard/sales" className="-mt-1.5 sm:-mt-1" />
+        <div className="min-w-0">
           <h1 className="text-2xl font-bold">Informes mensuales</h1>
           <p className="text-sm text-muted-foreground">
             El análisis de las ventas de cada mes en PDF: lo que no le debe faltar, qué pedir, cuándo vende más
