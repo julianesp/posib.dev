@@ -45,6 +45,8 @@ export interface Env {
   WHATSAPP_PUBLIC?: string;
   // Ids de tienda separados por coma que pueden conectar WhatsApp antes de abrirlo a todos.
   WHATSAPP_BETA_TENANTS?: string;
+  // "1" = limpieza diaria de cuentas inactivas encendida (utils/inactive-accounts.ts).
+  INACTIVE_CLEANUP?: string;
   // Token de usuario del sistema de neurai (secreto) para la conexión de prueba.
   WHATSAPP_SYSTEM_TOKEN?: string;
   // Número de prueba de Meta para /api/whatsapp/connect-test.

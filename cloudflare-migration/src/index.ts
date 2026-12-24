@@ -28,6 +28,8 @@ import adminStatsRoutes from './routes/admin-stats';
 import storeHealthRoutes from './routes/store-health';
 import dianThresholdsRoutes, { runDianThresholdAlerts } from './routes/dian-thresholds';
 import { runMonthEndSummary } from './utils/month-end-summary';
+import { runInactiveAccountCleanup } from './utils/inactive-accounts';
+import accountNoticeRoutes from './routes/account-notice';
 import feConfigRoutes, { feInternal } from './routes/fe-config';
 import partnershipRoutes from './routes/partnership';
 import cashSessionsRoutes from './routes/cash-sessions';
@@ -250,6 +252,9 @@ app.post('/api/email/debt-reminders', emailCronHandler);
 // Rutas internas de respaldo a Drive (NO auth de Clerk; validan X-Cron-Secret).
 // Las llaman el flujo OAuth de Next.js y el cron del Worker.
 app.route('/api/backup-internal', backupPublic);
+
+// Enlace del correo de cuenta inactiva (sin sesión; lo protege el token del correo).
+app.route('/api/account-notice', accountNoticeRoutes);
 
 // Facturación electrónica: Next guarda aquí la firma digital y el PIN YA cifrados
 // (X-Cron-Secret). Ver routes/fe-config.ts.
@@ -496,6 +501,17 @@ async function scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionContext)
       console.log('Month-end summary result:', monthResult);
     } catch (error) {
       console.error('Error in month-end summary:', error);
+    }
+  }
+
+  // 15h UTC = 10 AM Colombia - Cuentas de prueba/vencidas sin uso en 30 días:
+  // correo para eliminarla o conservarla y, 3 días después, borrado completo.
+  if (hour === 15) {
+    try {
+      const cleanup = await runInactiveAccountCleanup(env);
+      console.log('Inactive account cleanup result:', cleanup);
+    } catch (error) {
+      console.error('Error in inactive account cleanup:', error);
     }
   }
 

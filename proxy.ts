@@ -14,6 +14,8 @@ const isPublicRoute = createRouteMatcher([
   '/tienda(.*)',
   '/terminos(.*)',
   '/privacidad(.*)',
+  // Enlace del correo de cuenta inactiva (eliminar o conservar sin iniciar sesión).
+  '/cuenta/eliminar(.*)',
   '/acerca(.*)',
   '/contacto(.*)',
   '/funcionalidades(.*)',
