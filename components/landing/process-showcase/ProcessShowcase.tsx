@@ -5,6 +5,7 @@ import {
   useEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   type FocusEvent,
   type KeyboardEvent,
 } from "react";
@@ -18,6 +19,26 @@ import { usePrefersReducedMotion } from "./use-prefers-reduced-motion";
 
 const STEP_MS = 2800;
 const HOLD_MS = 3600;
+// Por debajo de 1024 px hay que leer el paso en la tarjeta y mirar la
+// animación a la vez, así que cada paso dura más (1,5 veces).
+const STEP_MS_MOBILE = 4200;
+const HOLD_MS_MOBILE = 5400;
+
+const BELOW_LG = "(max-width: 1023px)";
+
+function subscribeBelowLg(onChange: () => void) {
+  const mq = window.matchMedia(BELOW_LG);
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
+}
+
+function useIsBelowLg() {
+  return useSyncExternalStore(
+    subscribeBelowLg,
+    () => window.matchMedia(BELOW_LG).matches,
+    () => false,
+  );
+}
 
 function ScenePlayer({
   scene,
@@ -40,7 +61,14 @@ function ScenePlayer({
 }) {
   const [step, setStep] = useState(0);
   const last = scene.steps.length - 1;
-  const stepMs = step === last ? HOLD_MS : STEP_MS;
+  const belowLg = useIsBelowLg();
+  const stepMs = belowLg
+    ? step === last
+      ? HOLD_MS_MOBILE
+      : STEP_MS_MOBILE
+    : step === last
+      ? HOLD_MS
+      : STEP_MS;
 
   useEffect(() => {
     if (!playing) return;
