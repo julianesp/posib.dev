@@ -24,6 +24,7 @@ import {
   GraphError,
   normalizeWhatsAppPhone,
   connectionToken,
+  storeLongLivedTestToken,
   sendReminderTemplate,
   buildReminderParams,
 } from '../utils/whatsapp';
@@ -239,15 +240,21 @@ app.post('/connect-test', async (c) => {
   if (!isWhatsAppTester(c)) {
     return c.json({ success: false, error: 'No autorizado' }, 403);
   }
-  const token = c.env.WHATSAPP_SYSTEM_TOKEN;
-  if (!token || !c.env.WHATSAPP_TOKEN_KEY) {
-    return c.json({ success: false, error: 'Falta WHATSAPP_SYSTEM_TOKEN en el Worker' }, 503);
+  if (!c.env.WHATSAPP_TOKEN_KEY) {
+    return c.json({ success: false, error: 'Falta WHATSAPP_TOKEN_KEY en el Worker' }, 503);
   }
-  const body = await c.req.json<{ waba_id?: string; phone_number_id?: string }>().catch(() => ({} as any));
-  const wabaId = String(body.waba_id || c.env.WHATSAPP_TEST_WABA_ID || '').trim();
-  const phoneNumberId = String(body.phone_number_id || c.env.WHATSAPP_TEST_PHONE_ID || '').trim();
+  // Solo el número de prueba configurado en el Worker (el token es el del negocio de neurai).
+  const wabaId = String(c.env.WHATSAPP_TEST_WABA_ID || '').trim();
+  const phoneNumberId = String(c.env.WHATSAPP_TEST_PHONE_ID || '').trim();
   if (!ID_RE.test(wabaId) || !ID_RE.test(phoneNumberId)) {
     return c.json({ success: false, error: 'Falta el número de prueba (WHATSAPP_TEST_WABA_ID / WHATSAPP_TEST_PHONE_ID)' }, 400);
+  }
+  let token: string;
+  try {
+    // Token largo guardado (si sigue vigente) o, si no, WHATSAPP_SYSTEM_TOKEN.
+    token = await connectionToken(c.env, { waba_id: wabaId, access_token_enc: '' });
+  } catch {
+    return c.json({ success: false, error: 'Falta WHATSAPP_SYSTEM_TOKEN en el Worker' }, 503);
   }
 
   // Primero se valida el token con los datos del número: si Meta lo rechaza
@@ -380,6 +387,25 @@ app.post('/send-test', async (c) => {
     return c.json({ success: true, data: { message_id: messageId, to } });
   } catch (err) {
     return c.json({ success: false, error: `Meta rechazó el envío: ${errorMessage(err)}` }, 502);
+  }
+});
+
+/**
+ * Cambia el WHATSAPP_SYSTEM_TOKEN corto (~1 h) por uno de ~60 días y lo guarda
+ * cifrado en app_secrets (solo superadmin y tiendas de prueba). El token nunca
+ * sale del Worker.
+ */
+app.post('/extend-test-token', async (c) => {
+  if (!isWhatsAppTester(c)) {
+    return c.json({ success: false, error: 'No autorizado' }, 403);
+  }
+  const short = c.env.WHATSAPP_SYSTEM_TOKEN;
+  if (!short) return c.json({ success: false, error: 'Falta WHATSAPP_SYSTEM_TOKEN en el Worker' }, 503);
+  try {
+    const result = await storeLongLivedTestToken(c.env, short, c.env.META_APP_ID, c.env.META_APP_SECRET);
+    return c.json({ success: true, data: result });
+  } catch (err) {
+    return c.json({ success: false, error: `Meta no cambió el token: ${errorMessage(err)}` }, 502);
   }
 });
 

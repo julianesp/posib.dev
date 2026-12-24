@@ -131,19 +131,76 @@ export async function encryptSecret(plain: string, keyB64: string | undefined): 
   return `v1:${bytesToB64(iv)}:${bytesToB64(ct)}`;
 }
 
+const TEST_TOKEN_SECRET = 'whatsapp_test_token';
+
 /**
  * Token para usar con una conexión guardada. La conexión de prueba (cuenta
- * WHATSAPP_TEST_WABA_ID) usa siempre el WHATSAPP_SYSTEM_TOKEN vigente, para que
- * cambiar ese secreto baste sin volver a conectar; las demás, su token cifrado.
+ * WHATSAPP_TEST_WABA_ID) usa el token largo guardado en app_secrets si sigue
+ * vigente y, si no, el WHATSAPP_SYSTEM_TOKEN; las demás, su token cifrado.
  */
 export async function connectionToken(
-  env: { WHATSAPP_TOKEN_KEY?: string; WHATSAPP_SYSTEM_TOKEN?: string; WHATSAPP_TEST_WABA_ID?: string },
+  env: {
+    DB?: D1Database;
+    WHATSAPP_TOKEN_KEY?: string;
+    WHATSAPP_SYSTEM_TOKEN?: string;
+    WHATSAPP_TEST_WABA_ID?: string;
+  },
   conn: { waba_id?: string; access_token_enc: string }
 ): Promise<string> {
-  if (env.WHATSAPP_SYSTEM_TOKEN && env.WHATSAPP_TEST_WABA_ID && conn.waba_id === env.WHATSAPP_TEST_WABA_ID) {
-    return env.WHATSAPP_SYSTEM_TOKEN;
+  if (env.WHATSAPP_TEST_WABA_ID && conn.waba_id === env.WHATSAPP_TEST_WABA_ID) {
+    if (env.DB) {
+      try {
+        const row = await env.DB
+          .prepare('SELECT value_enc, expires_at FROM app_secrets WHERE name = ?')
+          .bind(TEST_TOKEN_SECRET)
+          .first<{ value_enc: string; expires_at: string | null }>();
+        if (row && (!row.expires_at || Date.parse(row.expires_at) > Date.now())) {
+          return await decryptSecret(row.value_enc, env.WHATSAPP_TOKEN_KEY);
+        }
+      } catch (err) {
+        console.error('WhatsApp: no se pudo leer el token largo de prueba', err);
+      }
+    }
+    if (env.WHATSAPP_SYSTEM_TOKEN) return env.WHATSAPP_SYSTEM_TOKEN;
   }
   return decryptSecret(conn.access_token_enc, env.WHATSAPP_TOKEN_KEY);
+}
+
+/**
+ * Cambia un token de usuario corto (el de "Generar token" en la página de
+ * prueba de la API, ~1 hora) por uno largo (~60 días) y lo guarda cifrado.
+ */
+export async function storeLongLivedTestToken(
+  env: { DB: D1Database; WHATSAPP_TOKEN_KEY?: string },
+  shortToken: string,
+  appId: string | undefined,
+  appSecret: string | undefined
+): Promise<{ expires_at: string | null }> {
+  if (!appId || !appSecret) throw new Error('Faltan META_APP_ID / META_APP_SECRET en el Worker');
+  const url =
+    `${GRAPH}/oauth/access_token?grant_type=fb_exchange_token` +
+    `&client_id=${encodeURIComponent(appId)}` +
+    `&client_secret=${encodeURIComponent(appSecret)}` +
+    `&fb_exchange_token=${encodeURIComponent(shortToken)}`;
+  const res = await fetch(url);
+  const data: any = await res.json().catch(() => ({}));
+  if (!res.ok || !data?.access_token) {
+    const e = data?.error || {};
+    throw new GraphError(e.message || `Meta respondió ${res.status}`, res.status, e.code, e.error_subcode);
+  }
+  const expiresIn = Number(data.expires_in);
+  const expiresAt = Number.isFinite(expiresIn) && expiresIn > 0
+    ? new Date(Date.now() + expiresIn * 1000).toISOString()
+    : null;
+  const enc = await encryptSecret(String(data.access_token), env.WHATSAPP_TOKEN_KEY);
+  await env.DB
+    .prepare(
+      `INSERT INTO app_secrets (name, value_enc, expires_at, updated_at) VALUES (?, ?, ?, datetime('now'))
+       ON CONFLICT(name) DO UPDATE SET value_enc = excluded.value_enc, expires_at = excluded.expires_at, updated_at = datetime('now')`
+    )
+    .bind(TEST_TOKEN_SECRET, enc, expiresAt)
+    .run();
+  return { expires_at: expiresAt };
 }
 
 export async function decryptSecret(enc: string, keyB64: string | undefined): Promise<string> {

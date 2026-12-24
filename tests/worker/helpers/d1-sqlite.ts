@@ -36,6 +36,7 @@ const MIGRATIONS = [
   'migrations/043_sales_team_member.sql',
   'migrations/044_approval_requests.sql',
   'migrations/045_sales_client_sale_id.sql',
+  'migrations/048_app_secrets.sql',
   'migrations/046_inactive_account_notices.sql',
   'migrations/047_drive_backup_alerts.sql',
   'migrations/016_reviews_require_approval.sql',
