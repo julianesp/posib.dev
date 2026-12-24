@@ -250,17 +250,22 @@ app.post('/connect-test', async (c) => {
     return c.json({ success: false, error: 'Falta el número de prueba (WHATSAPP_TEST_WABA_ID / WHATSAPP_TEST_PHONE_ID)' }, 400);
   }
 
+  // Primero se valida el token con los datos del número: si Meta lo rechaza
+  // (vencido, sin permisos) no se guarda una conexión rota.
+  let info: { display_phone_number?: string; verified_name?: string } = {};
+  try {
+    info = await getPhoneNumberInfo(phoneNumberId, token);
+  } catch (err) {
+    return c.json(
+      { success: false, error: `Meta rechazó el token de prueba (genera uno nuevo y guárdalo en WHATSAPP_SYSTEM_TOKEN): ${errorMessage(err)}` },
+      502
+    );
+  }
   const warnings: string[] = [];
   try {
     await subscribeAppToWaba(wabaId, token);
   } catch (err) {
     warnings.push(`suscripción: ${errorMessage(err)}`);
-  }
-  let info: { display_phone_number?: string; verified_name?: string } = {};
-  try {
-    info = await getPhoneNumberInfo(phoneNumberId, token);
-  } catch (err) {
-    warnings.push(`datos del número: ${errorMessage(err)}`);
   }
   let templateStatus: string | null = null;
   try {
