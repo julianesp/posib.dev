@@ -2055,3 +2055,14 @@ export function rejectRequest(id: string, note: string, getToken: GetTokenFn) {
 export function cancelRequest(id: string, getToken: GetTokenFn) {
   return fetchAPI<void>(`/api/approvals/${id}/cancel`, getToken, { method: 'POST' });
 }
+
+// ============================================
+// RESPALDO EN GOOGLE DRIVE
+// ============================================
+
+/** Estado del respaldo diario en Google Drive de la tienda activa. */
+export async function getDriveBackupStatus(
+  getToken: GetTokenFn
+): Promise<import('./drive-backup-banner').DriveBackupStatus> {
+  return fetchAPI('/api/backup/settings', getToken);
+}

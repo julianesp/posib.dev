@@ -78,6 +78,7 @@ const FEATURES: FeatureCard[] = [
         "Cada día, posib guarda una copia de tus ventas en tu Drive, en un archivo de Excel.",
         "La copia es tuya y queda en tu cuenta, no en un servidor ajeno.",
         "Si cambias de teléfono o se daña, tu historial no se pierde.",
+        "Si tu Drive se llena, posib te avisa para que liberes espacio y no se pierda ninguna copia.",
       ],
     },
   },

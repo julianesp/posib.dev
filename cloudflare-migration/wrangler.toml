@@ -61,6 +61,15 @@ bucket_name = "posib-facturas"
 # pattern = "api.tudominio.com/*"
 # zone_name = "tudominio.com"
 
+# Service binding al Worker de posib.dev (cloudflare.config.ts, name "posib").
+# El cron del respaldo a Drive llama /api/backup/run por aquí, de Worker a
+# Worker, sin pasar por internet ni por la protección del dominio. Desde el
+# corte a Cloudflare (4 dic 2026) no se guardó ninguna copia. Si el binding
+# falta, se usa fetch(APP_URL).
+[[services]]
+binding = "APP"
+service = "posib"
+
 # Cron Triggers para automatización de emails
 # Docs: https://developers.cloudflare.com/workers/configuration/cron-triggers/
 #

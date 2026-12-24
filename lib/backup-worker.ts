@@ -102,6 +102,10 @@ export async function recordBackup(params: {
   drive_file_link?: string;
   sales_count?: number;
   error?: string;
+  /** Motivo del fallo: decide qué aviso ve el tendero. */
+  error_code?: 'storage_full' | 'reconnect' | 'system';
+  /** Espacio del Drive leído tras subir (bytes); limit null = sin límite. */
+  storage?: { limit: number | null; usage: number } | null;
 }): Promise<void> {
   const res = await fetch(`${API_URL}/api/backup-internal/record`, {
     method: 'POST',
@@ -109,4 +113,14 @@ export async function recordBackup(params: {
     body: JSON.stringify(params),
   });
   if (!res.ok) throw new Error(`Worker rechazó record: ${await res.text()}`);
+}
+
+/** Guarda la carpeta nueva cuando el tendero borró la anterior. */
+export async function updateDriveFolder(userProfileId: string, driveFolderId: string): Promise<void> {
+  const res = await fetch(`${API_URL}/api/backup-internal/folder`, {
+    method: 'POST',
+    headers: internalHeaders(),
+    body: JSON.stringify({ user_profile_id: userProfileId, drive_folder_id: driveFolderId }),
+  });
+  if (!res.ok) throw new Error(`Worker rechazó folder: ${await res.text()}`);
 }
