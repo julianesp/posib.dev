@@ -70,6 +70,7 @@ export interface UserProfile {
   store_shipping_enabled?: boolean; // Envío a domicilio habilitado
   store_pickup_enabled?: boolean; // Recogida en tienda habilitada
   store_min_order?: number; // Pedido mínimo
+  store_online_markup?: number | null; // % de aumento en la tienda online (migración 049; sin la columna no llega)
   store_nequi_number?: string; // Número de Nequi o cuenta bancaria
 
   // Configuración de pagos con ePayco (tienda online)
@@ -194,6 +195,7 @@ export interface Product {
   tax_label?: string | null;
   sale_price_2?: number | null;
   factory_reference?: string | null;
+  online_price?: number | null; // Precio propio en la tienda online (migración 049)
   track_inventory?: number | boolean; // 0 = se vende sin controlar stock
   is_active?: number | boolean; // 0 = inactivo
   created_at: string;

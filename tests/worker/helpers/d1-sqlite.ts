@@ -40,6 +40,7 @@ const MIGRATIONS = [
   'migrations/046_inactive_account_notices.sql',
   'migrations/047_drive_backup_alerts.sql',
   'migrations/016_reviews_require_approval.sql',
+  'migrations/049_online_prices.sql',
 ];
 
 function toSqlValue(value: unknown): SQLInputValue {

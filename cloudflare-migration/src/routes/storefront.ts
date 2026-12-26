@@ -28,6 +28,7 @@ import {
   deleteStorefrontSession,
   findStorefrontAccount,
 } from '../utils/storefront-session';
+import { normalizeOnlineMarkup, normalizeOnlinePriceOverride, onlinePrice } from '../utils/online-price';
 
 const app = new Hono<AppEnv>();
 
@@ -65,6 +66,65 @@ export function allowedDeliveryMethods(store: {
   const shipping = Number(store.store_shipping_enabled) === 1;
   const pickup = store.store_pickup_enabled == null || Number(store.store_pickup_enabled) !== 0;
   return { shipping, pickup: pickup || !shipping };
+}
+
+/**
+ * Precio online de la tienda (migración 049): aumento en % del tendero y precio
+ * online propio de cada producto. Si la migración todavía no está aplicada (las
+ * columnas no existen), se cobra el precio del local como siempre, sin fallar.
+ */
+const isMissingColumn = (error: unknown) =>
+  /no such column/i.test(String((error as { message?: string })?.message ?? error));
+
+interface OnlinePricing {
+  markup: number;
+  overrides: Map<string, number>;
+}
+
+export async function loadOnlinePricing(
+  db: D1Database,
+  tenantId: string,
+  productIds?: string[]
+): Promise<OnlinePricing> {
+  let markup = 0;
+  try {
+    const row = await db
+      .prepare('SELECT store_online_markup FROM user_profiles WHERE id = ?')
+      .bind(tenantId)
+      .first<{ store_online_markup: number | null }>();
+    markup = normalizeOnlineMarkup(row?.store_online_markup);
+  } catch (error) {
+    if (!isMissingColumn(error)) throw error;
+  }
+
+  const overrides = new Map<string, number>();
+  if (productIds && productIds.length === 0) return { markup, overrides };
+  try {
+    const filter = productIds ? ` AND id IN (${productIds.map(() => '?').join(',')})` : '';
+    const { results } = await db
+      .prepare(`SELECT id, online_price FROM products WHERE tenant_id = ? AND online_price > 0${filter}`)
+      .bind(tenantId, ...(productIds ?? []))
+      .all<{ id: string; online_price: number }>();
+    for (const r of results || []) {
+      const own = normalizeOnlinePriceOverride(r.online_price);
+      if (own !== null) overrides.set(r.id, own);
+    }
+  } catch (error) {
+    if (!isMissingColumn(error)) throw error;
+  }
+  return { markup, overrides };
+}
+
+/** Cambia sale_price por el precio online (lo único que ve y paga el cliente). */
+export function applyOnlinePrices<T extends { id: string; sale_price: number }>(
+  rows: T[],
+  pricing: OnlinePricing
+): T[] {
+  if (pricing.markup === 0 && pricing.overrides.size === 0) return rows;
+  return rows.map((r) => ({
+    ...r,
+    sale_price: onlinePrice(r.sale_price, pricing.markup, pricing.overrides.get(r.id)),
+  }));
 }
 
 interface StoreConfig {
@@ -199,11 +259,13 @@ app.get('/products/:slug', async (c) => {
 
     const result = await c.env.DB.prepare(query)
       .bind(...bindings)
-      .all();
+      .all<{ id: string; sale_price: number }>();
+
+    const pricing = await loadOnlinePricing(c.env.DB, store.id);
 
     return c.json<APIResponse>({
       success: true,
-      data: result.results,
+      data: applyOnlinePrices(result.results || [], pricing),
     });
   } catch (error) {
     console.error('Error fetching store products:', error);
@@ -247,7 +309,7 @@ app.get('/product/:slug/:productId', async (c) => {
       WHERE p.id = ? AND p.tenant_id = ?`
     )
       .bind(productId, store.id)
-      .first();
+      .first<{ id: string; sale_price: number }>();
 
     if (!product) {
       return c.json<APIResponse>({
@@ -256,9 +318,11 @@ app.get('/product/:slug/:productId', async (c) => {
       }, 404);
     }
 
+    const pricing = await loadOnlinePricing(c.env.DB, store.id, [product.id]);
+
     return c.json<APIResponse>({
       success: true,
-      data: product,
+      data: applyOnlinePrices([product], pricing)[0],
     });
   } catch (error) {
     console.error('Error fetching product:', error);
@@ -458,7 +522,7 @@ app.post('/orders/:slug', async (c) => {
     }
 
     const productIds = [...requested.keys()];
-    const { results: products } = await c.env.DB.prepare(
+    const { results: localProducts } = await c.env.DB.prepare(
       `SELECT p.id, p.name, p.sale_price, p.stock,
         (SELECT MAX(o.discount_percentage) FROM offers o
           WHERE o.product_id = p.id
@@ -470,6 +534,13 @@ app.post('/orders/:slug', async (c) => {
     )
       .bind(store.id, ...productIds)
       .all<{ id: string; name: string; sale_price: number; stock: number; discount_percentage: number | null }>();
+
+    // Precio online (aumento de la tienda o precio propio del producto): es el
+    // que se cobra y el que queda guardado en cada línea del pedido.
+    const products = applyOnlinePrices(
+      localProducts,
+      await loadOnlinePricing(c.env.DB, store.id, productIds)
+    );
 
     if (products.length !== productIds.length) {
       return c.json<APIResponse>({
@@ -1259,7 +1330,10 @@ app.post('/remesa/:slug', async (c) => {
 
     // Un producto con dos ofertas activas saldría repetido: queda la primera.
     const seen = new Set<string>();
-    const rows = (result.results || []).filter((p) => !seen.has(p.id) && seen.add(p.id));
+    const rows = applyOnlinePrices(
+      (result.results || []).filter((p) => !seen.has(p.id) && seen.add(p.id)),
+      await loadOnlinePricing(c.env.DB, store.id)
+    );
     const candidates = remesaCandidates(rows, budget);
     if (candidates.length === 0) {
       return c.json<APIResponse>({

@@ -345,6 +345,7 @@ export interface Product {
   tax_label?: string;  // Texto del impuesto tal como viene de Siigo (ej. "IVA 19%")
   sale_price_2?: number;  // Segundo precio de venta (lista 2 de Siigo, ej. mayorista)
   factory_reference?: string;  // Referencia de fábrica
+  online_price?: number | null;  // Precio propio en la tienda online (migración 049). Ver lib/online-price.ts
   track_inventory?: number | boolean;  // 0 = se vende aunque no tenga stock (no se controla inventario)
   is_active?: number | boolean;  // 0 = inactivo (no aparece en el POS)
 
@@ -896,6 +897,7 @@ export interface UserProfile {
   store_shipping_enabled?: boolean;
   store_pickup_enabled?: boolean;
   store_min_order?: number;
+  store_online_markup?: number | null;  // % de aumento en la tienda online (migración 049)
   store_nequi_number?: string;
 
   // Configuración de ePayco (tienda online)

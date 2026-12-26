@@ -39,6 +39,9 @@ type ProductPayload = Partial<Product> & {
 import { toast } from "sonner";
 import { Scan, Camera, X, Plus, Minus, Package, Scale } from "lucide-react";
 import { ImageUploader } from './image-uploader';
+import { OnlinePriceSection } from './online-price-section';
+import { normalizeOnlineMarkup, normalizeOnlinePriceOverride } from "@/lib/online-price";
+import { hasStorefrontAccess } from "@/lib/storefront-access";
 import { Html5Qrcode } from "html5-qrcode";
 import { normalizeBarcode, barcodeEquals } from "@/lib/barcode-utils";
 import { findProductsWithSameName, normalizeName } from "@/lib/duplicate-helpers";
@@ -108,6 +111,13 @@ export function ProductForm({ initialData, productId }: ProductFormProps) {
   // Venta por peso: precio, costo y stock por kilo o libra.
   const [soldByWeight, setSoldByWeight] = useState(isSoldByWeight(initialData));
   const [weightUnit, setWeightUnit] = useState<WeightUnit>(weightUnitOf(initialData));
+  // Precio en la tienda online. Solo se muestra (y se guarda) si la base ya
+  // tiene las columnas (migración 049: el perfil trae store_online_markup) y
+  // la tienda tiene Tienda Online.
+  const [onlinePricing, setOnlinePricing] = useState<{ markup: number } | null>(null);
+  const [onlinePriceInput, setOnlinePriceInput] = useState(
+    normalizeOnlinePriceOverride(initialData?.online_price) !== null ? String(initialData?.online_price) : "",
+  );
   const [showScanner, setShowScanner] = useState(false);
   const [showScannerOptions, setShowScannerOptions] = useState(false); // Modal con opciones de escaneo
   const [showNewCategory, setShowNewCategory] = useState(false);
@@ -344,6 +354,9 @@ export function ProductForm({ initialData, productId }: ProductFormProps) {
     try {
       const profile = await getUserProfile(getToken);
       setBusinessType(getBusinessType(profile?.business_type));
+      if (profile && "store_online_markup" in profile && hasStorefrontAccess(profile).hasAccess) {
+        setOnlinePricing({ markup: normalizeOnlineMarkup(profile.store_online_markup) });
+      }
     } catch (error) {
       console.error("Error fetching business type:", error);
       // Si falla, se queda con el valor por defecto (abarrotes = todo visible)
@@ -571,6 +584,12 @@ export function ProductForm({ initialData, productId }: ProductFormProps) {
         if (productData.package_name === "") {
           productData.package_name = undefined;
         }
+      }
+
+      // Precio online propio: vacío lo quita. Sin la migración 049 no se envía
+      // (la API vieja intentaría guardar una columna que no existe).
+      if (onlinePricing) {
+        productData.online_price = normalizeOnlinePriceOverride(onlinePriceInput);
       }
 
       // Log después de limpiar
@@ -977,6 +996,16 @@ export function ProductForm({ initialData, productId }: ProductFormProps) {
               )}
             </div>
           </div>
+
+          {onlinePricing && (
+            <OnlinePriceSection
+              salePrice={Number(watch("sale_price")) || 0}
+              markup={onlinePricing.markup}
+              value={onlinePriceInput}
+              onChange={setOnlinePriceInput}
+              unitSuffix={soldByWeight ? `por ${weightUnitName(weightUnit)}` : undefined}
+            />
+          )}
 
           {/* IVA, precio de venta 2 y referencia de fábrica ya no se piden aquí
               (ninguna tienda los usaba; 2026-12-15). Siguen en la base y el
