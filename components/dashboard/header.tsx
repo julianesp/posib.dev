@@ -7,6 +7,7 @@ import { usePathname } from 'next/navigation';
 import { Menu } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { NotificationPanel } from './notification-panel';
+import { RefreshButton } from './refresh-button';
 import HelpButton from '@/components/help/HelpButton';
 import StoreSwitcher from '@/components/layout/StoreSwitcher';
 import { ThemeToggle } from '@/components/HourTheme';
@@ -129,6 +130,9 @@ export function Header({ onMenuClick, floating = false, pinned = false, hideNoti
           abrir el panel para ver/marcar sus notificaciones (y el aviso seguiría
           activo sin forma de atenderlo). */}
       {!hideNotifications && <NotificationPanel />}
+
+      {/* Actualizar: en la app instalada no se ve el botón de recargar del navegador. */}
+      <RefreshButton />
 
       <ThemeToggle className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl text-gray-700 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50" />
 
