@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo, Fragment } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useAuth } from "@clerk/nextjs";
 import Link from "next/link";
@@ -26,18 +26,33 @@ import {
 } from "@/lib/cloudflare-api";
 import type { Supplier, Product, PurchaseOrderItem } from "@/lib/cloudflare-api";
 import { toast } from "sonner";
+import {
+  buildProductIndex,
+  findProductMatch,
+  loadInvoiceAliases,
+  rememberInvoiceAliases,
+} from "@/lib/product-match";
+import {
+  InvoiceMatchPicker,
+  resolveInvoiceRow,
+  type InvoiceRowChoice,
+  type InvoiceRowMatch,
+} from "@/components/products/invoice-match-picker";
 
 // Margen por defecto (%) para sugerir el precio de venta a partir del costo.
 const DEFAULT_MARGIN = 30;
 
 interface ReviewRow {
+  /** Nombre tal como lo leyó la IA (para recordar a qué producto corresponde). */
+  readName: string;
+  /** Lo que eligió el tendero: id de un producto que ya tiene, "new" o automático. */
+  choice?: InvoiceRowChoice;
   name: string;
   quantity: number;
   cost_price: number;
+  /** Precio sugerido si queda como nuevo (el de un existente no cambia). */
   sale_price: number;
   barcode?: string;
-  // Producto existente detectado (por barcode o nombre), si lo hay.
-  existingProduct?: Product;
 }
 
 function fileToBase64(file: File): Promise<{ base64: string; mimeType: string }> {
@@ -53,20 +68,6 @@ function fileToBase64(file: File): Promise<{ base64: string; mimeType: string }>
     reader.onerror = reject;
     reader.readAsDataURL(file);
   });
-}
-
-/** Busca un producto existente que coincida por código de barras o por nombre. */
-function findExisting(
-  products: Product[],
-  name: string,
-  barcode?: string,
-): Product | undefined {
-  if (barcode) {
-    const byBarcode = products.find((p) => p.barcode && p.barcode === barcode);
-    if (byBarcode) return byBarcode;
-  }
-  const norm = (s: string) => s.trim().toLowerCase();
-  return products.find((p) => norm(p.name) === norm(name));
 }
 
 export default function ScanInvoicePage() {
@@ -99,6 +100,27 @@ export default function ScanInvoicePage() {
     })();
   }, [supplierId, getToken]);
 
+  // Reconocer productos que ya tienes (lib/product-match.ts): por código, por un
+  // nombre que ya uniste antes, por el mismo nombre escrito distinto o
+  // preguntando "¿Es este producto?" si solo se parece.
+  const productIndex = useMemo(() => buildProductIndex(products), [products]);
+  // Nombres de factura que el tendero ya unió con sus productos (este navegador).
+  // Solo se usan después de leer una factura, así que no cambian lo que pinta el servidor.
+  const [aliases] = useState<Record<string, string>>(loadInvoiceAliases);
+  const resolveRow = useCallback(
+    (row: ReviewRow): InvoiceRowMatch =>
+      resolveInvoiceRow(
+        row.choice,
+        findProductMatch(productIndex, { name: row.name, barcode: row.barcode }, aliases),
+        productIndex.byId,
+      ),
+    [productIndex, aliases],
+  );
+  const linkedOf = (row: ReviewRow): Product | undefined => {
+    const m = resolveRow(row);
+    return m.kind === "linked" ? m.product : undefined;
+  };
+
   const priceWithMargin = useCallback(
     (cost: number) => Math.round(cost * (1 + margin / 100)),
     [margin],
@@ -110,13 +132,7 @@ export default function ScanInvoicePage() {
   const handleMarginChange = (nextMargin: number) => {
     setMargin(nextMargin);
     const factor = 1 + nextMargin / 100;
-    setRows((prev) =>
-      prev.map((r) =>
-        r.existingProduct
-          ? r
-          : { ...r, sale_price: Math.round(r.cost_price * factor) },
-      ),
-    );
+    setRows((prev) => prev.map((r) => ({ ...r, sale_price: Math.round(r.cost_price * factor) })));
   };
 
   const handleImage = async (file: File) => {
@@ -146,18 +162,14 @@ export default function ScanInvoicePage() {
         return;
       }
 
-      const mapped: ReviewRow[] = items.map((it) => {
-        const existing = findExisting(products, it.name, it.barcode);
-        return {
-          name: it.name,
-          quantity: it.quantity,
-          cost_price: it.cost_price,
-          // Existente: conservar su precio de venta actual. Nuevo: sugerir con margen.
-          sale_price: existing ? existing.sale_price : priceWithMargin(it.cost_price),
-          barcode: it.barcode || existing?.barcode,
-          existingProduct: existing,
-        };
-      });
+      const mapped: ReviewRow[] = items.map((it) => ({
+        readName: it.name,
+        name: it.name,
+        quantity: it.quantity,
+        cost_price: it.cost_price,
+        sale_price: priceWithMargin(it.cost_price),
+        barcode: it.barcode,
+      }));
       setRows(mapped);
       setReadDone(true);
       toast.success(`La IA leyó ${mapped.length} producto(s). Revisa antes de guardar.`);
@@ -183,6 +195,11 @@ export default function ScanInvoicePage() {
       toast.error("No hay productos válidos para guardar.");
       return;
     }
+    const pending = valid.find((r) => resolveRow(r).kind === "ask");
+    if (pending) {
+      toast.error(`Dinos si "${pending.name}" es un producto que ya tienes o es nuevo.`);
+      return;
+    }
     setSaving(true);
     let creados = 0;
     let actualizados = 0;
@@ -190,21 +207,27 @@ export default function ScanInvoicePage() {
     // Renglones guardados, para registrar la factura como compra al proveedor
     const purchaseItems: PurchaseOrderItem[] = [];
 
+    const learned: { invoiceName: string; product: Product }[] = [];
     for (const row of valid) {
       try {
         let productId: string;
-        if (row.existingProduct) {
+        const match = resolveRow(row);
+        const existing = match.kind === "linked" ? match.product : undefined;
+        if (existing) {
           // Sumar stock y actualizar costo del producto existente.
           await updateProduct(
-            row.existingProduct.id,
+            existing.id,
             {
-              stock: (row.existingProduct.stock || 0) + row.quantity,
+              stock: (existing.stock || 0) + row.quantity,
               cost_price: row.cost_price,
             },
             getToken,
           );
-          productId = row.existingProduct.id;
+          productId = existing.id;
           actualizados++;
+          if (match.kind === "linked" && match.how !== "barcode") {
+            learned.push({ invoiceName: row.readName, product: existing });
+          }
         } else {
           // Crear el producto nuevo.
           const created = await createProduct(
@@ -256,6 +279,7 @@ export default function ScanInvoicePage() {
       }
     }
 
+    rememberInvoiceAliases(learned);
     setSaving(false);
 
     if (errores > 0) {
@@ -272,8 +296,9 @@ export default function ScanInvoicePage() {
     }
   };
 
-  const nuevos = rows.filter((r) => !r.existingProduct).length;
+  const nuevos = rows.filter((r) => !linkedOf(r)).length;
   const existentes = rows.length - nuevos;
+  const porRevisar = rows.filter((r) => resolveRow(r).kind === "ask").length;
 
   return (
     <div className="space-y-6">
@@ -356,6 +381,7 @@ export default function ScanInvoicePage() {
                 <div className="flex flex-wrap items-center gap-4 rounded-lg bg-gray-50 p-3 text-sm">
                   <span className="font-medium text-gray-700">
                     {nuevos} nuevo(s) · {existentes} ya existe(n)
+                    {porRevisar > 0 && ` · ${porRevisar} por revisar`}
                   </span>
                   <div className="flex items-center gap-2">
                     <label className="text-gray-600">Margen sugerido:</label>
@@ -382,12 +408,16 @@ export default function ScanInvoicePage() {
                       </tr>
                     </thead>
                     <tbody>
-                      {rows.map((row, i) => (
-                        <tr key={i} className="border-b last:border-0">
+                      {rows.map((row, i) => {
+                        const match = resolveRow(row);
+                        const existing = match.kind === "linked" ? match.product : undefined;
+                        return (
+                        <Fragment key={i}>
+                        <tr className={match.kind === "ask" ? "" : "border-b last:border-0"}>
                           <td className="py-2 pr-2">
                             <Input
                               value={row.name}
-                              onChange={(e) => updateRow(i, { name: e.target.value })}
+                              onChange={(e) => updateRow(i, { name: e.target.value, choice: undefined })}
                               className="h-8"
                             />
                           </td>
@@ -407,13 +437,8 @@ export default function ScanInvoicePage() {
                               value={row.cost_price}
                               onChange={(e) => {
                                 const cost = Math.max(0, Number(e.target.value));
-                                updateRow(i, {
-                                  cost_price: cost,
-                                  // Al cambiar el costo de un NUEVO, recalcular su venta.
-                                  ...(row.existingProduct
-                                    ? {}
-                                    : { sale_price: priceWithMargin(cost) }),
-                                });
+                                // El precio sugerido solo se usa si queda como nuevo.
+                                updateRow(i, { cost_price: cost, sale_price: priceWithMargin(cost) });
                               }}
                               className="h-8"
                             />
@@ -421,23 +446,27 @@ export default function ScanInvoicePage() {
                           <td className="py-2 px-2">
                             <Input
                               type="number"
-                              value={row.sale_price}
+                              value={existing ? existing.sale_price : row.sale_price}
                               onChange={(e) =>
                                 updateRow(i, { sale_price: Math.max(0, Number(e.target.value)) })
                               }
                               className="h-8"
-                              disabled={!!row.existingProduct}
+                              disabled={!!existing}
                               title={
-                                row.existingProduct
+                                existing
                                   ? "Este producto ya existe: no se cambia su precio de venta"
                                   : undefined
                               }
                             />
                           </td>
                           <td className="py-2 pl-2">
-                            {row.existingProduct ? (
+                            {existing ? (
                               <span className="inline-flex rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700">
                                 +{row.quantity} stock
+                              </span>
+                            ) : match.kind === "ask" ? (
+                              <span className="inline-flex rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">
+                                Revisar
                               </span>
                             ) : (
                               <span className="inline-flex rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-700">
@@ -456,7 +485,24 @@ export default function ScanInvoicePage() {
                             </Button>
                           </td>
                         </tr>
-                      ))}
+                        {(match.kind !== "new" || match.chosen) && (
+                          <tr className="border-b last:border-0">
+                            <td colSpan={6} className="pb-2">
+                              <InvoiceMatchPicker
+                                rowName={row.name}
+                                quantity={row.quantity}
+                                match={match}
+                                compact
+                                onPick={(id) => updateRow(i, { choice: id })}
+                                onNew={() => updateRow(i, { choice: "new" })}
+                                onReset={() => updateRow(i, { choice: undefined })}
+                              />
+                            </td>
+                          </tr>
+                        )}
+                        </Fragment>
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>
