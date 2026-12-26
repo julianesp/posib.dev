@@ -33,6 +33,7 @@ import { formatCurrency } from "@/lib/utils";
 import { toast } from "sonner";
 import { AutoReportsConfig } from "@/components/config/auto-reports-config";
 import { PaymentQrConfig } from "@/components/config/payment-qr-config";
+import { PriceListsConfig } from "@/components/config/price-lists-config";
 import { LandingListingConfig } from "@/components/config/landing-listing-config";
 import { TelegramConfig } from "@/components/config/telegram-config";
 import { DebtRemindersConfig } from "@/components/config/debt-reminders-config";
@@ -240,6 +241,11 @@ export default function ConfigPage() {
         {/* QR de pagos para cobrar en el POS */}
         <div data-guide="config-qr">
           <PaymentQrConfig />
+        </div>
+
+        {/* Lista 1 (local) y Lista 2 (por fuera y tienda online) */}
+        <div id="listas-precios">
+          <PriceListsConfig />
         </div>
       </div>
 

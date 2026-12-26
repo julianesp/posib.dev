@@ -250,6 +250,7 @@ export interface Sale {
   discount: number;
   total: number;
   payment_method: 'efectivo' | 'nequi' | 'tarjeta' | 'transferencia' | 'credito';
+  price_list?: number | null; // Lista de precios: 1 o NULL = local, 2 = por fuera / tienda online (migración 050)
   status: 'completada' | 'cancelada' | 'pendiente';
   notes?: string;
   points_earned?: number; // Puntos ganados por el cliente en esta compra

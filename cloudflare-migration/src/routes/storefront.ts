@@ -29,6 +29,7 @@ import {
   findStorefrontAccount,
 } from '../utils/storefront-session';
 import { normalizeOnlineMarkup, normalizeOnlinePriceOverride, onlinePrice } from '../utils/online-price';
+import { hasColumn } from '../utils/table-columns';
 
 const app = new Hono<AppEnv>();
 
@@ -643,6 +644,8 @@ app.post('/orders/:slug', async (c) => {
       shipping_cost: shippingCost,
       order_token: orderTokenHash,
       ...(account ? { storefront_user_id: account.id } : {}),
+      // La tienda online vende con la Lista 2 (migración 050).
+      ...((await hasColumn(c.env.DB, 'sales', 'price_list')) ? { price_list: 2 } : {}),
     };
 
     await tenantDB.insert('sales', saleData);
