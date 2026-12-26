@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import { hasValidNequiNumber } from '../utils/storefront-access';
 import type { Env, APIResponse, Tenant, AppEnv } from '../types';
 import type { UserProfile } from '../../../lib/types';
+import { normalizeOnlineMarkup } from '../utils/online-price';
 
 const app = new Hono<AppEnv>();
 
@@ -319,6 +320,8 @@ app.put('/:id', async (c) => {
       'store_min_order',
       'store_nequi_number',
       'store_maps_url',
+      // Aumento en % para los precios de la tienda online (migración 049)
+      'store_online_markup',
       // Reportes automáticos
       'auto_reports_enabled',
       'auto_reports_time',
@@ -330,6 +333,10 @@ app.put('/:id', async (c) => {
       'telegram_enabled',
       'telegram_chat_id',
     ];
+
+    if (body.store_online_markup !== undefined) {
+      body.store_online_markup = normalizeOnlineMarkup(body.store_online_markup);
+    }
 
     const updates: string[] = [];
     const values: any[] = [];

@@ -7,6 +7,7 @@ import { Hono } from 'hono';
 import type { Env, Tenant, APIResponse, AppEnv } from '../types';
 import { TenantDB, generateId } from '../utils/db-helpers';
 import { normalizeProductName } from '../utils/normalize-name';
+import { normalizeOnlinePriceOverride } from '../utils/online-price';
 
 const app = new Hono<AppEnv>();
 
@@ -39,6 +40,8 @@ interface Product {
   tax_label?: string;
   sale_price_2?: number;
   factory_reference?: string;
+  // Precio propio para la tienda online (migración 049)
+  online_price?: number | null;
   track_inventory?: number;
   is_active?: number;
   created_at: string;
@@ -152,6 +155,12 @@ app.post('/', async (c) => {
       track_inventory: body.track_inventory === false || body.track_inventory === 0 ? 0 : 1,
       is_active: body.is_active === false || body.is_active === 0 ? 0 : 1,
     };
+    // Precio para la tienda online (migración 049). Solo se escribe si viene:
+    // así crear productos sigue funcionando aunque la columna aún no exista.
+    const ownOnlinePrice = normalizeOnlinePriceOverride(body.online_price);
+    if (ownOnlinePrice !== null) {
+      (productData as Record<string, unknown>).online_price = ownOnlinePrice;
+    }
 
     await tenantDB.insert('products', productData);
 
@@ -199,6 +208,11 @@ app.put('/:id', async (c) => {
       if (typeof updateData[key] === 'boolean') {
         updateData[key] = updateData[key] ? 1 : 0;
       }
+    }
+
+    // Precio online propio: vacío o 0 lo quita (vuelve al aumento de la tienda).
+    if ('online_price' in updateData) {
+      updateData.online_price = normalizeOnlinePriceOverride(updateData.online_price);
     }
 
     if ('weight_unit' in updateData) {

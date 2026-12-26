@@ -39,6 +39,8 @@ import {
 import { StorefrontUserStats } from "@/components/store/storefront-user-stats";
 import { StoreReadinessGuide } from "@/components/store-config/store-readiness-guide";
 import { hasValidNequiNumber } from "@/lib/store-readiness";
+import { OnlineMarkupCard } from "@/components/store-config/online-markup-card";
+import { normalizeOnlineMarkup } from "@/lib/online-price";
 import Swal from "sweetalert2";
 
 const StoreQRGenerator = dynamic(
@@ -88,6 +90,9 @@ export default function StoreConfigPage() {
   const DEFAULT_MIN_ORDER = 5000;
   const [storeMinOrder, setStoreMinOrder] = useState(DEFAULT_MIN_ORDER);
   const [storeTerms, setStoreTerms] = useState("");
+  // Aumento de la tienda online (%). null = la base aún no tiene la columna
+  // (migración 049): la tarjeta no se muestra y no se envía.
+  const [storeOnlineMarkup, setStoreOnlineMarkup] = useState<string | null>(null);
 
   useEffect(() => {
     loadProfile();
@@ -157,6 +162,11 @@ export default function StoreConfigPage() {
       setStorePickupEnabled(data.store_pickup_enabled !== false);
       setStoreMinOrder(data.store_min_order ?? DEFAULT_MIN_ORDER);
       setStoreTerms(data.store_terms || "");
+      setStoreOnlineMarkup(
+        "store_online_markup" in data
+          ? String(normalizeOnlineMarkup(data.store_online_markup) || "")
+          : null,
+      );
       setNeedsBaseline(true);
     } catch (error) {
       console.error("Error loading profile:", error);
@@ -229,6 +239,9 @@ export default function StoreConfigPage() {
     store_pickup_enabled: storePickupEnabled,
     store_min_order: storeMinOrder,
     store_terms: storeTerms.trim() || undefined,
+    ...(storeOnlineMarkup !== null
+      ? { store_online_markup: normalizeOnlineMarkup(storeOnlineMarkup) }
+      : {}),
   });
 
   // "Foto" de lo guardado: Guardar solo se habilita si algo cambió.
@@ -560,6 +573,10 @@ export default function StoreConfigPage() {
           </div>
         </CardContent>
       </Card>
+
+      {storeOnlineMarkup !== null && (
+        <OnlineMarkupCard value={storeOnlineMarkup} onChange={setStoreOnlineMarkup} />
+      )}
 
       {/* Personalización */}
       <Card data-guide="store-look">
