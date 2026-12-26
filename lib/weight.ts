@@ -97,10 +97,3 @@ export function quickWeights(unit: WeightUnit): { label: string; value: number }
 
 /** Atajos de valor ("deme $2.000 de..."). */
 export const QUICK_AMOUNTS = [1000, 2000, 3000, 5000, 10000];
-
-/** Compra por bulto: costo real por unidad descontando lo que se daña. */
-export function costPerUnitFromBulk(bulkCost: number, bulkWeight: number, lossWeight = 0): number {
-  const usable = bulkWeight - (lossWeight > 0 ? lossWeight : 0);
-  if (!(bulkCost > 0) || !(usable > 0)) return 0;
-  return Math.round(bulkCost / usable);
-}

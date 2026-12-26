@@ -37,7 +37,7 @@ import { Html5Qrcode } from "html5-qrcode";
 import { normalizeBarcode, barcodeEquals } from "@/lib/barcode-utils";
 import { findProductsWithSameName, normalizeName } from "@/lib/duplicate-helpers";
 import { formatCurrency } from "@/lib/utils";
-import { isSoldByWeight, weightUnitOf, weightUnitName, costPerUnitFromBulk, type WeightUnit } from "@/lib/weight";
+import { isSoldByWeight, weightUnitOf, weightUnitName, type WeightUnit } from "@/lib/weight";
 import Swal from "@/lib/sweetalert";
 
 const productSchema = z.object({
@@ -102,10 +102,6 @@ export function ProductForm({ initialData, productId }: ProductFormProps) {
   // Venta por peso: precio, costo y stock por kilo o libra.
   const [soldByWeight, setSoldByWeight] = useState(isSoldByWeight(initialData));
   const [weightUnit, setWeightUnit] = useState<WeightUnit>(weightUnitOf(initialData));
-  // Calculadora "compré un bulto": costo por kilo/libra a partir del bulto.
-  const [bulkCost, setBulkCost] = useState("");
-  const [bulkWeight, setBulkWeight] = useState("");
-  const [bulkLoss, setBulkLoss] = useState("");
   const [showScanner, setShowScanner] = useState(false);
   const [showScannerOptions, setShowScannerOptions] = useState(false); // Modal con opciones de escaneo
   const [showNewCategory, setShowNewCategory] = useState(false);
@@ -975,70 +971,6 @@ export function ProductForm({ initialData, productId }: ProductFormProps) {
               )}
             </div>
           </div>
-
-
-          {/* Compra al por mayor: calcula el costo por kilo/libra (bulto, canasta)
-              o por unidad (caja, paca, docena), descontando lo que se daña. */}
-          {(() => {
-            const container = soldByWeight ? "el bulto" : "la caja";
-            const perName = soldByWeight ? `el ${weightUnitName(weightUnit)}` : "cada unidad";
-            const cost = costPerUnitFromBulk(Number(bulkCost), Number(bulkWeight), Number(bulkLoss));
-            return (
-              <div className="rounded-lg border border-brand/40 bg-brand-light/30 p-4 space-y-3">
-                <p className="text-sm font-semibold text-brand">
-                  {soldByWeight ? "¿Lo compras por bulto o canasta?" : "¿Lo compras por caja, paca o docena?"}
-                </p>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <div className="space-y-1">
-                    <Label htmlFor="bulk_cost" className="text-xs">Pagué por {container}</Label>
-                    <Input id="bulk_cost" type="number" inputMode="numeric" placeholder={soldByWeight ? "100000" : "36000"}
-                      value={bulkCost} onChange={(e) => setBulkCost(e.target.value)} />
-                  </div>
-                  <div className="space-y-1">
-                    <Label htmlFor="bulk_weight" className="text-xs">
-                      {soldByWeight
-                        ? `El bulto trae (${weightUnitName(weightUnit, 2)})`
-                        : "La caja trae (unidades)"}
-                    </Label>
-                    <Input id="bulk_weight" type="number" inputMode={soldByWeight ? "decimal" : "numeric"}
-                      placeholder={soldByWeight ? "50" : "24"}
-                      value={bulkWeight} onChange={(e) => setBulkWeight(e.target.value)} />
-                  </div>
-                  <div className="space-y-1">
-                    <Label htmlFor="bulk_loss" className="text-xs">
-                      {soldByWeight ? "Se daña más o menos (opcional)" : "Se dañan o se pierden (opcional)"}
-                    </Label>
-                    <Input id="bulk_loss" type="number" inputMode={soldByWeight ? "decimal" : "numeric"} placeholder="0"
-                      value={bulkLoss} onChange={(e) => setBulkLoss(e.target.value)} />
-                  </div>
-                </div>
-                {cost > 0 && (
-                  <div className="flex flex-col sm:flex-row sm:items-center gap-2 justify-between">
-                    <p className="text-sm">
-                      Te sale a <strong>{formatCurrency(cost)}</strong> {perName}
-                      {Number(bulkLoss) > 0 && " (ya contando lo que se daña)"}.
-                    </p>
-                    <Button
-                      type="button"
-                      size="sm"
-                      className="bg-brand hover:bg-brand-hover"
-                      onClick={() => {
-                        setValue("cost_price", cost, { shouldValidate: true });
-                        const usable = Number(bulkWeight) - (Number(bulkLoss) || 0);
-                        // Producto nuevo: lo que trae (menos lo dañado) queda como cantidad disponible
-                        if (!productId && usable > 0) {
-                          setValue("stock", soldByWeight ? usable : Math.floor(usable));
-                        }
-                        toast.success(`Costo de ${perName}: ${formatCurrency(cost)}`);
-                      }}
-                    >
-                      Usar este costo
-                    </Button>
-                  </div>
-                )}
-              </div>
-            );
-          })()}
 
           {/* IVA, precio de venta 2 y referencia de fábrica ya no se piden aquí
               (ninguna tienda los usaba; 2026-12-15). Siguen en la base y el
