@@ -9,6 +9,7 @@ import {
   updateCustomer,
   getSales,
   getCreditPaymentHistory,
+  getCustomerCreditPayments as apiGetCustomerCreditPayments,
   registerCreditPayment as apiRegisterCreditPayment,
   CreditPaymentData,
 } from './cloudflare-api';
@@ -160,6 +161,41 @@ export async function getCustomerCreditSales(
   } catch (error) {
     console.error('Error al obtener ventas a crédito del cliente:', error);
     throw error;
+  }
+}
+
+/**
+ * Ventas a crédito ya pagadas del cliente, de la más reciente a la más vieja.
+ */
+export async function getCustomerPaidCreditSales(
+  customerId: string,
+  getToken: () => Promise<string | null>
+): Promise<Sale[]> {
+  const sales = await getSales(getToken);
+  return sales
+    .filter(
+      (sale) =>
+        sale.customer_id === customerId &&
+        sale.payment_method === 'credito' &&
+        sale.payment_status === 'pagado'
+    )
+    .sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
+}
+
+/**
+ * Todos los abonos de un cliente (con su fecha). Si la consulta falla devuelve
+ * una lista vacía: la página sigue mostrando las ventas aunque sin las fechas.
+ */
+export async function getCustomerCreditPayments(
+  customerId: string,
+  getToken: () => Promise<string | null>
+): Promise<CreditPaymentData[]> {
+  try {
+    const payments = await apiGetCustomerCreditPayments(customerId, getToken);
+    return Array.isArray(payments) ? payments : [];
+  } catch (error) {
+    console.error('Error al obtener los abonos del cliente:', error);
+    return [];
   }
 }
 

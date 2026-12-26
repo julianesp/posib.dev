@@ -11,6 +11,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { getCustomerById, getUserProfile } from '@/lib/cloudflare-api';
 import {
   getCustomerCreditSales,
+  getCustomerPaidCreditSales,
+  getCustomerCreditPayments,
   getCreditPaymentHistory,
   registerCreditPayment,
   updateCustomerCreditLimit,
@@ -36,6 +38,16 @@ import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import Swal from 'sweetalert2';
 import { PageGlossary } from "@/components/dashboard/page-glossary";
+import { CreditPaymentList, formatPaymentDate } from '@/components/debtors/credit-payment-list';
+import {
+  buildCreditPaymentTimeline,
+  groupPaymentsBySale,
+  paidOffDate,
+  parseDbDate,
+} from '@/lib/credit-payment-timeline';
+
+// Cuántas ventas ya pagadas se muestran antes de "Ver todas"
+const PAID_SALES_PREVIEW = 5;
 
 export default function DebtorDetailPage() {
   const params = useParams();
@@ -46,6 +58,9 @@ export default function DebtorDetailPage() {
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [customer, setCustomer] = useState<Customer | null>(null);
   const [creditSales, setCreditSales] = useState<SaleWithRelations[]>([]);
+  const [paidSales, setPaidSales] = useState<SaleWithRelations[]>([]);
+  const [paymentsBySale, setPaymentsBySale] = useState<Record<string, CreditPaymentData[]>>({});
+  const [showAllPaid, setShowAllPaid] = useState(false);
   const [selectedSale, setSelectedSale] = useState<SaleWithRelations | null>(null);
   const [paymentHistory, setPaymentHistory] = useState<CreditPaymentData[]>([]);
   const [loading, setLoading] = useState(true);
@@ -79,8 +94,14 @@ export default function DebtorDetailPage() {
       const customerData = await getCustomerById(customerId, getToken);
       setCustomer(customerData);
 
-      const sales = await getCustomerCreditSales(customerId, getToken);
+      const [sales, paid, payments] = await Promise.all([
+        getCustomerCreditSales(customerId, getToken),
+        getCustomerPaidCreditSales(customerId, getToken).catch(() => [] as SaleWithRelations[]),
+        getCustomerCreditPayments(customerId, getToken),
+      ]);
       setCreditSales(sales);
+      setPaidSales(paid);
+      setPaymentsBySale(groupPaymentsBySale(payments));
     } catch (error) {
       console.error('Error loading debtor data:', error);
     } finally {
@@ -423,6 +444,21 @@ export default function DebtorDetailPage() {
                     </div>
                   )}
 
+                  {/* Abonos con su fecha */}
+                  {(() => {
+                    const entries = buildCreditPaymentTimeline(sale, paymentsBySale[sale.id]);
+                    if (entries.length === 0) return null;
+                    return (
+                      <div className="mb-3 border-t pt-3">
+                        <p className="text-xs font-semibold text-gray-600 mb-2">Abonos:</p>
+                        <CreditPaymentList
+                          entries={entries}
+                          label={`Abonos de la venta ${sale.sale_number}`}
+                        />
+                      </div>
+                    );
+                  })()}
+
                   {/* Botones de Registrar Pago (saldo completo) y Abonar (pago parcial) */}
                   <div className="flex gap-2">
                     <Button
@@ -447,6 +483,74 @@ export default function DebtorDetailPage() {
           )}
         </CardContent>
       </Card>
+
+      {/* Ventas a crédito ya pagadas, con la fecha de cada abono y del pago total */}
+      {paidSales.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <CheckCircle className="h-5 w-5 text-brand" />
+              Ventas a Crédito Pagadas ({paidSales.length})
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-3">
+              {(showAllPaid ? paidSales : paidSales.slice(0, PAID_SALES_PREVIEW)).map((sale) => {
+                const entries = buildCreditPaymentTimeline(sale, paymentsBySale[sale.id]);
+                const paidOn = paidOffDate(entries);
+                return (
+                  <div key={sale.id} className="border rounded-lg p-4">
+                    <div className="flex justify-between items-start gap-3 mb-2">
+                      <div>
+                        <h3 className="font-semibold">Venta #{sale.sale_number}</h3>
+                        <p className="text-sm text-gray-500">
+                          Fiada el {format(new Date(sale.created_at), 'PPP', { locale: es })}
+                        </p>
+                        {paidOn && (
+                          <p className="text-sm font-medium text-brand">
+                            Pagada el {formatPaymentDate(paidOn, false)}
+                          </p>
+                        )}
+                      </div>
+                      <div className="shrink-0 text-right">
+                        <span className="px-3 py-1 rounded-full text-xs font-semibold bg-brand-light text-brand">
+                          Pagada
+                        </span>
+                        <p className="mt-2 text-sm font-semibold">
+                          ${sale.total.toLocaleString('es-CO')}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="border-t pt-3">
+                      <p className="text-xs font-semibold text-gray-600 mb-2">Pagos:</p>
+                      {entries.length > 0 ? (
+                        <CreditPaymentList
+                          entries={entries}
+                          label={`Pagos de la venta ${sale.sale_number}`}
+                        />
+                      ) : (
+                        <p className="text-sm text-gray-500">
+                          No hay fechas guardadas para los pagos de esta venta.
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            {paidSales.length > PAID_SALES_PREVIEW && (
+              <Button
+                variant="outline"
+                className="mt-3 w-full"
+                aria-expanded={showAllPaid}
+                onClick={() => setShowAllPaid((v) => !v)}
+              >
+                {showAllPaid ? 'Ver menos' : `Ver todas (${paidSales.length})`}
+              </Button>
+            )}
+          </CardContent>
+        </Card>
+      )}
 
       {/* Modal de registro de pago */}
       {showPaymentModal && selectedSale && (
@@ -490,7 +594,7 @@ export default function DebtorDetailPage() {
                             ${payment.amount.toLocaleString('es-CO')}
                           </p>
                           <p className="text-xs text-gray-500">
-                            {payment.created_at ? format(new Date(payment.created_at), 'PPp', { locale: es }) : 'N/A'}
+                            {formatPaymentDate(parseDbDate(payment.created_at))}
                           </p>
                         </div>
                         <span className="text-xs px-2 py-1 bg-brand-light text-brand rounded">
