@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, Suspense } from "react";
+import { useState, useEffect, useRef, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useAuth, useUser } from "@clerk/nextjs";
@@ -32,7 +32,11 @@ import {
   getAllUserProfiles,
   getUserProfile,
   deleteSale,
+  getCreditPaymentsInRange,
+  type CreditPaymentData,
 } from "@/lib/cloudflare-api";
+import { buildPaymentMethodReport, periodStart } from "@/lib/payment-method-report";
+import { PaymentMethodReport } from "@/components/sales/payment-method-report";
 import {
   SaleWithRelations,
   Sale,
@@ -87,6 +91,9 @@ function SalesContent() {
   >([]);
   const [invoiceCustomer, setInvoiceCustomer] = useState<Customer | null>(null);
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
+  // Abonos de fiado del período; null = no se pudieron traer.
+  const [creditPayments, setCreditPayments] = useState<CreditPaymentData[] | null>([]);
+  const paymentsRequest = useRef(0);
 
   useEffect(() => {
     fetchSales();
@@ -108,28 +115,23 @@ function SalesContent() {
       let salesData = (await getSales(getToken)) as SaleWithRelations[];
 
       // Aplicar filtros de fecha
-      if (filter === "today") {
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-        salesData = salesData.filter((sale) => {
-          const saleDate = toJsDate(sale.created_at);
-          return saleDate >= today;
-        });
-      } else if (filter === "week") {
-        const weekAgo = new Date();
-        weekAgo.setDate(weekAgo.getDate() - 7);
-        salesData = salesData.filter((sale) => {
-          const saleDate = toJsDate(sale.created_at);
-          return saleDate >= weekAgo;
-        });
-      } else if (filter === "month") {
-        const monthAgo = new Date();
-        monthAgo.setMonth(monthAgo.getMonth() - 1);
-        salesData = salesData.filter((sale) => {
-          const saleDate = toJsDate(sale.created_at);
-          return saleDate >= monthAgo;
-        });
+      const start = periodStart(filter);
+      if (start) {
+        salesData = salesData.filter((sale) => toJsDate(sale.created_at) >= start);
       }
+
+      // Abonos a deudas del mismo período (reporte por medio de pago). Si la
+      // API todavía no tiene la ruta o falla, el reporte cuenta solo ventas.
+      const request = ++paymentsRequest.current;
+      getCreditPaymentsInRange(getToken, start)
+        .then((payments) => {
+          if (request === paymentsRequest.current) {
+            setCreditPayments(Array.isArray(payments) ? payments : []);
+          }
+        })
+        .catch(() => {
+          if (request === paymentsRequest.current) setCreditPayments(null);
+        });
 
       // Obtener datos relacionados para hacer el join manualmente
       const customers = (await getCustomers(getToken)) as Customer[];
@@ -195,6 +197,13 @@ function SalesContent() {
     : sales;
 
   const totalSales = visibleSales.reduce((sum, sale) => sum + sale.total, 0);
+
+  // Con búsqueda activa los abonos no se pueden filtrar por cliente igual que
+  // las ventas: el reporte cuenta solo las ventas que coinciden.
+  const paymentReport = buildPaymentMethodReport(
+    visibleSales,
+    query ? [] : creditPayments ?? []
+  );
 
   // Función para extraer información del cliente desde las notas (para ventas web)
   const extractCustomerInfoFromNotes = (notes: string) => {
@@ -767,6 +776,16 @@ function SalesContent() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Cuánto entró por cada medio de pago (efectivo, Nequi…) */}
+      {!loading && (
+        <PaymentMethodReport
+          report={paymentReport}
+          filter={filter}
+          searching={!!query}
+          paymentsLoaded={creditPayments !== null}
+        />
+      )}
 
       {/* Lista de ventas */}
       <Card data-guide="sales-list">
@@ -1408,6 +1427,10 @@ function SalesContent() {
           {
             term: "Promedio por venta",
             meaning: "Cuánto gasta un cliente por compra, en promedio.",
+          },
+          {
+            term: "Dinero recibido",
+            meaning: "Lo que entró en efectivo, Nequi y otros medios, más los abonos de fiado. No incluye lo fiado.",
           },
           {
             term: "Estado",

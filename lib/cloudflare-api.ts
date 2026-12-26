@@ -1508,6 +1508,19 @@ export async function getCustomerCreditPayments(customerId: string, getToken: Ge
   return fetchAPI<CreditPaymentData[]>(`/api/credit-payments/customer/${customerId}`, getToken);
 }
 
+/** Abonos de la tienda desde `from` (y antes de `to`); sin fechas, todos. */
+export async function getCreditPaymentsInRange(
+  getToken: GetTokenFn,
+  from?: Date | null,
+  to?: Date | null
+): Promise<CreditPaymentData[]> {
+  const params = new URLSearchParams();
+  if (from) params.set('from', from.toISOString());
+  if (to) params.set('to', to.toISOString());
+  const qs = params.toString();
+  return fetchAPI<CreditPaymentData[]>(`/api/credit-payments${qs ? `?${qs}` : ''}`, getToken);
+}
+
 export async function registerCreditPayment(data: CreditPaymentData, getToken: GetTokenFn): Promise<{ payment: CreditPaymentData; sale: Sale }> {
   const result = await fetchAPI<{ payment: CreditPaymentData; sale: Sale }>('/api/credit-payments', getToken, {
     method: 'POST',

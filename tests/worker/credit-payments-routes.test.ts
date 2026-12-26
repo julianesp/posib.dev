@@ -1,7 +1,7 @@
 /**
  * Abonos a ventas fiadas (/api/credit-payments) contra el esquema real de D1.
  */
-import { createWorker, seed } from './helpers/worker-app';
+import { OTHER_TENANT_ID, createWorker, seed } from './helpers/worker-app';
 
 type Worker = ReturnType<typeof createWorker>;
 
@@ -110,5 +110,50 @@ describe('POST /api/credit-payments', () => {
     const { status } = await abonar(10000, { customer_id: 'cli_pedro' });
     expect(status).toBe(400);
     expect(customer('cli_pedro').current_debt).toBe(30000);
+  });
+});
+
+describe('GET /api/credit-payments (abonos por período)', () => {
+  it('lista los abonos de la tienda con su medio de pago', async () => {
+    await abonar(10000);
+    await abonar(5000, { payment_method: 'nequi' });
+
+    const { status, json } = await w.call('GET', '/api/credit-payments');
+    expect(status).toBe(200);
+    expect(json.data).toHaveLength(2);
+    expect(json.data.map((p: { payment_method: string }) => p.payment_method).sort()).toEqual(['efectivo', 'nequi']);
+  });
+
+  it('filtra por fechas, con fechas ISO y con el formato de SQLite', async () => {
+    await abonar(10000);
+    // Un abono viejo guardado con datetime('now') (sin T ni Z).
+    w.db.sqlite.exec(
+      `UPDATE credit_payments SET created_at = '2026-12-01 10:00:00' WHERE amount = 10000`
+    );
+    await abonar(5000);
+    w.db.sqlite.exec(
+      `UPDATE credit_payments SET created_at = '2026-12-26T15:00:00.000Z' WHERE amount = 5000`
+    );
+
+    const hoy = await w.call(
+      'GET',
+      '/api/credit-payments?from=2026-12-26T05:00:00.000Z&to=2026-12-27T05:00:00.000Z'
+    );
+    expect(hoy.json.data.map((p: { amount: number }) => p.amount)).toEqual([5000]);
+
+    const desde = await w.call('GET', '/api/credit-payments?from=2026-11-30T00:00:00.000Z');
+    expect(desde.json.data).toHaveLength(2);
+  });
+
+  it('no muestra los abonos de otra tienda', async () => {
+    await abonar(10000);
+    const otra = createWorker(OTHER_TENANT_ID, w.db);
+    const { json } = await otra.call('GET', '/api/credit-payments');
+    expect(json.data).toHaveLength(0);
+  });
+
+  it('rechaza fechas inválidas', async () => {
+    const { status } = await w.call('GET', '/api/credit-payments?from=ayer');
+    expect(status).toBe(400);
   });
 });
