@@ -11,6 +11,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
+  Card as CollapsibleCard,
+  CardContent as CollapsibleCardContent,
+  CardHeader as CollapsibleCardHeader,
+  CardTitle as CollapsibleCardTitle,
+} from "@/components/config/collapsible-card";
+import {
   getCategories,
   getSuppliers,
   getProducts,
@@ -976,19 +982,25 @@ export function ProductForm({ initialData, productId }: ProductFormProps) {
               (ninguna tienda los usaba; 2026-12-15). Siguen en la base y el
               importador de Siigo los llena; al editar se conservan. El IVA
               volverá con la facturación electrónica. */}
-          {/* Sección de Venta por Unidades (no aplica a productos por peso) */}
+          {/* Sección de Venta por Unidades (no aplica a productos por peso).
+              Desplegable: cerrada al crear; abierta al editar un producto que
+              ya se vende por unidades. Cerrada no desmonta los campos. */}
           {!soldByWeight && (
-          <Card className="border-brand/40 bg-brand-light/50/30">
-            <CardHeader>
-              <CardTitle className="text-lg flex items-center gap-2">
-                <Package className="h-5 w-5 text-brand" />
+          <CollapsibleCard
+            defaultOpen={sellByUnit}
+            summary={sellByUnit ? "Activada" : undefined}
+            className="rounded-2xl border-brand/40 bg-brand-light/50/30"
+          >
+            <CollapsibleCardHeader>
+              <CollapsibleCardTitle className="text-base sm:text-lg flex flex-nowrap items-center gap-2 py-4">
+                <Package aria-hidden className="h-5 w-5 shrink-0 text-brand" />
                 Venta por Unidades (Opcional)
-              </CardTitle>
-              <p className="text-sm text-gray-600">
+              </CollapsibleCardTitle>
+              <p className="mb-4 text-sm text-gray-600">
                 Activa esta opción para productos que se venden tanto por paquete completo como por unidades sueltas (ej: huevos, gaseosas, etc.)
               </p>
-            </CardHeader>
-            <CardContent className="space-y-4">
+            </CollapsibleCardHeader>
+            <CollapsibleCardContent className="space-y-4">
               {/* Toggle para activar venta por unidades */}
               <div className="flex items-center space-x-2 p-4 bg-white rounded-lg border">
                 <input
@@ -1095,8 +1107,8 @@ export function ProductForm({ initialData, productId }: ProductFormProps) {
                   )}
                 </div>
               )}
-            </CardContent>
-          </Card>
+            </CollapsibleCardContent>
+          </CollapsibleCard>
           )}
 
           <div className="space-y-2">
@@ -1109,7 +1121,7 @@ export function ProductForm({ initialData, productId }: ProductFormProps) {
               <span>
                 <span className="font-medium text-sm">Controlar inventario</span>
                 <span className="block text-xs text-gray-500">
-                  Desmarcado: se puede vender aunque no haya unidades registradas (no se lleva la cuenta del stock).
+                  Marcado: posib cuenta cuántos te quedan y resta uno cada vez que vendes. Sin marcar: vendes sin contar, sirve para cosas que no cuentas, como el pan o el hielo.
                 </span>
               </span>
             </label>
@@ -1122,7 +1134,7 @@ export function ProductForm({ initialData, productId }: ProductFormProps) {
               <span>
                 <span className="font-medium text-sm">Producto activo</span>
                 <span className="block text-xs text-gray-500">
-                  Desmarcado: no aparece en la caja, pero se conserva con su historial.
+                  Sin marcar: el producto ya no sale en la caja, pero no se borra y sus ventas de antes se guardan.
                 </span>
               </span>
             </label>
