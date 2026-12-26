@@ -992,7 +992,7 @@ export function ProductForm({ initialData, productId }: ProductFormProps) {
             className="rounded-2xl border-brand/40 bg-brand-light/50/30"
           >
             <CollapsibleCardHeader>
-              <CollapsibleCardTitle className="text-lg flex items-center gap-2 py-4">
+              <CollapsibleCardTitle className="text-base sm:text-lg flex flex-nowrap items-center gap-2 py-4">
                 <Package aria-hidden className="h-5 w-5 shrink-0 text-brand" />
                 Venta por Unidades (Opcional)
               </CollapsibleCardTitle>
