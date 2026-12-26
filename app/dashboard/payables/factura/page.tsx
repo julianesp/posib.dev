@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@clerk/nextjs";
@@ -18,6 +18,18 @@ import {
   type Supplier,
 } from "@/lib/cloudflare-api";
 import { cn, formatCurrency } from "@/lib/utils";
+import {
+  buildProductIndex,
+  findProductMatch,
+  loadInvoiceAliases,
+  rememberInvoiceAliases,
+} from "@/lib/product-match";
+import {
+  InvoiceMatchPicker,
+  resolveInvoiceRow,
+  type InvoiceRowChoice,
+  type InvoiceRowMatch,
+} from "@/components/products/invoice-match-picker";
 
 const MAX_PHOTOS = 6;
 // Lado mayor de cada foto: suficiente para leer la letra pequeña de una factura
@@ -42,6 +54,10 @@ interface Photo {
 
 interface Row {
   key: string;
+  /** Nombre tal como lo leyó la IA (para recordar a qué producto corresponde). */
+  readName: string;
+  /** Lo que eligió el tendero: id de un producto que ya tiene, "new" o automático. */
+  choice?: InvoiceRowChoice;
   name: string;
   quantity: string;
   cost: string;
@@ -122,17 +138,30 @@ export default function InvoicePhotoPage() {
       .catch(() => setSuppliers([]));
   }, [getToken]);
 
-  // Índices para reconocer productos que ya tienes (por código o por nombre).
-  const byName = useMemo(() => new Map(products.map((p) => [norm(p.name), p])), [products]);
-  const byBarcode = useMemo(
-    () => new Map(products.filter((p) => p.barcode).map((p) => [String(p.barcode).trim(), p])),
-    [products],
+  // Reconocer productos que ya tienes: por código, por un nombre que ya uniste
+  // antes, por el mismo nombre escrito distinto ("1K" = "1 KILO") o, si solo se
+  // parece, preguntando "¿Es este producto?" (lib/product-match.ts).
+  const productIndex = useMemo(() => buildProductIndex(products), [products]);
+  // Nombres de factura que el tendero ya unió con sus productos (este navegador).
+  // Solo se usan después de leer una factura, así que no cambian lo que pinta el servidor.
+  const [aliases] = useState<Record<string, string>>(loadInvoiceAliases);
+  const resolveRow = useCallback(
+    (row: Row): InvoiceRowMatch =>
+      resolveInvoiceRow(
+        row.choice,
+        findProductMatch(productIndex, { name: row.name, barcode: row.barcode }, aliases),
+        productIndex.byId,
+      ),
+    [productIndex, aliases],
   );
   const matchOf = useCallback(
-    (row: Row): Product | undefined =>
-      (row.barcode && byBarcode.get(row.barcode.trim())) || byName.get(norm(row.name)),
-    [byBarcode, byName],
+    (row: Row): Product | undefined => {
+      const m = resolveRow(row);
+      return m.kind === "linked" ? m.product : undefined;
+    },
+    [resolveRow],
   );
+  const rowRefs = useRef(new Map<string, HTMLLIElement>());
 
   const addFiles = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
@@ -168,19 +197,17 @@ export default function InvoicePhotoPage() {
 
       const factor = 1 + margin / 100;
       setRows(
-        data.items.map((it) => {
-          const row: Row = {
-            key: newKey(),
-            name: it.name,
-            quantity: String(it.quantity).replace(".", ","),
-            cost: formatPesos(String(it.cost_price)),
-            sale: "",
-            barcode: it.barcode,
-          };
-          const existing = matchOf(row);
-          row.sale = formatPesos(String(existing ? existing.sale_price : Math.round(it.cost_price * factor)));
-          return row;
-        }),
+        data.items.map((it) => ({
+          key: newKey(),
+          readName: it.name,
+          name: it.name,
+          quantity: String(it.quantity).replace(".", ","),
+          cost: formatPesos(String(it.cost_price)),
+          // Precio sugerido para si queda como nuevo; si se suma a uno que ya
+          // tienes, se muestra y se conserva el precio de ese.
+          sale: formatPesos(String(Math.round(it.cost_price * factor))),
+          barcode: it.barcode,
+        })),
       );
       const known = data.supplier_name
         ? suppliers.find((s) => norm(s.name) === norm(data.supplier_name!))
@@ -220,21 +247,25 @@ export default function InvoicePhotoPage() {
   const changeMargin = (next: number) => {
     setMargin(next);
     const factor = 1 + next / 100;
-    setRows((prev) =>
-      prev.map((r) => (matchOf(r) ? r : { ...r, sale: formatPesos(String(Math.round(pesos(r.cost) * factor))) })),
-    );
+    setRows((prev) => prev.map((r) => ({ ...r, sale: formatPesos(String(Math.round(pesos(r.cost) * factor))) })));
   };
 
   const productsTotal = rows.reduce((sum, r) => sum + Math.round(parseQty(r.quantity) * pesos(r.cost)), 0);
   const totalValue = pesos(invoiceTotal) || productsTotal;
   const diff = pesos(invoiceTotal) ? pesos(invoiceTotal) - productsTotal : 0;
   const newCount = rows.filter((r) => !matchOf(r)).length;
+  const askCount = rows.filter((r) => resolveRow(r).kind === "ask").length;
 
   const save = async (allowDuplicate = false) => {
     if (!supplierName.trim()) return toast.error("Escribe el nombre del proveedor");
     if (rows.length === 0) return toast.error("No hay productos para guardar");
     const bad = rows.find((r) => !r.name.trim() || parseQty(r.quantity) <= 0);
     if (bad) return toast.error(`Revisa el nombre y la cantidad de "${bad.name || "un producto"}"`);
+    const pending = rows.find((r) => resolveRow(r).kind === "ask");
+    if (pending) {
+      rowRefs.current.get(pending.key)?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return toast.error(`Dinos si "${pending.name}" es un producto que ya tienes o es nuevo`);
+    }
     if (paid === null) return toast.error("Dinos si la pagaste o quedó debiendo");
     if (paid === false && plazo === "fecha" && !dueDate) return toast.error("Elige la fecha de pago");
 
@@ -268,6 +299,14 @@ export default function InvoicePhotoPage() {
           allow_duplicate: allowDuplicate,
         },
         getToken,
+      );
+      // Recordar los nombres de esta factura que el tendero unió con sus
+      // productos, para no volver a preguntar la próxima vez.
+      rememberInvoiceAliases(
+        rows.flatMap((r) => {
+          const m = resolveRow(r);
+          return m.kind === "linked" && m.how !== "barcode" ? [{ invoiceName: r.readName, product: m.product }] : [];
+        }),
       );
       const partes = [
         res.updated > 0 && `${res.updated} sumados al inventario`,
@@ -489,6 +528,13 @@ export default function InvoicePhotoPage() {
               Si un producto ya lo tienes con otro nombre, escribe o elige su nombre de tu lista: así se suma a ese y no
               se crea uno repetido.
             </p>
+            {askCount > 0 && (
+              <p role="status" className="rounded-lg border border-amber-300 bg-amber-50 p-2.5 text-sm text-amber-900">
+                {askCount === 1
+                  ? "1 producto se parece a uno que ya tienes. Dinos si es el mismo antes de guardar."
+                  : `${askCount} productos se parecen a otros que ya tienes. Dinos si son los mismos antes de guardar.`}
+              </p>
+            )}
 
             <datalist id="inv-products">
               {products.map((p) => (
@@ -498,21 +544,25 @@ export default function InvoicePhotoPage() {
 
             <ul className="space-y-3">
               {rows.map((r) => {
-                const existing = matchOf(r);
+                const match = resolveRow(r);
+                const existing = match.kind === "linked" ? match.product : undefined;
                 const qty = parseQty(r.quantity);
                 return (
-                  <li key={r.key} className="space-y-2 rounded-lg border p-3">
+                  <li
+                    key={r.key}
+                    ref={(el) => {
+                      if (el) rowRefs.current.set(r.key, el);
+                      else rowRefs.current.delete(r.key);
+                    }}
+                    className={cn("space-y-2 rounded-lg border p-3", match.kind === "ask" && "border-amber-300")}
+                  >
                     <div className="flex items-start gap-2">
                       <Input
                         value={r.name}
                         list="inv-products"
                         aria-label="Nombre del producto"
-                        onChange={(e) => {
-                          const name = e.target.value;
-                          const match = byName.get(norm(name));
-                          // Al unirlo con uno que ya tienes, se usa el precio de venta de ese.
-                          updateRow(r.key, match ? { name, sale: formatPesos(String(match.sale_price)) } : { name });
-                        }}
+                        // Al cambiar el nombre se vuelve a buscar (y se olvida lo elegido).
+                        onChange={(e) => updateRow(r.key, { name: e.target.value, choice: undefined })}
                         className="h-10 flex-1"
                       />
                       <button
@@ -541,12 +591,10 @@ export default function InvoicePhotoPage() {
                           value={r.cost}
                           onChange={(e) => {
                             const cost = formatPesos(e.target.value);
-                            updateRow(
-                              r.key,
-                              existing
-                                ? { cost }
-                                : { cost, sale: formatPesos(String(Math.round(pesos(cost) * (1 + margin / 100)))) },
-                            );
+                            updateRow(r.key, {
+                              cost,
+                              sale: formatPesos(String(Math.round(pesos(cost) * (1 + margin / 100)))),
+                            });
                           }}
                           className="h-10"
                         />
@@ -555,7 +603,7 @@ export default function InvoicePhotoPage() {
                         Precio venta
                         <Input
                           inputMode="numeric"
-                          value={r.sale}
+                          value={existing ? formatPesos(String(existing.sale_price)) : r.sale}
                           disabled={Boolean(existing)}
                           title={existing ? "Ya lo tienes: su precio de venta no cambia" : undefined}
                           onChange={(e) => updateRow(r.key, { sale: formatPesos(e.target.value) })}
@@ -563,18 +611,19 @@ export default function InvoicePhotoPage() {
                         />
                       </label>
                     </div>
-                    <div className="flex items-center justify-between text-xs">
-                      <span
-                        className={cn(
-                          "rounded-full px-2 py-0.5 font-medium",
-                          existing ? "bg-gray-100 text-gray-700" : "bg-brand-light text-brand",
-                        )}
-                      >
-                        {existing
-                          ? `Ya lo tienes · quedará con ${Number((Number(existing.stock || 0) + qty).toFixed(3)).toLocaleString("es-CO")}`
-                          : "Nuevo"}
-                      </span>
-                      <span className="text-gray-600">
+                    <div className="flex flex-wrap items-start justify-between gap-2 text-xs">
+                      {/* La pregunta "¿Es este producto?" va a lo ancho, debajo del valor. */}
+                      <div className={cn("min-w-0 flex-1", match.kind === "ask" && "order-last basis-full")}>
+                        <InvoiceMatchPicker
+                          rowName={r.name}
+                          quantity={qty}
+                          match={match}
+                          onPick={(id) => updateRow(r.key, { choice: id })}
+                          onNew={() => updateRow(r.key, { choice: "new" })}
+                          onReset={() => updateRow(r.key, { choice: undefined })}
+                        />
+                      </div>
+                      <span className="ml-auto shrink-0 pt-0.5 text-gray-600">
                         {formatCurrency(Math.round(qty * pesos(r.cost)))}
                       </span>
                     </div>

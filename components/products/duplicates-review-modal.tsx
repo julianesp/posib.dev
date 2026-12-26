@@ -40,13 +40,16 @@ export function DuplicatesReviewModal({
     [isOpen, products]
   );
 
-  // Sugerir como principal el producto con más stock de cada grupo.
-  // El historial de los demás se reasigna al principal, así que no se pierde
-  // ninguna venta aunque el principal no sea el que las tenía.
+  // Sugerir como principal el que tiene código de barras (para que siga
+  // saliendo al escanear), luego el que tiene categoría y luego el de más stock.
+  // Al fusionar se conservan los datos del principal y el stock se suma; el
+  // historial de los demás se reasigna, así que no se pierde ninguna venta.
   const suggestedPrimary = (group: DuplicateGroup): string => {
     const chosen = primaryByGroup[group.key];
     if (chosen && group.products.some(p => p.id === chosen)) return chosen;
-    return [...group.products].sort((a, b) => (b.stock || 0) - (a.stock || 0))[0].id;
+    const rank = (p: (typeof group.products)[number]) =>
+      (p.barcode?.trim() ? 2 : 0) + (p.category_id ? 1 : 0);
+    return [...group.products].sort((a, b) => rank(b) - rank(a) || (b.stock || 0) - (a.stock || 0))[0].id;
   };
 
   const handleMerge = async (group: DuplicateGroup) => {

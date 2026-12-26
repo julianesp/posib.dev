@@ -9,13 +9,15 @@
  *
  * Criterios de detección (ver `DuplicateReason`):
  *  - `barcode`: mismo código de barras (el más confiable, sin falsos positivos).
- *  - `name`: nombre igual o muy parecido (normalizando mayúsculas/tildes/espacios).
+ *  - `name`: nombre igual o muy parecido (normalizando mayúsculas/tildes/espacios
+ *    y la presentación: "1K" = "1 KILO" = "1000 GR"; ver lib/product-match.ts).
  *  - `name_category`: nombre parecido + misma categoría (más estricto).
  *
  * Un grupo puede cumplir varios criterios a la vez; se reportan todos.
  */
 
 import { Product, ProductWithRelations } from './types';
+import { productMatchKey } from './product-match';
 
 export type DuplicateReason = 'barcode' | 'name' | 'name_category';
 
@@ -182,7 +184,8 @@ export function findDuplicateGroups(
   if (byName) {
     const byNorm = new Map<string, ProductWithRelations[]>();
     for (const p of products) {
-      const norm = normalizeName(p.name);
+      // Misma clave que al leer facturas: "3D 1K" = "3D 1 KILO" = "3D 1000 GR".
+      const norm = productMatchKey(p.name);
       if (!norm) continue;
       if (!byNorm.has(norm)) byNorm.set(norm, []);
       byNorm.get(norm)!.push(p);
@@ -198,7 +201,7 @@ export function findDuplicateGroups(
   if (byNameCategory) {
     const byNameCat = new Map<string, ProductWithRelations[]>();
     for (const p of products) {
-      const norm = normalizeName(p.name);
+      const norm = productMatchKey(p.name);
       if (!norm) continue;
       const key = `${norm}::${p.category_id || 'sin-categoria'}`;
       if (!byNameCat.has(key)) byNameCat.set(key, []);
