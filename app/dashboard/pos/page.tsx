@@ -71,6 +71,7 @@ import { NequiQrButton } from "@/components/pos/nequi-qr-button";
 import { NequiQrNotice } from "@/components/pos/nequi-qr-notice";
 import { isSoldByWeight, weightUnitOf, formatWeight, lineAmount } from "@/lib/weight";
 import { CashRegisterControl } from "@/components/pos/cash-register-control";
+import { PosCalculator } from "@/components/pos/pos-calculator";
 import { AccessibilityMenu } from "@/components/a11y/AccessibilityMenu";
 import Link from "next/link";
 import { normalizeBarcode, barcodeEquals } from "@/lib/barcode-utils";
@@ -3057,6 +3058,12 @@ export default function POSPage() {
                   <HandCoins className="h-5 w-5" />
                 </button>
               )}
+              {/* Calculadora básica: el siguiente botón redondo de la columna
+                  (debajo de la caja y, en pantallas grandes, de "¿Con cuánto paga?"). */}
+              <PosCalculator
+                slot={offlineMode ? 1 : 2}
+                lgSlot={paymentMethod === "efectivo" ? (offlineMode ? 2 : 3) : offlineMode ? 1 : 2}
+              />
               <OfflineReadyButton onPrepare={prepareOffline} />
               <CardTitle className="flex items-center gap-2 text-base md:text-lg">
                 <div ref={cartIconRef} className="relative">
