@@ -42,6 +42,50 @@ app.get('/sale/:saleId', async (c) => {
 });
 
 // ============================================================================
+// GET /api/credit-payments?from=ISO&to=ISO - Abonos de la tienda en un período
+// (reporte por medio de pago en Ventas). Sin from/to devuelve todos.
+// Se compara con julianday() porque hay fechas ISO y otras con el formato de
+// SQLite ("2026-11-05 14:00:00"), y como texto no se ordenan igual.
+// ============================================================================
+app.get('/', async (c) => {
+  const tenant: Tenant = c.get('tenant');
+  const tenantDB = new TenantDB(c.env.DB, tenant.id);
+  const from = c.req.query('from');
+  const to = c.req.query('to');
+  const isDate = (v: string | undefined) => !!v && !Number.isNaN(Date.parse(v));
+
+  if ((from && !isDate(from)) || (to && !isDate(to))) {
+    return c.json({ success: false, error: 'Fecha inválida en from o to' }, 400);
+  }
+
+  try {
+    const where = ['tenant_id = ?'];
+    const params: string[] = [];
+    if (from) {
+      where.push('julianday(created_at) >= julianday(?)');
+      params.push(from);
+    }
+    if (to) {
+      where.push('julianday(created_at) < julianday(?)');
+      params.push(to);
+    }
+    const payments = await tenantDB.raw<CreditPayment>(
+      `SELECT id, sale_id, customer_id, amount, payment_method, created_at
+       FROM credit_payments WHERE ${where.join(' AND ')} ORDER BY created_at DESC`,
+      params
+    );
+
+    return c.json({ success: true, data: payments });
+  } catch (error: any) {
+    console.error('Error fetching credit payments:', error);
+    return c.json(
+      { success: false, error: error.message || 'Error al obtener los abonos' },
+      500
+    );
+  }
+});
+
+// ============================================================================
 // GET /api/credit-payments/customer/:customerId - Get all payments for a customer
 // ============================================================================
 app.get('/customer/:customerId', async (c) => {
