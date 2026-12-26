@@ -1121,7 +1121,7 @@ export function ProductForm({ initialData, productId }: ProductFormProps) {
               <span>
                 <span className="font-medium text-sm">Controlar inventario</span>
                 <span className="block text-xs text-gray-500">
-                  Desmarcado: se puede vender aunque no haya unidades registradas (no se lleva la cuenta del stock).
+                  Marcado: posib cuenta cuántos te quedan y resta uno cada vez que vendes. Sin marcar: vendes sin contar, sirve para cosas que no cuentas, como el pan o el hielo.
                 </span>
               </span>
             </label>
@@ -1134,7 +1134,7 @@ export function ProductForm({ initialData, productId }: ProductFormProps) {
               <span>
                 <span className="font-medium text-sm">Producto activo</span>
                 <span className="block text-xs text-gray-500">
-                  Desmarcado: no aparece en la caja, pero se conserva con su historial.
+                  Sin marcar: el producto ya no sale en la caja, pero no se borra y sus ventas de antes se guardan.
                 </span>
               </span>
             </label>
