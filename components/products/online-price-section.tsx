@@ -1,11 +1,12 @@
 "use client";
 
 /**
- * Precio en la tienda online (formulario del producto).
+ * Lista 2 de precios (formulario del producto): por fuera y tienda online.
  *
- * La tienda online cobra el precio de venta del local más el aumento que el
- * tendero puso en Tienda Online, o el precio online propio que escriba aquí.
- * La cuenta es la misma que hace el Worker al cobrar (lib/online-price.ts).
+ * El "Precio de Venta" es la Lista 1 (local). La Lista 2 es ese precio más el
+ * aumento de Configuración → Listas de precios, o el precio propio que se
+ * escriba aquí. La cuenta es la misma que hace el Worker al cobrar en la tienda
+ * online y el Punto de venta con la Lista 2 (lib/online-price.ts).
  */
 import Link from "next/link";
 import { Globe } from "lucide-react";
@@ -23,9 +24,9 @@ import { normalizeOnlineMarkup, normalizeOnlinePriceOverride, onlinePrice } from
 interface OnlinePriceSectionProps {
   /** Precio de venta del local (lo que se escribe en "Precio de Venta"). */
   salePrice: number;
-  /** Aumento de la tienda online en %, de Tienda Online. */
+  /** Aumento de la Lista 2 en %, de Configuración → Listas de precios. */
   markup: number;
-  /** Lo escrito en "Precio online" (vacío = usar el aumento). */
+  /** Lo escrito en "Precio Lista 2" (vacío = usar el aumento). */
   value: string;
   onChange: (value: string) => void;
   /** "por kilo" o "por libra" en productos por peso. */
@@ -51,15 +52,15 @@ export function OnlinePriceSection({ salePrice, markup, value, onChange, unitSuf
       <CollapsibleCardHeader>
         <CollapsibleCardTitle className="text-base sm:text-lg flex flex-nowrap items-center gap-2 py-4">
           <Globe aria-hidden className="h-5 w-5 shrink-0 text-brand" />
-          Precio en la Tienda Online
+          Lista 2: por fuera y tienda online
         </CollapsibleCardTitle>
         <p className="mb-4 text-sm text-gray-600">
-          Lo que paga un cliente que compra por internet. En la caja se sigue cobrando el precio de venta.
+          El precio de venta es la Lista 1 (local). La Lista 2 se cobra en la tienda online y en la caja cuando eliges Lista 2.
         </p>
       </CollapsibleCardHeader>
       <CollapsibleCardContent className="space-y-3 pb-4">
         <div className="rounded-lg border bg-white p-3" data-testid="online-price-result">
-          <p className="text-xs text-gray-500">En la tienda online se vende a</p>
+          <p className="text-xs text-gray-500">Precio en la Lista 2</p>
           <p className="text-xl font-bold text-gray-900">
             {formatCurrency(finalPrice)}
             {suffix && <span className="text-sm font-normal text-gray-500">{suffix}</span>}
@@ -68,13 +69,13 @@ export function OnlinePriceSection({ salePrice, markup, value, onChange, unitSuf
             {own !== null
               ? "Precio propio de este producto."
               : storeMarkup > 0
-                ? `Tu precio de venta (${formatCurrency(base)}) más el ${formatPercent(storeMarkup)} de la tienda online, redondeado a los $100.`
-                : "Igual que en el local: tu tienda online no tiene aumento."}
+                ? `Tu precio de venta (${formatCurrency(base)}) más el ${formatPercent(storeMarkup)} de la Lista 2, redondeado a los $100.`
+                : "Igual que la Lista 1: la Lista 2 no tiene aumento."}
           </p>
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="online_price">Precio online propio{suffix} (opcional)</Label>
+          <Label htmlFor="online_price">Precio Lista 2 propio{suffix} (opcional)</Label>
           <Input
             id="online_price"
             type="number"
@@ -86,19 +87,19 @@ export function OnlinePriceSection({ salePrice, markup, value, onChange, unitSuf
             placeholder={fromMarkup > 0 ? String(fromMarkup) : "0"}
           />
           <p className="text-xs text-gray-500">
-            Déjalo vacío para usar el aumento de la tienda. Si escribes un precio, ese es el que se cobra por internet.
+            Déjalo vacío para usar el aumento de la Lista 2. Si escribes un precio, ese es el de este producto en la Lista 2.
           </p>
           {own !== null && base > 0 && own < base && (
             <p className="text-xs text-amber-700" role="status">
-              Este precio es menor que el del local ({formatCurrency(base)}).
+              Este precio es menor que el de la Lista 1 ({formatCurrency(base)}).
             </p>
           )}
         </div>
 
         <p className="text-xs text-gray-500">
-          {storeMarkup > 0 ? "El aumento para todos los productos se cambia en " : "Puedes subir todos los precios online con un porcentaje en "}
-          <Link href="/dashboard/store-config#precios-online" className="font-medium text-brand underline">
-            Tienda Online
+          {storeMarkup > 0 ? "El aumento para todos los productos se cambia en " : "Puedes subir toda la Lista 2 con un porcentaje en "}
+          <Link href="/dashboard/config#listas-precios" className="font-medium text-brand underline">
+            Configuración → Listas de precios
           </Link>
           .
         </p>

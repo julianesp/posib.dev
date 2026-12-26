@@ -8,6 +8,7 @@ import storefrontRoutes from '../../cloudflare-migration/src/routes/storefront';
 import productRoutes from '../../cloudflare-migration/src/routes/products';
 import userProfileRoutes from '../../cloudflare-migration/src/routes/user-profiles';
 import { D1DatabaseFake } from './helpers/d1-sqlite';
+import { resetKnownColumns } from '../../cloudflare-migration/src/utils/table-columns';
 
 const DAY = 86_400_000;
 const iso = (offsetDays: number) => new Date(Date.now() + offsetDays * DAY).toISOString();
@@ -83,6 +84,7 @@ describe('precio de la tienda online', () => {
   beforeEach(() => {
     jest.spyOn(console, 'error').mockImplementation(() => {});
     jest.spyOn(console, 'log').mockImplementation(() => {});
+    resetKnownColumns();
     db = new D1DatabaseFake();
     addStorefrontSchema(db);
     db.insert('user_profiles', {
@@ -130,6 +132,8 @@ describe('precio de la tienda online', () => {
     const items = db.sqlite
       .prepare(`SELECT product_id, unit_price, subtotal FROM sale_items WHERE sale_id = ? ORDER BY product_id`)
       .all(res.json.data.order_id);
+    const sale = db.sqlite.prepare('SELECT price_list FROM sales WHERE id = ?').get(res.json.data.order_id) as { price_list: number };
+    expect(sale.price_list).toBe(2); // la tienda online vende con la Lista 2
     expect(items.map((i) => ({ ...i }))).toEqual([
       { product_id: 'Arroz', unit_price: 5000, subtotal: 5000 },
       { product_id: 'Gaseosa', unit_price: 3300, subtotal: 5940 },
@@ -139,6 +143,7 @@ describe('precio de la tienda online', () => {
   it('sin la migración 049 (columnas que no existen) cobra el precio del local sin fallar', async () => {
     db.sqlite.exec('ALTER TABLE products DROP COLUMN online_price');
     db.sqlite.exec('ALTER TABLE user_profiles DROP COLUMN store_online_markup');
+    db.sqlite.exec('ALTER TABLE sales DROP COLUMN price_list');
     expect(await prices()).toEqual({ Arroz: 4500, Gaseosa: 3000 });
     expect((await call('GET', '/api/storefront/product/barrio/Arroz')).json.data.sale_price).toBe(4500);
     const res = await order([{ product_id: 'Arroz', quantity: 2 }]);

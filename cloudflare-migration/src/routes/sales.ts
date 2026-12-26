@@ -11,6 +11,7 @@ import { sendEmail, logEmail } from '../utils/email';
 import { buildWebOrderInvoiceEmail, parseWebOrderNotes } from '../utils/web-order-invoice';
 import { POINTS_FOR_DISCOUNT, maxRedeemDiscount, minAllowedUnitPrice, pointsForPurchase } from '../utils/sale-rules';
 import type { ActiveOffer } from '../utils/sale-rules';
+import { hasColumn } from '../utils/table-columns';
 import { parseClientSaleId, resolveSoldAt } from '../utils/offline-sale';
 
 const app = new Hono<AppEnv>();
@@ -440,6 +441,11 @@ app.post('/', async (c) => {
     saleData.tenant_id = tenant.id;
     saleData.created_at = soldAt.toISOString();
     if (clientSaleId) saleData.client_sale_id = clientSaleId;
+    // Lista de precios con la que se vendió (1 local, 2 por fuera). Los precios
+    // ya vienen en cada línea; aquí solo se anota cuál lista era (migración 050).
+    if (await hasColumn(c.env.DB, 'sales', 'price_list')) {
+      saleData.price_list = Number(body.price_list) === 2 ? 2 : 1;
+    }
 
     const saleCols = Object.keys(saleData);
     const saleStmt = c.env.DB.prepare(

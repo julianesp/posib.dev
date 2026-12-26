@@ -36,9 +36,9 @@ const product = {
   min_stock: 1,
 };
 
-const sectionToggle = () => screen.queryByRole('button', { name: /Precio en la Tienda Online/ });
+const sectionToggle = () => screen.queryByRole('button', { name: /Lista 2: por fuera y tienda online/ });
 
-describe('Formulario de producto: precio en la tienda online', () => {
+describe('Formulario de producto: Lista 2 de precios (por fuera y tienda online)', () => {
   beforeEach(() => jest.clearAllMocks());
 
   it('sin la migración (el perfil no trae el aumento) no muestra la sección ni envía el campo', async () => {
@@ -61,7 +61,7 @@ describe('Formulario de producto: precio en la tienda online', () => {
     fireEvent.click(sectionToggle()!);
     expect(screen.getByTestId('online-price-result')).toHaveTextContent('3.300');
 
-    fireEvent.change(screen.getByLabelText(/Precio online propio/), { target: { value: '3800' } });
+    fireEvent.change(screen.getByLabelText(/Precio Lista 2 propio/), { target: { value: '3800' } });
     expect(screen.getByTestId('online-price-result')).toHaveTextContent('3.800');
 
     fireEvent.click(screen.getByRole('button', { name: /^Actualizar/ }));
@@ -76,7 +76,7 @@ describe('Formulario de producto: precio en la tienda online', () => {
     expect(sectionToggle()).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByText('Precio propio')).toBeVisible();
 
-    fireEvent.change(screen.getByLabelText(/Precio online propio/), { target: { value: '' } });
+    fireEvent.change(screen.getByLabelText(/Precio Lista 2 propio/), { target: { value: '' } });
     fireEvent.click(screen.getByRole('button', { name: /^Actualizar/ }));
     await waitFor(() => expect(updateProduct).toHaveBeenCalled());
     expect((updateProduct as jest.Mock).mock.calls[0][1]).toMatchObject({ online_price: null });

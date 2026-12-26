@@ -39,8 +39,8 @@ import {
 import { StorefrontUserStats } from "@/components/store/storefront-user-stats";
 import { StoreReadinessGuide } from "@/components/store-config/store-readiness-guide";
 import { hasValidNequiNumber } from "@/lib/store-readiness";
-import { OnlineMarkupCard } from "@/components/store-config/online-markup-card";
 import { normalizeOnlineMarkup } from "@/lib/online-price";
+import { priceListsEnabled } from "@/lib/price-lists";
 import Swal from "sweetalert2";
 
 const StoreQRGenerator = dynamic(
@@ -90,9 +90,10 @@ export default function StoreConfigPage() {
   const DEFAULT_MIN_ORDER = 5000;
   const [storeMinOrder, setStoreMinOrder] = useState(DEFAULT_MIN_ORDER);
   const [storeTerms, setStoreTerms] = useState("");
-  // Aumento de la tienda online (%). null = la base aún no tiene la columna
-  // (migración 049): la tarjeta no se muestra y no se envía.
-  const [storeOnlineMarkup, setStoreOnlineMarkup] = useState<string | null>(null);
+  // Lista 2 (por fuera y tienda online): se edita en Configuración → Listas de
+  // precios; aquí solo se recuerda con qué precios vende la tienda online.
+  // null = la base aún no tiene la migración 049.
+  const [storeOnlineMarkup, setStoreOnlineMarkup] = useState<number | null>(null);
 
   useEffect(() => {
     loadProfile();
@@ -163,9 +164,7 @@ export default function StoreConfigPage() {
       setStoreMinOrder(data.store_min_order ?? DEFAULT_MIN_ORDER);
       setStoreTerms(data.store_terms || "");
       setStoreOnlineMarkup(
-        "store_online_markup" in data
-          ? String(normalizeOnlineMarkup(data.store_online_markup) || "")
-          : null,
+        priceListsEnabled(data) ? normalizeOnlineMarkup(data.store_online_markup) : null,
       );
       setNeedsBaseline(true);
     } catch (error) {
@@ -239,9 +238,6 @@ export default function StoreConfigPage() {
     store_pickup_enabled: storePickupEnabled,
     store_min_order: storeMinOrder,
     store_terms: storeTerms.trim() || undefined,
-    ...(storeOnlineMarkup !== null
-      ? { store_online_markup: normalizeOnlineMarkup(storeOnlineMarkup) }
-      : {}),
   });
 
   // "Foto" de lo guardado: Guardar solo se habilita si algo cambió.
@@ -575,7 +571,22 @@ export default function StoreConfigPage() {
       </Card>
 
       {storeOnlineMarkup !== null && (
-        <OnlineMarkupCard value={storeOnlineMarkup} onChange={setStoreOnlineMarkup} />
+        <Card id="precios-online">
+          <CardHeader>
+            <CardTitle>Precios en la Tienda Online</CardTitle>
+            <CardDescription>
+              Tu tienda online cobra la Lista 2 de precios
+              {storeOnlineMarkup > 0
+                ? ` (precio de venta + ${storeOnlineMarkup.toLocaleString("es-CO")}%).`
+                : ", que hoy es igual al precio del local."}
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Link href="/dashboard/config#listas-precios" className="text-sm font-medium text-brand underline">
+              Cambiar la Lista 2 en Configuración
+            </Link>
+          </CardContent>
+        </Card>
       )}
 
       {/* Personalización */}

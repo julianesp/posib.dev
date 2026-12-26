@@ -68,6 +68,15 @@ import { InvoiceModal } from "@/components/sales/invoice-modal";
 import { UnitSelectorModal } from "@/components/pos/unit-selector-modal";
 import { WeightSaleModal } from "@/components/pos/weight-sale-modal";
 import { CashChangeModal } from "@/components/pos/cash-change-modal";
+import { PriceListToggle } from "@/components/pos/price-list-toggle";
+import {
+  PRICE_LISTS,
+  priceListsEnabled,
+  productForPriceList,
+  repriceCartLine,
+  type PriceList,
+} from "@/lib/price-lists";
+import { normalizeOnlineMarkup } from "@/lib/online-price";
 import { NequiQrButton } from "@/components/pos/nequi-qr-button";
 import { NequiQrNotice } from "@/components/pos/nequi-qr-notice";
 import { isSoldByWeight, weightUnitOf, formatWeight, lineAmount } from "@/lib/weight";
@@ -119,6 +128,8 @@ interface HeldSale {
   canRedeem: boolean;
   applyDiscount: boolean;
   discountAmount: number;
+  /** Lista de precios de esta venta (1 local, 2 por fuera). Ventas viejas: 1. */
+  priceList?: PriceList;
 }
 
 const MAX_HELD_SALES = 8;
@@ -147,6 +158,7 @@ const newHeldSale = (number: number, id?: string): HeldSale => ({
   canRedeem: false,
   applyDiscount: false,
   discountAmount: 0,
+  priceList: 1,
 });
 
 export default function POSPage() {
@@ -235,6 +247,14 @@ export default function POSPage() {
     null,
   );
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
+  // Lista de precios con la que se vende: Lista 1 (local) por defecto; Lista 2
+  // (por fuera) solo si la tienda tiene listas (migración 049).
+  const [priceList, setPriceList] = useState<PriceList>(1);
+  const priceListsOn = priceListsEnabled(userProfile);
+  const activePriceList: PriceList = priceListsOn ? priceList : 1;
+  const list2Markup = normalizeOnlineMarkup(userProfile?.store_online_markup);
+  const priceForList = (product: Product): Product =>
+    productForPriceList(product, activePriceList, list2Markup);
 
   // Estados para el modal de selección de unidades
   const [showUnitSelector, setShowUnitSelector] = useState(false);
@@ -389,6 +409,7 @@ export default function POSPage() {
     canRedeem,
     applyDiscount,
     discountAmount,
+    priceList,
   });
 
   const withFreshStock = (items: CartItem[]) =>
@@ -407,6 +428,7 @@ export default function POSPage() {
     setCanRedeem(sale.canRedeem);
     setApplyDiscount(sale.applyDiscount);
     setDiscountAmount(sale.discountAmount);
+    setPriceList(sale.priceList === 2 ? 2 : 1);
     setActiveSaleId(sale.id);
     setShowCustomerSearch(false);
     setCustomerSearchTerm("");
@@ -597,6 +619,7 @@ export default function POSPage() {
     canRedeem,
     applyDiscount,
     discountAmount,
+    priceList,
   ]);
 
   // Mientras se guarda una venta, el navegador pregunta antes de recargar o
@@ -1107,6 +1130,9 @@ export default function POSPage() {
     quantity: number = 1,
     isUnitSale: boolean | undefined = undefined,
   ) => {
+    // Precios de la lista activa (Lista 2 = por fuera). Se puede llamar con un
+    // producto que ya trae esos precios: no suma el aumento dos veces.
+    product = priceForList(product);
     console.log("🛒 addToCart called:", {
       product: product.name,
       quantity,
@@ -1211,6 +1237,28 @@ export default function POSPage() {
         },
       ];
     });
+  };
+
+  // Cambiar de lista recalcula los precios del carrito (los escritos a mano en
+  // una venta rápida se quedan como están).
+  const changePriceList = (next: PriceList) => {
+    if (next === activePriceList) return;
+    const from = activePriceList;
+    const sourceById = new Map(products.map((p) => [p.id, p]));
+    setCart((prev) =>
+      prev.map((line) =>
+        repriceCartLine(
+          line,
+          sourceById.get(line.product.id) ?? (line.hasOffer ? undefined : line.product),
+          from,
+          next,
+          list2Markup,
+          getProductWithOffer,
+        ),
+      ),
+    );
+    setPriceList(next);
+    toast.info(`Vendiendo con ${PRICE_LISTS[next].name} (${PRICE_LISTS[next].short.toLowerCase()})`);
   };
 
   const handleUnitSelectorConfirm = (quantity: number, isUnitSale: boolean) => {
@@ -1589,6 +1637,7 @@ export default function POSPage() {
         status: "completada" as const,
         points_earned: 0,
         items: itemsPayload,
+        ...(priceListsOn ? { price_list: activePriceList } : {}),
       };
 
       await queueSale({
@@ -1896,6 +1945,7 @@ export default function POSPage() {
       type SalePayload = Partial<Sale> & {
         items?: SaleItemCreate[];
         points_redeemed?: number;
+        price_list?: PriceList;
       };
 
       const saleData: SalePayload = {
@@ -1911,6 +1961,8 @@ export default function POSPage() {
         points_earned: pointsEarned || 0,
         notes: undefined,
         ...(pointsRedeemed ? { points_redeemed: pointsRedeemed } : {}),
+        // Lista de precios con la que se vendió (los precios ya van en cada línea).
+        ...(priceListsOn ? { price_list: activePriceList } : {}),
       };
 
       // Campos específicos para ventas a crédito
@@ -2790,7 +2842,8 @@ export default function POSPage() {
               >
                 {filteredProducts.length > 0 ? (
                   <>
-                  {filteredProducts.slice(0, visibleCount).map((product) => {
+                  {filteredProducts.slice(0, visibleCount).map((listedProduct) => {
+                    const product = priceForList(listedProduct);
                     const offer = getProductOffer(product.id);
                     const hasOffer = offer && offer.discount_percentage > 0;
                     const originalPrice = product.sale_price;
@@ -3106,6 +3159,16 @@ export default function POSPage() {
               </CardTitle>
             </CardHeader>
             <CardContent className="md:flex md:flex-col md:flex-1 md:min-h-0">
+              {/* Lista de precios: Lista 1 (local) o Lista 2 (por fuera) */}
+              {priceListsOn && (
+                <div className="mb-3 shrink-0">
+                  <PriceListToggle
+                    value={activePriceList}
+                    onChange={changePriceList}
+                    disabled={processing}
+                  />
+                </div>
+              )}
               {/* Selector de Cliente */}
               <div data-guide="pos-customer" className="mb-3 pb-3 border-b border-dashed border-gray-300 shrink-0">
                 {selectedCustomer ? (

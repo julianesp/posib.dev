@@ -121,6 +121,7 @@ const TicketReceipt = forwardRef<
       {separator}
 
       <Row label="Pago" value={PAYMENT_METHOD_LABELS[sale.payment_method] || sale.payment_method} />
+      {sale.price_list === 2 && <Row label="Precios" value="Lista 2 (por fuera)" />}
       {sale.payment_reference && <Row label="Ref." value={sale.payment_reference} />}
       {sale.payment_method === 'credito' && !!sale.amount_pending && sale.amount_pending > 0 && (
         <>
@@ -377,6 +378,13 @@ export const InvoiceReceipt = forwardRef<HTMLDivElement, InvoiceReceiptProps>(
             <span className="font-bold" style={{ color: '#000000' }}>Método de pago:</span>
             <span style={{ color: '#000000' }}>{paymentMethodLabels[sale.payment_method] || sale.payment_method}</span>
           </div>
+
+          {sale.price_list === 2 && (
+            <div className="flex justify-between mb-1">
+              <span className="font-bold" style={{ color: '#000000' }}>Precios:</span>
+              <span style={{ color: '#000000' }}>Lista 2 (por fuera)</span>
+            </div>
+          )}
 
           {sale.payment_reference && (
             <div className="flex justify-between mb-1">
