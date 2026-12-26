@@ -116,12 +116,13 @@ describe('POST /api/credit-payments', () => {
 describe('GET /api/credit-payments (abonos por período)', () => {
   it('lista los abonos de la tienda con su medio de pago', async () => {
     await abonar(10000);
-    await abonar(5000, { payment_method: 'nequi' });
+    // El esquema de prueba solo acepta efectivo, tarjeta o transferencia en abonos.
+    await abonar(5000, { payment_method: 'transferencia' });
 
     const { status, json } = await w.call('GET', '/api/credit-payments');
     expect(status).toBe(200);
     expect(json.data).toHaveLength(2);
-    expect(json.data.map((p: { payment_method: string }) => p.payment_method).sort()).toEqual(['efectivo', 'nequi']);
+    expect(json.data.map((p: { payment_method: string }) => p.payment_method).sort()).toEqual(['efectivo', 'transferencia']);
   });
 
   it('filtra por fechas, con fechas ISO y con el formato de SQLite', async () => {
