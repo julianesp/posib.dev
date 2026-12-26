@@ -61,6 +61,7 @@ import {
 import { posibLogoIconHtml } from "@/components/brand/posib-logo-html";
 import Swal from "@/lib/sweetalert";
 import { toast } from "sonner";
+import { RefreshButton } from "@/components/dashboard/refresh-button";
 import { posBeep, speakSaleTotal } from "@/lib/a11y-audio";
 import { BarcodeScannerZXing } from "@/components/products/barcode-scanner-zxing";
 import { InvoiceModal } from "@/components/sales/invoice-modal";
@@ -596,6 +597,19 @@ export default function POSPage() {
     applyDiscount,
     discountAmount,
   ]);
+
+  // Mientras se guarda una venta, el navegador pregunta antes de recargar o
+  // cerrar (botón Actualizar incluido): cortar a mitad podría dejarla sin saber
+  // si quedó guardada. El carrito en sí ya se guarda en este equipo (arriba).
+  useEffect(() => {
+    if (!processing) return;
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => window.removeEventListener("beforeunload", onBeforeUnload);
+  }, [processing]);
 
   const handleCreateCustomer = async () => {
     // Validar nombre
@@ -2546,8 +2560,10 @@ export default function POSPage() {
             Modo práctica
           </button>
       )}
-        {/* En escritorio el POS no tiene la barra superior: el menú de
-            accesibilidad (sonidos al escanear, total en voz alta) va aquí. */}
+        {/* En escritorio el POS no tiene la barra superior: Actualizar y el
+            menú de accesibilidad (sonidos al escanear, total en voz alta) van
+            aquí. En celular Actualizar ya está en la barra de arriba. */}
+        <RefreshButton className="hidden md:inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-gray-300 bg-white text-gray-800 hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 disabled:cursor-wait" />
         <AccessibilityMenu
           showPosOptions
           className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-gray-300 bg-white text-gray-800 hover:border-brand hover:text-brand"
