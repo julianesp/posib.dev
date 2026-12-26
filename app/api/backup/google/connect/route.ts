@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@clerk/nextjs/server';
-import { buildConsentUrl } from '@/lib/google-drive';
+import { buildConsentUrl, googleRedirectUri } from '@/lib/google-drive';
 import { signState } from '@/lib/backup-state';
 
 export const runtime = 'nodejs';
@@ -45,7 +45,7 @@ export async function GET(request: NextRequest) {
       storeName: profile.store_name || 'Mi tienda',
     });
 
-    return NextResponse.redirect(buildConsentUrl(state));
+    return NextResponse.redirect(buildConsentUrl(state, googleRedirectUri(request.nextUrl.origin)));
   } catch (error) {
     console.error('[backup/connect] Error:', error);
     return NextResponse.json(

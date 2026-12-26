@@ -29,11 +29,30 @@ function requiredEnv(name: string): string {
   return value;
 }
 
+/** Ruta del callback del OAuth de Google Drive en posib. */
+export const GOOGLE_CALLBACK_PATH = '/api/backup/google/callback';
+
+/**
+ * redirect_uri del OAuth, armado con el dominio desde el que el tendero abrió
+ * posib (https://posib.dev/api/backup/google/callback en producción).
+ *
+ * Antes salía de la variable GOOGLE_REDIRECT_URI; tras el paso a Cloudflare
+ * Google respondía "Error 400: redirect_uri_mismatch" (dic 2026). Ahora connect
+ * y callback usan siempre el mismo valor, sin depender de una variable, y es el
+ * que tiene que estar registrado en el cliente OAuth de Google Cloud.
+ */
+export function googleRedirectUri(requestOrigin: string): string {
+  const url = new URL(GOOGLE_CALLBACK_PATH, requestOrigin);
+  // www.posib.dev redirige a posib.dev: un solo URI que registrar.
+  if (url.hostname === 'www.posib.dev') url.hostname = 'posib.dev';
+  return url.toString();
+}
+
 /** URL de consentimiento de Google. `state` viaja de ida y vuelta para CSRF. */
-export function buildConsentUrl(state: string): string {
+export function buildConsentUrl(state: string, redirectUri: string): string {
   const params = new URLSearchParams({
     client_id: requiredEnv('GOOGLE_CLIENT_ID'),
-    redirect_uri: requiredEnv('GOOGLE_REDIRECT_URI'),
+    redirect_uri: redirectUri,
     response_type: 'code',
     scope: GOOGLE_DRIVE_SCOPE,
     access_type: 'offline', // necesario para recibir refresh_token
@@ -53,7 +72,7 @@ interface TokenResponse {
 }
 
 /** Canjea el `code` del callback por access_token + refresh_token. */
-export async function exchangeCodeForTokens(code: string): Promise<TokenResponse> {
+export async function exchangeCodeForTokens(code: string, redirectUri: string): Promise<TokenResponse> {
   const res = await fetch(OAUTH_TOKEN_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -61,7 +80,7 @@ export async function exchangeCodeForTokens(code: string): Promise<TokenResponse
       code,
       client_id: requiredEnv('GOOGLE_CLIENT_ID'),
       client_secret: requiredEnv('GOOGLE_CLIENT_SECRET'),
-      redirect_uri: requiredEnv('GOOGLE_REDIRECT_URI'),
+      redirect_uri: redirectUri,
       grant_type: 'authorization_code',
     }),
   });

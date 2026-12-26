@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@clerk/nextjs/server';
 import {
   exchangeCodeForTokens,
+  googleRedirectUri,
   getGoogleEmail,
   ensureBackupFolder,
 } from '@/lib/google-drive';
@@ -51,7 +52,7 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const tokens = await exchangeCodeForTokens(code);
+    const tokens = await exchangeCodeForTokens(code, googleRedirectUri(request.nextUrl.origin));
     if (!tokens.refresh_token) {
       // Google no reenvía refresh_token si ya se autorizó antes sin revocar.
       return redirectToConfig(
