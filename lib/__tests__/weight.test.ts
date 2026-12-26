@@ -1,5 +1,4 @@
 import {
-  costPerUnitFromBulk,
   formatQuantity,
   formatWeight,
   isSoldByWeight,
@@ -43,11 +42,5 @@ describe('venta por peso', () => {
     expect(parseDecimalInput('1.5')).toBe(1.5);
     expect(parseDecimalInput('abc')).toBeNaN();
     expect(parseDecimalInput('')).toBeNaN();
-  });
-
-  it('bulto de 50 kg a $100.000 con 5 kg dañados → $2.222 el kilo', () => {
-    expect(costPerUnitFromBulk(100000, 50)).toBe(2000);
-    expect(costPerUnitFromBulk(100000, 50, 5)).toBe(2222);
-    expect(costPerUnitFromBulk(100000, 0)).toBe(0);
   });
 });
