@@ -142,6 +142,31 @@ export async function cachePosPageForOffline(): Promise<boolean> {
   }
 }
 
+/**
+ * Pide al service worker que guarde las fotos de los productos para verlas sin
+ * internet. Solo baja las que falten; no bloquea al POS (se puede ignorar la promesa).
+ */
+export async function cacheProductImagesForOffline(urls: string[]): Promise<number> {
+  if (!urls.length || typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return 0;
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    const sw = reg.active;
+    if (!sw) return 0;
+    return await new Promise<number>((resolve) => {
+      const channel = new MessageChannel();
+      // Con muchas fotos y conexión lenta puede tardar; el SW sigue aunque no esperemos.
+      const timer = setTimeout(() => resolve(0), 120000);
+      channel.port1.onmessage = (e) => {
+        clearTimeout(timer);
+        resolve(Number(e.data?.saved) || 0);
+      };
+      sw.postMessage({ type: 'CACHE_PRODUCT_IMAGES', urls }, [channel.port2]);
+    });
+  } catch {
+    return 0;
+  }
+}
+
 /** Evita que el navegador borre la copia local cuando le falte espacio. */
 export async function requestPersistentStorage(): Promise<void> {
   try {

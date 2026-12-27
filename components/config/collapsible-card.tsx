@@ -9,7 +9,8 @@
  * abrirla aparece la descripción y el contenido. El contenido sigue montado
  * mientras está cerrado, así que no pierde lo que el usuario ya escribió.
  *
- *  - `defaultOpen`: abierta al cargar (por defecto, cerrada).
+ *  - `defaultOpen`: abierta al cargar (por defecto, cerrada). En Configuración
+ *    no se usa: todas abren plegadas para ahorrar espacio (pedido del usuario).
  *  - `summary`: texto corto a la derecha del título (p. ej. «Conectado»).
  *  - Se abre sola si la dirección termina en el id de un contenedor que la
  *    envuelve (p. ej. /dashboard/config#google-drive).

@@ -109,7 +109,7 @@ export function LandingListingConfig() {
     (location.trim() || null) !== (listing.location || null) || (image || null) !== (listing.image_url || null);
 
   return (
-    <Card defaultOpen>
+    <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Globe className="h-5 w-5 text-brand" />

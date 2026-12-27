@@ -106,7 +106,6 @@ export function AccentConfig() {
 
   return (
     <Card
-      defaultOpen
       summary={
         <span className="inline-flex items-center gap-1.5">
           <span

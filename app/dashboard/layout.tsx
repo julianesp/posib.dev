@@ -44,6 +44,7 @@ import styles from "./styles/Layout.module.scss";
 import { cn } from "@/lib/utils";
 import { readAccessCache, saveAccessCache } from "@/lib/fast-entry";
 import { useEdgeSwipe, SwipeHint } from "@/components/dashboard/swipe-menu";
+import { useSwipeHintPreference } from "@/lib/swipe-hint";
 
 // Escritorio = breakpoint md de Tailwind (donde se ve el sidebar fijo).
 const DESKTOP_QUERY = "(min-width: 768px)";
@@ -435,6 +436,8 @@ function DashboardLayoutInner({
     setTimeout(() => setSidebarOpen(false), 500);
   };
 
+  // Pista del gesto (asa + animación); se apaga en Configuración → Menú lateral.
+  const { enabled: swipeHintEnabled } = useSwipeHintPreference();
   // Celular: deslizar desde la izquierda abre el menú (y a la izquierda lo cierra).
   useEdgeSwipe({
     enabled: !isDesktop && !loading,
@@ -489,7 +492,10 @@ function DashboardLayoutInner({
       <div className="app-shell flex h-screen overflow-hidden">
         <DashboardLoader show={loading} />
         {/* Pista de 1,5 s del gesto para abrir el menú (solo celular) */}
-        <SwipeHint enabled={!isDesktop && !loading && !sidebarOpen} />
+        <SwipeHint
+          enabled={swipeHintEnabled && !isDesktop && !loading && !sidebarOpen}
+          onOpen={openSidebar}
+        />
         <Sidebar />
 
         {/* Mobile sidebar overlay */}

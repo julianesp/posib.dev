@@ -109,7 +109,7 @@ export function PaymentQrConfig() {
   };
 
   return (
-    <Card defaultOpen>
+    <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <QrCode className="h-5 w-5 text-brand" />

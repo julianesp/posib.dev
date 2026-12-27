@@ -11,7 +11,7 @@ const POS_PATH = '/dashboard/pos';
 // Fotos de productos (Cloudinary) para verlas sin internet. Se guardan con CORS
 // (no opacas) y se limitan para no llenar el disco.
 const IMAGES_CACHE = 'posib-images-v1';
-const IMAGES_MAX = 600;
+const IMAGES_MAX = 5000; // la copia sin internet guarda la foto de cada producto
 
 // Recursos críticos que siempre deben estar disponibles offline
 const CRITICAL_RESOURCES = [
@@ -197,6 +197,35 @@ async function handleProductImage(request) {
   }
 }
 
+// Copia sin internet: baja las fotos de todos los productos que aún no estén
+// guardadas (6 a la vez). Las que ya están no se vuelven a bajar.
+async function cacheProductImages(urls) {
+  const cache = await caches.open(IMAGES_CACHE);
+  const list = (Array.isArray(urls) ? urls : []).filter(
+    (u) => typeof u === 'string' && u.startsWith('https://res.cloudinary.com/')
+  );
+  let saved = 0;
+  let i = 0;
+  const worker = async () => {
+    while (i < list.length) {
+      const url = list[i++];
+      try {
+        if (await cache.match(url)) continue;
+        const res = await fetch(url, { mode: 'cors', credentials: 'omit' });
+        if (res.ok) {
+          await cache.put(url, res);
+          saved++;
+        }
+      } catch (e) {
+        // Una foto que falle no detiene las demás.
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: 6 }, worker));
+  if (saved) trimImages(cache);
+  return saved;
+}
+
 let trimming = false;
 async function trimImages(cache) {
   if (trimming) return;
@@ -304,6 +333,15 @@ async function cachePosPage() {
 }
 
 self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'CACHE_PRODUCT_IMAGES') {
+    const port = event.ports && event.ports[0];
+    event.waitUntil(
+      cacheProductImages(event.data.urls)
+        .then((saved) => port && port.postMessage({ ok: true, saved }))
+        .catch(() => port && port.postMessage({ ok: false, saved: 0 }))
+    );
+    return;
+  }
   if (event.data && event.data.type === 'CACHE_POS_PAGE') {
     const port = event.ports && event.ports[0];
     event.waitUntil(

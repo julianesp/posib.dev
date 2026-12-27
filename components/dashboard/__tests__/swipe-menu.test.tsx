@@ -1,8 +1,8 @@
 /**
  * @jest-environment jsdom
  */
-import { render } from '@testing-library/react';
-import { useEdgeSwipe } from '../swipe-menu';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { useEdgeSwipe, SwipeHint } from '../swipe-menu';
 
 function Harness(props: { isOpen: boolean; onOpen: () => void; onClose: () => void }) {
   useEdgeSwipe({ enabled: true, ...props });
@@ -58,5 +58,37 @@ describe('deslizar para abrir el menú', () => {
     render(<Harness isOpen onOpen={jest.fn()} onClose={onClose} />);
     swipe(300, 300, 100, 300);
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('pista del gesto (asa + animación)', () => {
+  afterEach(() => jest.useRealTimers());
+
+  it('muestra el asa y al tocarla abre el menú', () => {
+    const onOpen = jest.fn();
+    render(<SwipeHint enabled onOpen={onOpen} />);
+    fireEvent.click(screen.getByRole('button', { name: /abrir el menú/i }));
+    expect(onOpen).toHaveBeenCalledTimes(1);
+  });
+
+  it('la animación sale cada vez, aunque ya se haya usado el gesto', () => {
+    jest.useFakeTimers();
+    localStorage.setItem('posib-swipe-used', '1');
+    const { container } = render(<SwipeHint enabled onOpen={jest.fn()} />);
+    act(() => {
+      jest.advanceTimersByTime(500);
+    });
+    expect(container.querySelector('.swipe-hint')).not.toBeNull();
+    act(() => {
+      jest.advanceTimersByTime(1600);
+    });
+    expect(container.querySelector('.swipe-hint')).toBeNull();
+    // El asa se queda.
+    expect(screen.getByRole('button', { name: /abrir el menú/i })).toBeTruthy();
+  });
+
+  it('apagada en Configuración no muestra nada', () => {
+    const { container } = render(<SwipeHint enabled={false} onOpen={jest.fn()} />);
+    expect(container.innerHTML).toBe('');
   });
 });

@@ -2,17 +2,15 @@
 
 // Menú lateral con gesto en el celular: deslizar el dedo hacia la derecha desde
 // el lado izquierdo abre las opciones; hacia la izquierda las cierra.
-// SwipeHint enseña el gesto con una animación de 1,5 s (una vez por inicio de
-// sesión, y nunca más cuando el tendero ya lo usó).
+// SwipeHint deja un asa en el borde izquierdo y enseña el gesto con una
+// animación de 1,5 s cada vez que se abre la app (se apaga en Configuración).
 
 import { useEffect, useRef, useState } from "react";
 import { ChevronRight } from "lucide-react";
-import { readClientUat } from "@/lib/fast-entry";
 
 const START_ZONE = 0.4; // el gesto empieza en el 40 % izquierdo de la pantalla
 const MIN_DX = 70; // px horizontales para que cuente
 const USED_KEY = "posib-swipe-used";
-const HINT_KEY = "posib-swipe-hint-uat";
 
 /** ¿El toque empezó dentro de algo que se desliza solo de lado, un campo o un modal? */
 function blocksSwipe(target: EventTarget | null): boolean {
@@ -100,46 +98,59 @@ export function useEdgeSwipe({
 }
 
 /**
- * Pista animada (1,5 s): un dedo que se desliza desde el borde izquierdo con
- * una flecha. Solo en celular, una vez por inicio de sesión, y no vuelve a
- * salir cuando el tendero ya usó el gesto.
+ * Pista del gesto en el celular, para que el menú se encuentre fácil:
+ * - un asa fija en el borde izquierdo (tocarla también abre el menú, para
+ *   quien no puede o no sabe deslizar), y
+ * - la animación del dedo (1,5 s) cada vez que se abre la app.
+ * Se apaga desde Configuración → Menú lateral (lib/swipe-hint.ts).
  */
-export function SwipeHint({ enabled }: { enabled: boolean }) {
-  const [show, setShow] = useState(false);
+export function SwipeHint({ enabled, onOpen }: { enabled: boolean; onOpen: () => void }) {
+  const [animating, setAnimating] = useState(false);
+  const played = useRef(false);
 
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled || played.current) return;
+    played.current = true;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    try {
-      if (localStorage.getItem(USED_KEY)) return;
-      const session = readClientUat() ?? "sin-sesion";
-      if (localStorage.getItem(HINT_KEY) === session) return;
-      localStorage.setItem(HINT_KEY, session);
-    } catch {
-      return;
-    }
     // Un respiro para que la pantalla termine de pintarse antes de la pista.
     const delay = setTimeout(() => {
-      setShow(true);
-      timer = setTimeout(() => setShow(false), 1500);
+      setAnimating(true);
+      timer = setTimeout(() => setAnimating(false), 1500);
     }, 400);
     return () => {
       clearTimeout(delay);
       if (timer) clearTimeout(timer);
+      played.current = false;
     };
   }, [enabled]);
 
-  if (!show) return null;
+  if (!enabled) return null;
 
   return (
-    <div
-      aria-hidden="true"
-      className="swipe-hint pointer-events-none fixed left-0 top-1/2 z-[60] -translate-y-1/2 md:hidden"
-    >
-      <div className="swipe-hint__track">
-        <span className="swipe-hint__finger" />
-        <ChevronRight className="swipe-hint__arrow h-6 w-6" />
-      </div>
-    </div>
+    <>
+      <button
+        type="button"
+        onClick={onOpen}
+        aria-label="Abrir el menú (también puedes deslizar el dedo desde la izquierda)"
+        title="Abrir el menú"
+        data-no-swipe
+        className="swipe-handle fixed left-0 top-1/2 z-[55] flex h-16 w-5 -translate-y-1/2 cursor-pointer items-center justify-start md:hidden"
+      >
+        <span className="swipe-handle__bar flex h-14 w-3 items-center justify-center rounded-r-full">
+          <ChevronRight className="h-3 w-3 text-white" strokeWidth={3} />
+        </span>
+      </button>
+      {animating && (
+        <div
+          aria-hidden="true"
+          className="swipe-hint pointer-events-none fixed left-0 top-1/2 z-[60] -translate-y-1/2 md:hidden"
+        >
+          <div className="swipe-hint__track">
+            <span className="swipe-hint__finger" />
+            <ChevronRight className="swipe-hint__arrow h-6 w-6" />
+          </div>
+        </div>
+      )}
+    </>
   );
 }

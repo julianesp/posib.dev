@@ -82,6 +82,7 @@ import { NequiQrNotice } from "@/components/pos/nequi-qr-notice";
 import { isSoldByWeight, weightUnitOf, formatWeight, lineAmount } from "@/lib/weight";
 import { CashRegisterControl } from "@/components/pos/cash-register-control";
 import { PosCalculator } from "@/components/pos/pos-calculator";
+import { posProductImageUrl, posProductImageUrls } from "@/lib/product-image";
 import { AccessibilityMenu } from "@/components/a11y/AccessibilityMenu";
 import Link from "next/link";
 import { normalizeBarcode, barcodeEquals } from "@/lib/barcode-utils";
@@ -95,6 +96,7 @@ import { newOfflineSaleId } from "@/lib/offline-sync";
 import { formatStock, plural as pluralName, stockQuantityOf } from "@/lib/stock-format";
 import {
   cachePosPageForOffline,
+  cacheProductImagesForOffline,
   isOfflineMode,
   isOfflineNow,
   requestPersistentStorage,
@@ -841,6 +843,11 @@ export default function POSPage() {
     async (productCount: number, customerCount: number) => {
       const pageOk = await cachePosPageForOffline();
       await requestPersistentStorage();
+      // Fotos de los productos para verlas sin internet: en segundo plano y
+      // solo las que falten, para no demorar el POS.
+      readCachedCollection<Product>("products")
+        .then((list) => cacheProductImagesForOffline(posProductImageUrls(list)))
+        .catch(() => {});
       if (!pageOk) return false;
       writeOfflineReady({
         at: Date.now(),
@@ -2876,7 +2883,7 @@ export default function POSPage() {
                             )}
                             {product.images && product.images.length > 0 ? (
                               <Image
-                                src={product.images[0]}
+                                src={posProductImageUrl(product.images[0])}
                                 alt={product.name}
                                 fill
                                 sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"

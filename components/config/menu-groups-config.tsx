@@ -12,6 +12,7 @@ import {
 } from '@/components/config/collapsible-card';
 import { Switch } from '@/components/ui/switch';
 import { useHiddenMenuGroups, type MenuGroupKey } from '@/lib/menu-groups';
+import { useSwipeHintPreference } from '@/lib/swipe-hint';
 
 const GROUPS: { key: MenuGroupKey; title: string; description: string }[] = [
   {
@@ -32,7 +33,19 @@ const GROUPS: { key: MenuGroupKey; title: string; description: string }[] = [
  */
 export function MenuGroupsConfig() {
   const { hidden, isLoaded, setGroupHidden } = useHiddenMenuGroups();
-  const [saving, setSaving] = useState<MenuGroupKey | null>(null);
+  const [saving, setSaving] = useState<MenuGroupKey | 'swipe' | null>(null);
+  const swipeHint = useSwipeHintPreference();
+
+  const toggleSwipeHint = async (show: boolean) => {
+    setSaving('swipe');
+    const ok = await swipeHint.setEnabled(show);
+    setSaving(null);
+    if (!ok) {
+      toast.error('No se pudo guardar el cambio. Revisa tu conexión e inténtalo de nuevo.');
+    } else {
+      toast.success(show ? 'La pista para abrir el menú vuelve a salir' : 'Pista para abrir el menú apagada');
+    }
+  };
 
   const toggle = async (key: MenuGroupKey, show: boolean) => {
     setSaving(key);
@@ -47,15 +60,15 @@ export function MenuGroupsConfig() {
   };
 
   return (
-    <Card defaultOpen>
+    <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <PanelLeft className="h-5 w-5 text-brand" />
           Menú lateral
         </CardTitle>
         <CardDescription>
-          Elige qué secciones quieres ver en el menú. Solo cambia lo que ves: no quita permisos
-          ni borra nada, y se aplica en todos tus dispositivos.
+          Elige qué secciones quieres ver en el menú y si se muestra la pista para abrirlo. Solo
+          cambia lo que ves: no quita permisos ni borra nada, y se aplica en todos tus dispositivos.
         </CardDescription>
       </CardHeader>
       <CardContent className="divide-y">
@@ -76,6 +89,21 @@ export function MenuGroupsConfig() {
             />
           </label>
         ))}
+        <label className="flex cursor-pointer items-center justify-between gap-4 py-3 first:pt-0 last:pb-0">
+          <span className="min-w-0">
+            <span className="block text-sm font-medium text-gray-900">Pista para abrir el menú</span>
+            <span className="block text-sm text-gray-600">
+              En el celular: un asa en el borde izquierdo (tócala o desliza el dedo desde la
+              izquierda) y una animación al abrir posib.
+            </span>
+          </span>
+          <Switch
+            checked={swipeHint.enabled}
+            disabled={!swipeHint.isLoaded || saving === 'swipe'}
+            onCheckedChange={toggleSwipeHint}
+            aria-label="Mostrar la pista para abrir el menú"
+          />
+        </label>
       </CardContent>
     </Card>
   );

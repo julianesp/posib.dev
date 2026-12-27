@@ -1179,7 +1179,25 @@ html[data-fast-entry] .dashboard-loader {
   80% { opacity: 1; }
   100% { opacity: 0; }
 }
+/* Asa fija del menú en el celular: discreta, con el color del tendero. */
+.swipe-handle__bar {
+  background: color-mix(in srgb, var(--brand) 70%, transparent);
+  box-shadow: 1px 0 4px rgb(0 0 0 / 0.18);
+  transition: width 0.15s ease, background-color 0.15s ease;
+  animation: swipe-handle-in 0.9s ease-out 0.3s both;
+}
+.swipe-handle:active .swipe-handle__bar,
+.swipe-handle:focus-visible .swipe-handle__bar {
+  width: 1rem;
+  background: var(--brand);
+}
+@keyframes swipe-handle-in {
+  0% { transform: translateX(-100%); }
+  60% { transform: translateX(15%); }
+  100% { transform: translateX(0); }
+}
 @media (prefers-reduced-motion: reduce) {
   .swipe-hint__finger,
-  .swipe-hint__arrow { animation: none; }
+  .swipe-hint__arrow,
+  .swipe-handle__bar { animation: none; }
 }
