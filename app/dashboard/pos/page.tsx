@@ -66,6 +66,7 @@ import { posBeep, speakSaleTotal } from "@/lib/a11y-audio";
 import { BarcodeScannerZXing } from "@/components/products/barcode-scanner-zxing";
 import { InvoiceModal } from "@/components/sales/invoice-modal";
 import { UnitSelectorModal } from "@/components/pos/unit-selector-modal";
+import { getLastScanner, setLastScanner } from "@/lib/scanner-preference";
 import { WeightSaleModal } from "@/components/pos/weight-sale-modal";
 import { CashChangeModal } from "@/components/pos/cash-change-modal";
 import { PriceListToggle } from "@/components/pos/price-list-toggle";
@@ -240,6 +241,24 @@ export default function POSPage() {
   const [lastCameraScannedCode, setLastCameraScannedCode] =
     useState<string>("");
   const barcodeRef = useRef<HTMLInputElement>(null);
+
+  // Al entrar se abre solo el último lector que leyó un código en este
+  // dispositivo (lib/scanner-preference.ts), para no tener que tocar
+  // "Lector USB" o "Cámara" en cada venta.
+  useEffect(() => {
+    const last = getLastScanner();
+    if (last === "usb") {
+      // Leer localStorage solo puede hacerse tras montar (SSR)
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setShowBarcodeInput(true);
+      const t = setTimeout(() => barcodeRef.current?.focus(), 100);
+      return () => clearTimeout(t);
+    }
+    if (last === "camera") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setShowCameraScanner(true);
+    }
+  }, []);
 
   // Estados para la factura
   const [showInvoiceModal, setShowInvoiceModal] = useState(false);
@@ -927,6 +946,7 @@ export default function POSPage() {
     if (!barcodeInput.trim()) return;
 
     console.log("🔍 [LECTOR USB] Código recibido:", barcodeInput);
+    setLastScanner("usb");
 
     // 🔧 Normalizar el código de barras con la función centralizada
     const scannedBarcode = normalizeBarcode(barcodeInput);
@@ -1009,6 +1029,7 @@ export default function POSPage() {
     if (!barcode.trim()) return;
 
     console.log("📷 [CÁMARA] Código recibido:", barcode);
+    setLastScanner("camera");
 
     // 🔧 Normalizar el código de barras con la función centralizada
     const scannedBarcode = normalizeBarcode(barcode);
