@@ -20,11 +20,19 @@ import {
   Wallet,
   Search,
   X,
+  ChevronDown,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   getProducts,
   getCustomers,
@@ -593,66 +601,67 @@ function SalesContent() {
 
   return (
     <div className="space-y-4 md:space-y-6 ">
-      <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-4 ">
-        <div>
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
           <h1 className="text-2xl md:text-3xl font-bold">Ventas</h1>
           <p className="text-gray-500 text-sm md:text-base">
             Historial de todas las ventas
           </p>
         </div>
 
-        {/* Botones de Exportación e Importación */}
-        <div className="flex flex-col sm:flex-row gap-2">
-          <Link href="/dashboard/sales/caja">
-            <Button variant="outline" className="text-sm w-full">
-              <Wallet className="mr-2 h-4 w-4" />
-              Cierres de caja
+        {/* Cierres, informes, importar y exportar: un solo menú a la derecha */}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              data-guide="sales-export"
+              variant="outline"
+              className="group shrink-0 text-sm"
+            >
+              Opciones
+              <ChevronDown
+                aria-hidden
+                className="ml-2 h-4 w-4 transition-transform group-data-[state=open]:rotate-180 motion-reduce:transition-none"
+              />
             </Button>
-          </Link>
-          <Link href="/dashboard/sales/informes">
-            <Button variant="outline" className="text-sm w-full">
-              <FileBarChart className="mr-2 h-4 w-4" />
-              Informes mensuales
-            </Button>
-          </Link>
-          <Link href="/dashboard/sales/import" data-guide="sales-import">
-            <Button variant="outline" className="text-sm w-full">
-              <Upload className="mr-2 h-4 w-4" />
-              Importar de Siigo
-            </Button>
-          </Link>
-
-          <Button
-            data-guide="sales-export"
-            variant="outline"
-            onClick={handleExportAll}
-            disabled={sales.length === 0}
-            className="text-sm"
-          >
-            <FileSpreadsheet className="mr-2 h-4 w-4" />
-            Exportar a Excel
-          </Button>
-
-          <Button
-            variant="outline"
-            onClick={handleExportCSV}
-            disabled={sales.length === 0}
-            className="text-sm"
-          >
-            <FileSpreadsheet className="mr-2 h-4 w-4" />
-            Exportar a CSV
-          </Button>
-
-          {/* <Button
-            variant="outline"
-            onClick={handleExportForPredictions}
-            disabled={sales.length === 0}
-            className="text-sm"
-          >
-            <Brain className="mr-2 h-4 w-4" />
-            Exportar para Predicciones
-          </Button> */}
-        </div>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-56 border-gray-200 shadow-lg">
+            <DropdownMenuItem asChild className="cursor-pointer py-2.5">
+              <Link href="/dashboard/sales/caja">
+                <Wallet aria-hidden className="mr-2 h-4 w-4" />
+                Cierres de caja
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild className="cursor-pointer py-2.5">
+              <Link href="/dashboard/sales/informes">
+                <FileBarChart aria-hidden className="mr-2 h-4 w-4" />
+                Informes mensuales
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild className="cursor-pointer py-2.5">
+              <Link href="/dashboard/sales/import" data-guide="sales-import">
+                <Upload aria-hidden className="mr-2 h-4 w-4" />
+                Importar de Siigo
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              onSelect={() => handleExportAll()}
+              disabled={sales.length === 0}
+              className="cursor-pointer py-2.5"
+            >
+              <FileSpreadsheet aria-hidden className="mr-2 h-4 w-4" />
+              Exportar a Excel
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onSelect={() => handleExportCSV()}
+              disabled={sales.length === 0}
+              className="cursor-pointer py-2.5"
+            >
+              <FileSpreadsheet aria-hidden className="mr-2 h-4 w-4" />
+              Exportar a CSV
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
 
 

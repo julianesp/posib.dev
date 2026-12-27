@@ -326,7 +326,7 @@ export const GUIDES: Guide[] = [
       },
       {
         title: "Exporta o importa",
-        text: "Descarga tus ventas a Excel. Si venías de Siigo, puedes traer tus facturas anteriores.",
+        text: "En Opciones, arriba a la derecha, descargas tus ventas a Excel o traes tus facturas anteriores de Siigo. Ahí también están los cierres de caja y los informes del mes.",
         target: "sales-export",
       },
     ],
