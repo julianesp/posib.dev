@@ -3109,10 +3109,10 @@ export default function POSPage() {
               {/* Caja: debajo de las pestañas de ventas (y del botón "+"), con el
                   detalle de la sesión integrado. Sin permiso de caja no se ve. */}
               {!offlineMode && <CashRegisterControl compact />}
-              {/* Pantallas grandes (≥1024px): "¿Con cuánto paga?" como botón
-                  redondo debajo de "+" y la caja, para que el carrito use su
-                  espacio solo en los productos. En celular y tablet sigue el
-                  botón ancho junto al pago. */}
+              {/* "¿Con cuánto paga?" como botón redondo debajo de "+" y la caja,
+                  junto a la calculadora, en todos los tamaños de pantalla: el
+                  carrito usa su espacio solo en los productos (pedido del
+                  tendero: no ponerlo de nuevo dentro del carrito). */}
               {paymentMethod === "efectivo" && (
                 <button
                   type="button"
@@ -3120,7 +3120,7 @@ export default function POSPage() {
                   aria-label="¿Con cuánto paga? Calcular el cambio"
                   title="¿Con cuánto paga? Calcular el cambio"
                   className={cn(
-                    "absolute -right-2.5 z-10 hidden h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-brand text-white shadow-md ring-2 ring-white transition-transform hover:scale-110 hover:bg-brand-hover lg:flex",
+                    "absolute -right-2.5 z-10 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-brand text-white shadow-md ring-2 ring-white transition-transform hover:scale-110 hover:bg-brand-hover",
                     offlineMode ? "top-9" : "top-[5.125rem]",
                   )}
                 >
@@ -3128,10 +3128,9 @@ export default function POSPage() {
                 </button>
               )}
               {/* Calculadora básica: el siguiente botón redondo de la columna
-                  (debajo de la caja y, en pantallas grandes, de "¿Con cuánto paga?"). */}
+                  (debajo de la caja y de "¿Con cuánto paga?" cuando se paga en efectivo). */}
               <PosCalculator
-                slot={offlineMode ? 1 : 2}
-                lgSlot={paymentMethod === "efectivo" ? (offlineMode ? 2 : 3) : offlineMode ? 1 : 2}
+                slot={paymentMethod === "efectivo" ? (offlineMode ? 2 : 3) : offlineMode ? 1 : 2}
               />
               <OfflineReadyButton onPrepare={prepareOffline} />
               <CardTitle className="flex items-center gap-2 text-base md:text-lg">
@@ -3640,18 +3639,6 @@ export default function POSPage() {
                         </option>
                       </select>
                     </div>
-
-                    {/* Efectivo: ayuda para calcular el cambio (tenderos a los que se les dificulta sumar) */}
-                    {paymentMethod === "efectivo" && (
-                      <button
-                        type="button"
-                        onClick={() => setShowCashChange(true)}
-                        className="flex w-full items-center justify-center gap-2 rounded-lg border-2 border-brand/40 py-2.5 text-sm font-semibold text-brand hover:bg-brand-light/60 cursor-pointer lg:hidden"
-                      >
-                        <HandCoins className="h-5 w-5" />
-                        ¿Con cuánto paga? Calcular el cambio
-                      </button>
-                    )}
 
                     {/* Selector de plazo de crédito - solo visible cuando se selecciona crédito */}
                     {paymentMethod === "credito" && (
