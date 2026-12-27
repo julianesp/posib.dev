@@ -43,6 +43,11 @@ import { normalizeOnlineMarkup } from "@/lib/online-price";
 import { priceListsEnabled } from "@/lib/price-lists";
 import Swal from "sweetalert2";
 
+const CatalogShareCard = dynamic(
+  () => import("@/components/store-config/catalog-share-card").then(mod => ({ default: mod.CatalogShareCard })),
+  { ssr: false },
+);
+
 const StoreQRGenerator = dynamic(
   () => import("@/components/store-config/store-qr-generator").then(mod => ({ default: mod.StoreQRGenerator })),
   { ssr: false }
@@ -888,6 +893,9 @@ export default function StoreConfigPage() {
       </Card>
 
       {/* Código QR de la tienda */}
+      {/* Catálogo en PDF por categoría para compartir por WhatsApp */}
+      {storeSlug && <CatalogShareCard storeSlug={storeSlug} storeName={storeName} />}
+
       {storeSlug && <StoreQRGenerator storeSlug={storeSlug} storeName={storeName} />}
 
       {/* Estadísticas de clientes registrados */}
