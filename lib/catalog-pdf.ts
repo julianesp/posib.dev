@@ -307,17 +307,6 @@ export async function generateCatalogPdf(input: CatalogPdfInput): Promise<{ blob
       iy += 11;
     }
 
-    setText(GRAY);
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(9);
-    doc.text(
-      doc.splitTextToSize(
-        `Toca el nombre de una categoría para ir a ella. Para pedir, escríbenos por WhatsApp${config.store_whatsapp ? ` al ${config.store_whatsapp}` : ""} o entra a nuestra tienda en línea. Precios sujetos a cambio y a disponibilidad.`,
-        PAGE_W - MARGIN * 2,
-      ),
-      MARGIN,
-      PAGE_H - FOOTER_H - 14,
-    );
     footer(2);
   }
 
