@@ -28,8 +28,7 @@ interface CatalogShareCardProps {
 
 /**
  * «Compartir catálogo»: el tendero elige una categoría (o todo) y genera un
- * PDF tipo libro con fotos, precios y casillas de Cantidad/Total para que el
- * cliente arme su pedido. Se comparte como archivo por WhatsApp (en el
+ * PDF tipo libro con fotos y precios. Se comparte como archivo por WhatsApp (en el
  * celular) o se descarga (en el computador).
  *
  * Usa los datos públicos de la tienda online: mismos productos (con
@@ -102,7 +101,7 @@ export function CatalogShareCard({ storeSlug, storeName }: CatalogShareCardProps
     const what = selectedCategory ? `de *${selectedCategory.name}*` : 'de productos';
     return (
       `🛒 Te comparto nuestro catálogo ${what} de ${storeName}.\n` +
-      `Marca la cantidad que quieres en cada producto y envíanos una foto de la hoja «Mi pedido».\n` +
+      `Escríbenos por aquí lo que quieras pedir.\n` +
       `También puedes pedir en línea: https://posib.dev/store/${storeSlug}`
     );
   };
@@ -187,8 +186,8 @@ export function CatalogShareCard({ storeSlug, storeName }: CatalogShareCardProps
           Compartir catálogo
         </CardTitle>
         <CardDescription>
-          Crea un catálogo en PDF, como un libro, con fotos y precios. Tus clientes marcan la
-          cantidad de cada producto y te envían su pedido.
+          Crea un catálogo en PDF, como un libro, con fotos y precios de tus productos para
+          enviarlo a tus clientes.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">

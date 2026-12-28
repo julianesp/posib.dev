@@ -4,9 +4,7 @@
  *   - portada con logo, nombre de la tienda y la categoría elegida;
  *   - índice (si hay varias categorías) con enlaces a cada capítulo;
  *   - un capítulo por categoría con los productos en cuadrícula: foto,
- *     nombre, precio (con oferta si la hay) y casillas de Cantidad y Total
- *     para que el cliente arme su pedido;
- *   - contraportada «Mi pedido» con el total general y cómo enviarlo.
+ *     nombre y precio (con oferta si la hay).
  *
  * Los productos y precios son los de la tienda online (API pública del
  * storefront), así el catálogo coincide con lo que el cliente ve en la web.
@@ -44,7 +42,7 @@ const MARGIN = 12;
 const HEADER_H = 20;
 const FOOTER_H = 12;
 const COLS = 2;
-const ROWS = 4;
+const ROWS = 5;
 const PER_PAGE = COLS * ROWS;
 const GAP = 5;
 const CARD_W = (PAGE_W - MARGIN * 2 - GAP * (COLS - 1)) / COLS;
@@ -192,8 +190,7 @@ export async function generateCatalogPdf(input: CatalogPdfInput): Promise<{ blob
     page += Math.ceil(c.products.length / PER_PAGE);
     return chapter;
   });
-  const orderPage = page;
-  const totalPages = orderPage;
+  const totalPages = page - 1;
   const totalProducts = chapters.reduce((n, c) => n + c.products.length, 0);
 
   const JsPDF = (await import("jspdf")).default;
@@ -285,7 +282,6 @@ export async function generateCatalogPdf(input: CatalogPdfInput): Promise<{ blob
     doc.setFontSize(12);
     const allEntries = [
       ...chapters.map((c) => ({ name: c.name, detail: `${c.products.length} productos`, page: c.firstPage })),
-      { name: "Mi pedido", detail: "Hoja para enviar tu pedido", page: orderPage },
     ];
     for (const entry of allEntries) {
       if (iy > PAGE_H - FOOTER_H - 10) break;
@@ -316,7 +312,7 @@ export async function generateCatalogPdf(input: CatalogPdfInput): Promise<{ blob
     doc.setFontSize(9);
     doc.text(
       doc.splitTextToSize(
-        "Toca el nombre de una categoría para ir a ella. Escribe en cada producto la cantidad que quieres y el total; al final, en «Mi pedido», suma todo y envíanos una foto por WhatsApp.",
+        `Toca el nombre de una categoría para ir a ella. Para pedir, escríbenos por WhatsApp${config.store_whatsapp ? ` al ${config.store_whatsapp}` : ""} o entra a nuestra tienda en línea. Precios sujetos a cambio y a disponibilidad.`,
         PAGE_W - MARGIN * 2,
       ),
       MARGIN,
@@ -391,22 +387,6 @@ export async function generateCatalogPdf(input: CatalogPdfInput): Promise<{ blob
     doc.setFont("helvetica", "bold");
     doc.setFontSize(13);
     doc.text(formatCurrency(price), tx, py);
-
-    // Casillas para el pedido: Cantidad y Total
-    const boxY = cy + CARD_H - 13;
-    setFill(brandSoft);
-    doc.roundedRect(x + 3, boxY, CARD_W - 6, 10, 2, 2, "F");
-    setText(GRAY);
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(7.5);
-    doc.text("Cantidad", x + 6, boxY + 6.3);
-    setFill([255, 255, 255]);
-    setDraw(LINE);
-    doc.roundedRect(x + 18, boxY + 2, 16, 6, 1, 1, "FD");
-    doc.text("Total $", x + 38, boxY + 6.3);
-    // En PDF el color del texto es el mismo color de relleno: hay que volver al blanco.
-    setFill([255, 255, 255]);
-    doc.roundedRect(x + 48, boxY + 2, CARD_W - 54, 6, 1, 1, "FD");
   };
 
   for (const chapter of chapters) {
@@ -439,84 +419,6 @@ export async function generateCatalogPdf(input: CatalogPdfInput): Promise<{ blob
       footer(pageNo);
     }
   }
-
-  // ── Contraportada: Mi pedido ──────────────────────────────────────────
-  doc.addPage();
-  setFill(brand);
-  doc.rect(0, 0, PAGE_W, MARGIN + HEADER_H - 6, "F");
-  doc.setTextColor(255, 255, 255);
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(16);
-  doc.text("Mi pedido", MARGIN, MARGIN + 8);
-
-  let oy = MARGIN + HEADER_H + 8;
-  setText(DARK);
-  doc.setFontSize(10);
-  doc.setFont("helvetica", "normal");
-  for (const label of ["Nombre", "Teléfono", "Dirección de entrega"]) {
-    doc.text(`${label}:`, MARGIN, oy);
-    setDraw(LINE);
-    doc.line(MARGIN + doc.getTextWidth(`${label}:`) + 3, oy + 0.5, PAGE_W - MARGIN, oy + 0.5);
-    oy += 10;
-  }
-
-  // Tabla de resumen para copiar lo marcado
-  oy += 2;
-  const colX = [MARGIN, MARGIN + 100, MARGIN + 130];
-  setFill(brandSoft);
-  doc.rect(MARGIN, oy, PAGE_W - MARGIN * 2, 8, "F");
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(9);
-  setText(DARK);
-  doc.text("Producto", colX[0] + 2, oy + 5.5);
-  doc.text("Cantidad", colX[1] + 2, oy + 5.5);
-  doc.text("Total", colX[2] + 2, oy + 5.5);
-  oy += 8;
-  setDraw(LINE);
-  const rows = 14;
-  for (let r = 0; r < rows; r++) {
-    doc.line(MARGIN, oy + 8, PAGE_W - MARGIN, oy + 8);
-    oy += 8;
-  }
-  doc.line(colX[1], oy - rows * 8 - 8, colX[1], oy);
-  doc.line(colX[2], oy - rows * 8 - 8, colX[2], oy);
-
-  oy += 6;
-  setFill(brand);
-  doc.roundedRect(colX[2] - 40, oy, PAGE_W - MARGIN - colX[2] + 40, 12, 2, 2, "F");
-  doc.setTextColor(255, 255, 255);
-  doc.setFontSize(11);
-  doc.text("TOTAL DEL PEDIDO  $", colX[2] - 37, oy + 7.8);
-
-  oy += 24;
-  setText(DARK);
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(11);
-  doc.text("¿Cómo pedir?", MARGIN, oy);
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(9.5);
-  const steps = [
-    "1. Escribe en cada producto la cantidad que quieres y su total (precio × cantidad).",
-    "2. Copia aquí lo que pediste y suma el total del pedido.",
-    config.store_whatsapp
-      ? `3. Envía una foto de esta hoja por WhatsApp al ${config.store_whatsapp}.`
-      : "3. Envíanos una foto de esta hoja por WhatsApp.",
-    "También puedes pedir en línea desde nuestra tienda:",
-  ];
-  oy += 6;
-  for (const s of steps) {
-    const l = doc.splitTextToSize(s, PAGE_W - MARGIN * 2);
-    doc.text(l, MARGIN, oy);
-    oy += l.length * 5;
-  }
-  setText(brand);
-  doc.setFont("helvetica", "bold");
-  doc.textWithLink(storeUrl, MARGIN, oy, { url: storeUrl });
-  setText(GRAY);
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(8);
-  doc.text("Precios sujetos a cambio y a disponibilidad.", MARGIN, oy + 7);
-  footer(orderPage);
 
   return {
     blob: doc.output("blob"),
