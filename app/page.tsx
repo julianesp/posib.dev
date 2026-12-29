@@ -12,6 +12,7 @@ import {
   Gift,
   Smartphone,
   Calendar,
+  Check,
   // MessageCircle, // se usa en la sección de facturación electrónica (comentada)
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -26,6 +27,7 @@ import NavbarRueda from "@/components/landing/NavbarRueda";
 import FadeInSection from "@/components/landing/FadeInSection";
 import WhatsAppButton from "@/components/landing/WhatsAppButton";
 import BackToTop from "@/components/landing/BackToTop";
+import ScrollCue from "@/components/landing/ScrollCue";
 import AuthCtas from "@/components/landing/AuthCtas";
 import PricingPlans from "@/components/landing/PricingPlans";
 import WhyPosib from "@/components/landing/WhyPosib";
@@ -55,8 +57,11 @@ export default function Home() {
       <WhatsAppButton />
       <BackToTop />
 
-      {/* Hero Section */}
-      <section className="relative overflow-hidden">
+      {/* Hero Section: ocupa toda la pantalla (svh: sin saltos cuando la barra
+          del navegador del celular aparece o se esconde). El bloque principal
+          queda centrado y los tres textos del precio van abajo, en columna,
+          justo encima de la flecha que invita a bajar. */}
+      <section className="lp-hero relative flex flex-col overflow-hidden">
         {/* Glow de fondo centrado */}
         <div
           aria-hidden
@@ -66,32 +71,43 @@ export default function Home() {
               "radial-gradient(ellipse 80% 60% at 50% -10%, var(--landing-glow) 0%, transparent 70%)",
           }}
         />
-        <div className="container relative mx-auto px-4 pt-28 md:pt-44 pb-16 md:pb-24 text-center">
-          {/* Etiqueta de confianza */}
-          <div className="lp-badge inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-medium mb-8 backdrop-blur-sm">
-            <span className="h-1.5 w-1.5 rounded-full bg-brand animate-pulse" />
-            Sistema POS para tiendas colombianas
+        <div className="container relative mx-auto flex flex-1 flex-col px-4 pt-28 md:pt-36 pb-28 text-center [@media(max-height:700px)]:pt-18 [@media(max-height:700px)]:pb-24">
+          <div className="my-auto">
+            {/* Etiqueta de confianza */}
+            <div className="lp-badge inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-medium mb-8 backdrop-blur-sm [@media(max-height:700px)]:mb-4">
+              <span className="h-1.5 w-1.5 rounded-full bg-brand animate-pulse" />
+              Sistema POS para tiendas colombianas
+            </div>
+
+            <h1 className="lp-text text-4xl sm:text-5xl md:text-7xl font-extrabold tracking-tight mb-5 leading-[1.05] [@media(max-height:700px)]:mb-3">
+              Tu tienda, <span className="text-brand">bajo control</span>
+            </h1>
+            <p className="lp-muted text-base sm:text-lg md:text-xl mb-10 max-w-xl mx-auto leading-relaxed px-2 [@media(max-height:700px)]:mb-6 [@media(max-height:700px)]:text-sm">
+              Punto de venta, inventario, fiados y reportes — todo desde el
+              celular que ya tienes. Sin cajas registradoras ni equipos costosos.
+            </p>
+            <AuthCtas />
           </div>
 
-          <h1 className="lp-text text-4xl sm:text-5xl md:text-7xl font-extrabold tracking-tight mb-5 leading-[1.05]">
-            Tu tienda, <span className="text-brand">bajo control</span>
-          </h1>
-          <p className="lp-muted text-base sm:text-lg md:text-xl mb-10 max-w-xl mx-auto leading-relaxed px-2">
-            Punto de venta, inventario, fiados y reportes — todo desde el
-            celular que ya tienes. Sin cajas registradoras ni equipos costosos.
-          </p>
-          <AuthCtas />
-
-          {/* Social proof mínimo */}
-          <p className="lp-text mt-8 inline-block rounded-2xl border-2 border-brand px-4 py-2 text-xs font-medium leading-relaxed">
-            Desde $24.900/mes · Sin tarjeta de crédito · Cancela cuando quieras
-          </p>
+          {/* Social proof mínimo: un texto por línea */}
+          <ul className="lp-text mx-auto mt-10 flex flex-col items-start gap-2 rounded-2xl border-2 border-brand px-5 py-3 text-sm font-medium [@media(max-height:700px)]:mt-5 [@media(max-height:700px)]:gap-1 [@media(max-height:700px)]:py-2 [@media(max-height:700px)]:text-xs">
+            {["Desde $24.900/mes", "Sin tarjeta de crédito", "Cancela cuando quieras"].map(
+              (texto) => (
+                <li key={texto} className="flex items-center gap-2">
+                  <Check className="h-4 w-4 shrink-0 text-brand" strokeWidth={3} aria-hidden="true" />
+                  {texto}
+                </li>
+              ),
+            )}
+          </ul>
         </div>
+
+        <ScrollCue targetId="del-cuaderno-al-control" />
       </section>
 
       {/* Del caos al control */}
       <FadeInSection>
-        <section className="lp-section-sep border-t">
+        <section id="del-cuaderno-al-control" className="lp-section-sep border-t scroll-mt-16">
           <div className="container mx-auto px-4 py-16 md:py-24">
             <div className="text-center mb-12 md:mb-16">
               <p className="text-xs font-semibold uppercase tracking-widest text-brand mb-3">
