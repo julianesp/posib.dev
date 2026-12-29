@@ -71,7 +71,7 @@ export default function Home() {
               "radial-gradient(ellipse 80% 60% at 50% -10%, var(--landing-glow) 0%, transparent 70%)",
           }}
         />
-        <div className="container relative mx-auto flex flex-1 flex-col px-4 pt-28 md:pt-36 pb-28 text-center [@media(max-height:700px)]:pt-18 [@media(max-height:700px)]:pb-24">
+        <div className="container relative mx-auto flex flex-1 flex-col px-4 pt-28 md:pt-36 pb-28 text-center [@media(max-height:700px)]:pt-18 [@media(max-height:700px)]:pb-22">
           <div className="my-auto">
             {/* Etiqueta de confianza */}
             <div className="lp-badge inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-medium mb-8 backdrop-blur-sm [@media(max-height:700px)]:mb-4">
@@ -89,11 +89,17 @@ export default function Home() {
             <AuthCtas />
           </div>
 
-          {/* Social proof mínimo: un texto por línea */}
-          <ul className="lp-text mx-auto mt-10 flex flex-col items-start gap-2 rounded-2xl border-2 border-brand px-5 py-3 text-sm font-medium [@media(max-height:700px)]:mt-5 [@media(max-height:700px)]:gap-1 [@media(max-height:700px)]:py-2 [@media(max-height:700px)]:text-xs">
+          {/* Social proof mínimo: tres textos separados, uno debajo del otro.
+              Al cargar la página suben uno tras otro (quietos con
+              prefers-reduced-motion). */}
+          <ul className="mx-auto mt-10 flex flex-col items-center gap-3 text-sm font-medium [@media(max-height:700px)]:mt-5 [@media(max-height:700px)]:gap-1 [@media(max-height:700px)]:text-xs">
             {["Desde $24.900/mes", "Sin tarjeta de crédito", "Cancela cuando quieras"].map(
-              (texto) => (
-                <li key={texto} className="flex items-center gap-2">
+              (texto, i) => (
+                <li
+                  key={texto}
+                  className="lp-text lp-rise-in flex items-center gap-2 rounded-full border-2 border-brand px-4 py-1.5 [@media(max-height:700px)]:py-0.5"
+                  style={{ animationDelay: `${300 + i * 180}ms` }}
+                >
                   <Check className="h-4 w-4 shrink-0 text-brand" strokeWidth={3} aria-hidden="true" />
                   {texto}
                 </li>

@@ -1220,3 +1220,14 @@ html[data-fast-entry] .dashboard-loader {
   0%, 100% { transform: translateY(0); opacity: 1; }
   50%      { transform: translateY(8px); opacity: 0.7; }
 }
+
+/* Textos del precio en la portada: suben desde abajo al cargar la página. */
+@media (prefers-reduced-motion: no-preference) {
+  .lp-rise-in {
+    animation: lp-rise-in 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+@keyframes lp-rise-in {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
