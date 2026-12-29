@@ -1210,7 +1210,7 @@ html[data-fast-entry] .dashboard-loader {
   min-height: 100svh;
 }
 
-/* Flecha "Desliza" al pie de la portada: rebote suave hacia abajo. */
+/* Flechas "Desliza" al pie de la portada: rebote suave hacia arriba. */
 @media (prefers-reduced-motion: no-preference) {
   .lp-scroll-cue-arrow {
     animation: lp-scroll-cue-bounce 1.8s ease-in-out infinite;
@@ -1218,7 +1218,7 @@ html[data-fast-entry] .dashboard-loader {
 }
 @keyframes lp-scroll-cue-bounce {
   0%, 100% { transform: translateY(0); opacity: 1; }
-  50%      { transform: translateY(8px); opacity: 0.7; }
+  50%      { transform: translateY(-8px); opacity: 0.7; }
 }
 
 /* Textos del precio en la portada: suben desde abajo al cargar la página.
