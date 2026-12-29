@@ -28,6 +28,7 @@ import FadeInSection from "@/components/landing/FadeInSection";
 import WhatsAppButton from "@/components/landing/WhatsAppButton";
 import BackToTop from "@/components/landing/BackToTop";
 import ScrollCue from "@/components/landing/ScrollCue";
+import HeroEntrance from "@/components/landing/HeroEntrance";
 import AuthCtas from "@/components/landing/AuthCtas";
 import PricingPlans from "@/components/landing/PricingPlans";
 import WhyPosib from "@/components/landing/WhyPosib";
@@ -98,7 +99,7 @@ export default function Home() {
                 <li
                   key={texto}
                   className="lp-text lp-rise-in flex items-center gap-2 rounded-full border-2 border-brand px-4 py-1.5 [@media(max-height:700px)]:py-0.5"
-                  style={{ animationDelay: `${300 + i * 180}ms` }}
+                  style={{ animationDelay: `${150 + i * 220}ms` }}
                 >
                   <Check className="h-4 w-4 shrink-0 text-brand" strokeWidth={3} aria-hidden="true" />
                   {texto}
@@ -109,6 +110,11 @@ export default function Home() {
         </div>
 
         <ScrollCue targetId="del-cuaderno-al-control" />
+        <HeroEntrance />
+        {/* Sin JavaScript la entrada nunca arrancaría: se muestran quietos. */}
+        <noscript>
+          <style>{".lp-rise-in{animation:none!important}"}</style>
+        </noscript>
       </section>
 
       {/* Del caos al control */}
