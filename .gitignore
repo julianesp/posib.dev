@@ -63,6 +63,8 @@ public/worker-*.js.map
 
 # Ignorando archivos Markdown
 *.md
+# Las guías de ayuda de posib sí se guardan (base del asistente de ayuda)
+!docs/ayuda/*.md
 # clerk configuration (can include secrets)
 /.clerk/
 
