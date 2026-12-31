@@ -1,0 +1,2055 @@
+[
+ {
+  "tema": "panel-de-control",
+  "titulo": "Primeros pasos: el panel de control y el menú",
+  "menu": "Menú > Panel de control",
+  "quien": "Dueño y empleados con permiso para ver el panel",
+  "requiere": "Nada",
+  "pedazos": [
+   {
+    "titulo": "Qué muestra el Panel de control",
+    "faq": false,
+    "texto": "El Panel de control de posib reúne los números del día y los avisos importantes.\n\n1. Arriba están los atajos: **Nueva venta**, **Agregar producto**, **Cobrar fiado** y **Ver ventas**.\n2. **Ganancia de hoy** es lo vendido menos lo que te costó. Tócala para ver el detalle. Solo la ve el dueño; tus empleados no. Si algún producto vendido no tiene precio de costo, sale un aviso de que la ganancia real podría ser menor.\n3. Luego vienen **Ventas de Hoy**, **Órdenes Hoy**, **Total Productos**, **Cantidad Baja**, **Clientes Activos** y **Crecimiento Mensual**. Cada cuadro abre su detalle.\n4. Si tienes fiados, sale **Te deben** con el total y **Ver todos**.\n5. Si hay productos que vencen en los próximos 30 días, sale **Productos Próximos a Vencer**.\n6. Abajo están **Alertas de Inventario** y **Productos Más Vendidos**.\n7. **¿Qué significa cada cosa?** explica cada número en palabras sencillas.\n\nSi la tienda no tiene productos, sale **Crear Productos Demo** para probar con productos de muestra."
+   },
+   {
+    "titulo": "Cómo moverme por el menú",
+    "faq": false,
+    "texto": "El menú de posib tiene todas las secciones de la tienda.\n\n1. En el computador está a la izquierda. La flecha de arriba (**Colapsar menú**) lo deja solo con íconos; la misma flecha lo abre.\n2. En el celular toca **Abrir menú** (las tres rayas) o desliza el dedo desde el borde izquierdo. Para cerrarlo desliza a la izquierda o toca la X.\n3. En el computador puedes arrastrar las secciones principales para cambiarlas de orden, y arrastrar el borde para cambiar el ancho.\n4. **Suscripción** y **Configuración** están al final.\n\nEl dueño ve todo. Un empleado solo ve las secciones para las que tiene permiso, y **Equipo** solo lo ve el dueño. El nombre de **Productos** y la sección **Deudores** pueden cambiar o no salir según el tipo de negocio."
+   },
+   {
+    "titulo": "Cómo funcionan los grupos «Vende más» y «Mis empleados»",
+    "faq": false,
+    "texto": "El menú de posib tiene dos grupos que se abren y se cierran.\n\n1. **Vende más** guarda **Tienda Online**, **Pedidos Web** y **Publicidad**. **Mis empleados** guarda **Autorizaciones** y **Equipo**.\n2. Toca el título del grupo para abrirlo o cerrarlo.\n3. Si eres el dueño, la tuerca junto al título ofrece **Ocultar «Vende más»** (o **Ocultar «Mis empleados»**).\n4. Para que vuelva, entra a **Configuración**, tarjeta **Menú lateral**, y prende el interruptor del grupo.\n\nOcultar un grupo solo cambia lo que ves: no quita permisos ni borra nada, y aplica en todos tus dispositivos. En **Menú lateral** también apagas la **Pista para abrir el menú** del celular."
+   },
+   {
+    "titulo": "Qué significan el candado y la palabra «Gratis» en el menú",
+    "faq": false,
+    "texto": "**Análisis IA**, **Email Marketing**, **Tienda Online** y **Pedidos Web** son complementos de posib que se pagan aparte. Sin el complemento salen con candado. Durante la prueba gratis salen con **Gratis**."
+   },
+   {
+    "titulo": "Cómo ver mis notificaciones y actualizar la pantalla",
+    "faq": false,
+    "texto": "La campana de la barra de arriba de posib junta los avisos: pedidos de la tienda online, poca cantidad, productos por vencer, cuentas por cobrar, pagos a proveedores y clientes con descuento disponible.\n\n1. Si hay avisos sin ver, la campana muestra un número rojo y suena cada pocos segundos.\n2. Toca la campana para abrir **Notificaciones**. Al abrirla, los avisos quedan vistos y deja de sonar.\n3. Toca un aviso para ir a su detalle. El ícono de campana del panel apaga o prende el sonido en ese equipo.\n\nEl botón **Actualizar** (la flecha en círculo) recarga la página con los datos al día. Sirve en posib instalado como app, donde no está el botón del navegador. Sin internet no recarga."
+   },
+   {
+    "titulo": "Cómo resolver una duda con el botón de ayuda",
+    "faq": false,
+    "texto": "En posib puedes resolver dudas sin salir de lo que estás haciendo.\n\n1. Toca **¿Dudas?** en la barra de arriba (en el celular es el signo de interrogación). En el Punto de Venta está arriba, junto al botón de actualizar.\n2. Se abre **¿Tienes dudas?** con las preguntas de la pantalla donde estás. Toca una para ver la respuesta.\n3. Si no está la tuya, escríbela en el buscador: salen respuestas de todas las guías.\n4. Si conectaste tu clave de Gemini en **Configuración**, también puedes tocar **Preguntar a la IA**. La IA solo explica: no cambia ni borra nada.\n5. Si nada te sirve, toca **Escribir a soporte** para preguntar por WhatsApp.\n\nEn las ventanas delicadas, como anular una venta o cerrar la caja, también hay ayudas ahí mismo."
+   },
+   {
+    "titulo": "Cómo usar la guía de uso",
+    "faq": false,
+    "texto": "posib trae guías para aprender cada función.\n\n1. Toca **¿Dudas?** en la barra de arriba (en el celular es el signo de interrogación) y luego **Guía paso a paso**. Se abre **Guía de uso**, con **En esta pantalla** primero y luego **Todas las guías**.\n2. Elige una guía. Algunas tienen **Mira cómo** (una demostración animada) y **Hazlo tú** (los pasos).\n3. En cada paso, **Mostrarme dónde** señala el botón en la pantalla. Toca **Volver a la guía** para seguir.\n4. Termina con **Entendido**.\n\nLa primera vez que entras a una sección puede salir «¿Primera vez aquí?» con **Ver guía** y **Ahora no**. Estos avisos se apagan con **Avisos de primera vez** en la Guía de uso, o con **Mostrar ayudas gráficas** en el Panel de control: son la misma opción."
+   },
+   {
+    "titulo": "Cómo ver otra vez la presentación de bienvenida",
+    "faq": false,
+    "texto": "Al dueño nuevo, posib le muestra una presentación con todo lo que puede hacer.\n\n1. Pásala con **Siguiente** y **Anterior**; al final toca **Empezar a vender**.\n2. **No mostrar** hace que no vuelva a salir.\n3. Para verla de nuevo, entra a **Configuración**, tarjeta **Presentación de bienvenida**, y toca **Verla ahora**. **Mostrarla al entrar al sistema** la vuelve a activar."
+   },
+   {
+    "titulo": "Cómo instalar posib como app",
+    "faq": false,
+    "texto": "posib se puede instalar en el celular o el computador para abrirlo como una app, en pantalla completa.\n\n1. Si el navegador lo permite, abajo a la izquierda sale **Instala posib en tu dispositivo**.\n2. Toca **Instalar** y acepta en la ventana del navegador.\n3. Si tocas **Ahora no**, el aviso no vuelve a salir en ese equipo.\n\nEl aviso solo sale en Chrome, Edge y celulares Android, y no sale si posib ya está instalado. En iPhone se agrega desde Safari con **Añadir a pantalla de inicio**."
+   },
+   {
+    "titulo": "Avisos de la prueba gratis y del plan",
+    "faq": false,
+    "texto": "Estos avisos de posib solo los ve el dueño; los empleados usan el plan del dueño.\n\n1. En el Panel de control, una franja dice hasta cuándo va tu prueba o tu plan, con **Activar mi plan**, **Pagar ahora** (cuando faltan 7 días o menos) o **Ver mi plan**.\n2. Cuando faltan 3 días o menos, sale una franja en todas las pantallas con **Suscríbete ahora** o **Renovar ahora**.\n3. Si el plan vence, sale una ventana con **Ver Planes y Suscribirse**. Tu información no se pierde."
+   },
+   {
+    "titulo": "¿Por qué mi empleado no ve todas las secciones del menú?",
+    "faq": true,
+    "texto": "En posib cada empleado ve solo las secciones para las que tiene permiso. El dueño los da en **Equipo**, dentro de **Mis empleados**."
+   },
+   {
+    "titulo": "Oculté «Vende más» sin querer, ¿cómo lo recupero?",
+    "faq": true,
+    "texto": "Al ocultarlo sale un aviso con **Deshacer**. Si ya pasó, entra a **Configuración**, tarjeta **Menú lateral**, y prende **Vende más**. Ocultarlo no quitó ningún permiso."
+   },
+   {
+    "titulo": "¿Cómo hago que la campana deje de sonar?",
+    "faq": true,
+    "texto": "Abre la campana de **Notificaciones**: los avisos quedan vistos y para el sonido. Para silencio siempre en ese equipo, toca el ícono de campana dentro del panel."
+   },
+   {
+    "titulo": "No me sale el aviso para instalar posib.",
+    "faq": true,
+    "texto": "Solo sale en Chrome, Edge o Android, y no sale si ya lo instalaste o si antes tocaste **Ahora no** en ese equipo. En iPhone usa **Añadir a pantalla de inicio** desde Safari."
+   },
+   {
+    "titulo": "¿Por qué el crecimiento mensual sale en negativo?",
+    "faq": true,
+    "texto": "**Crecimiento Mensual** de posib compara lo que llevas de este mes contra todo el mes pasado. Al inicio del mes suele salir negativo."
+   },
+   {
+    "titulo": "No encuentro el botón de ayuda en el Punto de Venta.",
+    "faq": true,
+    "texto": "En el Punto de Venta de posib, el signo de interrogación está arriba, junto al botón de actualizar y el de accesibilidad. La caja tiene además su propia ayuda: **¿Cómo funciona la caja?**."
+   },
+   {
+    "titulo": "Sale «No pudimos cargar los datos de tu tienda».",
+    "faq": true,
+    "texto": "posib no pudo traer los datos, casi siempre por la conexión. Revisa el internet y toca **Actualizar**."
+   }
+  ]
+ },
+ {
+  "tema": "punto-de-venta",
+  "titulo": "Punto de Venta: cómo vender y cobrar",
+  "menu": "Menú > Punto de Venta",
+  "quien": "Dueño y empleados con permiso para vender",
+  "requiere": "Nada (fiar y crear productos o clientes necesitan internet)",
+  "pedazos": [
+   {
+    "titulo": "Cómo agregar productos con el lector o la cámara",
+    "faq": false,
+    "texto": "En el Punto de Venta de posib, la tarjeta **Escanear Producto** recibe los códigos de barras.\n\n1. Toca **Lector USB** y pasa el producto por el lector. Entra solo, o toca **Agregar**.\n2. O toca **Cámara** y apunta al código. Se cierra sola al leerlo.\n3. posib recuerda en ese equipo el último método que usaste y lo abre solo.\n\nSi el producto no tiene unidades, sale «Producto sin stock». Si el código no está registrado, sale «Producto no encontrado»."
+   },
+   {
+    "titulo": "Cómo buscar un producto por nombre",
+    "faq": false,
+    "texto": "1. En el Punto de Venta de posib escribe en «Buscar productos...».\n2. Toca la tarjeta del producto para agregarlo al carrito.\n3. Los botones con letras filtran por categoría; **Todos** quita el filtro. Si la lista es larga, toca **Ver más productos**.\n\nSolo salen los productos activos con unidades, o los que no llevan inventario. Si hay oferta, ves el descuento y el precio anterior tachado."
+   },
+   {
+    "titulo": "Cómo vender algo que no tiene código",
+    "faq": false,
+    "texto": "Para lo suelto, el Punto de Venta de posib tiene el botón **Sin código**.\n\n1. Toca **Sin código** junto al buscador. Se abre «Producto sin código» con **No llevar inventario** marcado.\n2. Escribe el **Nombre** y el **Precio de venta**.\n3. Toca **Crear y agregar al carrito**.\n\nQueda guardado para la próxima vez. Si ya existe uno sin código con ese nombre, posib usa ese con el precio que escribiste hoy."
+   },
+   {
+    "titulo": "Cómo registrar un producto nuevo desde la venta",
+    "faq": false,
+    "texto": "1. En «Producto no encontrado» del Punto de Venta de posib, toca **Registrar producto**. Si buscaste por nombre sin resultados, toca **Registrar \"...\"**.\n2. Llena **Nombre**, **Precio de venta**, **Precio de costo** (opcional) y **Stock inicial**. El código escaneado ya queda puesto.\n3. Si no quieres contar unidades, marca **No llevar inventario**.\n4. Toca **Crear y agregar al carrito**. El resto lo completas luego en Productos."
+   },
+   {
+    "titulo": "Cómo cambiar cantidades o quitar productos",
+    "faq": false,
+    "texto": "1. En el carrito del Punto de Venta de posib usa **−** y **+**, o toca el número y escribe la cantidad.\n2. La caneca quita el producto.\n3. Las filas con más de 1 se resaltan, para que notes si escaneaste dos veces.\n\nSi pides más de lo que hay, sale «Cantidad insuficiente». En el celular el carrito se abre con el botón del borde derecho, que muestra cantidad y total."
+   },
+   {
+    "titulo": "Cómo vender por peso",
+    "faq": false,
+    "texto": "Los productos marcados **Por peso** en Productos abren una ventana de peso en el Punto de Venta de posib.\n\n1. Elige **Por kilo** (o **Por libra**) y escribe lo que marca la báscula. posib calcula el total.\n2. O elige **Por valor ($)** cuando el cliente pide, por ejemplo, $2.000 de tomate: posib te dice cuánto pesar.\n3. Toca **Agregar**. Para corregir, toca el peso en el carrito y luego **Cambiar**."
+   },
+   {
+    "titulo": "Cómo vender por paquete o por unidad suelta",
+    "faq": false,
+    "texto": "Si el producto tiene **Permitir venta por unidades sueltas** en Productos, el Punto de Venta de posib pregunta «¿Cómo deseas vender ...?».\n\n1. Elige el paquete completo o la unidad suelta; cada uno muestra su precio.\n2. Escribe la cantidad y toca **Agregar al carrito**."
+   },
+   {
+    "titulo": "Cómo elegir o crear el cliente",
+    "faq": false,
+    "texto": "El cliente es opcional en el Punto de Venta de posib, salvo para fiar.\n\n1. Toca **Cliente (opcional)** y busca por nombre, teléfono o correo.\n2. Si no existe, toca **Crear Nuevo Cliente**, escribe el **Nombre** (teléfono y correo son opcionales), marca si **Acepta recordatorios de fiado por WhatsApp** y toca **Crear Cliente**.\n3. La X quita el cliente de la venta.\n\nSi el cliente tiene 100 puntos o más, sale **Canjear 100 puntos por 10% de descuento**."
+   },
+   {
+    "titulo": "Cómo cobrar en efectivo y calcular el cambio",
+    "faq": false,
+    "texto": "En el Punto de Venta de posib, con **Pago:** en **Efectivo**, junto al carrito sale el botón redondo «¿Con cuánto paga?».\n\n1. Tócalo. Toca **Pagó exacto**, un atajo de billete, o los billetes y monedas que te dio el cliente.\n2. Si falta plata, sale en rojo cuánto falta. Si sobra, sale **Devuelva** con la **Forma más fácil** de dar el cambio y otras formas.\n3. Si el equipo lo permite, una voz dice el resultado; el parlante de arriba la apaga.\n4. **Quitar el último** y **Empezar de nuevo** corrigen. **Cobrar** registra la venta."
+   },
+   {
+    "titulo": "Cómo cobrar con Nequi",
+    "faq": false,
+    "texto": "1. En el Punto de Venta de posib toca la **N** morada junto al **Total**, o elige **Nequi** en **Pago:** y toca **Procesar Venta**.\n2. Se abre **Cobrar con QR** con tu código y el valor a pagar.\n3. Cuando el cliente pague, toca **✓ El cliente ya pagó — Procesar venta**.\n\nposib no revisa el pago en Nequi: confírmalo tú. Sin QR subido, sale **Ir a Configuración y agregar mi QR** o **Procesar sin QR (el cliente ya pagó)**."
+   },
+   {
+    "titulo": "Cómo vender fiado",
+    "faq": false,
+    "texto": "1. En el Punto de Venta de posib elige el cliente.\n2. En **Pago:** elige **Crédito** y en **Plazo de Pago:** 7, 15, 30, 45 o 60 días.\n3. Toca **Procesar Venta**. Sale «Venta a Crédito Registrada» con la fecha de vencimiento.\n\nSi la venta pasa el cupo del cliente, sale «Crédito no disponible». Los puntos de una venta fiada quedan pendientes hasta que la pague."
+   },
+   {
+    "titulo": "Cómo terminar la venta e imprimir o enviar la factura",
+    "faq": false,
+    "texto": "1. Toca **Procesar Venta**. Sale «Venta Completada» con el número, el total, las ofertas y los puntos ganados.\n2. Toca **📄 Generar Factura**.\n3. En **Formato:** elige **Carta**, **Tira 58 mm** o **Tira 80 mm** (queda recordado en ese equipo).\n4. Toca **Imprimir** o **Descargar**. Para mandarla, escribe el celular en **Enviar factura por WhatsApp** y toca **Enviar**."
+   },
+   {
+    "titulo": "Otras herramientas del Punto de Venta",
+    "faq": false,
+    "texto": "1. **Nuevo cliente** (el **+** del carrito) abre otra venta en espera en su pestaña, hasta 8. Cada una guarda su carrito y su cliente, aunque recargues la página.\n2. **Calculadora**: botón redondo junto al carrito.\n3. Si la tienda usa listas de precios, arriba del carrito eliges **Lista 1** (Local) o **Lista 2** (Por fuera) y los precios se recalculan. Las listas se arman en Configuración.\n4. **Modo práctica**: toca **Modo práctica** y **Empezar a practicar**. Las ventas no se guardan ni descuentan inventario. Sal con **Salir de la práctica**.\n5. En el menú de accesibilidad prendes **Sonidos al escanear** y **Decir el total en voz alta**."
+   },
+   {
+    "titulo": "¿Por qué no puedo elegir Crédito?",
+    "faq": true,
+    "texto": "En el Punto de Venta de posib, **Crédito** dice «(Requiere cliente)» hasta que escojas un cliente. Sin internet tampoco se puede fiar."
+   },
+   {
+    "titulo": "Dice «Producto sin stock», pero sí lo tengo.",
+    "faq": true,
+    "texto": "posib cree que no hay unidades. Corrige la cantidad en Inventario con el botón **Ajustar** del producto, o marca el producto para no llevar inventario."
+   },
+   {
+    "titulo": "Soy empleado y me salió «Necesita autorización del dueño».",
+    "faq": true,
+    "texto": "En posib, si tu usuario no tiene permiso para algo, por ejemplo crear un producto o vender por debajo del precio registrado, puedes pedirlo. Escribe el motivo y toca **Pedir autorización**. Sigue cómo va en **Autorizaciones**."
+   },
+   {
+    "titulo": "Pedí autorización para una venta, ¿la vuelvo a cobrar?",
+    "faq": true,
+    "texto": "No. Cuando el dueño aprueba, posib registra la venta sola. Si la cobras otra vez quedaría doble. Cierra esa venta con la X de su pestaña."
+   },
+   {
+    "titulo": "¿Se puede cobrar con tarjeta o transferencia?",
+    "faq": true,
+    "texto": "Hoy el Punto de Venta de posib solo ofrece **Efectivo**, **Nequi** y **Crédito**. El QR que subes en Configuración puede ser de Nequi, Daviplata o tu banco."
+   },
+   {
+    "titulo": "Sale «¡Bienvenido al Punto de Venta!» y no puedo vender.",
+    "faq": true,
+    "texto": "Tu tienda en posib aún no tiene productos. Toca **Crear Mi Primer Producto**, o **Crear Productos de Ejemplo** para probar."
+   },
+   {
+    "titulo": "Procesé una venta por error, ¿cómo la deshago?",
+    "faq": true,
+    "texto": "Desde el Punto de Venta de posib no se anula. Ábrela en **Ventas** y anúlala desde su detalle."
+   },
+   {
+    "titulo": "¿Cómo apago la voz y los sonidos al vender?",
+    "faq": true,
+    "texto": "Entra a **Menú > Configuración** y abre **Voz y sonidos al vender**. Ahí apagas la voz de «¿Con cuánto paga?», el total en voz alta y los pitidos, uno por uno o con **Apagar todos**. Se guarda solo en ese equipo."
+   }
+  ]
+ },
+ {
+  "tema": "cierre-de-caja",
+  "titulo": "Caja: abrir con base, sacar efectivo y cuadrar al cerrar",
+  "menu": "Menú > Punto de Venta > botón del candado (caja). Historial: Menú > Ventas > Opciones > Cierres de caja",
+  "quien": "Dueño y empleados con permiso para vender. El historial lo ven el dueño y los empleados con permiso de ver ventas o reportes.",
+  "requiere": "Internet. Telegram conectado si quieres recibir el resumen del cierre.",
+  "pedazos": [
+   {
+    "titulo": "Dónde está la caja",
+    "faq": false,
+    "texto": "La caja de posib está en el Punto de Venta, en el botón redondo del candado junto al carrito.\n\n1. Candado gris: la caja está cerrada. Candado del color de tu tienda: está abierta.\n2. Toca el candado para ver el detalle: «Caja abierta desde las ...», la base y quién la abrió.\n3. En ese panel están **Abrir caja** o **Sacar / meter** y **Cerrar caja**, el botón **¿Cómo funciona la caja?** (abre la guía) y el ícono de historial **Ver cierres de caja**.\n\nSi no ves el candado, tu usuario no tiene permiso para la caja, o posib abrió sin internet desde la copia guardada."
+   },
+   {
+    "titulo": "Cómo abrir la caja con la base",
+    "faq": false,
+    "texto": "La base es el efectivo con el que empiezas el turno en la caja de posib, para dar cambio.\n\n1. En el Punto de Venta, toca el candado y luego **Abrir caja**.\n2. En **Base en efectivo** escribe con cuánto empiezas. Si no dejas base, escribe 0.\n3. Toca **Abrir caja**. Sale «Caja abierta».\n\nSolo puede haber una caja abierta por tienda. Si otro computador o un empleado ya la abrió, sale «Ya hay una caja abierta» y todos trabajan sobre esa misma. Puedes vender aunque no abras la caja, pero sin abrirla no hay cuadre."
+   },
+   {
+    "titulo": "Cómo registrar una salida o entrada de efectivo",
+    "faq": false,
+    "texto": "Si pagas algo con plata de la caja de posib, anótalo para que el cierre no salga con faltante.\n\n1. Con la caja abierta, toca el candado y luego **Sacar / meter**.\n2. Elige **Sale plata** o **Entra plata**.\n3. Escribe el valor en pesos.\n4. Toca un motivo rápido (**Pago a proveedor**, **Gasto de la tienda**, **Retiro del dueño**, **Domicilio**; o **Cambio para la caja**, **Aporte del dueño**) o escríbelo en «¿Para qué es?».\n5. Toca **Registrar**.\n\nSi falta el valor o el motivo, posib te lo pide antes de guardar. Para borrar un movimiento mal anotado, en la ventana de **Cerrar caja** toca la caneca junto al movimiento. Solo el dueño puede borrarlos, y solo mientras la caja está abierta."
+   },
+   {
+    "titulo": "Cómo cerrar la caja y cuadrar",
+    "faq": false,
+    "texto": "Al final del turno cuentas el efectivo del cajón y posib calcula si la caja cuadra.\n\n1. Toca el candado y luego **Cerrar caja**.\n2. Revisa el resumen: **Base**, **Ventas en efectivo**, **Abonos de fiado en efectivo**, las entradas y salidas, y **Debe haber en la caja**.\n3. Abajo, «No van al cajón» muestra lo vendido por Nequi, lo fiado y los abonos que no fueron en efectivo.\n4. En **¿Cuánto dinero contaste?** escribe lo que hay en el cajón. Ahí mismo sale «✓ La caja cuadra exacto», «Sobran ...» o «Faltan ...».\n5. Si quieres, escribe una **Nota** (por ejemplo, por qué falta plata).\n6. Toca **Cerrar caja**.\n\nposib calcula lo que debe haber así: base, más ventas en efectivo, más abonos de fiado en efectivo, más entradas, menos salidas. Las ventas anuladas no cuentan."
+   },
+   {
+    "titulo": "Cómo recibir el resumen del cierre por Telegram",
+    "faq": false,
+    "texto": "Cuando cierras la caja, posib manda un mensaje «Cierre de caja» al Telegram de la tienda. Trae la hora de apertura y cierre, quién cerró, la base, las ventas y abonos en efectivo, las entradas y salidas, lo esperado, lo contado, si cuadra, sobra o falta, los otros medios de pago y la nota.\n\nPara recibirlo, conecta Telegram en **Configuración** y deja prendido **Avisos activos**. También les llega a las otras personas que agregaste para recibir las alertas. Si Telegram no está conectado, la caja se cierra igual, solo que no llega el mensaje."
+   },
+   {
+    "titulo": "Cómo ver los cierres anteriores",
+    "faq": false,
+    "texto": "El historial de cierres de caja de posib muestra cada turno.\n\n1. Entra desde el ícono **Ver cierres de caja** del panel de la caja, o en **Ventas** toca **Opciones** y luego **Cierres de caja**.\n2. Cada turno muestra el día, la hora de apertura y cierre, y quién cerró.\n3. La etiqueta dice **Abierta**, **Cuadra**, **Sobran ...** o **Faltan ...**.\n4. Ves **Base**, **Ventas efectivo**, **Debía haber** y **Se contó**, los movimientos de efectivo, los otros medios de pago y la nota.\n\nSalen los últimos 60 turnos."
+   },
+   {
+    "titulo": "¿Tengo que abrir la caja para poder vender?",
+    "faq": true,
+    "texto": "No. En posib puedes vender con la caja cerrada. Pero sin abrirla no hay cuadre al final del turno."
+   },
+   {
+    "titulo": "¿Por qué el cuadre no cuenta lo que me pagaron por Nequi?",
+    "faq": true,
+    "texto": "La caja de posib solo cuenta el efectivo, porque Nequi y los fiados no entran al cajón. Esas ventas salen aparte en «No van al cajón»."
+   },
+   {
+    "titulo": "Pagué al proveedor con plata de la caja y ahora me salen faltantes.",
+    "faq": true,
+    "texto": "Registra ese pago con **Sacar / meter**, opción **Sale plata**, antes de cerrar. Así posib lo resta de lo que debe haber en la caja."
+   },
+   {
+    "titulo": "Tengo dos computadores, ¿cada uno abre su caja?",
+    "faq": true,
+    "texto": "No. En posib hay una sola caja abierta por tienda, compartida entre todos los equipos y empleados. Si intentas abrir otra, sale «Ya hay una caja abierta»."
+   },
+   {
+    "titulo": "Mi empleado anotó mal una salida, ¿puede borrarla?",
+    "faq": true,
+    "texto": "No. Solo el dueño borra movimientos de la caja de posib, desde la ventana de **Cerrar caja** y mientras la caja siga abierta."
+   },
+   {
+    "titulo": "Ya cerré la caja y me equivoqué en lo contado, ¿lo puedo corregir?",
+    "faq": true,
+    "texto": "La caja de posib no tiene opción para editar un cierre. Si lo intentas de nuevo sale «Esta caja ya se cerró». Puedes dejar la explicación en la nota del siguiente cierre."
+   },
+   {
+    "titulo": "Mi empleado no puede ver los cierres de caja.",
+    "faq": true,
+    "texto": "En posib, el historial de cierres solo lo ven el dueño y los empleados con permiso de ver ventas o reportes. Sin ese permiso sale un aviso."
+   },
+   {
+    "titulo": "No me llegó el resumen del cierre a Telegram.",
+    "faq": true,
+    "texto": "Revisa en **Configuración** que diga «Telegram conectado» y que **Avisos activos** esté prendido. El cierre de posib queda guardado aunque el mensaje no llegue."
+   },
+   {
+    "titulo": "¿Las ventas que hice sin internet entran en la caja?",
+    "faq": true,
+    "texto": "Entran con la hora en que vendiste, pero solo cuando se suben. Si cierras la caja de posib antes de que se suban, no quedan en ese cuadre. Espera a que se suban antes de cerrar."
+   }
+  ]
+ },
+ {
+  "tema": "sin-internet",
+  "titulo": "Vender sin internet",
+  "menu": "Menú > Punto de Venta > botón «Preparar para trabajar sin internet»",
+  "quien": "Dueño y empleados con permiso para vender",
+  "requiere": "Haber abierto el Punto de Venta con internet en ese mismo equipo",
+  "pedazos": [
+   {
+    "titulo": "Cómo dejar el equipo listo para vender sin internet",
+    "faq": false,
+    "texto": "Para vender sin internet, posib necesita una copia de tus productos guardada en ese celular o computador.\n\n1. Abre el **Punto de Venta** con internet. Cada vez que lo abres con internet, posib guarda solo la copia de productos, clientes, categorías, ofertas y la pantalla de venta.\n2. En el carrito verás el botón de la copia. Si dice **Preparar para trabajar sin internet**, tócalo.\n3. Cuando termina, sale «Listo para trabajar sin internet» y el botón cambia a **Listo sin internet** con la fecha y hora de la copia.\n4. Si cambiaste precios o agregaste productos, toca el botón otra vez para actualizar la copia.\n\nHazlo en cada equipo donde vendes: la copia es de ese equipo, no de tu cuenta."
+   },
+   {
+    "titulo": "Qué pasa si se va el internet mientras vendo",
+    "faq": false,
+    "texto": "Si posib está abierto y se cae el internet, sigues vendiendo en el mismo Punto de Venta.\n\n1. Sale el aviso «Sin conexión a internet» y un cuadro naranja **Modo Offline**.\n2. Agrega los productos y cobra como siempre con **Procesar Venta**.\n3. Sale «Venta guardada sin conexión» con el total. Toca **Aceptar**.\n4. El inventario se descuenta en la copia del equipo, y el botón de la copia muestra cuántas ventas hay por subir."
+   },
+   {
+    "titulo": "Cómo abrir posib después de un corte de luz",
+    "faq": false,
+    "texto": "Si el equipo prende y no hay internet, posib entra con la copia guardada, siempre que ese equipo la tenga.\n\n1. Abre posib.dev en el navegador o en la app instalada, en el mismo equipo donde preparaste la copia.\n2. Si el router está prendido pero no hay internet, posib lo revisa por unos segundos y luego entra con la copia.\n3. Arriba sale una franja: «Sin internet. Estás usando la copia guardada del POS», con la fecha de la copia y las ventas guardadas en ese equipo.\n4. Vende en el **Punto de Venta** como siempre.\n\nLa copia deja entrar sin internet hasta 30 días después de guardada. Si es más vieja, hay que abrir posib con internet para renovarla."
+   },
+   {
+    "titulo": "Qué funciona sin internet",
+    "faq": false,
+    "texto": "En el Punto de Venta de posib, sin internet puedes:\n\n1. Escanear con el lector o la cámara y buscar productos de la copia.\n2. Vender por peso, por paquete o por unidad suelta.\n3. Cobrar en **Efectivo** o **Nequi**.\n4. Elegir un cliente que ya estaba en la copia.\n5. Usar la calculadora y «¿Con cuánto paga?» para el cambio.\n6. Tener varias ventas abiertas en pestañas."
+   },
+   {
+    "titulo": "Qué NO funciona sin internet",
+    "faq": false,
+    "texto": "Algunas cosas de posib necesitan internet:\n\n1. **Fiar**: si eliges **Crédito**, sale «Crédito no disponible sin conexión».\n2. **Puntos**: las ventas sin internet no suman puntos ni aplican el canje de puntos.\n3. **Crear clientes o productos nuevos** desde la venta, incluido **Sin código** para un producto que no existía.\n4. **La caja**: cuando posib abrió desde la copia guardada, el candado de la caja no sale. Abrir, mover o cerrar la caja necesita internet.\n5. **La factura**: después de una venta sin internet no sale **Generar Factura**. Tampoco se envía por WhatsApp.\n6. **Actualizar**: el botón no recarga la página sin internet.\n7. **Las otras pantallas** (Ventas, Inventario, reportes, notificaciones) necesitan internet para traer datos.\n8. Los cambios que hagas en otro equipo no llegan a esta copia hasta que vuelva el internet."
+   },
+   {
+    "titulo": "Cómo se suben las ventas cuando vuelve el internet",
+    "faq": false,
+    "texto": "posib sube solo las ventas guardadas en el equipo.\n\n1. Si posib estaba abierto, apenas vuelve la conexión sube las ventas. Sale «Conexión restaurada» y luego «... ventas sincronizadas».\n2. Si entraste con la copia guardada, la franja se pone verde: «Volvió el internet». Toca **Recargar** para entrar normal y subir las ventas.\n3. Al terminar se abre el cuadro **Volvió el internet** con cada venta subida: hora, forma de pago, productos y total. Revísalo y toca **Listo**.\n4. Si alguna no se pudo subir, el cuadro lo dice y posib lo intenta de nuevo solo.\n\nCada venta queda con la hora real en que la hiciste, no con la hora en que volvió el internet. Si una venta se envía dos veces, posib la reconoce y no la duplica. La venta se registra aunque el inventario ya no alcance, porque ya ocurrió en el mostrador."
+   },
+   {
+    "titulo": "Se fue el internet, ¿pierdo las ventas?",
+    "faq": true,
+    "texto": "No. posib guarda cada venta en ese equipo y la sube sola cuando vuelve la conexión. No borres los datos del navegador en ese equipo mientras tengas ventas por subir."
+   },
+   {
+    "titulo": "¿Puedo fiar sin internet?",
+    "faq": true,
+    "texto": "No. En posib el fiado necesita internet para revisar la deuda y el cupo del cliente. Sin conexión cobra en efectivo o Nequi, o espera a que vuelva el internet."
+   },
+   {
+    "titulo": "Abrí posib sin internet y se queda cargando.",
+    "faq": true,
+    "texto": "posib solo entra sin internet si ese equipo tiene la copia guardada y tiene menos de 30 días. Si nunca abriste el Punto de Venta con internet en ese equipo, no hay copia."
+   },
+   {
+    "titulo": "Vendí sin internet en el celular, ¿las veo en el computador?",
+    "faq": true,
+    "texto": "Todavía no. Las ventas quedan en el celular donde las hiciste y aparecen en los demás equipos cuando ese celular se conecta y las sube."
+   },
+   {
+    "titulo": "¿Cómo sé cuántas ventas faltan por subir?",
+    "faq": true,
+    "texto": "En el botón de la copia del carrito de posib sale «... ventas por subir». En la franja de la copia guardada también dice cuántas ventas hay guardadas en el equipo."
+   },
+   {
+    "titulo": "¿Las ventas sin internet cuadran en la caja?",
+    "faq": true,
+    "texto": "Entran en la caja con la hora en que vendiste, pero solo cuando se suben. Espera a que posib las suba antes de cerrar la caja."
+   },
+   {
+    "titulo": "Cambié un precio en otro equipo y aquí sale el precio viejo.",
+    "faq": true,
+    "texto": "Sin internet, posib vende con la copia guardada en ese equipo. Cuando vuelva el internet, abre el Punto de Venta o toca el botón de la copia para actualizarla."
+   },
+   {
+    "titulo": "Ya volvió el internet pero sigue la franja de la copia guardada.",
+    "faq": true,
+    "texto": "Toca **Recargar** en la franja verde «Volvió el internet». posib entra normal y sube las ventas guardadas."
+   }
+  ]
+ },
+ {
+  "tema": "productos",
+  "titulo": "Productos",
+  "menu": "Menú > Productos",
+  "quien": "Dueño y empleados con permiso para ver productos. Crear, editar y borrar necesita permiso; si el empleado no lo tiene, puede pedir autorización al dueño.",
+  "requiere": "Internet para guardar cambios. La sección Lista 2 aparece solo si tu tienda tiene listas de precios.",
+  "pedazos": [
+   {
+    "titulo": "Cómo crear un producto nuevo",
+    "faq": false,
+    "texto": "En Productos, cada producto se crea con un formulario.\n1. Toca **Producto nuevo**.\n2. En **Código de Barras** pasa el lector o toca **Escanear Código** y elige **Lector USB** o **Cámara**. El código es opcional.\n3. Escribe el **Nombre de producto**. Es el único dato de texto obligatorio.\n4. Si quieres, escribe la **Descripción** y elige **Categoría** y **Proveedor**. Con el botón **+** al lado creas una categoría o un proveedor nuevo sin salir.\n5. En **¿Cómo se vende?** elige **Por unidad** o **Por peso**.\n6. Escribe el **Precio de Compra** y el **Precio de Venta**.\n7. Escribe la **Cantidad Disponible** (puedes usar los botones **−** y **+**) y el **Mínimo Disponible**. Cuando quedan esas unidades o menos, el producto sale como cantidad baja.\n8. En **Fecha de Vencimiento** elige la fecha, o toca **Marcar como \"No vence\"**.\n9. Toca **Crear Producto**. Para salir sin guardar toca **Cancelar**."
+   },
+   {
+    "titulo": "Cómo vender un producto por peso (frutas, verduras, granos)",
+    "faq": false,
+    "texto": "En el formulario de Productos puedes marcar que un producto se vende por kilo o por libra.\n1. En **¿Cómo se vende?** toca **Por peso**.\n2. Elige **Kilo** o **Libra**.\n3. Los precios quedan por kilo o por libra, y la cantidad acepta decimales (por ejemplo 12,5 kilos).\n4. En **Código corto (opcional)** ponle un número fácil, como 101 para tomate. En la caja lo escribes y el producto aparece."
+   },
+   {
+    "titulo": "Cómo vender por paquete y también por unidades sueltas",
+    "faq": false,
+    "texto": "En el formulario de Productos, la sección **Venta por Unidades (Opcional)** sirve para cosas como huevos o gaseosas que vendes por paquete o sueltas.\n1. Abre **Venta por Unidades (Opcional)** y marca **Permitir venta por unidades sueltas**.\n2. Llena **Nombre del Paquete** (ej. cubeta), **Nombre de la Unidad** (ej. huevo) y **Unidades por Paquete** (ej. 30).\n3. **Precio por Unidad Suelta** es opcional. Si lo dejas vacío, posib divide el precio del paquete entre las unidades.\n4. Mira la **Vista Previa** para confirmar los dos precios.\nEsta sección no aparece en productos que se venden por peso."
+   },
+   {
+    "titulo": "Cómo vender sin contar unidades o dejar de vender un producto",
+    "faq": false,
+    "texto": "En el formulario de Productos hay dos casillas.\n- **Controlar inventario**: marcado, posib resta cada venta de la cantidad. Sin marcar, vendes sin contar (sirve para pan o hielo) y en la lista sale \"Sin control\".\n- **Producto activo**: sin marcar, el producto ya no sale en la caja, pero no se borra y sus ventas de antes se guardan."
+   },
+   {
+    "titulo": "Cómo agregarle fotos a un producto",
+    "faq": false,
+    "texto": "En el formulario de Productos, la parte **Imágenes del Producto** guarda hasta 4 fotos.\n1. Toca **Tomar Foto** para usar la cámara, o **Galería** para elegir fotos guardadas.\n2. Cada foto puede pesar máximo 5 MB.\n3. Si tienes varias, toca la estrella de una foto para dejarla como **Imagen Principal**."
+   },
+   {
+    "titulo": "Cómo agregar productos rápido con la cámara",
+    "faq": false,
+    "texto": "En Productos, **Agregar rápido** crea productos solo con el código, para completarlos después.\n1. Toca **Agregar rápido**.\n2. Toca **Abrir Cámara para Escanear**, o **Subir foto del código** para leer el código de una foto, o escribe el código en **Opción 2: Ingresar Manualmente** y toca **Agregar Código**.\n3. Cada código nuevo crea un producto con un nombre temporal (\"Producto\" y los últimos 6 números del código), precio $0 y cantidad 0.\n4. En **Productos Escaneados** toca **Completar** en cada uno para ponerle nombre, precio y cantidad. Si el código ya existía, sale **Ya existía** y el botón **Ver**."
+   },
+   {
+    "titulo": "Cómo buscar o escanear un producto para editarlo",
+    "faq": false,
+    "texto": "En Productos, el buscador sirve para nombre o código.\n1. Escribe parte del nombre o el código en el buscador. Con Enter, si queda un solo producto, se abre para editar.\n2. En el computador puedes pasar el lector de códigos sin tocar el buscador: el producto se abre solo.\n3. Toca **Escanear código** para abrir **Escanear para editar**, y ahí **Usar cámara** si no tienes lector.\n4. Si el código no está registrado, sale **Código no registrado**. Toca **Crear producto** y el formulario se abre con ese código.\nLas letras de arriba de la lista son las categorías: toca una para ver solo esa, o **Todos**."
+   },
+   {
+    "titulo": "Cómo ver los productos agotados",
+    "faq": false,
+    "texto": "En Productos, el botón **Agotados** muestra los productos con cantidad 0 que tienen control de inventario. El número rojo dice cuántos hay. Tócalo otra vez para ver todos."
+   },
+   {
+    "titulo": "Cómo cambiar muchos precios a la vez y anotar lo que se dañó",
+    "faq": false,
+    "texto": "En Productos, **Precios y merma** abre **Precios del día y merma**.\n1. Cambia **Compra** y **Venta** de los productos que quieras. Si tienes productos por peso, arriba eliges **Por peso** o **Todos**.\n2. Abajo aparece cuántos precios cambiaste. Toca **Guardar precios** o **Descartar**.\n3. Si algo se dañó, toca **Se dañó**, escribe cuánto, elige el motivo (**Se pudrió**, **Se golpeó**, **Se maduró** u **Otro**) y toca **Registrar merma**. Se descuenta del inventario y se ve cuánto pierdes a precio de compra.\n4. En **Merma de los últimos 30 días** ves el total y puedes deshacer una merma."
+   },
+   {
+    "titulo": "Qué hay en el botón Más funciones",
+    "faq": false,
+    "texto": "En Productos, el botón **Más** del borde derecho abre **Más funciones**. Si hay cosas por revisar, muestra un número.\n- **Categorías**: crea, edita y elimina categorías con **Nueva Categoría**.\n- **Productos repetidos**: une productos registrados dos veces. Eliges cuál se conserva y tocas **Agrupar**. La cantidad se suma y el historial de ventas se conserva.\n- **Nombres repetidos**: productos distintos que se llaman igual. Escribe el nombre nuevo y toca **Guardar**.\n- **Precios por revisar**: solo aparece si hay productos con precio menor a $100. Filtra la lista para corregirlos.\n- **Revisar catálogo**: un informe de precios, unidades, repetidos y categorías, con **Revisar categorías con IA**, **Copiar resumen para WhatsApp** y **Descargar PDF**.\n- **Subir factura con foto**: abre la pantalla de Por pagar para sumar al inventario lo de la factura del proveedor.\n- **Importar productos**: trae tu catálogo desde Siigo u otro sistema.\n- **Exportar a Excel** y **Exportar a CSV**: descargan la lista de productos."
+   },
+   {
+    "titulo": "Cómo eliminar un producto",
+    "faq": false,
+    "texto": "En Productos, toca el ícono de la caneca del producto y confirma. Esto no se puede deshacer. Si el producto ya tiene ventas, posib no deja borrarlo para cuidar el historial."
+   },
+   {
+    "titulo": "¿Por qué no puedo borrar un producto en posib?",
+    "faq": true,
+    "texto": "Porque ya tiene ventas registradas. posib muestra **No se puede eliminar** y te ofrece **Editar Producto**. Ahí puedes poner la cantidad en 0 o quitar la marca de **Producto activo** para que no salga en la caja."
+   },
+   {
+    "titulo": "Me sale \"Este código de barras ya está registrado\". ¿Qué hago?",
+    "faq": true,
+    "texto": "Al crear un producto nuevo, posib revisa que el código no lo tenga otro producto. Si ya existe, borra el código del campo y te dice en qué producto está. Busca ese producto y edítalo en vez de crear otro."
+   },
+   {
+    "titulo": "¿Qué significa el aviso \"Este nombre ya existe\" al guardar un producto?",
+    "faq": true,
+    "texto": "Ya tienes otro producto con el mismo nombre y en la caja se pueden confundir. Toca **Corregir el nombre** para agregar la marca o el tamaño (ej. \"Arroz 500 g\"), o **Guardar así** si de verdad lo quieres igual."
+   },
+   {
+    "titulo": "¿Por qué un producto me aparece en \"Precios por revisar\"?",
+    "faq": true,
+    "texto": "Porque su precio de venta es menor a $100. Casi siempre es un precio escrito sin los ceros (2 en vez de 2.000) o un producto creado con **Agregar rápido** que todavía no tiene precio."
+   },
+   {
+    "titulo": "¿Un cajero puede crear o editar productos?",
+    "faq": true,
+    "texto": "El cajero solo ve productos, a menos que el dueño le dé permiso. Si intenta crear, editar o borrar sin permiso, posib le ofrece **Pedir autorización**: escribe el motivo y, cuando el dueño apruebe, el cambio se hace solo. Unir **Productos repetidos** solo lo puede hacer el dueño."
+   },
+   {
+    "titulo": "¿Puedo crear o editar productos sin internet?",
+    "faq": true,
+    "texto": "Para guardar un producto nuevo o un cambio necesitas internet, porque se guarda en tu cuenta en ese momento. Si se cae la conexión, sale un error y debes volver a guardar cuando vuelva."
+   },
+   {
+    "titulo": "La cámara no abre para escanear o tomar la foto. ¿Qué hago?",
+    "faq": true,
+    "texto": "El navegador necesita permiso de cámara. Toca el candado de la barra de direcciones, busca **Cámara**, elige **Permitir** y recarga la página. Para fotos también puedes usar **Galería**."
+   }
+  ]
+ },
+ {
+  "tema": "importar-productos",
+  "titulo": "Importar productos desde Siigo u otro sistema",
+  "menu": "Menú > Productos > Más funciones > Importar productos",
+  "quien": "Solo el dueño de la tienda",
+  "requiere": "Internet y un archivo de Excel (.xlsx) o CSV con tus productos",
+  "pedazos": [
+   {
+    "titulo": "Cómo sacar el archivo de Siigo o de otro sistema",
+    "faq": false,
+    "texto": "Para importar productos a posib primero necesitas el archivo de tu sistema anterior.\n1. En Siigo entra a Inventario, luego Productos, y usa Exportar a Excel.\n2. En otros sistemas busca \"Exportar productos\" o \"Exportar inventario\".\n3. También sirve un Excel hecho a mano. Debe tener al menos una columna de nombre y otra de código o de precio, con títulos como \"Código de barras\", \"Nombre\", \"Precio venta\", \"Existencias\", \"Costo\", \"Categoría\" o \"% IVA\".\n4. La lista de productos debe estar en la primera hoja del archivo."
+   },
+   {
+    "titulo": "Cómo subir el archivo de productos",
+    "faq": false,
+    "texto": "En Productos, toca el botón **Más** del borde derecho y luego **Importar productos**.\n1. Toca la zona que dice **Haz clic o arrastra aquí el archivo de productos**, o arrastra el archivo encima.\n2. Elige un archivo .xlsx o .csv.\n3. posib lee el archivo y te dice cuántos productos reconoció. Todavía no se guarda nada."
+   },
+   {
+    "titulo": "Qué muestran el resumen y las gráficas de la importación",
+    "faq": false,
+    "texto": "Al importar productos, posib muestra primero un resumen del archivo.\n- Arriba ves cuántos **Productos**, **Categorías**, productos **Con IVA** y **Con unidades** trae.\n- **Productos por categoría** muestra cuántos hay en cada categoría. Las categorías que no existan en posib se crean solas.\n- **Para revisar antes de importar** muestra cuántos tienen **Precio en miles**, **IVA sin incluir**, están **Inactivos** o están **Sin unidades**. Cada barra tiene su opción en **Antes de importar**.\n- Si todo se ve bien, sale un aviso de que no hay nada que corregir."
+   },
+   {
+    "titulo": "Cómo elegir las opciones antes de importar",
+    "faq": false,
+    "texto": "En la importación de productos, la parte **Antes de importar** tiene casillas para corregir el archivo mientras entra.\n1. **Vender sin controlar inventario**: márcala si en tu sistema anterior no llevabas las cantidades. Así todos los productos se pueden vender aunque no tengan unidades cargadas. Después puedes activar el control producto por producto. posib la deja marcada sola cuando casi ningún producto trae unidades.\n2. La casilla que dice que algunos precios \"parecen estar escritos en miles\" aparece si hay productos de menos de $100 (ej. 2 en vez de 2.000). Marcada, esos precios se multiplican por 1.000. Sin marcar, entran como están y los corriges después en Productos, en **Precios por revisar**.\n3. La casilla \"Sumar el IVA al precio de\" (con el número de productos) aparece si hay productos con el IVA \"no incluido\". En posib el precio de venta es lo que paga el cliente, con IVA. Debajo ves cómo queda cada precio.\n4. **Actualizar los productos que ya existen en posib**: márcala si quieres que los productos que ya tienes reciban el nombre, precio, categoría e IVA del archivo. La cantidad y el costo no se tocan. Sin marcar, esos productos se dejan igual.\nSi hay filas con problemas, sale una tarjeta de avisos con el número de fila y el motivo."
+   },
+   {
+    "titulo": "Cómo revisar los productos e importarlos",
+    "faq": false,
+    "texto": "En la importación de productos, la **Previsualización** muestra los productos tal como van a quedar.\n1. Usa el buscador de la **Previsualización** para buscar por nombre, código o categoría. Confirma que el precio sea el que cobras. La tabla muestra hasta 100, pero se importan todos.\n2. Toca el botón **Revisar** que muestra cuántos productos trae el archivo (por ejemplo \"Revisar 850 productos\"). posib revisa sin guardar y te muestra cuántos son **Productos nuevos (se crean)**, cuántos **Ya están en posib** y cuántos fueron **Reconocidos por nombre**.\n3. Si quieres cambiar algo, toca **Cambiar opciones**.\n4. Toca **Importar ahora**. Se suben por tandas y el botón muestra el avance.\n5. Al final sale **Importación terminada** con los productos creados, actualizados, los que ya existían y las categorías creadas. Toca **Ver productos** o **Importar otro archivo**."
+   },
+   {
+    "titulo": "Cómo ver un informe del catálogo antes de importar",
+    "faq": false,
+    "texto": "En la importación de productos, la tarjeta **Revisión para el tendero** arma un informe corto con lo que está bien y lo que conviene arreglar.\n1. Toca **Ver revisión**.\n2. Puedes tocar **Copiar resumen para WhatsApp** o **Descargar PDF**."
+   },
+   {
+    "titulo": "¿Qué pasa si se va el internet mientras importo productos?",
+    "faq": true,
+    "texto": "Lo que alcanzó a subir queda guardado. Vuelve a importar el mismo archivo: los productos que ya se crearon se reconocen por el código y no se repiten."
+   },
+   {
+    "titulo": "¿Si importo el mismo archivo dos veces se duplican los productos?",
+    "faq": true,
+    "texto": "No. posib reconoce los productos que ya tienes por el código de barras. Si la casilla **Actualizar los productos que ya existen en posib** está sin marcar, esos productos se dejan igual; si está marcada, se actualizan."
+   },
+   {
+    "titulo": "Tenía productos creados a mano sin código. ¿Quedan repetidos al importar?",
+    "faq": true,
+    "texto": "posib intenta reconocerlos por el nombre cuando a uno de los dos le falta el código. Si lo reconoce, no crea otro y le pone el código del archivo. Si en posib hay varios productos con ese mismo nombre, no adivina: lo crea aparte y luego puedes unirlos en Productos, **Más funciones**, **Productos repetidos**."
+   },
+   {
+    "titulo": "¿Al actualizar productos con la importación se cambian mis cantidades?",
+    "faq": true,
+    "texto": "No. Al actualizar productos que ya existían, la cantidad disponible y el precio de compra se quedan como los tenías. La cantidad y el costo del archivo solo se usan en los productos nuevos."
+   },
+   {
+    "titulo": "Me sale \"No se encontraron las columnas del nombre y el código (o el precio)\". ¿Qué hago?",
+    "faq": true,
+    "texto": "posib no encontró los títulos de las columnas. Revisa que la primera hoja del archivo sea la lista de productos y que tenga una columna de nombre y otra de código o de precio."
+   },
+   {
+    "titulo": "¿Por qué algunos productos entran con cantidad 0 o con precio $0?",
+    "faq": true,
+    "texto": "Si el archivo trae una existencia negativa, el producto entra con 0. Si no trae precio de venta, entra en $0 y luego aparece en **Precios por revisar**. Ambos casos salen en la tarjeta de avisos."
+   },
+   {
+    "titulo": "Un código aparece dos veces en mi archivo. ¿Qué pasa?",
+    "faq": true,
+    "texto": "posib importa solo la primera fila con ese código y omite las demás. Lo ves en los avisos como código repetido."
+   },
+   {
+    "titulo": "Mis productos de Siigo dicen \"KILO\". ¿Quedan vendiéndose por peso?",
+    "faq": true,
+    "texto": "No. La presentación del archivo (caja, paca, bulto, kilo) se guarda como nombre del paquete, porque en muchas tiendas \"kilo\" es una bolsa cerrada. Si el producto de verdad se vende por peso, ábrelo en Productos y elige **Por peso**."
+   },
+   {
+    "titulo": "¿Un empleado puede importar productos?",
+    "faq": true,
+    "texto": "No. Importar productos solo lo puede hacer el dueño de la tienda, y no se puede pedir como autorización."
+   },
+   {
+    "titulo": "¿Qué pasa con los productos inactivos o \"no inventariables\" del archivo?",
+    "faq": true,
+    "texto": "Los inactivos entran a posib pero no salen en la caja. Los \"no inventariables\" entran sin control de inventario, así que se venden sin contar unidades."
+   }
+  ]
+ },
+ {
+  "tema": "inventario",
+  "titulo": "Inventario",
+  "menu": "Menú > Inventario",
+  "quien": "Dueño y empleados con permiso para ver inventario. Ajustar cantidades necesita permiso; si el empleado no lo tiene, puede pedir autorización al dueño.",
+  "requiere": "Internet para guardar ajustes",
+  "pedazos": [
+   {
+    "titulo": "Qué muestran las tarjetas de arriba del Inventario",
+    "faq": false,
+    "texto": "El Inventario empieza con cuatro tarjetas.\n- **Total Productos**: cuántos productos tienes. Tócala para ver todos.\n- **Valor Total**: cuánta plata tienes invertida en lo que hay: unidades por precio de compra.\n- **Cantidad Baja**: productos que tienen su cantidad mínima o menos. Tócala para ver solo esos y otra vez para quitar el filtro.\n- **Por Vencer**: productos que vencen en 30 días o menos, o que ya vencieron. Tócala para ver solo esos.\nLas tarjetas cambian si buscas o eliges una categoría, pero no cambian al tocar los filtros de cantidad baja o por vencer."
+   },
+   {
+    "titulo": "Cómo buscar y filtrar productos en el Inventario",
+    "faq": false,
+    "texto": "En Inventario, la tarjeta de filtros te ayuda a ver solo lo que necesita atención.\n1. Escribe en **Buscar por nombre o código de barras...**.\n2. Elige una categoría en la lista **Todas las categorías**.\n3. Marca **Mostrar solo productos con cantidad baja** para saber qué pedir.\n4. Marca **Mostrar solo productos próximos a vencer** para sacar a tiempo lo que se va a vencer.\n5. Para volver a ver todo, toca **Quitar filtros**.\nAbajo de la tabla dice cuántos productos estás viendo del total."
+   },
+   {
+    "titulo": "Cómo leer la tabla de Productos en Inventario",
+    "faq": false,
+    "texto": "En Inventario, la tabla **Productos en Inventario** muestra cada producto con su foto, categoría y código.\n- **Disponible**: cuántas hay y el mínimo (**mín.**). Si está en el mínimo o menos, la fila sale en naranja y dice \"Bajo\".\n- **Costo** y **Venta**: precio de compra y de venta. Debajo dice \"Ganas $... c/u\" o \"Pierdes $... c/u\". En verde ganas bien, en ámbar ganas poco y en rojo casi nada o pierdes.\n- **Valor total**: unidades por costo de ese producto.\n- **Vencimiento**: solo aparece si algún producto tiene fecha. Muestra \"Vencido\", \"Vence hoy\" o \"Vence en ... días\".\nAl final de la página hay una ayuda que explica estas palabras."
+   },
+   {
+    "titulo": "Cómo ajustar la cantidad de un producto (Ajustar Stock)",
+    "faq": false,
+    "texto": "En Inventario, **Ajustar** sirve para cambiar la cantidad sin hacer una venta: llegó mercancía, contaste y no cuadra, o algo se dañó.\n1. Busca el producto y toca **Ajustar**.\n2. En la ventana **Ajustar Stock** ves el **Stock actual**.\n3. Usa los botones de **Ajuste rápido** (−10, −1, +1, +10) o escribe la cantidad en **Nuevo stock**. Si el producto se vende por peso, la cantidad va en kilos o libras y puedes escribir decimales, por ejemplo 1,5.\n4. posib te muestra cuántas unidades sumas o restas y cómo queda. Si queda en el mínimo o menos, avisa \"Stock por debajo del mínimo\".\n5. Toca **Actualizar Stock**. Para salir sin cambiar, toca **Cancelar**.\nEl botón **Actualizar Stock** solo se activa si la cantidad nueva es distinta a la actual."
+   },
+   {
+    "titulo": "Cómo cambiar el precio o el mínimo desde el Inventario",
+    "faq": false,
+    "texto": "En Inventario, al lado de **Ajustar** hay un lápiz. Tócalo para abrir el producto y cambiar precio, categoría, mínimo o lo que necesites. Allí guardas con **Actualizar Producto**."
+   },
+   {
+    "titulo": "Cómo corregir nombres repetidos desde el Inventario",
+    "faq": false,
+    "texto": "Si en Inventario aparece el botón **Nombres repetidos** con un número, tienes productos distintos que se llaman igual. Tócalo, escribe un nombre nuevo en cada uno (por ejemplo con el tamaño) y toca **Guardar**."
+   },
+   {
+    "titulo": "¿Cómo sabe posib que un producto tiene cantidad baja?",
+    "faq": true,
+    "texto": "Un producto sale con cantidad baja cuando lo que tienes es igual o menor a su **Mínimo Disponible**. Ese mínimo se pone al crear o editar el producto en Productos. Los productos que se venden sin controlar inventario nunca salen como cantidad baja."
+   },
+   {
+    "titulo": "¿Qué cuenta como \"Por vencer\" en el Inventario?",
+    "faq": true,
+    "texto": "Los productos que vencen en 30 días o menos y los que ya vencieron. Si un producto está marcado como \"No vence\", no aparece aquí."
+   },
+   {
+    "titulo": "¿El Valor Total del inventario es lo que voy a ganar?",
+    "faq": true,
+    "texto": "No. El **Valor Total** es lo que te costó la mercancía que tienes: unidades por precio de compra. Si un producto no tiene precio de compra, no suma. Para saber lo que ganas por unidad mira \"Ganas $... c/u\" en la tabla."
+   },
+   {
+    "titulo": "¿Puedo ajustar con decimales un producto que vendo por peso?",
+    "faq": true,
+    "texto": "Sí. En la ventana **Ajustar Stock**, un producto por peso muestra **Nuevo stock (kg)** o **Nuevo stock (lb)** y acepta decimales con coma o punto, por ejemplo 1,5 o 2.75. Los demás productos se ajustan en unidades enteras."
+   },
+   {
+    "titulo": "¿Cuál es la diferencia entre Ajustar y registrar merma?",
+    "faq": true,
+    "texto": "**Ajustar** solo cambia la cantidad. La merma, que se registra en Productos, **Precios y merma**, botón **Se dañó**, también descuenta la cantidad pero guarda el motivo y cuánto perdiste a precio de compra. Usa la merma cuando algo se dañó y quieres saber cuánto te costó."
+   },
+   {
+    "titulo": "Soy cajero y al ajustar me sale \"Necesita autorización del dueño\". ¿Qué hago?",
+    "faq": true,
+    "texto": "Tu usuario no tiene permiso para cambiar cantidades. Escribe el motivo y toca **Pedir autorización**. Cuando el dueño apruebe, el cambio se hace solo. Puedes ver cómo va en **Autorizaciones**."
+   },
+   {
+    "titulo": "¿Cada venta descuenta del inventario?",
+    "faq": true,
+    "texto": "Sí, cuando el producto tiene marcada la casilla **Controlar inventario**, cada venta en la caja resta de la cantidad. Si el producto se vende sin control, posib no cuenta sus unidades."
+   },
+   {
+    "titulo": "¿Puedo descargar el inventario en Excel?",
+    "faq": true,
+    "texto": "La pantalla de Inventario no tiene botón para descargar. Ve a Productos, toca el botón **Más** del borde derecho y elige **Exportar a Excel** o **Exportar a CSV**."
+   },
+   {
+    "titulo": "¿Por qué no veo Inventario en el menú?",
+    "faq": true,
+    "texto": "Inventario solo aparece para el dueño y para los empleados que tienen permiso de ver inventario. Pídele al dueño que te dé ese permiso."
+   }
+  ]
+ },
+ {
+  "tema": "listas-de-precio",
+  "titulo": "Listas de precios (Lista 1 y Lista 2)",
+  "menu": "Menú > Configuración > Listas de precios",
+  "quien": "El dueño configura el aumento de la Lista 2. Quien vende en el Punto de Venta elige con cuál lista cobra.",
+  "requiere": "Nada para la Lista 1 y la Lista 2 en el local. La tienda online necesita el complemento Tienda Online.",
+  "pedazos": [
+   {
+    "titulo": "Qué son la Lista 1 y la Lista 2",
+    "faq": false,
+    "texto": "En posib hay dos listas de precios.\n- **Lista 1 · Local**: es el **Precio de Venta** de cada producto. Es la que usa la caja siempre que no elijas otra.\n- **Lista 2 · Por fuera**: es para ventas por fuera del local (por ejemplo domicilios o pedidos especiales) y para la tienda online. Es el precio de venta más un aumento en porcentaje, o un precio propio que le pongas a un producto.\nLa tienda online siempre cobra la Lista 2."
+   },
+   {
+    "titulo": "Cómo poner el aumento de la Lista 2",
+    "faq": false,
+    "texto": "El aumento de la Lista 2 se pone una sola vez para todos los productos, en Configuración.\n1. Entra a **Configuración** y abre la tarjeta **Listas de precios**.\n2. En **Lista 2: aumento sobre el precio de venta (%)** escribe el porcentaje, por ejemplo 10.\n3. Mira **Así quedan los precios:**, que muestra dos ejemplos de cómo cambia un precio de la Lista 1 a la Lista 2.\n4. Toca **Guardar Lista 2**. Sale el mensaje \"Lista 2 guardada\".\nSi dejas el aumento en 0, la Lista 2 cuesta lo mismo que la Lista 1. El precio con aumento se redondea a los $100 más cercanos y nunca queda por debajo del precio de la Lista 1."
+   },
+   {
+    "titulo": "Cómo ponerle a un producto un precio propio en la Lista 2",
+    "faq": false,
+    "texto": "Si un producto necesita otro precio en la Lista 2, se lo pones en el formulario del producto, en Productos.\n1. En Productos abre el producto con el lápiz o toca **Producto nuevo**.\n2. Debajo de los precios abre **Lista 2: por fuera y tienda online**.\n3. En **Precio en la Lista 2** ves cuánto quedaría con el aumento de la tienda.\n4. Si quieres otro precio, escríbelo en **Precio Lista 2 propio (opcional)**. Si el producto se vende por peso, ese precio es por kilo o por libra.\n5. Guarda con **Crear Producto** o **Actualizar Producto**.\nSi dejas el campo vacío, el producto usa el aumento de la Lista 2. Cuando tiene precio propio, la sección dice \"Precio propio de este producto\"."
+   },
+   {
+    "titulo": "Cómo vender con la Lista 2 en el Punto de Venta",
+    "faq": false,
+    "texto": "En el Punto de Venta, arriba del carrito y antes de elegir el cliente, hay dos botones: **Lista 1** (Local) y **Lista 2** (Por fuera).\n1. Toca **Lista 2** antes o después de agregar productos.\n2. posib cambia los precios de todo el carrito y muestra el aviso \"Vendiendo con Lista 2 (por fuera)\".\n3. Cobra como siempre.\n4. Para volver a los precios del local, toca **Lista 1**.\nAl abrir el Punto de Venta, la caja empieza en Lista 1. Revisa cuál está marcada antes de cobrar. Mientras se procesa una venta no se puede cambiar de lista."
+   },
+   {
+    "titulo": "No veo la tarjeta Listas de precios en Configuración. ¿Por qué?",
+    "faq": true,
+    "texto": "Las listas de precios vienen activas para todas las tiendas; no hay nada que prender. Si la tarjeta **Listas de precios** no aparece, casi siempre es porque la página no terminó de cargar tus datos, por ejemplo sin internet: recarga la página. Si sigue sin salir, al servidor de posib le falta una actualización que ya no depende de ti. Sin la tarjeta tampoco verás los botones de Lista 1 y Lista 2 en el Punto de Venta ni la sección de Lista 2 en los productos."
+   },
+   {
+    "titulo": "¿Cuál es el aumento máximo de la Lista 2?",
+    "faq": true,
+    "texto": "El aumento máximo es 100%. Si escribes más, posib avisa y guarda 100%."
+   },
+   {
+    "titulo": "¿Cómo se redondea el precio de la Lista 2?",
+    "faq": true,
+    "texto": "Con aumento, el precio se redondea a los $100 más cercanos. Por ejemplo, un producto de $2.500 con 10% queda en $2.800 ($2.750 redondeado). Un precio propio de la Lista 2 no se redondea: queda tal cual lo escribiste."
+   },
+   {
+    "titulo": "¿Puedo poner en la Lista 2 un precio más barato que en la Lista 1?",
+    "faq": true,
+    "texto": "Sí, con un precio propio en el producto. posib te avisa \"Este precio es menor que el de la Lista 1\" para que confirmes que no es un error, pero igual lo deja guardar."
+   },
+   {
+    "titulo": "Si cambio a Lista 2 con productos ya en el carrito, ¿se cambian los precios?",
+    "faq": true,
+    "texto": "Sí. Al cambiar de lista, posib recalcula todos los productos del carrito. Los precios que escribiste a mano en una venta rápida se quedan como estaban."
+   },
+   {
+    "titulo": "¿Cómo sé después si una venta se hizo con la Lista 2?",
+    "faq": true,
+    "texto": "La factura de la venta hecha con la Lista 2 muestra \"Precios: Lista 2 (por fuera)\". Las ventas con Lista 1 no muestran esa línea."
+   },
+   {
+    "titulo": "¿Qué pasa con los productos que vendo por unidades sueltas en la Lista 2?",
+    "faq": true,
+    "texto": "Si el producto tiene un precio propio por unidad suelta, en la Lista 2 sube en la misma proporción que el paquete, redondeado a los $50. Si no lo tiene, la unidad sale de dividir el precio del paquete de la Lista 2 entre las unidades."
+   },
+   {
+    "titulo": "Mi archivo de Siigo traía \"Precio de venta 2\". ¿Ese es la Lista 2?",
+    "faq": true,
+    "texto": "No. El segundo precio que trae el archivo de Siigo se guarda aparte y no se usa como Lista 2. La Lista 2 sale del aumento de Configuración o del precio propio que escribas en cada producto."
+   },
+   {
+    "titulo": "¿La tienda online puede cobrar la Lista 1?",
+    "faq": true,
+    "texto": "No. La tienda online siempre cobra la Lista 2. Si quieres que cobre lo mismo que el local, deja el aumento de la Lista 2 en 0 y no pongas precios propios. Para tener tienda online necesitas el complemento Tienda Online."
+   },
+   {
+    "titulo": "¿Un cajero puede cambiar el aumento de la Lista 2?",
+    "faq": true,
+    "texto": "No. El aumento se cambia en **Configuración** y lo maneja el dueño; el cajero no tiene permiso para cambiar la configuración de la tienda. El cajero sí puede elegir **Lista 1** o **Lista 2** en el Punto de Venta al cobrar."
+   }
+  ]
+ },
+ {
+  "tema": "clientes",
+  "titulo": "Clientes",
+  "menu": "Menú > Clientes",
+  "quien": "Dueño y empleados con permiso para ver clientes (crear, editar y eliminar piden su propio permiso)",
+  "requiere": "Nada (internet para guardar cambios)",
+  "pedazos": [
+   {
+    "titulo": "Cómo registrar un cliente nuevo",
+    "faq": false,
+    "texto": "En el módulo Clientes puedes crear un cliente desde su propia pantalla.\n1. Entra a **Clientes** en el menú.\n2. Toca **Nuevo Cliente**.\n3. Escribe el **Nombre Completo \\***. Es el único dato obligatorio.\n4. Si los tienes, llena **Documento de Identidad**, **Email (opcional)**, **Teléfono (opcional)**, **Dirección** y **Ciudad**.\n5. Marca **Acepta recordatorios de fiado por WhatsApp** solo si el cliente te dijo que sí.\n6. Toca **Crear Cliente**. Si te arrepientes, toca **Cancelar**."
+   },
+   {
+    "titulo": "Cómo registrar un cliente mientras vendes",
+    "faq": false,
+    "texto": "Desde el Punto de Venta también puedes crear un cliente sin salir de la venta.\n1. En el carrito, toca **Cliente (opcional)** y luego **Elegir**.\n2. Toca **Crear Nuevo Cliente**.\n3. Escribe el nombre. El teléfono y el correo son opcionales.\n4. Marca **Acepta recordatorios de fiado por WhatsApp** si el cliente aceptó.\n5. Toca **Crear Cliente**. Queda guardado en tu lista de Clientes."
+   },
+   {
+    "titulo": "Cómo marcar que un cliente acepta recordatorios por WhatsApp",
+    "faq": false,
+    "texto": "La casilla **Acepta recordatorios de fiado por WhatsApp** está en la ficha de cada cliente, al crearlo o al editarlo.\n1. Pregúntale al cliente si quiere que le lleguen recordatorios de lo que te debe por WhatsApp.\n2. Si dice que sí, marca la casilla. Si dice que no, déjala sin marcar.\n3. Guarda el cliente.\nEsta casilla solo sirve para los recordatorios automáticos que salen desde el WhatsApp de tu tienda. La ley y WhatsApp piden que el cliente lo acepte, por eso solo la marcas si él te dijo que sí."
+   },
+   {
+    "titulo": "Cómo ver las compras y los puntos de un cliente",
+    "faq": false,
+    "texto": "En la lista de Clientes cada persona tiene un botón para abrir su detalle.\n1. Entra a **Clientes**.\n2. En el computador toca **Ver Detalles**. En el celular toca **Ver Historial de Compras**.\n3. Arriba verás **Información Personal**, **Puntos de Lealtad** y **Estadísticas** (**Total comprado** y **Número de compras**).\n4. Más abajo está el **Historial de Compras**, de la más nueva a la más vieja, con fecha, forma de pago, productos y total. Si la compra le dio puntos, aparece \"+ puntos\".\n5. Toca **Ver Factura** para ver el recibo de esa compra."
+   },
+   {
+    "titulo": "Cómo editar los datos de un cliente",
+    "faq": false,
+    "texto": "En el detalle del cliente puedes corregir sus datos.\n1. Abre el cliente desde **Clientes**.\n2. Toca **Editar**.\n3. Cambia lo que necesites: **Nombre \\***, **Email**, **Teléfono**, la casilla de WhatsApp, **Número de Identificación**, **Dirección** o **Ciudad**.\n4. Toca **Guardar Cambios**. El botón no deja guardar si el nombre está vacío."
+   },
+   {
+    "titulo": "Cómo eliminar un cliente o unir uno repetido",
+    "faq": false,
+    "texto": "En el detalle del cliente está el botón **Eliminar**. Lo que pasa depende de si el cliente tiene historial.\n1. Abre el cliente y toca **Eliminar**.\n2. Si no tiene compras ni fiados, te pregunta si estás seguro. Toca **Eliminar cliente**. No se puede deshacer.\n3. Si tiene compras o fiado, posib no lo borra para que no pierdas ese historial. Te ofrece unirlo con otro cliente: arriba aparecen primero los que se llaman igual o tienen el mismo teléfono.\n4. Busca el otro registro con **Buscar por nombre o teléfono**, márcalo y toca **Unir con el seleccionado**.\n5. Las compras, los abonos, el fiado y los puntos pasan al cliente que escogiste, y el repetido se elimina."
+   },
+   {
+    "titulo": "Cómo darle un cupo de crédito a un cliente",
+    "faq": false,
+    "texto": "El cupo (límite de crédito) es lo máximo que le fías a un cliente. No se pone en Clientes, sino en Deudores.\n1. Entra a **Deudores** y toca **Ver Detalle** en el cliente.\n2. En la tarjeta **Límite de Crédito** toca **Modificar límite**.\n3. Escribe el valor en **Nuevo Límite de Crédito** y toca **Actualizar**.\nSi el cupo queda en 0, el cliente puede recibir fiado sin límite. Ojo: en Deudores solo aparecen los clientes que ya te deben algo."
+   },
+   {
+    "titulo": "Cómo funcionan los puntos de tus clientes",
+    "faq": false,
+    "texto": "El programa de puntos premia a los clientes que te compran. Se enciende y se ajusta en Configuración.\n1. Entra a **Configuración**.\n2. En **Sistema de puntos** prende o apaga el interruptor.\n3. En **Niveles de puntos** decides cuántos puntos gana el cliente según el valor de la compra. Cada nivel tiene **Nombre**, **Desde ($)**, **Hasta ($)** y **Puntos**. Usa **Agregar nivel** para crear otro.\n4. Toca **Guardar Cambios** arriba en Configuración. Sin ese paso no se guarda nada.\nSi nunca has cambiado los niveles, posib usa estos: menos de $20.000 no da puntos; de $20.000 a $49.999 da 5; de $50.000 a $99.999 da 10; de $100.000 a $199.999 da 25; de $200.000 a $499.999 da 50; y desde $500.000 da 100."
+   },
+   {
+    "titulo": "Cómo gana y usa puntos un cliente en el Punto de Venta",
+    "faq": false,
+    "texto": "Los puntos solo se ganan cuando escoges al cliente en la venta.\n1. En el Punto de Venta toca **Cliente (opcional)** y escoge al cliente. Al lado de su nombre ves sus puntos.\n2. Al cobrar, posib le suma los puntos según el valor de la compra.\n3. Si el cliente tiene 100 puntos o más, aparece la casilla **Canjear 100 puntos por 10% de descuento**. Márcala y se descuenta el 10% de la compra y se le restan 100 puntos.\n4. Si la venta es fiada (crédito), los puntos quedan pendientes y se le suman cuando termine de pagar esa venta."
+   },
+   {
+    "titulo": "Cómo descargar tu lista de clientes",
+    "faq": false,
+    "texto": "En Clientes puedes sacar la lista completa para usarla por fuera de posib.\n1. Entra a **Clientes**.\n2. Toca **Excel** para descargar un archivo de Excel, o **CSV** si lo prefieres en ese formato.\n3. El archivo trae nombre, correo, teléfono, documento, dirección, ciudad, puntos, límite de crédito, deuda actual y fecha de registro."
+   },
+   {
+    "titulo": "¿Es obligatorio el teléfono o el correo del cliente?",
+    "faq": true,
+    "texto": "No. En Clientes el único dato obligatorio es el nombre, porque hay clientes que no tienen celular. Si escribes un teléfono, debe tener al menos 7 dígitos, y si escribes un correo, debe estar bien escrito."
+   },
+   {
+    "titulo": "¿Por qué no puedo eliminar un cliente?",
+    "faq": true,
+    "texto": "Si el cliente tiene compras, abonos o fiado, posib no lo borra para no perder ese historial. En vez de eliminarlo te ofrece unirlo con otro cliente con **Unir con el seleccionado**. Así todo pasa al otro registro."
+   },
+   {
+    "titulo": "Registré dos veces al mismo cliente, ¿qué hago?",
+    "faq": true,
+    "texto": "Abre uno de los dos en Clientes y toca **Eliminar**. Si tiene compras o fiado, escoge el otro registro y toca **Unir con el seleccionado**. Las compras, los abonos, el fiado y los puntos se juntan en el cliente que dejaste."
+   },
+   {
+    "titulo": "¿Cuántos puntos necesita un cliente para el descuento?",
+    "faq": true,
+    "texto": "Necesita 100 puntos. Con ellos puede canjear un 10% de descuento en una compra en el Punto de Venta, y se le restan los 100 puntos."
+   },
+   {
+    "titulo": "¿Por qué mi cliente no ganó puntos en una compra?",
+    "faq": true,
+    "texto": "Puede ser porque no lo escogiste en la venta, porque la compra fue menor al primer nivel que da puntos (con los niveles de siempre, menos de $20.000), o porque el **Sistema de puntos** está apagado en Configuración. Si la venta fue fiada, los puntos llegan cuando el cliente termine de pagar."
+   },
+   {
+    "titulo": "Cambié los niveles de puntos, ¿se recalculan las compras viejas?",
+    "faq": true,
+    "texto": "No. Los cambios en **Niveles de puntos** valen para las ventas nuevas. Recuerda tocar **Guardar Cambios** en Configuración, y que los rangos de los niveles no pueden montarse uno encima de otro."
+   },
+   {
+    "titulo": "¿Si anulo una venta se le quitan los puntos al cliente?",
+    "faq": true,
+    "texto": "Sí. Cuando una venta con puntos ganados se anula, posib le resta al cliente los puntos que esa venta le había dado."
+   },
+   {
+    "titulo": "¿Un empleado puede crear o editar clientes?",
+    "faq": true,
+    "texto": "Depende de los permisos que le des. Crear, editar y eliminar clientes son permisos separados. Un empleado puede crear un cliente, pero no ponerle cupo, deuda ni puntos si no tiene permiso para eso."
+   },
+   {
+    "titulo": "¿Dónde veo cuánto me debe un cliente?",
+    "faq": true,
+    "texto": "En el módulo Deudores, que muestra solo a los clientes que te deben. El Excel de Clientes también trae la deuda actual."
+   }
+  ]
+ },
+ {
+  "tema": "deudores",
+  "titulo": "Deudores y fiados",
+  "menu": "Menú > Deudores",
+  "quien": "Dueño y empleados con permiso para ver deudores (registrar abonos pide el permiso de recibir pagos de crédito)",
+  "requiere": "Internet. Los recordatorios automáticos por WhatsApp necesitan conectar el WhatsApp de la tienda",
+  "pedazos": [
+   {
+    "titulo": "Cómo fiar una venta",
+    "faq": false,
+    "texto": "Un fiado se crea en el Punto de Venta cuando cobras con crédito. Siempre necesita un cliente.\n1. En el Punto de Venta agrega los productos al carrito.\n2. Toca **Cliente (opcional)**, luego **Elegir**, y escoge al cliente. Si no existe, créalo con **Crear Nuevo Cliente**.\n3. En **Pago:** escoge **Crédito**. Sin cliente esta opción aparece como **Crédito (Requiere cliente)** y no se puede escoger.\n4. En **Plazo de Pago:** escoge 7, 15, 30, 45 o 60 días. Si no lo cambias, queda en 7 días.\n5. Toca **Procesar Venta**. Te aparece la fecha de vencimiento y la deuda se le suma al cliente."
+   },
+   {
+    "titulo": "Qué muestra el resumen de Deudores",
+    "faq": false,
+    "texto": "Arriba en el módulo Deudores ves tres números que se actualizan con cada fiado y cada abono.\n1. **Deuda Total**: todo lo que te deben entre todos los clientes.\n2. **Clientes con Deuda**: cuántos clientes te deben algo.\n3. **Deuda Promedio**: lo que debe cada cliente, en promedio.\nLa lista de abajo muestra primero al cliente que más debe. Solo aparecen los clientes con deuda mayor a cero."
+   },
+   {
+    "titulo": "Cómo buscar a un cliente que te debe",
+    "faq": false,
+    "texto": "En Deudores hay un buscador encima de la lista. Escribe en **Buscar cliente por nombre, teléfono o email...** y la lista se filtra mientras escribes."
+   },
+   {
+    "titulo": "Cómo ver el detalle de lo que debe un cliente",
+    "faq": false,
+    "texto": "En el detalle del deudor ves cada venta fiada con sus productos y sus abonos.\n1. En Deudores toca **Ver Detalle** (en el celular, **Ver Detalle y Pagos**).\n2. Arriba ves **Límite de Crédito**, **Deuda Actual** (con el porcentaje del límite) y **Crédito Disponible**.\n3. En **Ventas a Crédito Pendientes** está cada venta fiada con fecha, fecha de vencimiento (\"Vence:\"), **Total**, **Pagado** y **Pendiente**, sus productos y los abonos con fecha.\n4. Cada venta dice **Pendiente** si no ha abonado nada o **Pago Parcial** si ya abonó una parte.\n5. En **Ventas a Crédito Pagadas** quedan las ventas ya saldadas, con la fecha en que se fió y la fecha en que se terminó de pagar. Si hay más de 5, toca **Ver todas**."
+   },
+   {
+    "titulo": "Cómo registrar un abono",
+    "faq": false,
+    "texto": "Un abono es cuando el cliente paga solo una parte de una venta fiada. Se registra en el detalle del deudor.\n1. En Deudores toca **Ver Detalle** en el cliente.\n2. Busca la venta en **Ventas a Crédito Pendientes** y toca **Abonar**.\n3. En **¿Cuánto abona?** escribe lo que te entregó. Debajo verás \"Quedaría debiendo\".\n4. Escoge el **Método de Pago**: **Efectivo**, **Tarjeta** o **Transferencia**.\n5. Si quieres, escribe algo en **Notas (opcional)**.\n6. Toca **Registrar Abono**. La deuda del cliente baja en ese valor."
+   },
+   {
+    "titulo": "Cómo registrar que el cliente pagó todo",
+    "faq": false,
+    "texto": "Si el cliente paga completa una venta fiada, usa el botón de pago total en el detalle del deudor.\n1. En el detalle del cliente busca la venta y toca **Registrar Pago**.\n2. En **Monto a Pagar** ya viene el saldo completo de esa venta.\n3. Escoge el **Método de Pago** y toca **Registrar Pago**.\n4. La venta pasa a **Ventas a Crédito Pagadas**. Si la venta tenía puntos pendientes, se le suman al cliente en ese momento."
+   },
+   {
+    "titulo": "Cómo cambiar el cupo de fiado de un cliente",
+    "faq": false,
+    "texto": "El cupo es lo máximo que le fías. Se cambia en el detalle del deudor.\n1. En el detalle del cliente, en la tarjeta **Límite de Crédito**, toca **Modificar límite**.\n2. Escribe el valor en **Nuevo Límite de Crédito** y toca **Actualizar**.\n3. Si el cupo es 0, el cliente no tiene límite.\nCuando la deuda llega al 90% del cupo o más, aparece el aviso **Crédito Crítico**. Si una venta nueva pasa el cupo, el Punto de Venta no deja fiarla y muestra \"Crédito no disponible\"."
+   },
+   {
+    "titulo": "Cómo recordarle la deuda por WhatsApp",
+    "faq": false,
+    "texto": "Desde la lista de Deudores puedes mandar un recordatorio desde tu propio WhatsApp. Necesita que el cliente tenga teléfono.\n1. En Deudores busca al cliente.\n2. Toca el botón de WhatsApp (en el celular dice **WhatsApp**).\n3. Se abre WhatsApp con un mensaje listo que saluda al cliente, dice el nombre de tu tienda y el saldo pendiente.\n4. Revisa el mensaje y envíalo tú.\nSi el botón está apagado es porque el cliente no tiene teléfono registrado."
+   },
+   {
+    "titulo": "Cómo recordarle la deuda por correo",
+    "faq": false,
+    "texto": "Desde la lista de Deudores también puedes escribirle un correo. Necesita que el cliente tenga correo.\n1. Toca el botón de correo (en el celular dice **Email**).\n2. En el computador se abre Gmail en otra pestaña. En el celular se abre la aplicación de correo.\n3. El correo ya viene con el asunto \"Recordatorio de pago\" y el valor que debe. Revísalo y envíalo."
+   },
+   {
+    "titulo": "Cómo activar los recordatorios automáticos por correo",
+    "faq": false,
+    "texto": "posib puede mandar solo los recordatorios por correo a tus clientes. Se configura en Configuración.\n1. Entra a **Configuración** y abre **Recordatorios de fiado**.\n2. Deja prendido **Avisar a mis clientes por correo**. Viene prendido.\n3. Cada mañana a las 8 am posib revisa los plazos. Al cliente le llega un correo 3 días antes de que venza, el día que vence y, si no ha pagado, uno por semana.\n4. Solo les llega a los clientes que tienen correo registrado, y que tengan un fiado con fecha de vencimiento (la que pone el **Plazo de Pago** al fiar).\n5. Los recordatorios automáticos solo salen mientras tu plan esté activo o en periodo de prueba.\nA ti siempre te llega un aviso por correo, y por Telegram si lo tienes conectado, con los clientes a los que se les vence el fiado en 3 días o ese mismo día."
+   },
+   {
+    "titulo": "Cómo activar los recordatorios automáticos por WhatsApp",
+    "faq": false,
+    "texto": "posib puede mandar los recordatorios desde el número de WhatsApp de tu tienda. Se configura en Configuración, en **Recordatorios de fiado por WhatsApp**.\n1. Si esa tarjeta dice **Muy pronto**, todavía no está disponible para tu tienda. Mientras tanto, ve marcando en la ficha de cada cliente si acepta recibir recordatorios por WhatsApp.\n2. Si está disponible, toca **Ya uso WhatsApp Business** o **Usar un número nuevo**. Se abre una ventana de Facebook donde entras con tu cuenta, eliges tu número y escribes el código que te llega.\n3. Cuando quede conectado, prende **Enviar recordatorios automáticos**.\n4. Salen 3 días antes del plazo, el día que vence y, si no han pagado, uno por semana. Nunca los domingos.\n5. Solo les llegan a los clientes que tienen marcada la casilla **Acepta recordatorios de fiado por WhatsApp**.\nWhatsApp cobra cada recordatorio enviado a la tarjeta que registraste en Meta al conectar. Para dejar de usarlo toca **Desconectar WhatsApp**."
+   },
+   {
+    "titulo": "Cómo descargar la lista de deudores",
+    "faq": false,
+    "texto": "En Deudores puedes sacar todo a Excel.\n1. Toca **Exportar a Excel**.\n2. El archivo trae dos hojas: **Detalle de Deudas** (cada venta fiada con sus productos, lo pagado y lo pendiente) y **Resumen por Cliente** (deuda, cupo, crédito disponible y estado)."
+   },
+   {
+    "titulo": "¿Puedo fiar sin internet?",
+    "faq": true,
+    "texto": "No. En el Punto de Venta, las ventas a crédito necesitan internet. Sin conexión verás \"Crédito no disponible sin conexión\" y solo puedes cobrar en efectivo o con los otros medios."
+   },
+   {
+    "titulo": "¿Por qué no me deja escoger Crédito en el Punto de Venta?",
+    "faq": true,
+    "texto": "Porque no has escogido un cliente. Un fiado siempre necesita un cliente: primero toca **Cliente (opcional)** y escógelo, y luego escoge **Crédito**."
+   },
+   {
+    "titulo": "¿Por qué me sale \"Crédito no disponible\" al fiar?",
+    "faq": true,
+    "texto": "Porque con esa venta el cliente pasaría el cupo que le pusiste. Puedes subir el cupo en Deudores con **Modificar límite**, o cobrar de otra forma."
+   },
+   {
+    "titulo": "¿Puedo registrar un abono más grande que lo que debe?",
+    "faq": true,
+    "texto": "No. En Deudores el abono no puede ser mayor al saldo pendiente de esa venta, ni ser cero. Si el cliente paga varias ventas, registra el abono en cada una."
+   },
+   {
+    "titulo": "¿Los abonos en efectivo cuentan en el cuadre de caja?",
+    "faq": true,
+    "texto": "Sí. Los abonos que registras como **Efectivo** se suman a lo que debería haber en el cajón cuando cuadras la caja del turno."
+   },
+   {
+    "titulo": "¿Cuándo se le suman los puntos a un cliente que compró fiado?",
+    "faq": true,
+    "texto": "Los puntos de una venta fiada quedan pendientes. Se le suman al cliente cuando termina de pagar esa venta por completo."
+   },
+   {
+    "titulo": "¿Por qué un cliente no aparece en Deudores?",
+    "faq": true,
+    "texto": "En Deudores solo salen los clientes que te deben más de cero. Si ya pagó todo, o si nunca le has fiado, no aparece. Lo encuentras en el módulo Clientes."
+   },
+   {
+    "titulo": "¿Por qué el botón de WhatsApp o de correo está apagado?",
+    "faq": true,
+    "texto": "Porque al cliente le falta el teléfono o el correo. Agrégalo en Clientes con **Editar**. Si el teléfono está mal escrito, posib te avisa que no es válido para WhatsApp."
+   },
+   {
+    "titulo": "¿Quién puede ver Deudores y registrar abonos?",
+    "faq": true,
+    "texto": "El dueño siempre. Un empleado necesita el permiso de ver deudores para entrar y el de recibir pagos de crédito para registrar abonos."
+   }
+  ]
+ },
+ {
+  "tema": "por-pagar",
+  "titulo": "Por pagar (deudas con proveedores)",
+  "menu": "Menú > Por pagar",
+  "quien": "Dueño y empleados con permiso para gestionar órdenes de compra (borrar pagos o cuentas es solo del dueño)",
+  "requiere": "Internet. Subir factura con foto usa IA y necesita el plan activo o en periodo de prueba",
+  "pedazos": [
+   {
+    "titulo": "Qué muestra el resumen de Por pagar",
+    "faq": false,
+    "texto": "Arriba en Por pagar (la pantalla se llama Cuentas por pagar) ves tres cuadros.\n1. **Debes en total**: todo lo que le debes a tus proveedores y cuántas cuentas son.\n2. **Vencidas**: lo que ya pasó de la fecha de pago y no has pagado.\n3. **Vencen esta semana**: lo que vence hoy o en los próximos 7 días.\nSi le debes a más de un proveedor, toca **Ver cuánto le debes a cada proveedor**. Para buscar una cuenta usa las pestañas **Por pagar** y **Pagadas** y el buscador **Buscar proveedor o factura**."
+   },
+   {
+    "titulo": "Cómo anotar una deuda con un proveedor a mano",
+    "faq": false,
+    "texto": "En Por pagar puedes anotar una compra que te fiaron sin subir la factura. Esto no cambia tu inventario.\n1. Toca **Anotar deuda**.\n2. En **Proveedor** escribe el nombre o escógelo de la lista. Si es un nombre nuevo, posib lo guarda como proveedor.\n3. En **¿Cuánto le debes?** escribe el valor.\n4. En **¿En cuánto tiempo hay que pagar?** escoge **8 días**, **15 días**, **30 días**, **Otra fecha** o **Sin fecha**. Viene marcado 15 días. Con **Otra fecha** eliges el día en el calendario.\n5. Si quieres, llena **N.º de factura (opcional)** y **Nota (opcional)**.\n6. Toca **Guardar**."
+   },
+   {
+    "titulo": "Cómo subir la factura del proveedor con una foto",
+    "faq": false,
+    "texto": "En Por pagar, el botón **Subir factura con foto** lee la factura con IA, suma los productos a tu inventario y, si quedaste debiendo, anota la deuda.\n1. Toca **Subir factura con foto**.\n2. Toca **Tomar foto** o **Elegir de la galería**. Si la factura tiene varias hojas, agrega cada una con **Otra hoja**. Puedes subir hasta 6 fotos.\n3. Que la foto se vea derecha, con buena luz y sin cortar los números.\n4. Toca **Leer factura**. Puede tardar hasta un minuto. No cierres la pantalla mientras dice \"Leyendo la factura…\".\n5. Revisa lo que leyó la IA: **Proveedor**, **N.º de factura**, **Fecha** y **Total de la factura**. Corrige lo que esté mal.\n6. Revisa cada producto en **Productos**: nombre, **Cantidad**, **Costo c/u** y **Precio venta**. Quita con la X los que sobren.\n7. En **¿La pagaste o quedó debiendo?** toca **Quedé debiendo** o **Ya la pagué**.\n8. Toca **Guardar factura**. Si quieres tomar las fotos otra vez, toca **Volver a las fotos**."
+   },
+   {
+    "titulo": "Cómo unir los productos de la factura con los que ya tienes",
+    "faq": false,
+    "texto": "Al subir una factura con foto, posib busca cada producto entre los que ya tienes en tu inventario.\n1. Si lo reconoce, dice **Ya lo tienes** o \"Se suma a\" ese producto, y cuánto quedará en existencia.\n2. Si solo se parece, pregunta \"¿Es este?\". Toca **Sí, es este** si es el mismo, o **No, es un producto nuevo** si no lo es. No puedes guardar hasta responder esa pregunta.\n3. Si posib lo unió con el producto equivocado, toca **No es este**.\n4. Si en la factura el producto tiene otro nombre, escribe o escoge en el nombre el producto que ya tienes. Así se suma a ese y no se crea uno repetido.\nposib recuerda en ese celular o computador los nombres que ya uniste, para no volver a preguntarte la próxima vez."
+   },
+   {
+    "titulo": "Cómo se calcula el precio de venta de los productos nuevos",
+    "faq": false,
+    "texto": "Al subir una factura con foto, los productos que no tienes se crean nuevos en tu inventario.\n1. En **Ganancia para los nuevos** escribe el porcentaje que le quieres ganar. Viene en 30%.\n2. posib calcula el **Precio venta** sumándole ese porcentaje al **Costo c/u**. Puedes cambiar el precio a mano.\n3. Para los productos que ya tienes, el precio de venta no cambia: el campo aparece bloqueado y se conserva el precio que tenías."
+   },
+   {
+    "titulo": "Qué pasa con el inventario y los costos al guardar una factura",
+    "faq": false,
+    "texto": "Cuando guardas una factura subida con foto en Por pagar, posib hace todo de una vez.\n1. A los productos que ya tienes les suma la cantidad comprada a la existencia.\n2. A esos mismos productos les pone como costo el **Costo c/u** de esta factura.\n3. Los productos nuevos se crean con su costo, su precio de venta y la cantidad comprada.\n4. Si tocaste **Quedé debiendo**, se anota la deuda con el proveedor por el total de la factura y con el plazo que escogiste.\n5. Si tocaste **Ya la pagué** y marcaste **La pagué en efectivo de la caja**, el total sale como salida de la caja abierta.\nSi algo falla al guardar, no se cambia nada y puedes intentar de nuevo."
+   },
+   {
+    "titulo": "Cómo pagarle a un proveedor o hacerle un abono",
+    "faq": false,
+    "texto": "En Por pagar cada cuenta pendiente tiene el botón **Pagar**.\n1. En la pestaña **Por pagar**, toca **Pagar** en la cuenta.\n2. En **¿Cuánto pagas?** ya viene todo lo que debes. Si pagas solo una parte, cámbialo y queda como abono.\n3. En **¿Cómo pagaste?** escoge **Efectivo**, **Nequi**, **Transferencia** u **Otro**.\n4. Si pagas en efectivo, deja marcado **Sacarlo de la caja** para que salga del cajón. Si la caja está abierta, queda como salida y el cuadre lo descuenta.\n5. Si quieres, escribe una **Nota (opcional)**.\n6. Toca **Registrar pago**. Cuando la cuenta queda en cero pasa a la pestaña **Pagadas**."
+   },
+   {
+    "titulo": "Cómo ver los pagos de una cuenta o cambiar su valor o fecha",
+    "faq": false,
+    "texto": "En Por pagar, toca el nombre del proveedor en la lista para abrir el detalle de la cuenta.\n1. Verás **Valor**, **Pagado** y **Debes**, y la fecha de pago.\n2. En **Pagos hechos** está cada pago con valor, forma de pago, fecha y quién lo registró. Los que salieron del cajón dicen \"(de la caja)\".\n3. Para corregir la cuenta toca **Cambiar valor o fecha**, cambia **Valor de la cuenta** o **Fecha de pago** (déjala vacía para que quede sin fecha) y toca **Guardar cambios**."
+   },
+   {
+    "titulo": "Cómo borrar un pago o una cuenta que anotaste por error",
+    "faq": false,
+    "texto": "En el detalle de la cuenta en Por pagar puedes borrar pagos y cuentas. Solo el dueño puede hacerlo.\n1. Para borrar un pago, toca el ícono de la caneca al lado del pago y luego **¿Borrar?**. La deuda vuelve a subir.\n2. Para borrar la cuenta completa, primero debe quedar sin pagos. Toca **Borrar cuenta (la anoté por error)** y luego **Sí, borrar**."
+   },
+   {
+    "titulo": "¿Qué hago si me sale que la factura ya la subí?",
+    "faq": true,
+    "texto": "posib revisa si ya guardaste una factura con el mismo número del mismo proveedor. Si es así, te avisa la fecha, porque guardarla otra vez sumaría el inventario doble. Toca **No guardar** si es la misma, o **Es otra factura, guardar** si de verdad es otra."
+   },
+   {
+    "titulo": "¿Por qué no me deja guardar la factura subida con foto?",
+    "faq": true,
+    "texto": "Revisa que tenga el nombre del proveedor, que cada producto tenga nombre y cantidad mayor a cero, que hayas respondido \"¿Es este?\" en los productos que se parecen, y que hayas tocado **Quedé debiendo** o **Ya la pagué**. Si escogiste **Otra fecha**, elige el día."
+   },
+   {
+    "titulo": "La IA no encontró productos en mi factura, ¿qué hago?",
+    "faq": true,
+    "texto": "Toma las fotos otra vez, más claras y derechas, con buena luz y sin cortar los números. Puedes subir una foto por cada hoja, hasta 6."
+   },
+   {
+    "titulo": "¿Subir factura con foto funciona en cualquier plan?",
+    "faq": true,
+    "texto": "Esta función usa IA y necesita tu plan activo o en periodo de prueba. Si te pide la clave de Gemini, configúrala en **Configuración**, en **Análisis con IA (Gemini)**. También necesita internet."
+   },
+   {
+    "titulo": "El total de la factura no cuadra con la suma de los productos, ¿está mal?",
+    "faq": true,
+    "texto": "No siempre: si cobra más puede ser IVA o fletes; si cobra menos, un descuento o un producto que falta. La deuda se anota por el **Total de la factura**."
+   },
+   {
+    "titulo": "Anoté una deuda a mano, ¿se suma al inventario?",
+    "faq": true,
+    "texto": "No. **Anotar deuda** solo guarda lo que le debes al proveedor. Para que los productos entren al inventario usa **Subir factura con foto**."
+   },
+   {
+    "titulo": "Pagué en efectivo pero no salió de la caja, ¿por qué?",
+    "faq": true,
+    "texto": "Para que el pago salga del cajón tiene que haber una caja abierta. Si no la había, posib anota el pago pero no lo descuenta del cuadre, y te avisa."
+   },
+   {
+    "titulo": "¿Puedo pagar más de lo que debo a un proveedor?",
+    "faq": true,
+    "texto": "No. En Por pagar el pago no puede ser mayor a lo que debes en esa cuenta. Tampoco puedes cambiar el valor de la cuenta a menos de lo que ya abonaste."
+   },
+   {
+    "titulo": "¿Me avisan cuando se vence un pago a proveedor?",
+    "faq": true,
+    "texto": "Si tienes Telegram conectado, el resumen diario de Telegram incluye los pagos a proveedores vencidos o que vencen hoy o mañana. En Por pagar también ves resaltadas las cuentas que vencen hoy, mañana o ya están vencidas."
+   },
+   {
+    "titulo": "¿Un empleado puede ver Por pagar?",
+    "faq": true,
+    "texto": "Solo si le das el permiso de gestionar órdenes de compra. Aun con ese permiso, borrar un pago o una cuenta es solo del dueño."
+   }
+  ]
+ },
+ {
+  "tema": "ventas",
+  "titulo": "Ventas (historial de ventas)",
+  "menu": "Menú > Ventas",
+  "quien": "Dueño y empleados con el permiso Ver Historial de Ventas (los cajeros lo traen). Anular o eliminar una venta: el dueño o empleados con el permiso Cancelar Ventas; los demás pueden pedir autorización.",
+  "requiere": "Nada. Enviar la factura por WhatsApp necesita internet y WhatsApp en el equipo.",
+  "pedazos": [
+   {
+    "titulo": "Cómo ver las ventas de hoy, de la semana o del mes",
+    "faq": false,
+    "texto": "En Ventas, los botones de fecha cambian qué ventas aparecen en la lista y en los totales.\n\n1. Entra a **Menú > Ventas**.\n2. Toca **Hoy**, **Semana**, **Mes** o **Todas**.\n   - **Hoy**: desde las 12 de la noche de hoy, con la hora de tu celular o computador.\n   - **Semana**: los últimos 7 días contados desde este momento.\n   - **Mes**: el último mes contado desde hoy (por ejemplo, del 15 del mes pasado al 15 de este), no el mes del calendario.\n   - **Todas**: todo el historial.\n3. Arriba ves tres cuadros: **Total Ventas** (cuántas ventas), **Monto Total** (la suma de lo vendido, sin restar costos) y **Promedio por Venta** (cuánto gasta un cliente por compra, en promedio)."
+   },
+   {
+    "titulo": "Cómo buscar la venta de un cliente",
+    "faq": false,
+    "texto": "En Ventas hay un buscador para encontrar una venta cuando un cliente vuelve, por ejemplo, a pedir su factura.\n\n1. En Ventas, escribe en el buscador **Buscar cliente: nombre, cédula/NIT, teléfono o número de venta**.\n2. Puedes escribir solo una parte del nombre; no importan las tildes ni las mayúsculas.\n3. La búsqueda se hace dentro del período elegido (**Hoy**, **Semana**, **Mes** o **Todas**). Si no aparece, toca **Todas**."
+   },
+   {
+    "titulo": "Cómo ver cuánto te pagaron en efectivo y cuánto por Nequi",
+    "faq": false,
+    "texto": "En Ventas, el cuadro **¿Cómo te pagaron?** te ayuda a cuadrar la caja: muestra cuánto entró por cada medio de pago en el período que elegiste.\n\n1. En Ventas, elige el período (**Hoy**, **Semana**, **Mes** o **Todas**).\n2. Mira el cuadro **¿Cómo te pagaron?**. **Efectivo** y **Nequi** siempre aparecen, aunque estén en $0. Daviplata, Transferencia, Tarjeta y otros medios solo salen si hubo movimiento.\n3. Cada medio dice cuántas ventas y cuántos abonos de fiado entraron por ahí, con una barra que muestra qué parte de la plata fue por ese medio.\n4. Abajo ves:\n   - **Dinero recibido**: lo que entró de verdad (ventas que no fueron fiadas más los abonos de fiado).\n   - **Fiado**: lo que vendiste fiado. Dice \"aún no es plata en mano\" porque todavía no te lo han pagado.\n   - **Total vendido**: todo lo vendido, incluido lo fiado.\n5. Las ventas anuladas no se cuentan; el cuadro te dice cuántas dejó por fuera."
+   },
+   {
+    "titulo": "Cómo ver los productos de una venta",
+    "faq": false,
+    "texto": "En Ventas puedes abrir cualquier venta para ver qué llevó el cliente.\n\n1. En Ventas, busca la venta en la lista.\n2. Toca el botón del ojo (**Ver productos**). En el celular el botón dice **Ver Productos**.\n3. Se abre **Detalle de Venta** con la fecha, el cliente, el cajero, el método de pago y los **Productos Comprados** (cantidad, precio y subtotal).\n4. Abajo ves el subtotal, el descuento, el envío a domicilio, la referencia de pago y los puntos ganados, si los hubo, y el **Total**.\n5. Para cerrar, toca la **X** de arriba."
+   },
+   {
+    "titulo": "Cómo ver, imprimir o enviar la factura de una venta",
+    "faq": false,
+    "texto": "En Ventas puedes sacar de nuevo la factura de cualquier venta.\n\n1. En Ventas, toca el botón de la hoja (**Ver factura**). En el celular dice **Ver Factura**.\n2. En **Formato** elige **Carta**, **Tira 58 mm** o **Tira 80 mm** (las tiras son para impresora térmica). posib recuerda el formato en ese equipo.\n3. Toca **Imprimir** para imprimirla o **Descargar** para guardarla en PDF.\n4. Para mandarla por WhatsApp, escribe el número en **Número de celular del cliente** y toca **Enviar**. Si el cliente tiene celular registrado, el número ya aparece. Si lo dejas en blanco, eliges el contacto en WhatsApp.\n5. Toca **Cerrar** para salir."
+   },
+   {
+    "titulo": "Cómo anular una venta",
+    "faq": false,
+    "texto": "En Ventas, si una venta se registró por error o el cliente devolvió lo que llevó, la anulas. La venta no se borra: queda en la lista marcada como **anulada**, así sabes qué pasó.\n\n1. En Ventas, toca el botón rojo del círculo tachado (**Anular venta**). En el celular dice **Anular**.\n2. Si quieres, escribe el **Motivo (opcional)**, por ejemplo \"el cliente devolvió el producto\". Queda guardado en la venta.\n3. Lee el aviso. Al anular:\n   - los productos vuelven al inventario (solo los que llevan control de inventario);\n   - si la venta le dio puntos al cliente, se le descuentan;\n   - si era fiada, la deuda del cliente baja en lo que quedaba pendiente. Si el cliente ya había abonado, el aviso te lo recuerda para que le devuelvas esa plata si corresponde.\n4. Toca **Sí, anular** para confirmar o **Cancelar** para salir.\n5. La venta anulada sigue en la lista pero ya no cuenta en **Total Ventas**, **Monto Total**, **¿Cómo te pagaron?**, la caja, Rentabilidad ni los informes. Una venta anulada no se puede volver a activar: si fue un error, regístrala de nuevo en el Punto de Venta."
+   },
+   {
+    "titulo": "Cómo eliminar una venta del historial",
+    "faq": false,
+    "texto": "Eliminar borra la venta de la lista para siempre. Esto no se puede deshacer.\n\n1. Una venta anulada muestra el botón rojo de la caneca (**Eliminar del historial**). En el celular dice **Eliminar**. Tócalo y confirma con **Sí, eliminar**. Como ya estaba anulada, no cambia el inventario ni las deudas.\n2. Para eliminar varias, marca la casilla de cada venta y toca **Eliminar seleccionadas**, y luego **Sí, eliminar todas**. Si alguna seguía activa, sus productos vuelven al inventario, se descuentan los puntos que dio y lo fiado sale de la deuda del cliente. Con **Cancelar selección** desmarcas todo.\n3. Si lo que quieres es deshacer una venta y que quede la constancia, usa **Anular** en vez de eliminar."
+   },
+   {
+    "titulo": "Cómo descargar tus ventas a Excel",
+    "faq": false,
+    "texto": "En Ventas, el botón **Opciones** (arriba a la derecha) te deja bajar tus ventas.\n\n1. En Ventas, elige el período (**Hoy**, **Semana**, **Mes** o **Todas**).\n2. Toca **Opciones** y luego **Exportar a Excel** o **Exportar a CSV**. Se descargan las ventas del período elegido.\n3. Para un rango de fechas exacto, toca **Rango Personalizado**, llena **Fecha Inicio** y **Fecha Fin** y toca **Exportar Rango**."
+   },
+   {
+    "titulo": "Cómo ver los cierres de caja",
+    "faq": false,
+    "texto": "En Ventas, **Opciones > Cierres de caja** muestra cada turno: con cuánto se abrió la caja, cuánto debía haber y cuánto se contó al cerrar.\n\n1. En Ventas, toca **Opciones** y luego **Cierres de caja**.\n2. Cada turno muestra **Base**, **Ventas efectivo**, **Debía haber** y **Se contó**, con la etiqueta **Cuadra**, **Sobran** o **Faltan** (o **Abierta** si sigue abierta). La caja se abre desde el Punto de Venta."
+   },
+   {
+    "titulo": "Cómo descargar el informe mensual en PDF",
+    "faq": false,
+    "texto": "En Ventas, **Opciones > Informes mensuales** tiene un informe en PDF por cada mes con ventas.\n\n1. En Ventas, toca **Opciones** y luego **Informes mensuales**.\n2. Busca el mes y toca **Descargar PDF**. Si ya lo bajaste, el botón dice **Descargar de nuevo** y aparece **Ya descargado**.\n3. El informe trae cuánto vendiste y ganaste frente al mes anterior, qué productos no te deben faltar y cuáles pedir ya, qué días y horas vendes más, cómo te pagaron, cuánto quedó fiado y la mercancía que no se movió.\n4. El mes actual sale marcado como \"(mes en curso, hasta hoy)\" porque todavía no está completo."
+   },
+   {
+    "titulo": "¿Por qué el Rango Personalizado no cambia la lista de ventas?",
+    "faq": true,
+    "texto": "En Ventas, **Rango Personalizado** sirve solo para descargar a Excel las ventas entre dos fechas con **Exportar Rango**. La lista y los totales siguen el botón de fecha que esté marcado (**Hoy**, **Semana**, **Mes** o **Todas**)."
+   },
+   {
+    "titulo": "¿Por qué el Monto Total no es igual al Dinero recibido?",
+    "faq": true,
+    "texto": "El **Monto Total** suma todo lo vendido, incluido lo fiado. El **Dinero recibido** del cuadro **¿Cómo te pagaron?** cuenta solo la plata que entró: ventas pagadas más abonos de fiado. Lo fiado que no te han pagado no es plata en mano."
+   },
+   {
+    "titulo": "¿Los abonos de fiado salen en el cuadro de cómo te pagaron?",
+    "faq": true,
+    "texto": "Sí. Los abonos de fiado del período se suman al medio con que te pagaron (efectivo, Nequi, etc.). Si no se pudieron cargar, el cuadro avisa \"Los abonos de fiado no se pudieron cargar; solo se cuentan las ventas\". Cuando usas el buscador, el cuadro cuenta solo las ventas que coinciden, sin abonos."
+   },
+   {
+    "titulo": "Mi cajero no puede anular una venta, ¿qué hago?",
+    "faq": true,
+    "texto": "Para anular o eliminar una venta, el empleado necesita el permiso **Cancelar Ventas**, que los cajeros no traen. Si no lo tiene, posib le ofrece **Pedir autorización** escribiendo el motivo. El dueño la aprueba en **Autorizaciones** y la venta queda anulada sola."
+   },
+   {
+    "titulo": "¿Si anulo una venta fiada, se borra la deuda del cliente?",
+    "faq": true,
+    "texto": "Se le resta al cliente lo que quedaba pendiente de esa venta, y los productos vuelven al inventario. La venta queda anulada en la lista y ya no aparece en Deudores ni se le pueden recibir abonos. Si el cliente ya había abonado algo, esa plata no se devuelve sola: devuélvesela tú si corresponde."
+   },
+   {
+    "titulo": "¿Cuál es la diferencia entre anular y eliminar?",
+    "faq": true,
+    "texto": "**Anular** deshace la venta (inventario, puntos y fiado) y la deja en la lista marcada como anulada, para que quede la constancia. **Eliminar** la borra del historial para siempre. Para corregir una venta, anúlala."
+   },
+   {
+    "titulo": "¿Por qué no puedo ver la factura de un pedido web?",
+    "faq": true,
+    "texto": "La factura de un pedido de la tienda online solo existe cuando confirmas el pago. Mientras tanto el botón está apagado y dice \"Disponible cuando se confirme el pago\". Confirma el pago en Pedidos Web."
+   },
+   {
+    "titulo": "¿Qué significa el estado de una venta fiada?",
+    "faq": true,
+    "texto": "En las ventas fiadas, el **Estado** dice pendiente (no ha pagado nada), parcial (ya abonó una parte) o pagado. En las demás ventas dice completada, o cancelada si se anuló."
+   },
+   {
+    "titulo": "¿Por qué me sale \"Error al cargar ventas\"?",
+    "faq": true,
+    "texto": "Ventas necesita internet para traer tu historial. Revisa la conexión y vuelve a entrar a **Menú > Ventas**."
+   },
+   {
+    "titulo": "¿Cada cuánto me sale el aviso del informe mensual?",
+    "faq": true,
+    "texto": "Al dueño le sale un aviso al abrir posib para descargar el informe del mes anterior, hasta que lo descargue (en cualquier equipo). Si lo cierras, vuelve a salir la próxima vez que abras posib. Siempre lo encuentras en **Opciones > Informes mensuales**."
+   }
+  ]
+ },
+ {
+  "tema": "importar-ventas",
+  "titulo": "Importar ventas de Siigo",
+  "menu": "Menú > Ventas > Opciones > Importar de Siigo",
+  "quien": "Solo el dueño puede importar. Los empleados pueden abrir la pantalla, pero al importar les sale que solo el dueño puede hacerlo.",
+  "requiere": "Internet y un reporte de ventas exportado desde Siigo (.xlsx o .csv).",
+  "pedazos": [
+   {
+    "titulo": "Cómo sacar el archivo de ventas en Siigo",
+    "faq": false,
+    "texto": "Para importar ventas de Siigo a posib, primero necesitas el reporte de ventas en Excel.\n\n1. En Siigo, busca el reporte de ventas con el detalle de productos: una fila por cada producto vendido.\n2. Elige el rango de fechas que quieres traer.\n3. Descárgalo en Excel (.xlsx) o en .csv.\n4. El archivo debe tener, como mínimo, la columna del número de documento (o factura) y la del producto. Si trae fecha, cliente, cédula/NIT, forma de pago, cantidad, precio, descuento e IVA, posib también los usa."
+   },
+   {
+    "titulo": "Cómo subir el archivo de Siigo",
+    "faq": false,
+    "texto": "En la pantalla Importar ventas desde Siigo subes el reporte y posib lo lee antes de guardar nada.\n\n1. Entra a **Menú > Ventas**, toca **Opciones** y luego **Importar de Siigo**.\n2. Toca la zona punteada **Haz clic o arrastra el archivo de Siigo aquí**, o arrastra el archivo encima.\n3. Espera mientras dice \"Leyendo archivo…\".\n4. posib junta solas las filas de una misma factura. Si tu reporte trae prefijo, la factura queda como prefijo y número (por ejemplo FV-1234).\n5. En **Columnas reconocidas** ves qué columnas del archivo entendió posib.\n6. Si alguna fila no se pudo leer, sale un cuadro con las filas omitidas y el motivo, por ejemplo \"Sin número de documento\"."
+   },
+   {
+    "titulo": "Cómo revisar que el archivo de Siigo sea el correcto",
+    "faq": false,
+    "texto": "Antes de importar ventas de Siigo, posib te muestra gráficas para que confirmes que el reporte está completo.\n\n1. Mira el cuadro **¿Es el archivo correcto?**. Arriba dice de qué fecha a qué fecha van las ventas.\n2. La gráfica **Vendido por mes** muestra el total de cada mes. Si todo el archivo es de un solo mes, sale **Vendido por día**.\n3. La gráfica **Vendido por forma de pago** muestra cuánto fue en efectivo, Nequi, tarjeta, crédito, etc.\n4. Si falta un mes o un total no se parece a lo que vendiste, el reporte de Siigo está incompleto: revísalo en Siigo antes de importar.\n5. En **Previsualización** ves cada factura con su documento, fecha, cliente, pago, ítems, IVA y total, tal como quedará en posib. Se muestran las primeras 100, pero se importan todas."
+   },
+   {
+    "titulo": "Cómo importar las ventas de Siigo",
+    "faq": false,
+    "texto": "Cuando revisaste el archivo, terminas la importación de ventas de Siigo con un botón.\n\n1. En **Previsualización**, toca **Importar** (el botón dice cuántas ventas, por ejemplo **Importar 250 venta(s)**).\n2. Espera mientras dice \"Importando…\".\n3. Al terminar sale **Importación completada** con cuatro números: **Ventas importadas**, **Omitidas (duplicadas)**, **Productos creados** y **Clientes creados**.\n4. Si alguna factura falló, aparece la lista con el documento y el error.\n5. Toca **Ver ventas** para ir al historial o **Importar otro archivo** para subir otro reporte."
+   },
+   {
+    "titulo": "Qué pasa con los productos, los clientes y el inventario al importar",
+    "faq": false,
+    "texto": "Al importar ventas de Siigo, posib busca tus productos y clientes; si no existen, los crea.\n\n1. Productos: posib busca primero por el código del producto en Siigo (lo compara con el código de barras en posib) y después por el nombre exacto. Si no lo encuentra, crea el producto con la descripción \"Importado desde Siigo\", el precio de la factura como precio de venta, **sin precio de costo** y con 0 unidades.\n2. Clientes: posib busca por cédula/NIT y después por el nombre exacto. Si no lo encuentra, lo crea. Las facturas sin cliente quedan como venta sin cliente (en la previsualización salen como \"Cliente ocasional\").\n3. Inventario: las ventas importadas no descuentan unidades, porque son ventas pasadas.\n4. Las ventas quedan con un número que empieza por IMP- y con la fecha de la factura de Siigo."
+   },
+   {
+    "titulo": "¿Si subo el mismo archivo de Siigo dos veces se duplican las ventas?",
+    "faq": true,
+    "texto": "No. posib recuerda el número de cada factura importada. Si la vuelves a subir, la cuenta en **Omitidas (duplicadas)** y no la crea otra vez. Así puedes importar un reporte que se cruza con uno que ya subiste."
+   },
+   {
+    "titulo": "¿Importar ventas de Siigo me descuenta el inventario?",
+    "faq": true,
+    "texto": "No. Las ventas de Siigo entran como historial y no tocan las unidades de tus productos. Si quieres cuadrar el inventario, hazlo desde Productos o Inventario."
+   },
+   {
+    "titulo": "Me sale \"No se reconoció el formato del archivo de Siigo\", ¿qué hago?",
+    "faq": true,
+    "texto": "posib no encontró las columnas de número de documento y de producto. Revisa que exportaste el reporte de ventas con el detalle de productos (una fila por producto) y no un resumen por factura."
+   },
+   {
+    "titulo": "¿Por qué todas mis ventas importadas salen en efectivo?",
+    "faq": true,
+    "texto": "posib toma la forma de pago de la columna del reporte. Si dice crédito, Nequi, Daviplata, tarjeta o transferencia, la respeta. Lo que Siigo no trae así (\"Contado\", \"Caja\" o vacío) queda como efectivo."
+   },
+   {
+    "titulo": "¿Mis cajeros pueden importar ventas de Siigo?",
+    "faq": true,
+    "texto": "No. Importar ventas es solo para el dueño de la tienda. Si un empleado lo intenta, le sale \"Solo el dueño de la tienda puede hacer esto\" y no se puede pedir autorización."
+   },
+   {
+    "titulo": "¿Por qué después de importar mi Rentabilidad sale rara?",
+    "faq": true,
+    "texto": "Los productos que la importación crea quedan sin precio de costo. Sin ese precio, posib calcula que no te costaron nada y la ganancia sale más alta de lo real. Entra a Productos y ponle el precio de costo a esos productos."
+   },
+   {
+    "titulo": "¿Se importan las retenciones y el IVA de Siigo?",
+    "faq": true,
+    "texto": "El IVA (y el INC) sí se guarda en cada venta. Las retenciones (ReteFuente, ReteIVA, ReteICA) no se importan."
+   },
+   {
+    "titulo": "¿Las ventas a crédito de Siigo quedan como fiado?",
+    "faq": true,
+    "texto": "Las ventas que en Siigo dicen crédito quedan en Ventas con estado pendiente y todo el valor por pagar. La importación no le suma esa plata a la deuda que tiene el cliente en posib."
+   },
+   {
+    "titulo": "¿Por qué una cantidad con decimales quedó redondeada?",
+    "faq": true,
+    "texto": "Al importar, posib guarda la cantidad de cada producto como número entero, y como mínimo 1. Si vendías por peso con decimales en Siigo, la cantidad puede quedar redondeada."
+   }
+  ]
+ },
+ {
+  "tema": "rentabilidad",
+  "titulo": "Rentabilidad",
+  "menu": "Menú > Rentabilidad",
+  "quien": "Solo el dueño de la tienda. Los empleados no la ven en el menú ni pueden abrirla, aunque tengan el permiso Ver Historial de Ventas.",
+  "requiere": "Nada. Para que los números salgan bien, cada producto necesita su precio de costo.",
+  "pedazos": [
+   {
+    "titulo": "Cómo saber si hoy vendí más que ayer",
+    "faq": false,
+    "texto": "En Rentabilidad, el primer cuadro compara las ventas de hoy con las de ayer. No depende del período que elijas más abajo.\n\n1. Entra a **Menú > Rentabilidad**.\n2. Mira **Ventas de hoy vs ayer**: el número grande es lo vendido hoy y al lado dice cuánto fue ayer.\n3. A la derecha ves la diferencia en plata y en porcentaje, con \"más que ayer\" (en verde) o \"menos que ayer\" (en rojo). Si es igual, dice **Igual que ayer**.\n4. Cuenta lo vendido, incluido lo fiado. Las ventas anuladas no se cuentan. Es lo vendido, no la ganancia."
+   },
+   {
+    "titulo": "Cómo ver cuánta plata tengo metida en mercancía",
+    "faq": false,
+    "texto": "En Rentabilidad, el cuadro **Tu inversión en mercancía** muestra lo que tienes invertido en lo que hay en la tienda ahora mismo.\n\n1. En Rentabilidad, busca **Tu inversión en mercancía**.\n2. **Tienes invertido**: unidades en la tienda por precio de costo.\n3. **Si lo vendes todo, te entra**: unidades por precio de venta.\n4. **Vas a ganar**: la diferencia, con la frase \"De cada $100 invertidos ganas $…\".\n5. La tabla muestra los 10 productos con más plata invertida. Toca **Ver los … productos** para ver todos.\n6. Solo cuentan los productos activos que llevan control de inventario y tienen unidades. Los que no tienen precio de costo quedan por fuera y un aviso te dice cuántos son."
+   },
+   {
+    "titulo": "Cómo ver cuánto me va a dejar cada compra al proveedor",
+    "faq": false,
+    "texto": "En Rentabilidad, el cuadro **Compras a proveedores** muestra cada factura de compra por separado.\n\n1. En Rentabilidad, busca **Compras a proveedores**. Arriba ves lo invertido en todas las compras, lo que te entra al venderlas y lo que vas a ganar.\n2. Cada compra muestra el proveedor, la fecha, el número y cuántos productos trae. Si todavía no la recibes, dice **Por recibir**.\n3. Toca una compra para ver el detalle por producto: cantidad, costo, precio de venta, lo invertido, lo que te entra y la ganancia.\n4. Lo que te entra se calcula con tus precios de venta de hoy. Si la factura tiene impuestos, se suman a lo invertido.\n5. Se ven las 10 más recientes. Toca **Ver las … compras** para ver todas. Las compras anuladas no salen."
+   },
+   {
+    "titulo": "Cómo calcular cuánto voy a ganar con un pedido antes de hacerlo",
+    "faq": false,
+    "texto": "En Rentabilidad, la calculadora **¿Cuánto vas a ganar con esta compra?** te ayuda a decidir antes de pedirle al proveedor.\n\n1. En Rentabilidad, busca **¿Cuánto vas a ganar con esta compra?**.\n2. Si quieres, escribe el nombre de un producto en **Usar los precios de un producto (opcional)** y elígelo: se llenan su costo y su precio de venta.\n3. Llena **Te cuesta cada uno** y **Cantidad que vas a comprar**.\n4. Escribe el precio en **Lo vas a vender a**, o escribe en **% que le quieres ganar** y posib calcula el precio de venta solo, redondeado hacia arriba a los $50.\n5. Mira el resultado: **Vas a invertir**, **Al venderlo todo te entra** y **Vas a ganar**, con el porcentaje sobre lo invertido y sobre lo que vendes.\n6. Si con ese precio no ganas nada, sale un aviso en rojo para que subas el precio de venta."
+   },
+   {
+    "titulo": "Cómo ver la ganancia de la semana o del mes",
+    "faq": false,
+    "texto": "En Rentabilidad, los botones de período cambian los totales, el reparto entre socios y la tabla de productos que más dejan.\n\n1. En Rentabilidad, toca **Hoy**, **Últimos 7 días**, **Este mes**, **Últimos 3 meses** o **Todo**. Al entrar, está marcado **Este mes**.\n   - **Últimos 7 días**: hoy y los 6 días anteriores.\n   - **Este mes**: desde el día 1 del mes actual.\n   - **Últimos 3 meses**: desde el día 1 de hace dos meses.\n2. Mira los cuatro cuadros:\n   - **Ingresos**: la plata que entró por ventas.\n   - **Costo estimado**: lo que te costó lo que vendiste.\n   - **Ganancia**: ingresos menos costo. Sale en rojo si es negativa.\n   - **Margen**: de cada $100 vendidos, cuánto es ganancia."
+   },
+   {
+    "titulo": "Cómo saber qué productos me dejan más plata",
+    "faq": false,
+    "texto": "En Rentabilidad, la tabla **Qué productos te dejan más plata** ordena tus productos por ganancia en el período elegido.\n\n1. En Rentabilidad, elige el período.\n2. En **Qué productos te dejan más plata** ves, por producto, **Unidades**, **Ingresos**, **Costo**, **Ganancia** y **Margen**. Un margen menor al 10 % sale en naranja.\n3. Úsala para decidir qué pedir más.\n4. Más abajo, **Ganancia por producto (precios actuales)** muestra cuánto ganas por cada unidad con los precios de hoy. Busca con **Buscar producto...**. Los que no tienen costo salen al final con **Sin costo registrado**."
+   },
+   {
+    "titulo": "Cómo ver cuánto le toca a cada socio",
+    "faq": false,
+    "texto": "En Rentabilidad, el cuadro **Reparto entre socios** divide la ganancia del período según la parte de cada socio.\n\n1. Primero, en Configuración, en **Negocio con socios**, activa **Este negocio es de varios socios** y escribe el nombre y la parte de cada uno.\n2. En Rentabilidad, elige el período. **Reparto entre socios** muestra cuánto le toca a cada socio.\n3. Si en el período no hubo ganancia, dice \"En este período no hay ganancia para repartir\".\n4. Es la ganancia de las ventas (venta menos costo). No descuenta arriendo, servicios ni sueldos: réstenlos antes de repartir."
+   },
+   {
+    "titulo": "¿Por qué mi ganancia sale demasiado alta?",
+    "faq": true,
+    "texto": "Casi siempre es porque hay productos sin precio de costo. Rentabilidad toma su costo como $0, entonces todo lo que vendes de ellos aparece como ganancia. Entra a Productos, edita cada producto y agrégale el precio de costo."
+   },
+   {
+    "titulo": "¿Por qué un producto dice \"Sin costo registrado\"?",
+    "faq": true,
+    "texto": "Ese producto no tiene precio de costo, y sin él Rentabilidad no puede calcular cuánto ganas por unidad. Edita el producto y agrega su precio de costo para verlo."
+   },
+   {
+    "titulo": "Si el proveedor me subió el precio, ¿cambia la ganancia de ventas viejas?",
+    "faq": true,
+    "texto": "Sí. Rentabilidad calcula el costo con el precio de costo que tiene hoy cada producto, no con el que tenía el día de la venta. Si cambias el costo, cambian también los números de períodos pasados."
+   },
+   {
+    "titulo": "¿Qué significa \"productos se están vendiendo sin ganancia\"?",
+    "faq": true,
+    "texto": "Rentabilidad avisa cuando el precio de venta de un producto es igual o menor que su costo: lo vendes sin ganar o perdiendo plata. Revisa si el proveedor subió el precio y no lo actualizaste. El aviso muestra hasta 10 productos."
+   },
+   {
+    "titulo": "¿Por qué \"Ventas de hoy vs ayer\" no coincide con la ganancia de hoy?",
+    "faq": true,
+    "texto": "\"Ventas de hoy vs ayer\" compara lo vendido, sin restar costos. La **Ganancia** del período **Hoy** sí resta lo que te costó la mercancía. Por eso la ganancia siempre es menor."
+   },
+   {
+    "titulo": "¿Mis cajeros pueden ver mi ganancia?",
+    "faq": true,
+    "texto": "No. Rentabilidad y el cuadro **Ganancia de hoy** del Panel de control solo los ve el dueño. Tus empleados no los ven, ni siquiera los que tienen el rol Administrador o el permiso Ver Historial de Ventas. Si un empleado abre la dirección de Rentabilidad, le sale que es solo para el dueño."
+   },
+   {
+    "titulo": "¿Por qué no me aparece el Reparto entre socios?",
+    "faq": true,
+    "texto": "El cuadro solo sale si en Configuración, en **Negocio con socios**, activaste **Este negocio es de varios socios** con al menos dos socios. Además, solo lo ve el dueño."
+   },
+   {
+    "titulo": "¿Los productos sin unidades cuentan en mi inversión?",
+    "faq": true,
+    "texto": "No. **Tu inversión en mercancía** solo cuenta productos activos con control de inventario y con unidades en la tienda. Los que tienen unidades pero no tienen costo tampoco entran; un aviso dice cuántos son y cuánto valen a precio de venta."
+   },
+   {
+    "titulo": "¿Por qué Compras a proveedores dice que no hay compras?",
+    "faq": true,
+    "texto": "Ese cuadro solo muestra las compras que registraste a un proveedor en posib. Mientras no registres ninguna, dice \"Todavía no hay compras registradas\"."
+   },
+   {
+    "titulo": "¿Las ventas anuladas cuentan en la ganancia?",
+    "faq": true,
+    "texto": "No. Rentabilidad deja por fuera las ventas anuladas en todos sus números."
+   }
+  ]
+ },
+ {
+  "tema": "tienda-online",
+  "titulo": "Tienda Online",
+  "menu": "Menú > Vende más > Tienda Online",
+  "quien": "Dueño de la tienda (y empleados con permiso de tienda online)",
+  "requiere": "Complemento Tienda Online (incluido gratis durante la prueba)",
+  "pedazos": [
+   {
+    "titulo": "Cómo saber si tengo acceso a la Tienda Online",
+    "faq": false,
+    "texto": "La Tienda Online es un complemento aparte del plan de posib.\n1. En el menú, abre el grupo **Vende más** y toca **Tienda Online**.\n2. Si estás en la prueba gratis, al lado dice **Gratis** y puedes usarla completa.\n3. Si tu plan está activo pero no tienes el complemento, verás un candado. Al entrar sale el aviso **Activa tu Tienda Online** con el botón **Ver Planes de Suscripción** para activarlo.\n4. Si tu suscripción venció, la Tienda Online queda bloqueada hasta que renueves."
+   },
+   {
+    "titulo": "Cómo ver qué me falta para empezar a vender",
+    "faq": false,
+    "texto": "Arriba de la pantalla Tienda Online hay un anillo que muestra qué tan lista está tu tienda.\n1. Mira el título: **¿Lista para vender?** si faltan pasos, **Tu tienda ya puede vender** si solo faltan cosas opcionales, o **Tu tienda está lista para vender** si todo está completo.\n2. Revisa la lista de pasos: **Nombre y dirección web**, **Número de Nequi**, **QR de Nequi (opcional)**, **WhatsApp de la tienda**, **Cómo entregas**, **Productos con stock** y **Activar la tienda**.\n3. Toca un paso pendiente y la pantalla te lleva directo a la parte donde se llena. El paso de productos te lleva a **Productos**.\n4. Al lado verás una gráfica de tus productos: los que se ven con foto, los que se ven sin foto y los que no aparecen porque no tienen stock.\n5. Si quieres un recorrido paso a paso, toca **Ver guía animada**."
+   },
+   {
+    "titulo": "Cómo poner el nombre y la dirección web de mi tienda",
+    "faq": false,
+    "texto": "En la tarjeta **Información Básica** de Tienda Online eliges cómo se llama y cuál es tu enlace.\n1. En **Slug de la Tienda** escribe la parte final de tu dirección, por ejemplo mi-tienda-123. Solo se aceptan letras minúsculas, números y guiones, sin espacios ni tildes.\n2. En **Nombre de la Tienda** escribe el nombre que verán tus clientes.\n3. Si quieres, agrega una **Descripción**.\n4. En **Pedido Mínimo en Tienda Online (COP)** pon cuánto debe comprar como mínimo un cliente. El mínimo permitido es $5.000; puedes subirlo o poner 0 para no exigir mínimo.\n5. Toca **Guardar** (arriba a la derecha). Tu dirección queda así: posib.dev/store/ y tu slug."
+   },
+   {
+    "titulo": "Cómo activar la Tienda Online",
+    "faq": false,
+    "texto": "En la tarjeta **Estado de la Tienda** prendes o apagas la Tienda Online.\n1. Primero escribe tu número de Nequi en **Redes Sociales y Contacto** (mínimo 10 dígitos). Sin ese número el interruptor no se deja encender.\n2. Enciende el interruptor. El título cambia a **Tienda Online Activa** y aparece tu enlace.\n3. Toca **Guardar**. Hasta que no guardes, tus clientes no ven el cambio.\n4. Para dejar de recibir pedidos por un tiempo, apaga el interruptor y guarda."
+   },
+   {
+    "titulo": "Cómo poner el logo, el banner y las fotos de mi tienda",
+    "faq": false,
+    "texto": "En la tarjeta **Personalización** de Tienda Online cambias cómo se ve la tienda.\n1. **Color de la tienda**: la Tienda Online usa el mismo color de tu sistema. Para cambiarlo toca **Cambiar color**, que te lleva a Configuración.\n2. **Logo de la tienda**: toca el recuadro y sube la imagen desde el celular o el computador (máximo 5MB). Luego puedes tocar **Cambiar** o **Quitar**.\n3. **Banner de la tienda**: es la imagen grande de arriba. Solo se usa si no tienes fotos en el carrusel.\n4. **Carrusel de Presentación**: toca **Agregar imágenes** para subir hasta 8 fotos. Se cambian solas cada 5 segundos. Para quitar una, toca el ícono de la papelera sobre la foto.\n5. Toca **Guardar**."
+   },
+   {
+    "titulo": "Cómo poner mi WhatsApp y mi Nequi para que me paguen",
+    "faq": false,
+    "texto": "En la tarjeta **Redes Sociales y Contacto** de Tienda Online pones a dónde te escriben y te pagan.\n1. En **WhatsApp** escribe tu número con 10 dígitos. Ahí te llega el mensaje del cliente con su pedido y su referencia de pago.\n2. En **Número Nequi / Cuenta Bancaria** escribe el número donde te pagan. Es obligatorio para activar la tienda.\n3. En **Código QR de Nequi** puedes subir la imagen de tu QR (en Nequi: Recibir → Código QR). Es opcional; con el QR el cliente paga escaneando.\n4. Si quieres, llena **Teléfono**, **Email**, **Facebook** e **Instagram**.\n5. En la tarjeta **Ubicación** pon **Dirección**, **Ciudad** y el enlace de **Ubicación en Google Maps**. Con ese enlace tus clientes ven un botón \"Cómo llegar\". Si no lo tienes, toca **Buscar mi negocio en Google Maps y copiar el enlace**.\n6. Toca **Guardar**."
+   },
+   {
+    "titulo": "Cómo configurar domicilios y recogida en la tienda",
+    "faq": false,
+    "texto": "En la tarjeta **Opciones de Entrega** de Tienda Online decides cómo le llega el pedido al cliente.\n1. Enciende **Envío a Domicilio** si haces domicilios.\n2. Enciende **Recogida en Tienda** si el cliente puede pasar a recoger. Para que la tienda pueda vender, deja encendida al menos una de las dos.\n3. Toca **Guardar**."
+   },
+   {
+    "titulo": "Cómo crear zonas de envío con su precio",
+    "faq": false,
+    "texto": "Al final de la pantalla Tienda Online está la tarjeta **Zonas de Envío**, donde pones cuánto cobras por barrio o sector.\n1. Toca **Nueva Zona**.\n2. En **Nombre de la Zona / Lugar** escribe, por ejemplo, Centro o Barrio Popular.\n3. En **Costo de Envío** escribe el valor fijo que cobras para esa zona.\n4. Deja encendido **Zona activa**. Las zonas inactivas no salen cuando el cliente paga.\n5. Toca **Guardar**. Con el lápiz editas una zona y con la papelera la eliminas.\n6. Si creaste zonas pero **Envío a Domicilio** está apagado, sale el aviso **Tus clientes no pueden pedir domicilio.** Toca **Activar domicilio**, enciéndelo y guarda."
+   },
+   {
+    "titulo": "Cómo compartir mi catálogo en PDF por WhatsApp",
+    "faq": false,
+    "texto": "En la tarjeta **Compartir catálogo** de Tienda Online creas un PDF con fotos y precios.\n1. Elige **Todo el catálogo** o una categoría.\n2. Toca **Compartir por WhatsApp**. En el celular se abre el menú para enviar el archivo. En el computador se descarga el PDF y se abre WhatsApp con un mensaje; solo adjunta el archivo descargado.\n3. Si el celular no abrió el menú, toca **Enviar catálogo** para enviarlo de una vez.\n4. Para guardarlo, toca **Descargar PDF**."
+   },
+   {
+    "titulo": "Cómo descargar el código QR de mi tienda",
+    "faq": false,
+    "texto": "En la tarjeta **Código QR de la Tienda** de Tienda Online está el QR que abre tu tienda.\n1. Toca **Descargar QR como Imagen** para guardarlo e imprimirlo.\n2. Toca el ícono de copiar al lado del enlace para pegarlo en WhatsApp o redes.\n3. Pon el QR impreso en tu local para que tus clientes entren a la tienda."
+   },
+   {
+    "titulo": "Cómo ver mi tienda como la ve el cliente",
+    "faq": false,
+    "texto": "Con la Tienda Online activa y guardada aparece el botón **Tienda** arriba, junto a **Guardar**.\n1. Toca **Tienda** y se abre tu tienda en otra pestaña.\n2. Tu cliente ve tus productos, los agrega al **Carrito** y toca **Finalizar Pedido**.\n3. Luego paga por Nequi (con tu QR o tu número) y escribe la referencia del comprobante. Si pusiste WhatsApp, se abre tu chat con el pedido y la referencia.\n4. Si el cliente creó cuenta en tu tienda, en **Mis compras** ve sus pedidos y puede descargar la factura solo después de que confirmes el pago."
+   },
+   {
+    "titulo": "¿Por qué no se deja activar mi Tienda Online?",
+    "faq": true,
+    "texto": "La Tienda Online necesita tu número de Nequi (al menos 10 dígitos) en **Redes Sociales y Contacto**. Sin él sale el aviso \"Primero escribe tu número de Nequi\" y el interruptor no enciende. Al guardar con la tienda activa también se exige el slug y el nombre."
+   },
+   {
+    "titulo": "¿Por qué un producto no aparece en mi Tienda Online?",
+    "faq": true,
+    "texto": "En la Tienda Online solo aparecen los productos con stock. Los que tienen stock pero no tienen foto sí se ven, con un ícono gris. Súbeles stock o foto desde **Productos**."
+   },
+   {
+    "titulo": "¿Qué letras puedo usar en la dirección de mi tienda?",
+    "faq": true,
+    "texto": "El **Slug de la Tienda** solo acepta letras minúsculas, números y guiones. Si pones espacios, tildes u otros signos sale el error \"El slug solo puede contener letras minúsculas, números y guiones\"."
+   },
+   {
+    "titulo": "¿Puedo quitar el pedido mínimo de la Tienda Online?",
+    "faq": true,
+    "texto": "Sí. Pon 0 en **Pedido Mínimo en Tienda Online (COP)** y no se exige mínimo. Si pones otro valor, no puede ser menor a $5.000. El costo del envío no cuenta para completar el mínimo."
+   },
+   {
+    "titulo": "¿Qué pasa si salgo de Tienda Online sin guardar?",
+    "faq": true,
+    "texto": "La Tienda Online te avisa **Tienes cambios sin guardar** y te deja elegir **Guardar y salir**, **Salir sin guardar** o **Seguir editando**. El botón **Guardar** solo se activa cuando cambias algo."
+   },
+   {
+    "titulo": "¿Qué precios ve el cliente en la Tienda Online?",
+    "faq": true,
+    "texto": "Si usas listas de precios, la Tienda Online cobra la Lista 2 y lo verás en la tarjeta **Precios en la Tienda Online**. Para cambiarla toca **Cambiar la Lista 2 en Configuración**. El catálogo en PDF usa los mismos precios de la tienda online."
+   },
+   {
+    "titulo": "¿Cuánto cuesta la Tienda Online?",
+    "faq": true,
+    "texto": "Durante la prueba gratis de 30 días está incluida. Después, el aviso de la Tienda Online la muestra como complemento de $14.900 al mes que se suma a tu plan; lo activas en **Suscripción**."
+   }
+  ]
+ },
+ {
+  "tema": "pedidos-web",
+  "titulo": "Pedidos Web",
+  "menu": "Menú > Vende más > Pedidos Web",
+  "quien": "Dueño de la tienda (y empleados con permiso para manejar pedidos en línea)",
+  "requiere": "Complemento Tienda Online (incluido gratis durante la prueba)",
+  "pedazos": [
+   {
+    "titulo": "Cómo me entero de que llegó un pedido web",
+    "faq": false,
+    "texto": "Cuando un cliente finaliza un pedido en tu Tienda Online, el pedido entra a Pedidos Web como pendiente.\n1. Si conectaste Telegram en Configuración, te llega al instante un mensaje \"Nuevo pedido web\" con el cliente, los productos y el total.\n2. Cuando el cliente escribe la referencia de su pago, te llega otro mensaje de Telegram con esa referencia para que la verifiques.\n3. Si pusiste WhatsApp en tu Tienda Online, el cliente puede enviarte el pedido y la referencia por WhatsApp.\n4. En la campana de avisos del sistema también sale \"Pedidos de la tienda online\" con cuántos tienes por atender.\n5. La pantalla Pedidos Web se actualiza sola cada 30 segundos mientras la tienes abierta."
+   },
+   {
+    "titulo": "Cómo entender los estados de un pedido web",
+    "faq": false,
+    "texto": "Pedidos Web separa los pedidos en tres pestañas: **Pendientes**, **Completados** y **Cancelados**.\n1. **Esperando referencia**: el cliente hizo el pedido pero todavía no escribió la referencia de su pago por Nequi.\n2. **Por verificar**: el cliente ya escribió la referencia. Estos pedidos salen de primeros en **Pendientes** y arriba ves cuántos hay \"por verificar\".\n3. **Confirmado**: ya verificaste el pago. El pedido pasa a **Completados**.\n4. **Cancelado**: rechazaste el pedido. Pasa a **Cancelados**."
+   },
+   {
+    "titulo": "Cómo confirmar el pago de un pedido web",
+    "faq": false,
+    "texto": "Confirmar el pago en Pedidos Web es lo que cierra la venta.\n1. En **Pendientes**, busca el pedido. Verás el cliente, el teléfono, la forma de entrega, los productos y el **Total a recibir en Nequi**.\n2. Abre tu app de Nequi y revisa que te llegó ese valor con la referencia que muestra el pedido.\n3. Toca **Confirmar Pago**. Sale el aviso **¿El pago llegó a tu Nequi?** con el detalle.\n4. Toca **Sí, ya verifiqué el pago**.\n5. Sale **¡Pago confirmado!**: el inventario se descuenta y la factura queda con el sello **PAGADA**."
+   },
+   {
+    "titulo": "Cómo confirmar un pedido cuando el cliente no escribió la referencia",
+    "faq": false,
+    "texto": "Si el cliente te pagó pero no registró la referencia en la Tienda Online, tú la puedes escribir en Pedidos Web.\n1. Pide la referencia al cliente o tómala del comprobante que te mandó.\n2. Verifícala en tu app de Nequi.\n3. En el pedido toca **Registrar referencia y confirmar**.\n4. Escribe la referencia (por ejemplo M1234567) y toca **Sí, ya verifiqué el pago**."
+   },
+   {
+    "titulo": "Qué pasa con el inventario y la factura al confirmar",
+    "faq": false,
+    "texto": "En Pedidos Web el inventario no se toca cuando el cliente hace el pedido; solo se descuenta cuando tú confirmas el pago.\n1. Al confirmar, posib resta del stock los productos del pedido (los productos sin control de inventario no se restan).\n2. Si algún producto ya no alcanza, sale un error de stock insuficiente y el pedido no se confirma.\n3. Si el cliente dejó correo, la factura con sello **PAGADA** le llega sola. El aviso te dice a qué correo se envió o si falló.\n4. Toca **Enviar factura por WhatsApp** para mandarla al teléfono del cliente. Desde ahí también puedes imprimirla o descargarla.\n5. El cliente con cuenta en tu tienda puede descargar la factura en **Mis compras** solo después de que confirmes."
+   },
+   {
+    "titulo": "Cómo rechazar o eliminar un pedido web",
+    "faq": false,
+    "texto": "Si un pedido no se pagó o no lo puedes atender, lo rechazas desde Pedidos Web.\n1. En el pedido pendiente toca **Rechazar**.\n2. Confirma con **Sí, rechazar**. El pedido queda cancelado y pasa a **Cancelados**. El inventario no cambia porque nunca se había descontado.\n3. Para borrar un pedido cancelado, ábrelo en **Cancelados** y toca **Eliminar**, luego **Sí, eliminar**. El inventario tampoco cambia, porque ese pedido nunca descontó nada. Esto no se puede deshacer."
+   },
+   {
+    "titulo": "Cómo ver todos los datos de un pedido web",
+    "faq": false,
+    "texto": "1. En cualquier pedido de Pedidos Web toca **Ver detalles**.\n2. Verás **Información del Cliente**, **Productos y Total** (con descuentos y envío), **Pago por Nequi** con la referencia y la hora en que se registró, y el **Estado**."
+   },
+   {
+    "titulo": "¿Por qué no se descontó el inventario cuando llegó el pedido web?",
+    "faq": true,
+    "texto": "Es a propósito. En Pedidos Web el stock solo se descuenta cuando confirmas el pago con **Confirmar Pago**. Así no se te aparta mercancía de pedidos que nadie pagó."
+   },
+   {
+    "titulo": "¿Puedo confirmar un pedido web sin referencia de Nequi?",
+    "faq": true,
+    "texto": "No. Para confirmar el pago se necesita la referencia del comprobante, de 4 a 30 letras, números o guiones. Si el cliente no la escribió, usa **Registrar referencia y confirmar** y escríbela tú."
+   },
+   {
+    "titulo": "Me sale \"Esa referencia ya se usó en el pedido…\", ¿qué hago?",
+    "faq": true,
+    "texto": "Cada referencia de Nequi solo puede usarse en un pedido. Si sale ese error, revisa en tu app de Nequi que sea el pago correcto; puede que el cliente haya puesto la referencia de otro pago."
+   },
+   {
+    "titulo": "¿Qué pasa si no tengo stock suficiente al confirmar?",
+    "faq": true,
+    "texto": "Pedidos Web no deja confirmar y muestra cuál producto no alcanza. Ajusta el stock en **Productos** o **Inventario**, o habla con el cliente y rechaza el pedido."
+   },
+   {
+    "titulo": "¿Cómo le mando la factura al cliente?",
+    "faq": true,
+    "texto": "Si dejó correo, le llega sola al confirmar. Si no, en el aviso **¡Pago confirmado!** toca **Enviar factura por WhatsApp**; se usa el teléfono que el cliente escribió en el pedido."
+   },
+   {
+    "titulo": "¿Me llegan avisos de pedidos si no tengo Telegram?",
+    "faq": true,
+    "texto": "El aviso al instante de un pedido nuevo llega por Telegram, si lo conectaste en **Configuración**. Sin Telegram, revisa la campana de avisos y la pantalla Pedidos Web, o espera el WhatsApp del cliente."
+   },
+   {
+    "titulo": "¿Quién puede ver Pedidos Web?",
+    "faq": true,
+    "texto": "Pedidos Web lo ve el dueño y los empleados a quienes les diste el permiso de pedidos en línea. Además necesitas el complemento Tienda Online activo o estar en la prueba gratis."
+   },
+   {
+    "titulo": "¿Qué significa \"Esperando referencia\"?",
+    "faq": true,
+    "texto": "Que el cliente hizo el pedido en tu Tienda Online pero aún no escribió la referencia de su pago por Nequi. No confirmes hasta ver el pago en tu app de Nequi."
+   }
+  ]
+ },
+ {
+  "tema": "publicidad",
+  "titulo": "Publicidad",
+  "menu": "Menú > Vende más > Publicidad",
+  "quien": "Dueño de la tienda (y empleados con permiso de ofertas o de clientes)",
+  "requiere": "Nada (con la Tienda Online activa, los anuncios llevan el enlace de tu tienda)",
+  "pedazos": [
+   {
+    "titulo": "Cómo hacer un anuncio de un producto para WhatsApp",
+    "faq": false,
+    "texto": "En la pestaña **Anunciar productos** de Publicidad armas una imagen con foto, nombre y precio.\n1. En **1. ¿Qué quieres anunciar?** toca uno o varios productos. Puedes buscar con **Buscar producto…** o filtrar por la letra de cada categoría. Toca **Ver más productos** para ver el resto.\n2. Puedes elegir máximo 4 productos por anuncio. Los elegidos salen en **Elegidos**; con la X los quitas.\n3. En **2. Tu anuncio** elige el formato: **Estado** (vertical, para el estado de WhatsApp) o **Publicación** (cuadrado, para Facebook o Instagram).\n4. Mira cómo queda la imagen. Arriba sale el nombre de tu tienda y abajo cómo pedirte.\n5. En **3. El mensaje** revisa el texto que acompaña la imagen. Puedes escribir encima para cambiarlo, o tocar **Otra idea** para ver otro texto."
+   },
+   {
+    "titulo": "Cómo compartir el anuncio en mi estado de WhatsApp",
+    "faq": false,
+    "texto": "Cuando el anuncio de Publicidad está listo, lo compartes desde el celular o el computador.\n1. Toca **Compartir**.\n2. En el celular se abre el menú de compartir: elige WhatsApp y luego **Mi estado** para que lo vean todos tus contactos.\n3. El texto del anuncio queda copiado. Si no aparece solo, pégalo.\n4. En el computador, la imagen se descarga y el texto se copia; súbela a tu estado de WhatsApp.\n5. También puedes usar **Imagen** para solo descargar la foto y **Texto** para solo copiar el mensaje."
+   },
+   {
+    "titulo": "Qué productos me sugiere Publicidad primero",
+    "faq": false,
+    "texto": "La lista de **Anunciar productos** en Publicidad pone de primeros los productos que más conviene anunciar.\n1. Primero los que están en oferta (dice, por ejemplo, \"En oferta: 20% menos\").\n2. Luego los que están próximos a vencer y todavía tienen stock.\n3. Después los que tienen foto, porque se ven mejor en la imagen.\n4. Solo salen productos activos y con precio de venta.\n5. Si el producto está en oferta, el anuncio muestra el precio nuevo y el de antes."
+   },
+   {
+    "titulo": "Cómo poner el enlace de mi tienda en el anuncio",
+    "faq": false,
+    "texto": "El anuncio de Publicidad lleva un enlace para que te pidan directo solo si tienes la Tienda Online activa.\n1. Con la Tienda Online activa, el pie de la imagen dice \"Pide en\" y tu dirección, y el mensaje termina con \"Pide aquí\" y el enlace. Si anuncias un solo producto, el enlace abre ese producto.\n2. Sin Tienda Online, el pie de la imagen muestra tu WhatsApp o tu teléfono, y el mensaje invita a escribir o pasar por la tienda.\n3. Para activar la Tienda Online ve a **Vende más > Tienda Online** (requiere el complemento Tienda Online)."
+   },
+   {
+    "titulo": "Cómo encontrar a los clientes que dejaron de venir",
+    "faq": false,
+    "texto": "En la pestaña **Clientes que no han vuelto** de Publicidad ves a tus clientes habituales que llevan un tiempo sin comprar.\n1. Abre **Publicidad** y toca **Clientes que no han vuelto**.\n2. Cada cliente muestra hace cuántos días no viene, cada cuánto venía, cuántas visitas tiene y cuánto ha gastado. Si se sabe, dice qué \"Suele llevar\".\n3. Los primeros de la lista son los que más te han comprado.\n4. Toca **Escribir por WhatsApp**. Se abre WhatsApp con un saludo listo para ese cliente.\n5. Si el cliente no tiene celular guardado, sale **Sin celular: agregarlo**, que te lleva a su ficha de cliente."
+   },
+   {
+    "titulo": "Cómo cambiar el mensaje para los clientes que no han vuelto",
+    "faq": false,
+    "texto": "En **Clientes que no han vuelto** de Publicidad puedes escribir tu propio saludo.\n1. Toca **Cambiar el mensaje**.\n2. Escribe tu texto. Usa {nombre} para el nombre del cliente, {tienda} para tu tienda y {producto} para lo que más compra.\n3. Lo que pongas entre [corchetes] solo sale si se sabe el producto favorito del cliente.\n4. Debajo ves **Así se ve** con un ejemplo.\n5. Para volver al saludo de siempre, toca **Volver al mensaje original**."
+   },
+   {
+    "titulo": "¿Por qué no me sale ningún cliente en \"Clientes que no han vuelto\"?",
+    "faq": true,
+    "texto": "Publicidad solo cuenta los clientes que eliges en el punto de venta cuando les vendes. Si vendes sin elegir cliente, no hay forma de saber quién dejó de venir. También puede ser que tus clientes habituales sigan viniendo."
+   },
+   {
+    "titulo": "¿Cuándo aparece un cliente como \"que no ha vuelto\"?",
+    "faq": true,
+    "texto": "Aparece si compró en al menos 2 días distintos y lleva sin venir el doble de lo que solía tardar, con un mínimo de 14 días. Los que llevan más de 180 días sin venir ya no se muestran."
+   },
+   {
+    "titulo": "¿Qué pasa después de escribirle a un cliente?",
+    "faq": true,
+    "texto": "Al tocar **Escribir por WhatsApp**, el cliente pasa a **Ya les escribiste** durante 14 días y muestra cuándo le escribiste. El botón cambia a **Escribir otra vez**. Esto se recuerda en el mismo celular o computador donde lo hiciste."
+   },
+   {
+    "titulo": "¿Se guarda mi mensaje personalizado en todos mis equipos?",
+    "faq": true,
+    "texto": "No. El saludo que cambias en **Cambiar el mensaje** se guarda solo en el celular o computador donde lo escribiste."
+   },
+   {
+    "titulo": "¿Cuántos productos puedo poner en un anuncio?",
+    "faq": true,
+    "texto": "Máximo 4. Si intentas elegir otro sale el aviso \"Máximo 4 productos por anuncio\"."
+   },
+   {
+    "titulo": "Me sale \"No se pudo crear la imagen\", ¿qué hago?",
+    "faq": true,
+    "texto": "A veces la foto de un producto no carga en el anuncio. Quita el producto que no muestra su foto y vuelve a intentar."
+   },
+   {
+    "titulo": "¿Publicidad envía los mensajes sola?",
+    "faq": true,
+    "texto": "No. Publicidad prepara la imagen y el texto, y abre WhatsApp; tú eres quien lo envía o lo publica en tu estado."
+   },
+   {
+    "titulo": "¿Necesito internet para usar Publicidad?",
+    "faq": true,
+    "texto": "Sí. Publicidad carga tus productos, ofertas, clientes y ventas, y las fotos desde internet. Si no carga, sale \"No se pudieron cargar los datos. Intenta de nuevo.\""
+   },
+   {
+    "titulo": "¿Dónde hago el catálogo en PDF?",
+    "faq": true,
+    "texto": "El catálogo en PDF por categorías está en **Tienda Online**, en la tarjeta **Compartir catálogo**."
+   }
+  ]
+ },
+ {
+  "tema": "email-marketing-e-ia",
+  "titulo": "Email Marketing y Análisis IA",
+  "menu": "Menú > Email Marketing y Menú > Análisis IA",
+  "quien": "Dueño de la tienda. Email Marketing: también empleados con ese permiso. Análisis IA: también empleados con rol Administrador",
+  "requiere": "Suscripción activa o prueba gratis; necesita internet",
+  "pedazos": [
+   {
+    "titulo": "Cómo entrar a Email Marketing",
+    "faq": false,
+    "texto": "Email Marketing está en el menú como **Email Marketing** y la pantalla se llama **Configuración de Emails**.\n1. En la prueba gratis, al lado dice **Gratis**.\n2. Con tu plan activo, Email Marketing viene incluido.\n3. Si tu suscripción no está activa, sale un candado y el botón **Ver Planes Premium**, que te lleva a Suscripción."
+   },
+   {
+    "titulo": "Cómo recibir el reporte diario de ventas por correo",
+    "faq": false,
+    "texto": "En la pestaña **Configuración** de Email Marketing activas el reporte que te llega cada día.\n1. En la tarjeta **Reportes Diarios**, enciende **Activar reportes diarios**.\n2. En **Hora de envío** elige la hora. Cuenta solo la hora, no los minutos: si pones 8:30 p. m., te llega dentro de la hora de las 8 p. m.\n3. Toca **Guardar Configuración**.\n4. El correo llega a la dirección con la que entras a posib."
+   },
+   {
+    "titulo": "Cómo avisar por correo a mis clientes cuando pongo una oferta",
+    "faq": false,
+    "texto": "En la tarjeta **Avisar ofertas a mis clientes** de Email Marketing activas los avisos de promociones.\n1. Enciende **Enviar avisos de ofertas**.\n2. Toca **Guardar Configuración**.\n3. Desde ahí, cada vez que crees una promoción, les llega un correo a tus clientes que tengan correo registrado."
+   },
+   {
+    "titulo": "Cómo recibir avisos antes de que venza mi plan",
+    "faq": false,
+    "texto": "1. En la tarjeta **Recordatorios de Suscripción** de Email Marketing enciende **Activar recordatorios**.\n2. Toca **Guardar Configuración**."
+   },
+   {
+    "titulo": "Cómo cambiar el nombre con el que salen mis correos",
+    "faq": false,
+    "texto": "En la tarjeta **Configuración del Remitente** de Email Marketing decides cómo te ven tus clientes.\n1. En **Nombre del remitente** escribe el nombre de tu tienda.\n2. En **Email de respuesta (opcional)** escribe el correo donde quieres que te respondan los clientes.\n3. Toca **Guardar Configuración**."
+   },
+   {
+    "titulo": "Cómo enviar una campaña de correo a mis clientes",
+    "faq": false,
+    "texto": "En la pestaña **Campañas** de Email Marketing mandas un correo a un grupo de clientes.\n1. Llena **Nombre de la campaña**, **Asunto del email** y **Mensaje**. Todos son obligatorios.\n2. En **Segmento de clientes** elige a quién: **Todos los clientes**, **Clientes activos**, **Clientes inactivos (30+ días)**, **Clientes VIP (compras > $500,000)** o **Clientes nuevos (últimos 30 días)**.\n3. Toca **Enviar Campaña**. Sale un aviso con a cuántos destinatarios se envió.\n4. Solo les llega a los clientes que tienen correo guardado."
+   },
+   {
+    "titulo": "Cómo ver qué correos se han enviado",
+    "faq": false,
+    "texto": "1. En la pestaña **Historial** de Email Marketing ves los últimos correos: fecha, destinatario, asunto, tipo y estado.\n2. En la pestaña **Estadísticas** ves **Total Enviados**, **Exitosos**, **Fallidos** y la **Tasa de Éxito**.\n3. En la pestaña **Templates** ves un ejemplo de cómo se ven el reporte diario y el recordatorio de suscripción."
+   },
+   {
+    "titulo": "Cómo entrar a Análisis IA",
+    "faq": false,
+    "texto": "Análisis IA está en el menú como **Análisis IA** y la pantalla se llama **Análisis Inteligente con IA**.\n1. En la prueba gratis, al lado dice **Gratis**. Con tu plan activo viene incluido.\n2. Al entrar, Análisis IA revisa solo tus ventas de los últimos 30 días.\n3. Toca **Actualizar** para volver a hacer el análisis con lo último que vendiste.\n4. Toca **Exportar a Excel** para descargar el análisis."
+   },
+   {
+    "titulo": "Cómo saber qué productos se me van a acabar y cuánto pedir",
+    "faq": false,
+    "texto": "En la pestaña **Overview** (resumen) e **Inventario** de Análisis IA ves el riesgo de cada producto.\n1. Mira **Productos Críticos** y **Productos a Pedir**.\n2. Cada producto muestra **Velocidad** (cuántas unidades vendes al día), **Disponible**, **Días restantes** y cuánto **Pedir**.\n3. **Crítico** quiere decir que está por debajo del mínimo o se acaba en 3 días o menos. **Advertencia**: se acaba en 7 días o menos. **Bien**: alcanza para más de 7 días.\n4. La cantidad a pedir busca que tengas inventario para 30 días, más un margen según tu stock mínimo."
+   },
+   {
+    "titulo": "Cómo usar las otras pestañas de Análisis IA",
+    "faq": false,
+    "texto": "En el celular las pestañas de Análisis IA solo muestran el ícono; en el computador muestran el nombre.\n1. **Avanzado**: rentabilidad, margen de ganancia, producto estrella y comparación con el período anterior.\n2. **Diagnóstico**: toca **Generar Diagnóstico** y la IA te da recomendaciones sobre tu negocio.\n3. **Clientes**: tus clientes agrupados por cuándo compraron, qué tan seguido y cuánto gastan, con qué hacer con cada grupo.\n4. **Tendencias**: toca **Ver Tendencias** para ver productos que están de moda en Colombia y un consejo de promoción."
+   },
+   {
+    "titulo": "¿Email Marketing y Análisis IA se pagan aparte?",
+    "faq": true,
+    "texto": "No. Con tu plan activo, Email Marketing y Análisis IA vienen incluidos, y durante la prueba gratis también. El único complemento que se paga aparte es la Tienda Online."
+   },
+   {
+    "titulo": "¿A qué hora me llega el reporte diario de Email Marketing?",
+    "faq": true,
+    "texto": "A la hora que elegiste en **Hora de envío**, hora de Colombia. Se envía una vez por hora, así que los minutos no cuentan: puede llegar en cualquier momento de esa hora."
+   },
+   {
+    "titulo": "¿Por qué un cliente no recibió el aviso de oferta o la campaña?",
+    "faq": true,
+    "texto": "Email Marketing solo escribe a clientes con correo guardado en **Clientes**. Revisa también que **Enviar avisos de ofertas** esté encendido y guardado. En **Historial** puedes ver si el correo falló."
+   },
+   {
+    "titulo": "Me sale \"Completa todos los campos requeridos\" al enviar una campaña",
+    "faq": true,
+    "texto": "En Email Marketing, la campaña necesita nombre, asunto y mensaje. Llena los tres y vuelve a tocar **Enviar Campaña**."
+   },
+   {
+    "titulo": "¿Análisis IA funciona sin internet?",
+    "faq": true,
+    "texto": "No. Análisis IA y Email Marketing necesitan internet para cargar tus datos y generar los análisis."
+   },
+   {
+    "titulo": "¿Por qué Análisis IA me dice poco o nada?",
+    "faq": true,
+    "texto": "Análisis IA usa tus ventas de los últimos 30 días. Entre más ventas registres en el punto de venta, más útiles son las recomendaciones. Para la pestaña **Clientes**, elige al cliente cuando le vendes."
+   },
+   {
+    "titulo": "Me salió un error al tocar \"Generar Diagnóstico\", ¿qué hago?",
+    "faq": true,
+    "texto": "Espera un momento y vuelve a tocar **Generar Diagnóstico**. Si el error sigue, conecta tu propia clave gratis de Google en **Configuración**, tarjeta **Análisis con IA (Gemini)**, o avísale al soporte de posib. El error no borra tus datos."
+   },
+   {
+    "titulo": "¿Quién puede ver Email Marketing y Análisis IA?",
+    "faq": true,
+    "texto": "El dueño siempre. Email Marketing también lo ven los empleados con el permiso **Acceder a Email Marketing**. Análisis IA también lo ven los empleados con rol **Administrador**."
+   }
+  ]
+ },
+ {
+  "tema": "configuracion",
+  "titulo": "Configuración",
+  "menu": "Menú > Configuración",
+  "quien": "Solo el dueño de la tienda",
+  "requiere": "Nada (Telegram y WhatsApp necesitan conectarse; casi todo necesita internet)",
+  "pedazos": [
+   {
+    "titulo": "Cómo subir el QR para cobrar con Nequi en el punto de venta",
+    "faq": false,
+    "texto": "En la tarjeta **QR de pagos (Nequi / Daviplata / Bre-B)** de Configuración subes el QR de tu banco o billetera.\n1. Busca tu QR en la app de tu banco (Nequi: Recibir → Código QR; Daviplata: Pasar y pedir plata → QR; Bancolombia: Cobrar con QR / llave Bre-B) y toma una captura.\n2. Toca **Subir imagen del QR** y elige la foto (máximo 5MB).\n3. Sale \"QR de pagos guardado. Ya aparecerá al cobrar en el POS.\"\n4. Cuando cobres con Nequi o transferencia en el punto de venta, el QR sale en pantalla con el monto para que el cliente lo escanee.\n5. Para cambiarlo toca **Cambiar**; para quitarlo, **Eliminar**. Es el mismo QR que usa la Tienda Online."
+   },
+   {
+    "titulo": "Cómo cambiar el color del sistema",
+    "faq": false,
+    "texto": "En la tarjeta **Color del sistema** de Configuración eliges el color de botones y menús.\n1. Abre la tarjeta y toca uno de los **Colores principales**, o busca otro en la **Paleta completa**.\n2. El color se aplica de una vez, de día y de noche, y se guarda en tu cuenta. Sale \"Color … guardado para tu tienda\".\n3. Tu Tienda Online usa este mismo color.\n4. Si te equivocaste, toca **Deshacer** en el aviso."
+   },
+   {
+    "titulo": "Cómo ocultar secciones del menú",
+    "faq": false,
+    "texto": "En la tarjeta **Menú lateral** de Configuración decides qué grupos ves en el menú.\n1. Apaga **Vende más** o **Mis empleados** para ocultarlos del menú.\n2. Apaga **Pista para abrir el menú** si no quieres ver en el celular el asa del borde izquierdo ni la animación al abrir posib.\n3. Esto solo cambia lo que ves: no quita permisos ni borra nada, y se aplica en todos tus equipos.\n4. También puedes ocultar un grupo desde el menú, con la tuerca al lado de su nombre y la opción de ocultarlo. Para volver a verlo, enciéndelo aquí."
+   },
+   {
+    "titulo": "Cómo recibir alertas por Telegram",
+    "faq": false,
+    "texto": "En la tarjeta **Alertas por Telegram** de Configuración conectas tu Telegram para que posib te avise.\n1. Toca **Generar código de conexión**.\n2. Toca **Abrir el bot en Telegram** y luego **Iniciar** en Telegram (el código ya va incluido). Si no se abre, copia el código y envíalo al bot de posib.dev con /start.\n3. Te llega un mensaje de confirmación y la tarjeta dice **Telegram conectado**.\n4. Con **Avisos activos** puedes pausar o volver a activar los avisos.\n5. Para conectar otro Telegram, toca **Volver a conectar (otro Telegram)**.\n6. Por Telegram te llegan, entre otros, los productos próximos a vencer, el resumen de cada mañana, los pedidos web y los clientes con fiado por vencer."
+   },
+   {
+    "titulo": "Cómo hacer que mi empleada también reciba las alertas de Telegram",
+    "faq": false,
+    "texto": "En **Alertas por Telegram** de Configuración, en **Otras personas que reciben las alertas**, agregas a más gente.\n1. Escribe el nombre en **Nombre (ej. María - empleada)** y toca **Agregar**.\n2. Comparte el enlace con esa persona con **Compartir por WhatsApp** o copiándolo.\n3. Esa persona lo abre en su celular con Telegram instalado. Mientras tanto sale **Pendiente de conectar**; luego dice **Conectado**.\n4. Con la papelera quitas a una persona."
+   },
+   {
+    "titulo": "Cómo configurar los recordatorios de fiado",
+    "faq": false,
+    "texto": "En la tarjeta **Recordatorios de fiado** de Configuración decides si posib les escribe por correo a tus clientes que te deben.\n1. Enciende o apaga **Avisar a mis clientes por correo**.\n2. Al cliente con correo le llega un aviso 3 días antes del plazo, el día que vence y, si no ha pagado, uno por semana.\n3. A ti siempre te avisamos por correo y por Telegram (si lo conectaste) qué clientes tienen el fiado por vencer, aunque el cliente no tenga correo.\n4. La revisión se hace cada mañana a las 8 a. m. Los plazos y abonos se manejan en **Deudores**."
+   },
+   {
+    "titulo": "Cómo enviar recordatorios de fiado por WhatsApp desde mi número",
+    "faq": false,
+    "texto": "En la tarjeta **Recordatorios de fiado por WhatsApp** de Configuración conectas el WhatsApp de tu tienda.\n1. Si la tarjeta dice **Muy pronto**, todavía no está disponible. Mientras tanto, marca en la ficha de cada cliente si acepta recibir recordatorios por WhatsApp.\n2. Si está disponible, toca **Ya uso WhatsApp Business** o **Usar un número nuevo**. Se abre una ventana de Facebook: entras con tu cuenta, eliges tu número y escribes el código que te llega. Toma unos 3 minutos.\n3. Cuando se conecte, enciende **Enviar recordatorios automáticos**. Se envían 3 días antes del plazo, el día que vence y, si no han pagado, uno por semana; nunca los domingos.\n4. Solo les llega a los clientes que aceptaron recibirlos (casilla en su ficha).\n5. WhatsApp cobra cada recordatorio a la tarjeta que registraste en Meta al conectar.\n6. Para dejar de usarlo, toca **Desconectar WhatsApp**. Tu WhatsApp sigue funcionando normal."
+   },
+   {
+    "titulo": "Cómo descargar el reporte de ventas de hoy en Excel",
+    "faq": false,
+    "texto": "En la tarjeta **Reporte de ventas en Excel** de Configuración descargas tus ventas del día.\n1. Toca **Descargar Reporte de Hoy**. Se descarga un archivo de Excel con fecha, producto, cantidad, valores, cliente y teléfono. Las ventas anuladas no salen.\n2. Si hoy no hay ventas, sale el aviso **Sin ventas**.\n3. Para recibir cada día un resumen de tus ventas por correo, actívalo en **Email Marketing**, en la tarjeta **Reportes Diarios**. Mira la guía **Email Marketing y Análisis IA**.\n4. Para tener una copia de tus ventas todos los días en Google Drive, mira la guía **Copia de seguridad en Google Drive**."
+   },
+   {
+    "titulo": "Cómo activar los puntos para mis clientes",
+    "faq": false,
+    "texto": "En la fila **Sistema de puntos** de Configuración prendes el programa de puntos.\n1. Enciende el interruptor de **Sistema de puntos**.\n2. Abre **Niveles de puntos**. Cada nivel tiene **Nombre**, **Desde ($)**, **Hasta ($)** y **Puntos**. Deja **Hasta ($)** vacío para \"sin límite\".\n3. Toca **Agregar nivel** para crear otro, o la papelera para quitar uno. Debe quedar al menos un nivel.\n4. Toca **Guardar Cambios** arriba."
+   },
+   {
+    "titulo": "Cómo aparecer en la página de inicio de posib",
+    "faq": false,
+    "texto": "En la tarjeta **Mostrar mi tienda en posib.dev** de Configuración pides que tu tienda salga en \"Tiendas que ya confían en posib.dev\". Es gratis.\n1. Escribe el **Municipio** (por ejemplo Sibundoy, Putumayo).\n2. Toca **Subir foto** y elige una foto de la tienda; la fachada se ve mejor (máximo 5MB).\n3. Toca **Quiero aparecer en posib.dev**. La tarjeta dice **En revisión** hasta que la aprobemos.\n4. Cuando sale **Publicada**, tu tienda ya aparece. Si dice **No aprobada**, revisa la foto y el municipio y envíala otra vez.\n5. Para salir, toca **Quitar de posib.dev**. Si cambias algo, toca **Enviar cambios**."
+   },
+   {
+    "titulo": "Cómo registrar que mi negocio es de varios socios",
+    "faq": false,
+    "texto": "En la tarjeta **Negocio con socios** de Configuración repartes el negocio entre socios.\n1. Enciende **Este negocio es de varios socios**.\n2. Escribe el nombre de cada socio y su porcentaje. Usa **Agregar socio** (hasta 10) o **Repartir en partes iguales**.\n3. Los porcentajes deben sumar 100 %.\n4. Toca **Guardar socios**. En **Rentabilidad** verás cuánto de la ganancia le toca a cada uno."
+   },
+   {
+    "titulo": "Cómo conectar mi clave de Google para el Análisis con IA",
+    "faq": false,
+    "texto": "En la tarjeta **Análisis con IA (Gemini)** de Configuración conectas tu propia cuenta de Google para que el análisis inteligente use tu clave. Es gratis y se hace una sola vez.\n1. Toca **Abrir Google y crear mi clave gratis**. Google te pide entrar con tu correo de Gmail.\n2. Arriba a la derecha toca **Crear clave de API** (o **Create API key**).\n3. Copia el código que aparece, pégalo en la casilla de la tarjeta y toca **Guardar**.\n4. Cuando quedó bien, la tarjeta dice **¡Listo! El análisis con IA ya usa tu cuenta de Google.**"
+   },
+   {
+    "titulo": "¿Por qué un empleado no ve Configuración?",
+    "faq": true,
+    "texto": "Configuración es solo para el dueño de la tienda. Los empleados no ven esa opción en el menú."
+   },
+   {
+    "titulo": "Me salió \"Los rangos de montos no pueden superponerse\", ¿qué hago?",
+    "faq": true,
+    "texto": "En los **Niveles de puntos** de Configuración, cada nivel debe empezar después de donde termina el anterior. Corrige los valores de **Desde ($)** y **Hasta ($)** y vuelve a tocar **Guardar Cambios**."
+   },
+   {
+    "titulo": "¿El QR de pagos de Configuración es el mismo de la Tienda Online?",
+    "faq": true,
+    "texto": "Sí. Si lo cambias o lo quitas en Configuración, también cambia en la Tienda Online, y al revés."
+   },
+   {
+    "titulo": "¿Cómo dejo de recibir alertas de Telegram sin desconectarlo?",
+    "faq": true,
+    "texto": "En **Alertas por Telegram** apaga **Avisos activos**. Sale \"Avisos pausados\" y puedes volver a encenderlo cuando quieras."
+   },
+   {
+    "titulo": "¿Los recordatorios de fiado por WhatsApp tienen costo?",
+    "faq": true,
+    "texto": "Sí. WhatsApp cobra cada recordatorio enviado a la tarjeta que registraste en Meta al conectar tu número. Los recordatorios por correo no tienen ese cobro."
+   },
+   {
+    "titulo": "Oculté \"Vende más\" del menú, ¿perdí la Tienda Online?",
+    "faq": true,
+    "texto": "No. Ocultar un grupo en **Menú lateral** solo lo quita de tu vista. Vuelve a encenderlo en Configuración y aparece de nuevo."
+   },
+   {
+    "titulo": "El color dice \"Color aplicado en este dispositivo. No se pudo guardar en tu cuenta.\"",
+    "faq": true,
+    "texto": "El color se ve en este equipo pero no se guardó en tu cuenta, casi siempre por falta de internet. Elige el color otra vez cuando tengas conexión."
+   }
+  ]
+ },
+ {
+  "tema": "respaldo-drive",
+  "titulo": "Copia de seguridad en Google Drive",
+  "menu": "Menú > Configuración > Copia de seguridad en Google Drive",
+  "quien": "Solo el dueño de la tienda",
+  "requiere": "Una cuenta de Google conectada e internet",
+  "pedazos": [
+   {
+    "titulo": "Cómo conectar Google Drive para guardar mis ventas",
+    "faq": false,
+    "texto": "La Copia de seguridad en Google Drive se conecta una sola vez desde Configuración.\n1. Abre **Configuración** y toca la tarjeta **Copia de seguridad en Google Drive** para abrirla. Si no está conectada, al lado dice \"Sin conectar\".\n2. Toca **Conectar Google Drive**.\n3. Google te pide entrar con tu cuenta y dar permiso a posib. Acepta.\n4. Vuelves a Configuración con el aviso \"Google Drive conectado. Tus ventas se respaldarán automáticamente.\"\n5. La tarjeta muestra **Conectado como** y tu correo de Google.\n\nTambién puedes conectarla desde el aviso **Guarda una copia de tus ventas en tu Google Drive** que sale en el panel, con el botón **Conectar Google Drive**. Si tocas **Ahora no**, el aviso se esconde 7 días."
+   },
+   {
+    "titulo": "Qué archivo se guarda en mi Drive y cuándo",
+    "faq": false,
+    "texto": "La Copia de seguridad en Google Drive sube un archivo por día.\n1. En tu Drive se crea la carpeta \"Copias POS -\" y el nombre de tu tienda.\n2. Cada día se guarda ahí un Excel llamado \"ventas-\" con la fecha (por ejemplo ventas-2026-12-30.xlsx).\n3. El Excel tiene una hoja con cada venta del día (hora, número de venta, cliente, producto, cantidad, precio, total, método de pago y estado) y una hoja **Resumen** con el total del día y cuánto entró por cada método de pago.\n4. En la tarjeta, **Última copia** muestra la fecha y cuántas ventas tenía. Toca **Ver** para abrir el archivo en tu Drive."
+   },
+   {
+    "titulo": "Cómo elegir la hora de la copia",
+    "faq": false,
+    "texto": "En la tarjeta **Copia de seguridad en Google Drive** de Configuración eliges a qué hora se guarda la copia del día.\n1. En **Hora de la copia** elige una hora (hora de Colombia). Solo se eligen horas en punto.\n2. Toca **Guardar**.\n3. Elige una hora después de cerrar la tienda. La copia lleva las ventas que hay registradas en el momento en que se hace; lo que vendas después de esa hora no queda en el archivo de ese día."
+   },
+   {
+    "titulo": "Cómo pausar o volver a activar la copia diaria",
+    "faq": false,
+    "texto": "1. En la tarjeta **Copia de seguridad en Google Drive** de Configuración, apaga **Respaldo automático** para pausar la subida diaria. Al lado de la tarjeta dirá \"En pausa\".\n2. Para volver a activarla, enciéndelo otra vez. Dirá \"Activo\".\n3. Mientras está en pausa, el panel no te muestra avisos de la copia."
+   },
+   {
+    "titulo": "Qué hago si me sale \"Tu Google Drive está lleno\"",
+    "faq": false,
+    "texto": "Si tu Drive no tiene espacio, la Copia de seguridad en Google Drive no se puede guardar.\n1. Verás el aviso **Tu Google Drive está lleno** en el panel y en la tarjeta (al lado dice \"Drive lleno\").\n2. Toca **Liberar espacio** o **Ver qué ocupa espacio**. Se abre la página de Google que muestra qué ocupa tu Drive.\n3. Borra lo que no necesites en tu Drive.\n4. posib vuelve a intentar la copia en la mañana del día siguiente.\n5. Cuando quedan menos de 100 MB libres, sale antes un aviso suave: **A tu Google Drive le queda poco espacio**."
+   },
+   {
+    "titulo": "Qué hago si me sale \"Vuelve a conectar Google Drive\"",
+    "faq": false,
+    "texto": "Este aviso de la Copia de seguridad en Google Drive sale cuando Google dejó de darle permiso a posib, por ejemplo si quitaste el acceso desde tu cuenta de Google.\n1. Toca **Volver a conectar** en el aviso del panel o en la tarjeta de Configuración.\n2. Entra con tu cuenta de Google y acepta el permiso otra vez.\n3. Mientras no vuelvas a conectar, las copias no se guardan."
+   },
+   {
+    "titulo": "Cómo desconectar Google Drive",
+    "faq": false,
+    "texto": "1. En la tarjeta **Copia de seguridad en Google Drive** de Configuración toca **Desconectar Google Drive**.\n2. Sale \"Google Drive desconectado.\" y posib deja de subir copias.\n3. Los archivos que ya se guardaron siguen en tu Drive; no se borran."
+   },
+   {
+    "titulo": "¿Tengo que dejar posib abierto para que se haga la copia?",
+    "faq": true,
+    "texto": "No. La Copia de seguridad en Google Drive se hace sola a la hora que elegiste, aunque el celular o el computador estén apagados."
+   },
+   {
+    "titulo": "¿Qué pasa si una noche la copia no se guardó?",
+    "faq": true,
+    "texto": "posib lo vuelve a intentar solo a la mañana siguiente, hacia las 7 a. m. Si después de 2 días sigue sin guardarse, sale en el panel el aviso **La copia en Drive no se ha guardado en los últimos días**. Si el problema es Drive lleno o falta de permiso, tienes que resolverlo tú para que vuelva a guardarse."
+   },
+   {
+    "titulo": "¿Me avisan si hay un problema con la copia?",
+    "faq": true,
+    "texto": "Sí. Además del aviso en el panel, posib te avisa por correo y por Telegram (si lo conectaste) cuando tu Drive está lleno, casi lleno o cuando hay que volver a conectar. Esos avisos llegan en la mañana."
+   },
+   {
+    "titulo": "Cerré el aviso de Drive lleno y ya no lo veo, ¿se solucionó?",
+    "faq": true,
+    "texto": "No necesariamente. Al tocar **Cerrar**, el aviso de Drive lleno o de volver a conectar se esconde hasta el día siguiente; el de poco espacio, 3 días. Revisa el estado en la tarjeta de Configuración."
+   },
+   {
+    "titulo": "¿Mis empleados ven la copia de seguridad?",
+    "faq": true,
+    "texto": "No. La Copia de seguridad en Google Drive y sus avisos son solo para el dueño de la tienda."
+   },
+   {
+    "titulo": "¿posib puede ver mis otros archivos de Google Drive?",
+    "faq": true,
+    "texto": "No. El permiso que le das a posib solo le deja manejar los archivos de copia que él mismo crea en tu Drive."
+   },
+   {
+    "titulo": "¿Puedo cambiar la cuenta de Google donde se guardan las copias?",
+    "faq": true,
+    "texto": "Toca **Desconectar Google Drive** y luego **Conectar Google Drive** con la otra cuenta. Las copias nuevas se guardan en el Drive de la cuenta que conectes."
+   },
+   {
+    "titulo": "¿Esta copia reemplaza el reporte de Excel de Configuración?",
+    "faq": true,
+    "texto": "No. En **Reporte de ventas en Excel**, en Configuración, puedes descargar cuando quieras el Excel de las ventas de hoy. La copia en Google Drive es automática y queda guardada en tu Drive."
+   }
+  ]
+ },
+ {
+  "tema": "equipo-y-autorizaciones",
+  "titulo": "Equipo y Autorizaciones",
+  "menu": "Menú > Mis empleados > Equipo (y Menú > Mis empleados > Autorizaciones)",
+  "quien": "Equipo: solo el dueño. Autorizaciones: el dueño y los empleados que venden",
+  "requiere": "Nada (necesita internet)",
+  "pedazos": [
+   {
+    "titulo": "Cómo invitar a un empleado",
+    "faq": false,
+    "texto": "La invitación de empleados se hace en **Equipo**, dentro del grupo **Mis empleados** del menú. Solo el dueño la ve.\n1. Toca **Invitar Miembro** (o **Invitar Primer Miembro** si todavía no tienes equipo).\n2. Escribe el **Email** del empleado. Es obligatorio.\n3. Si quieres, escribe su **Nombre Completo (Opcional)**.\n4. Elige el **Rol**: **Administrador**, **Cajero** o **Personalizado**.\n5. Toca **Enviar Invitación**.\n6. Sale **Invitación Enviada** con un enlace. Cópialo y mándaselo al empleado por WhatsApp o como prefieras.\n7. El empleado debe crear su cuenta en posib con ese mismo correo, abrir el enlace y tocar **Aceptar Invitación**."
+   },
+   {
+    "titulo": "Qué puede hacer cada rol",
+    "faq": false,
+    "texto": "En Equipo cada empleado tiene un rol que define lo que puede hacer.\n1. **Administrador**: acceso completo a las funciones de la tienda.\n2. **Cajero**: lo necesario para vender y consultar. Puede ver el panel, usar el punto de venta, hacer ventas, aplicar descuentos y ver el historial de ventas; ver productos, clientes (y crear clientes nuevos), inventario y categorías; ver deudores y recibir abonos de fiado.\n3. **Personalizado**: tú marcas uno por uno los permisos en **Permisos Personalizados**. Cada grupo (Punto de Venta, Productos, Clientes, Inventario, Tienda Online, etc.) tiene un botón **Marcar Todo** o **Desmarcar Todo**.\n4. Con el rol Personalizado tienes que marcar al menos un permiso."
+   },
+   {
+    "titulo": "Qué no puede ver un empleado",
+    "faq": false,
+    "texto": "Aunque tenga rol de Administrador, un empleado nunca ve estas partes de posib:\n1. **Equipo**: solo el dueño invita, edita o elimina empleados.\n2. **Suscripción** y **Configuración**: el plan, los pagos y los ajustes del sistema son solo del dueño.\n3. La copia de seguridad en Google Drive, la conexión de WhatsApp, los socios y los destinatarios de Telegram.\n4. Lo demás del menú depende de los permisos que le diste: si no tiene el permiso, la opción no le aparece."
+   },
+   {
+    "titulo": "Cómo cambiar los permisos de un empleado",
+    "faq": false,
+    "texto": "1. En **Equipo**, busca al empleado en **Miembros del Equipo**.\n2. Toca el botón de los tres puntos y luego **Editar Permisos**.\n3. En **Editar Miembro del Equipo** puedes cambiar su nombre, teléfono, **Estado** (**Activo**, **Inactivo** o **Suspendido**), su **Rol** y sus permisos.\n4. Toca **Guardar Cambios**. Sale \"Miembro actualizado exitosamente\".\n5. Si pones al empleado **Inactivo** o **Suspendido**, ya no puede hacer nada en tu tienda hasta que lo vuelvas a poner **Activo**."
+   },
+   {
+    "titulo": "Cómo eliminar a un empleado del equipo",
+    "faq": false,
+    "texto": "1. En **Equipo**, toca los tres puntos del empleado y luego **Eliminar Miembro**.\n2. Confirma en **Confirmar Eliminación**.\n3. El empleado deja de tener acceso a tu tienda."
+   },
+   {
+    "titulo": "Cómo pide autorización un empleado",
+    "faq": false,
+    "texto": "Cuando un empleado intenta algo que su rol no le permite pero que se puede autorizar, posib le ofrece pedírtelo.\n1. Le sale el aviso **Necesita autorización del dueño**.\n2. Escribe el motivo en **¿Por qué lo necesitas?** (por ejemplo, \"el cliente devolvió el producto\"). Es obligatorio.\n3. Toca **Pedir autorización**. Le sale **Solicitud enviada**.\n4. Si tienes Telegram conectado en Configuración, te llega un aviso con la solicitud.\n5. El empleado puede ver cómo va su solicitud en **Autorizaciones** y tocar **Cancelar solicitud** si ya no la necesita."
+   },
+   {
+    "titulo": "Cómo aprobar o rechazar una solicitud",
+    "faq": false,
+    "texto": "Las solicitudes de tus empleados llegan a **Autorizaciones**, en el grupo **Mis empleados** del menú.\n1. En **Pendientes** ves quién la pidió, cuándo, qué quiere hacer y el **Motivo**.\n2. Toca **Aprobar**. El cambio se hace en ese momento, a nombre del empleado. Sale \"Aprobada: el cambio ya se hizo\".\n3. O toca **Rechazar**. Puedes dejarle una nota al empleado (por ejemplo \"hablemos mañana\") y tocar **Rechazar** otra vez. No se hace ningún cambio.\n4. Lo ya resuelto queda en **Historial** con su estado: **Aprobada**, **Rechazada**, **Cancelada** o **Aprobada, pero no se pudo hacer**.\n5. La pantalla Autorizaciones se actualiza sola cada 30 segundos."
+   },
+   {
+    "titulo": "¿El empleado recibe la invitación por correo?",
+    "faq": true,
+    "texto": "No. Equipo te muestra un enlace después de tocar **Enviar Invitación**; tú se lo mandas al empleado. Si lo pierdes, ese enlace no se vuelve a mostrar en la lista."
+   },
+   {
+    "titulo": "¿Cuánto dura la invitación de un empleado?",
+    "faq": true,
+    "texto": "La invitación vence a los 7 días. Si el empleado la abre después, le sale \"Esta invitación ha expirado\" y tienes que invitarlo de nuevo."
+   },
+   {
+    "titulo": "Me sale \"Ya existe una invitación para este email\"",
+    "faq": true,
+    "texto": "Ese correo ya fue invitado a tu equipo. Búscalo en **Miembros del Equipo** y revisa el estado de su invitación (**Pendiente**, **Aceptada**, **Expirada** o **Revocada**)."
+   },
+   {
+    "titulo": "¿Qué pasa si apruebo una solicitud vieja?",
+    "faq": true,
+    "texto": "Las solicitudes en Autorizaciones duran 7 días. Si tiene más, al aprobarla sale que es muy vieja y debes pedirle al empleado que la vuelva a hacer."
+   },
+   {
+    "titulo": "¿Qué significa \"Aprobada, pero no se pudo hacer\"?",
+    "faq": true,
+    "texto": "Que aprobaste la solicitud pero posib no pudo hacer el cambio, por ejemplo porque algo cambió mientras tanto (la venta ya no existe o no hay stock). Revisa el detalle en **Historial** y habla con el empleado."
+   },
+   {
+    "titulo": "¿Todo lo que un empleado no puede hacer se puede pedir por Autorizaciones?",
+    "faq": true,
+    "texto": "No. Algunas cosas son solo del dueño y no se pueden pedir: el equipo, la suscripción, la configuración, la copia en Google Drive, WhatsApp y los socios. En esos casos el empleado ve \"Solo el dueño de la tienda puede hacer esto.\""
+   },
+   {
+    "titulo": "¿Cómo sabe el empleado que ya aprobé su solicitud?",
+    "faq": true,
+    "texto": "Cuando el empleado tiene posib abierto, le sale un aviso con el resultado: si se hizo el cambio, si lo rechazaste (con tu nota) o si no se pudo hacer. También lo ve en **Autorizaciones**."
+   },
+   {
+    "titulo": "¿Puedo ocultar \"Mis empleados\" del menú si no tengo empleados?",
+    "faq": true,
+    "texto": "Sí. En **Configuración**, en la tarjeta **Menú lateral**, apaga **Mis empleados**. No borra nada y lo puedes volver a mostrar cuando quieras."
+   }
+  ]
+ },
+ {
+  "tema": "suscripcion",
+  "titulo": "Tu plan y suscripción",
+  "menu": "Menú > Suscripción",
+  "quien": "Solo el dueño de la tienda",
+  "requiere": "Internet para pagar",
+  "pedazos": [
+   {
+    "titulo": "Cómo funciona la prueba gratis",
+    "faq": false,
+    "texto": "Al empezar en posib tienes una prueba gratis de 30 días con todo incluido.\n1. En **Suscripción**, la tarjeta **Estado de tu suscripción** dice **Prueba gratuita** y \"Te quedan\" los días de prueba.\n2. Durante la prueba también puedes usar gratis la Tienda Online, Email Marketing y Análisis IA. En el menú dicen **Gratis**.\n3. Cuando faltan 3 días o menos, sale arriba del sistema el aviso \"Tu período de prueba termina en\" con los días que quedan.\n4. Para seguir usando posib después de la prueba, activa tu plan."
+   },
+   {
+    "titulo": "Cómo pagar mi plan",
+    "faq": false,
+    "texto": "El plan de posib se llama **Plan Tienda / Minimercado** y se paga mes a mes.\n1. Abre **Suscripción**.\n2. En la tarjeta **Plan Tienda / Minimercado** toca **Activar plan**. El botón muestra el valor mensual.\n3. Se abre DaviPay (antes ePayco). Elige cómo pagar: **Tarjeta crédito / débito**, **PSE** o **Nequi / Daviplata**.\n4. Termina el pago en DaviPay. El plan se activa apenas se confirma el pago.\n5. Al terminar ves el comprobante con el ID de transacción, el monto y el método de pago. Puedes tocar **Descargar PDF** o **Imprimir**.\n6. Toca **Ver qué incluye** en la tarjeta para ver todo lo que trae el plan."
+   },
+   {
+    "titulo": "Cómo renovar mi plan antes de que venza",
+    "faq": false,
+    "texto": "En **Suscripción** puedes renovar tu plan desde 7 días antes de que venza.\n1. Cuando faltan 7 días o menos, la tarjeta dice \"Tu plan vence el\" y la fecha.\n2. Toca **Renovar plan**.\n3. No pierdes ningún día: el nuevo mes empieza el día que vencía el anterior.\n4. Si todavía faltan más de 7 días, el botón dice **Plan activo** y no deja pagar aún.\n5. En el **Panel de control** también aparece la fila de tu plan con **Pagar ahora** cuando se acerca la fecha."
+   },
+   {
+    "titulo": "Qué incluye mi plan sin costo extra",
+    "faq": false,
+    "texto": "En **Suscripción**, la sección **Incluido sin costo** muestra lo que ya viene con tu plan.\n1. **Análisis con IA** y **Email Marketing** vienen incluidos; no se pagan aparte.\n2. Toca **Ver qué incluye** en cada uno para ver el detalle."
+   },
+   {
+    "titulo": "Cómo activar la Tienda Online",
+    "faq": false,
+    "texto": "La Tienda Online es el único complemento que se paga aparte, en la sección **Complemento opcional** de Suscripción.\n1. Primero debes tener tu plan activo (o estar en la prueba gratis). Si tu plan venció, sale \"Primero activa tu plan y luego podrás agregar la Tienda Online.\" con el botón **Ver el plan**.\n2. Toca **Activar Tienda Online** y paga en DaviPay. El valor es de $14.900 al mes y se suma a tu plan mensual.\n3. Cuando está activa, dice **Complemento activo** y \"Activo hasta el\" con la fecha.\n4. Desde 7 días antes de que venza puedes tocar **Renovar Tienda Online**; el nuevo mes se suma desde la fecha en que vencía.\n5. Si ya se venció, el botón dice **Renovar Tienda Online**."
+   },
+   {
+    "titulo": "Qué pasa cuando se vence mi plan",
+    "faq": false,
+    "texto": "Cuando tu plan o tu prueba gratis se vencen, posib se bloquea hasta que renueves.\n1. Sale la ventana **Tu suscripción ha expirado** sobre el panel.\n2. Toca **Ver Planes y Suscribirse** para ir a Suscripción y pagar.\n3. Tu información no se pierde: al renovar recuperas el acceso con todos tus datos.\n4. La Tienda Online, Email Marketing y Análisis IA también dejan de funcionar mientras el plan está vencido."
+   },
+   {
+    "titulo": "Cómo saber cuánto pago al mes",
+    "faq": false,
+    "texto": "1. Con el plan activo, en **Suscripción** aparece la tarjeta **Tu costo mensual**.\n2. Ahí ves el plan, la Tienda Online si la tienes activa, y el **Total** al mes."
+   },
+   {
+    "titulo": "¿Cuánto dura la prueba gratis de posib?",
+    "faq": true,
+    "texto": "La prueba gratis dura 30 días e incluye todo, también la Tienda Online. En **Suscripción** ves cuántos días te quedan."
+   },
+   {
+    "titulo": "¿Qué formas de pago acepta posib?",
+    "faq": true,
+    "texto": "Pagas por DaviPay (antes ePayco) con tarjeta crédito o débito, PSE, o Nequi / Daviplata. Si tienes dudas o quieres otra forma de pago, toca en Suscripción **¿Dudas con el pago u otra forma de pagar? Escríbeme por WhatsApp**."
+   },
+   {
+    "titulo": "Pagué pero me salió \"Pago Rechazado\", ¿qué hago?",
+    "faq": true,
+    "texto": "El pago no se procesó y el plan no se activó. Toca **Intentar Nuevamente** y revisa los datos de tu tarjeta o el saldo. Si el problema sigue, escribe al soporte por WhatsApp."
+   },
+   {
+    "titulo": "Me sale \"Estamos verificando tu transacción\", ¿ya quedó pagado?",
+    "faq": true,
+    "texto": "Todavía no se confirma. Espera un momento y toca **Verificar nuevamente**. El plan se activa apenas DaviPay confirme el pago."
+   },
+   {
+    "titulo": "¿Pierdo días si renuevo antes de tiempo?",
+    "faq": true,
+    "texto": "No. Si renuevas el plan o la Tienda Online dentro de los 7 días antes de que venzan, el nuevo mes se suma desde la fecha en que vencía."
+   },
+   {
+    "titulo": "¿Se borra mi información si dejo vencer el plan?",
+    "faq": true,
+    "texto": "No. Aunque la suscripción venza, tus datos no se pierden. Al renovar vuelves a entrar con todo como estaba."
+   },
+   {
+    "titulo": "¿Puedo cancelar cuando quiera?",
+    "faq": true,
+    "texto": "Sí. El plan se paga mes a mes; si no renuevas, simplemente se vence al final del mes pagado. En Suscripción dice \"Cancela cuando quieras, sin penalizaciones.\""
+   },
+   {
+    "titulo": "¿Mis empleados pueden pagar el plan?",
+    "faq": true,
+    "texto": "No. **Suscripción** es solo para el dueño de la tienda. Los empleados no la ven en el menú."
+   },
+   {
+    "titulo": "¿Puedo comprar la Tienda Online si mi plan está vencido?",
+    "faq": true,
+    "texto": "No. La Tienda Online es un complemento del plan. Primero renueva tu plan y luego activa la Tienda Online."
+   }
+  ]
+ }
+]

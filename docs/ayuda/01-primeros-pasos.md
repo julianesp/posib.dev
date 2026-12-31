@@ -61,11 +61,23 @@ La campana de la barra de arriba de posib junta los avisos: pedidos de la tienda
 
 El botón **Actualizar** (la flecha en círculo) recarga la página con los datos al día. Sirve en posib instalado como app, donde no está el botón del navegador. Sin internet no recarga.
 
+## Cómo resolver una duda con el botón de ayuda
+
+En posib puedes resolver dudas sin salir de lo que estás haciendo.
+
+1. Toca **¿Dudas?** en la barra de arriba (en el celular es el signo de interrogación). En el Punto de Venta está arriba, junto al botón de actualizar.
+2. Se abre **¿Tienes dudas?** con las preguntas de la pantalla donde estás. Toca una para ver la respuesta.
+3. Si no está la tuya, escríbela en el buscador: salen respuestas de todas las guías.
+4. Si conectaste tu clave de Gemini en **Configuración**, también puedes tocar **Preguntar a la IA**. La IA solo explica: no cambia ni borra nada.
+5. Si nada te sirve, toca **Escribir a soporte** para preguntar por WhatsApp.
+
+En las ventanas delicadas, como anular una venta o cerrar la caja, también hay ayudas ahí mismo.
+
 ## Cómo usar la guía de uso
 
 posib trae guías para aprender cada función.
 
-1. Toca el botón de ayuda (el signo de interrogación) de la barra de arriba. Se abre **Guía de uso**, con **En esta pantalla** primero y luego **Todas las guías**.
+1. Toca **¿Dudas?** en la barra de arriba (en el celular es el signo de interrogación) y luego **Guía paso a paso**. Se abre **Guía de uso**, con **En esta pantalla** primero y luego **Todas las guías**.
 2. Elige una guía. Algunas tienen **Mira cómo** (una demostración animada) y **Hazlo tú** (los pasos).
 3. En cada paso, **Mostrarme dónde** señala el botón en la pantalla. Toca **Volver a la guía** para seguir.
 4. Termina con **Entendido**.
@@ -116,7 +128,7 @@ Solo sale en Chrome, Edge o Android, y no sale si ya lo instalaste o si antes to
 **Crecimiento Mensual** de posib compara lo que llevas de este mes contra todo el mes pasado. Al inicio del mes suele salir negativo.
 
 ### No encuentro el botón de ayuda en el Punto de Venta.
-En el computador, el Punto de Venta de posib no muestra la barra de arriba, para dar espacio al carrito. Abre la guía desde otra pantalla, o usa **¿Cómo funciona la caja?** en el panel de la caja.
+En el Punto de Venta de posib, el signo de interrogación está arriba, junto al botón de actualizar y el de accesibilidad. La caja tiene además su propia ayuda: **¿Cómo funciona la caja?**.
 
 ### Sale «No pudimos cargar los datos de tu tienda».
 posib no pudo traer los datos, casi siempre por la conexión. Revisa el internet y toca **Actualizar**.

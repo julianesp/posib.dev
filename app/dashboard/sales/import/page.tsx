@@ -1,5 +1,6 @@
 "use client";
 
+import { AyudaButton } from "@/components/ayuda/AyudaProvider";
 import { useMemo, useState, useRef } from "react";
 import Link from "next/link";
 import { useAuth } from "@clerk/nextjs";
@@ -172,6 +173,7 @@ export default function ImportSalesPage() {
             Sube el reporte de ventas exportado desde Siigo (.xlsx o .csv). Las
             ventas se registran como históricas: no modifican el inventario.
           </p>
+          <AyudaButton punto="importarVentas" />
         </div>
       </div>
 

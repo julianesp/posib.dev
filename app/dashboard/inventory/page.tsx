@@ -1,5 +1,6 @@
 "use client";
 
+import { AyudaButton } from "@/components/ayuda/AyudaProvider";
 import { useState, useEffect, useMemo, Suspense } from "react";
 import { formatStock, parseStockInput, stockUnitLabel } from "@/lib/stock-format";
 import { isSoldByWeight, roundWeight } from "@/lib/weight";
@@ -687,6 +688,7 @@ function InventoryContent() {
             <DialogDescription className="text-black">
               Actualiza la cantidad disponible de {editingProduct?.name}
             </DialogDescription>
+          <AyudaButton punto="ajustarStock" />
           </DialogHeader>
 
           {editingProduct && (

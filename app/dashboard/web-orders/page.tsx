@@ -1,5 +1,6 @@
 'use client';
 
+import { ayudaHtml } from '@/lib/ayuda/ayuda';
 import { useState, useEffect } from 'react';
 import { useAuth } from '@clerk/nextjs';
 import { useRouter } from 'next/navigation';
@@ -229,6 +230,7 @@ export default function WebOrdersPage() {
         ${buildItemsHtml(order)}
         ${referenceBlock}
         <p style="font-size:13px;color:#4b5563;text-align:left">⚠️ Al confirmar se descuenta el inventario y se habilita la factura pagada.</p>
+        ${await ayudaHtml('confirmarPedido')}
       `,
       input: existingReference ? undefined : 'text',
       inputPlaceholder: 'Referencia de Nequi (ej. M1234567)',

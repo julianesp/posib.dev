@@ -1,5 +1,6 @@
 "use client";
 
+import { AyudaButton } from "@/components/ayuda/AyudaProvider";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@clerk/nextjs";
@@ -376,6 +377,7 @@ export function CashRegisterControl({
             <DialogDescription>
               ¿Con cuánto efectivo empiezas? Es la base para dar cambio. Si no dejas base, escribe 0.
             </DialogDescription>
+            <AyudaButton punto="abrirCaja" />
           </DialogHeader>
           <label className="text-sm font-medium" htmlFor="cash-base">
             Base en efectivo
@@ -413,6 +415,7 @@ export function CashRegisterControl({
             <DialogDescription>
               Si pagas algo con plata de la caja, anótalo aquí para que el cierre no salga con faltante.
             </DialogDescription>
+            <AyudaButton punto="movimientoCaja" />
           </DialogHeader>
 
           <div className="grid grid-cols-2 gap-2" role="group" aria-label="Tipo de movimiento">
@@ -500,6 +503,7 @@ export function CashRegisterControl({
             <DialogDescription>
               Cuenta el efectivo del cajón y escribe cuánto hay. posib te dice si cuadra.
             </DialogDescription>
+            <AyudaButton punto="cerrarCaja" />
           </DialogHeader>
 
           {summary ? (

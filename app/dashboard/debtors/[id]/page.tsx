@@ -1,5 +1,6 @@
 'use client';
 
+import { AyudaButton } from "@/components/ayuda/AyudaProvider";
 import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '@clerk/nextjs';
@@ -560,6 +561,7 @@ export default function DebtorDetailPage() {
               <CardTitle>
                 {paymentMode === 'abono' ? 'Abonar' : 'Registrar Pago'} - Venta #{selectedSale.sale_number}
               </CardTitle>
+              <AyudaButton punto="abono" />
             </CardHeader>
             <CardContent className="space-y-6">
               {/* Información de la venta */}

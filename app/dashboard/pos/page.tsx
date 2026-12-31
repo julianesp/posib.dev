@@ -1,5 +1,6 @@
 "use client";
 
+import HelpButton from "@/components/help/HelpButton";
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { useAuth } from "@clerk/nextjs";
 import { useUser } from "@clerk/nextjs";
@@ -2648,6 +2649,11 @@ export default function POSPage() {
         <AccessibilityMenu
           showPosOptions
           className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-gray-300 bg-white text-gray-800 hover:border-brand hover:text-brand"
+        />
+        {/* En celular las ayudas ya están en la barra de arriba. */}
+        <HelpButton
+          iconOnly
+          className="hidden h-8 w-8 min-w-8 rounded-full border border-gray-300 bg-white px-0 text-gray-800 hover:border-brand hover:bg-white hover:text-brand md:inline-flex"
         />
       </div>
 

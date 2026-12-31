@@ -24,6 +24,7 @@ Después vienen secciones `##`, una por tarea ("Cómo hacer X"), con pasos numer
 - Describir solo lo que la app hace hoy en `main`. Nada de funciones ocultas (facturación electrónica) ni de PR sin fusionar.
 - Si cambia el texto de un botón en el código, cambiarlo también aquí.
 - Español sencillo, de "tú", sin palabras técnicas.
+- Después de editar, correr `node scripts/gen-ayuda.mjs`: genera `lib/ayuda/guias.generated.json`, que es lo que muestra el botón **¿Dudas?** y lo único que puede usar la IA para responder.
 
 ## Guías
 - [Primeros pasos: el panel de control y el menú](01-primeros-pasos.md)

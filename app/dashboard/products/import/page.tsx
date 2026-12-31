@@ -1,5 +1,6 @@
 "use client";
 
+import { AyudaButton } from "@/components/ayuda/AyudaProvider";
 import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@clerk/nextjs";
@@ -220,6 +221,7 @@ export default function ImportProductsPage() {
             Trae tu lista de productos desde Siigo u otro sistema POS: sube el Excel (.xlsx) o CSV
             exportado. Se pasan códigos, nombres, categorías, precios, IVA y unidades.
           </p>
+          <AyudaButton punto="importarProductos" />
         </div>
       </div>
 

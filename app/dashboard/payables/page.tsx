@@ -1,5 +1,6 @@
 "use client";
 
+import { AyudaButton } from "@/components/ayuda/AyudaProvider";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@clerk/nextjs";
@@ -585,6 +586,7 @@ function NewBillDialog({
           <DialogDescription>
             Una compra que te fiaron y tienes que pagar después.
           </DialogDescription>
+          <AyudaButton punto="anotarDeuda" />
         </DialogHeader>
 
         <div className="space-y-4">
@@ -765,6 +767,7 @@ function PayDialog({
             Debes {formatCurrency(bill.pending)}
             {bill.status === "parcial" && ` de ${formatCurrency(bill.total)}`}.
           </DialogDescription>
+          <AyudaButton punto="pagarProveedor" />
         </DialogHeader>
 
         <div className="space-y-4">

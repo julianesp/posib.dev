@@ -1,5 +1,6 @@
 "use client";
 
+import { ayudaHtml } from "@/lib/ayuda/ayuda";
 import { useState, useEffect, useRef, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -335,6 +336,7 @@ function SalesContent() {
 
   const handleVoidSale = async (sale: SaleWithRelations) => {
     const itemsCount = sale.items?.length || 0;
+    const ayudas = await ayudaHtml(sale.payment_method === "credito" ? "anularFiada" : "anular");
     const result = await SwalOriginal.fire({
       title: "¿Anular esta venta?",
       html: `<div class="text-left">
@@ -348,6 +350,7 @@ function SalesContent() {
             <li>🧾 Queda en el historial marcada como anulada y no cuenta en los totales ni en la caja</li>
           </ul>
         </div>
+        ${ayudas}
       </div>`,
       input: "text",
       inputLabel: "Motivo (opcional)",
@@ -407,6 +410,7 @@ function SalesContent() {
       </div>
 
       <p class="text-red-600 font-semibold">Esta acción no se puede deshacer</p>
+      ${await ayudaHtml("anular")}
     </div>`;
 
     const result = await SwalOriginal.fire({

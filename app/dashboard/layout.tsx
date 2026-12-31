@@ -41,6 +41,7 @@ import { OfflineModeBanner } from "@/components/OfflineModeBanner";
 import { readStoredAccent, setAccent } from "@/lib/accent";
 import { TenantProvider, useTenant } from "@/lib/tenant-context";
 import { GuideProvider } from "@/components/guide/GuideProvider";
+import { AyudaProvider } from "@/components/ayuda/AyudaProvider";
 import styles from "./styles/Layout.module.scss";
 import { cn } from "@/lib/utils";
 import { readAccessCache, saveAccessCache } from "@/lib/fast-entry";
@@ -484,6 +485,7 @@ function DashboardLayoutInner({
   return (
     <OfflineProvider>
       <GuideProvider nudgesEnabled={!loading && !isSuperAdmin}>
+      <AyudaProvider>
       <NoIndexMeta />
       {/* Modal de notificación de trial - solo se muestra para usuarios en trial (no team members) */}
       {!loading && !offlineMode && !isSuperAdmin && !isTeamMember &&
@@ -630,6 +632,7 @@ function DashboardLayoutInner({
         {/* Presentación de beneficios para usuarios nuevos (se apaga con "No mostrar" o en Configuración). */}
         {!loading && !offlineMode && !isTeamMember && !isSuperAdmin && subscriptionInfo?.canAccess && <WelcomeTour />}
       </div>
+      </AyudaProvider>
       </GuideProvider>
     </OfflineProvider>
   );

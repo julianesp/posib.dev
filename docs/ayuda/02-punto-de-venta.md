@@ -141,3 +141,6 @@ Tu tienda en posib aún no tiene productos. Toca **Crear Mi Primer Producto**, o
 
 ### Procesé una venta por error, ¿cómo la deshago?
 Desde el Punto de Venta de posib no se anula. Ábrela en **Ventas** y anúlala desde su detalle.
+
+### ¿Cómo apago la voz y los sonidos al vender?
+Entra a **Menú > Configuración** y abre **Voz y sonidos al vender**. Ahí apagas la voz de «¿Con cuánto paga?», el total en voz alta y los pitidos, uno por uno o con **Apagar todos**. Se guarda solo en ese equipo.
