@@ -9,7 +9,7 @@ import type { UserProfile } from '@/lib/types';
 const WORKER_URL =
   process.env.NEXT_PUBLIC_WORKER_URL || 'https://tienda-pos-api.julii1295.workers.dev';
 
-export const maxDuration = 30;
+export const maxDuration = 60;
 
 /**
  * Duda escrita por el tendero → respuesta de Gemini basada en docs/ayuda.

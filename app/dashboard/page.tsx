@@ -52,6 +52,7 @@ import { Product } from "@/lib/cloudflare-api";
 import { differenceInDays } from "date-fns";
 import Link from "next/link";
 import { PageGlossary } from "@/components/dashboard/page-glossary";
+import { BusinessStatusCard } from "@/components/dashboard/business-status-card";
 import { DianThresholdsCard } from "@/components/dashboard/dian-thresholds-card";
 import { AutoHelpToggle } from "@/components/help/AutoHelpToggle";
 import { PlanPaymentRow } from "@/components/subscription/plan-payment-row";
@@ -454,6 +455,9 @@ export default function DashboardPage() {
           </div>
         </Link>
       </div>
+
+      {/* Estado del negocio con un clic (solo el dueño: resume ventas y fiados) */}
+      {isOwner && <BusinessStatusCard />}
 
       {/* Hasta cuándo está pagado el plan, con acceso directo al pago (solo el dueño) */}
       {ownerProfile && (

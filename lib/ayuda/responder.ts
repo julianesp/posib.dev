@@ -2,8 +2,12 @@
 // Se paga con la clave de Gemini de la tienda (nunca con la del sistema: su cupo
 // gratis es de 5 por minuto entre todas las tiendas).
 
-import { fetchGemini, GeminiTimeoutError } from '@/lib/gemini-model';
+import { fetchGeminiRapido, GEMINI_MODELS, GeminiTimeoutError } from '@/lib/gemini-model';
 import { buscarAyuda, type GuiaAyuda } from './ayuda';
+
+// Aquí importa contestar rápido: primero el modelo liviano (~10 s cuando los otros
+// tardan más de 30 o dan 503) y los demás de relevo.
+const MODELOS = [...GEMINI_MODELS].sort((a, b) => Number(b.includes('lite')) - Number(a.includes('lite')));
 
 export interface RespuestaAyuda {
   /** false = las guías no lo dicen; la app ofrece escribir a soporte. */
@@ -18,6 +22,7 @@ export function armarPrompt(guias: GuiaAyuda[], pregunta: string, tema: string):
     guia &&
       `# ${guia.titulo}\nSe llega por: ${guia.menu}\nQuién la ve: ${guia.quien}\nRequiere: ${guia.requiere}\n\n` +
         guia.pedazos.map((p) => `## ${p.titulo}\n${p.texto}`).join('\n\n'),
+    `# Pantallas de posib\n${guias.map((g) => `- ${g.titulo}: ${g.menu}`).join('\n')}`,
     ...otros.map((r) => `## (${r.guia}) ${r.titulo}\n${r.texto}`),
   ]
     .filter(Boolean)
@@ -37,6 +42,8 @@ ${pregunta.replace(/[<>]/g, ' ')}
 
 REGLAS:
 - Responde solo con lo que dicen las guías. No inventes botones, pasos, precios ni funciones.
+- Tú no ves los datos de su tienda (ventas, clientes, deudas, inventario). Si pregunta por ellos, dile en qué
+  pantalla los ve y qué mirar ahí; eso cuenta como "sabe": true.
 - Si las guías no responden la duda, o no es sobre posib, pon "sabe": false y "respuesta": "".
 - Español sencillo, de "tú", máximo 4 frases o 5 pasos cortos numerados. Nombres de botones en **negrita**.
 - Tú no puedes hacer nada en el sistema: explica cómo lo hace el tendero.
@@ -45,21 +52,17 @@ REGLAS:
 Devuelve ÚNICAMENTE un JSON: { "sabe": true, "respuesta": "..." }`;
 }
 
-export async function responderDuda(
-  guias: GuiaAyuda[],
-  pregunta: string,
-  tema: string,
-  apiKey: string
-): Promise<RespuestaAyuda> {
+/** Pregunta corta a Gemini con respuesta en JSON. Los errores ya vienen en palabras del tendero. */
+export async function geminiJson<T>(apiKey: string, prompt: string): Promise<T> {
   let res: Response;
   try {
-    res = await fetchGemini(
+    res = await fetchGeminiRapido(
       apiKey,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          contents: [{ parts: [{ text: armarPrompt(guias, pregunta, tema) }] }],
+          contents: [{ parts: [{ text: prompt }] }],
           generationConfig: {
             responseMimeType: 'application/json',
             temperature: 0.2,
@@ -67,7 +70,7 @@ export async function responderDuda(
           },
         }),
       },
-      { perModelTimeoutMs: 12_000, totalTimeoutMs: 25_000 }
+      { models: MODELOS, relevoMs: 6_000, totalTimeoutMs: 45_000 }
     );
   } catch (error) {
     if (error instanceof GeminiTimeoutError) throw error;
@@ -81,16 +84,27 @@ export async function responderDuda(
     }
     throw new Error('La IA está saturada en este momento. Intenta de nuevo en unos segundos.');
   }
-  const data = await res.json();
-  const text: string = (data.candidates?.[0]?.content?.parts ?? [])
-    .filter((p: { thought?: boolean }) => !p.thought)
-    .map((p: { text?: string }) => p.text ?? '')
-    .join('');
   try {
-    const out = JSON.parse(text) as Partial<RespuestaAyuda>;
-    const respuesta = typeof out.respuesta === 'string' ? out.respuesta.trim().slice(0, 2000) : '';
-    return { sabe: out.sabe === true && !!respuesta, respuesta };
+    const data = await res.json();
+    const text: string = (data.candidates?.[0]?.content?.parts ?? [])
+      .filter((p: { thought?: boolean }) => !p.thought)
+      .map((p: { text?: string }) => p.text ?? '')
+      .join('');
+    const out = JSON.parse(text);
+    if (!out || typeof out !== 'object') throw new Error('vacía');
+    return out as T;
   } catch {
     throw new Error('La IA no respondió bien. Intenta de nuevo.');
   }
+}
+
+export async function responderDuda(
+  guias: GuiaAyuda[],
+  pregunta: string,
+  tema: string,
+  apiKey: string
+): Promise<RespuestaAyuda> {
+  const out = await geminiJson<Partial<RespuestaAyuda>>(apiKey, armarPrompt(guias, pregunta, tema));
+  const respuesta = typeof out.respuesta === 'string' ? out.respuesta.trim().slice(0, 2000) : '';
+  return { sabe: out.sabe === true && !!respuesta, respuesta };
 }

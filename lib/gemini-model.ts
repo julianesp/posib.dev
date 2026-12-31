@@ -77,3 +77,71 @@ export async function fetchGemini(
   if (!response) throw new GeminiTimeoutError();
   return response;
 }
+
+export interface FetchGeminiRapidoOptions {
+  models: string[];
+  /** Si un modelo no ha contestado en este tiempo, se lanza también el siguiente. */
+  relevoMs: number;
+  totalTimeoutMs: number;
+}
+
+/**
+ * Para preguntas cortas en las que el tendero está esperando: no aguarda a que un
+ * modelo lento falle para probar el siguiente, los pone a competir. Gana la primera
+ * respuesta OK y se cancelan los demás. Una clave inválida (400/401/403) se
+ * devuelve de una; si todos fallan, la última respuesta de error.
+ */
+export function fetchGeminiRapido(
+  apiKey: string,
+  init: RequestInit,
+  { models, relevoMs, totalTimeoutMs }: FetchGeminiRapidoOptions,
+): Promise<Response> {
+  return new Promise((resolve, reject) => {
+    const aborts: AbortController[] = [];
+    let siguiente = 0;
+    let activos = 0;
+    let listo = false;
+    let ultima: Response | undefined;
+    let ultimoError: unknown;
+    let relevo: ReturnType<typeof setTimeout> | undefined;
+
+    const terminar = (fin: () => void, ganador?: AbortController) => {
+      if (listo) return;
+      listo = true;
+      clearTimeout(relevo);
+      clearTimeout(tope);
+      aborts.forEach((a) => a !== ganador && a.abort());
+      fin();
+    };
+    const tope = setTimeout(() => terminar(() => reject(new GeminiTimeoutError())), totalTimeoutMs);
+
+    const lanzar = () => {
+      clearTimeout(relevo);
+      if (listo) return;
+      if (siguiente >= models.length) {
+        if (activos === 0) terminar(() => (ultima ? resolve(ultima) : reject(ultimoError)));
+        return;
+      }
+      const model = models[siguiente++];
+      const abort = new AbortController();
+      aborts.push(abort);
+      activos++;
+      fetch(`${geminiUrl(model)}?key=${apiKey}`, { ...init, signal: abort.signal }).then(
+        (res) => {
+          activos--;
+          if (res.ok || !RETRY_WITH_NEXT_MODEL.has(res.status)) return terminar(() => resolve(res), abort);
+          if (!listo) console.warn(`Gemini ${model} respondió ${res.status}; probando el siguiente modelo`);
+          ultima = res;
+          lanzar();
+        },
+        (error) => {
+          activos--;
+          ultimoError = error;
+          lanzar();
+        },
+      );
+      relevo = setTimeout(lanzar, relevoMs);
+    };
+    lanzar();
+  });
+}

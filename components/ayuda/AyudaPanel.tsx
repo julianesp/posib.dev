@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useMemo, useState, type FormEvent } from "react";
+import Link from "next/link";
 import { useAuth } from "@clerk/nextjs";
 import { BookOpen, ChevronDown, Loader2, MessageCircle, Search, Sparkles } from "lucide-react";
 import {
@@ -13,7 +14,9 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useGuide } from "@/components/guide/GuideProvider";
-import { buscarAyuda, loadGuias, preguntasDe, type GuiaAyuda } from "@/lib/ayuda/ayuda";
+import { buscarAyuda, loadGuias, preguntaPorDeudores, preguntasDe, type GuiaAyuda } from "@/lib/ayuda/ayuda";
+import { getDebtorCustomers } from "@/lib/cloudflare-credit-helpers";
+import { formatCurrency } from "@/lib/utils";
 import { getSelectedTenantId, getUserProfile } from "@/lib/cloudflare-api";
 import { hasAIAccess } from "@/lib/cloudflare-subscription-helpers";
 import type { UserProfile } from "@/lib/types";
@@ -79,6 +82,27 @@ export function AyudaPanel({ tema, preguntas, onClose }: AyudaAbierta & { onClos
     if (!guias) return [];
     return buscando ? buscarAyuda(guias, texto, tema) : preguntasDe(guias, tema, preguntas);
   }, [guias, buscando, texto, tema, preguntas]);
+
+  // "¿Quién me debe?": respuesta con los datos de la tienda. Los nombres se quedan
+  // en la pantalla, no van a la IA. Sin permiso o sin internet, no sale.
+  const porDeudores = buscando && preguntaPorDeudores(texto);
+  const [deudores, setDeudores] = useState<{ nombre: string; debe: number }[] | null>(null);
+  useEffect(() => {
+    if (!porDeudores || deudores) return;
+    let vivo = true;
+    getDebtorCustomers(getToken).then(
+      (cs) =>
+        vivo &&
+        setDeudores(
+          cs.map((c) => ({ nombre: c.name, debe: c.current_debt || 0 })).sort((a, b) => b.debe - a.debe),
+        ),
+      () => {},
+    );
+    return () => {
+      vivo = false;
+    };
+  }, [porDeudores, deudores, getToken]);
+
   const visibles = buscando || todas ? resultados : resultados.slice(0, INICIALES);
   const guia = guias?.find((g) => g.tema === tema);
 
@@ -154,12 +178,45 @@ export function AyudaPanel({ tema, preguntas, onClose }: AyudaAbierta & { onClos
             {ia && (
               <div className="mb-3 rounded-xl border border-gray-200 bg-gray-50 p-3">
                 <TextoAyuda texto={ia.texto} />
+                {ia.tipo === "error" && resultados.length > 0 && (
+                  <p className="mt-1 text-sm text-gray-700">Mientras tanto, mira las respuestas de abajo.</p>
+                )}
                 {ia.tipo === "ok" && (
                   <p className="mt-2 text-xs text-gray-600">Respuesta de la IA basada en las guías de posib. Puede equivocarse.</p>
                 )}
               </div>
             )}
           </div>
+
+          {porDeudores && deudores && (
+            <div className="mb-3 rounded-xl border border-brand/30 bg-brand-light p-3 text-sm text-gray-900">
+              {deudores.length === 0 ? (
+                <p>No, ningún cliente te debe en este momento.</p>
+              ) : (
+                <>
+                  <p className="font-semibold">
+                    {deudores.length === 1 ? "1 cliente te debe" : `${deudores.length} clientes te deben`}{" "}
+                    {formatCurrency(deudores.reduce((s, d) => s + d.debe, 0))}
+                  </p>
+                  <ul className="mt-1.5 space-y-1">
+                    {deudores.slice(0, 3).map((d, i) => (
+                      <li key={i} className="flex justify-between gap-3">
+                        <span className="min-w-0 truncate">{d.nombre}</span>
+                        <span className="shrink-0 tabular-nums">{formatCurrency(d.debe)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+              <Link
+                href="/dashboard/debtors"
+                onClick={onClose}
+                className="mt-2 inline-flex min-h-[40px] items-center font-medium text-brand underline"
+              >
+                Ver Deudores
+              </Link>
+            </div>
+          )}
 
           {!guias && !fallo && <p className="py-6 text-center text-sm text-gray-600">Cargando ayudas…</p>}
           {fallo && (

@@ -25,6 +25,16 @@ El Panel de control de posib reúne los números del día y los avisos important
 
 Si la tienda no tiene productos, sale **Crear Productos Demo** para probar con productos de muestra.
 
+## Cómo ver el estado de tu negocio con un clic
+
+En el Panel de control de posib, el dueño puede saber cómo va la tienda sin hacer cuentas.
+
+1. En el Panel de control, toca **Ver cómo va mi negocio**.
+2. Arriba sale si vas bien o si hay algo por revisar, y cuánto vendiste en los últimos 30 días.
+3. Debajo están tus ventas frente a los 30 días anteriores, lo que te deben, lo agotado y lo que está por vencer. Toca cada uno para abrirlo.
+4. Unos segundos después salen tres consejos de la IA, que se renuevan una vez al día. Si la IA no está disponible, las cifras salen igual.
+5. **Ver el análisis completo** abre Análisis IA.
+
 ## Cómo moverme por el menú
 
 El menú de posib tiene todas las secciones de la tienda.
@@ -67,7 +77,7 @@ En posib puedes resolver dudas sin salir de lo que estás haciendo.
 
 1. Toca **¿Dudas?** en la barra de arriba (en el celular es el signo de interrogación). En el Punto de Venta está arriba, junto al botón de actualizar.
 2. Se abre **¿Tienes dudas?** con las preguntas de la pantalla donde estás. Toca una para ver la respuesta.
-3. Si no está la tuya, escríbela en el buscador: salen respuestas de todas las guías.
+3. Si no está la tuya, escríbela en el buscador: salen respuestas de todas las guías. Si preguntas quién te debe, por ejemplo "¿cuánto me deben?", ves ahí mismo cuántos clientes son y el total.
 4. Si conectaste tu clave de Gemini en **Configuración**, también puedes tocar **Preguntar a la IA**. La IA solo explica: no cambia ni borra nada.
 5. Si nada te sirve, toca **Escribir a soporte** para preguntar por WhatsApp.
 

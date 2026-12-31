@@ -11,6 +11,10 @@ jest.mock('@/components/guide/GuideProvider', () => ({ useGuide: () => ({ openCe
 jest.mock('@/lib/cloudflare-api', () => ({ getUserProfile: jest.fn(), getSelectedTenantId: () => 't1' }));
 jest.mock('@/lib/cloudflare-subscription-helpers', () => ({ hasAIAccess: () => true }));
 
+jest.mock('@/lib/cloudflare-credit-helpers', () => ({
+  getDebtorCustomers: jest.fn(async () => [{ name: 'Ana', current_debt: 5000 }, { name: 'Luis', current_debt: 20000 }]),
+}));
+
 const perfil = getUserProfile as jest.Mock;
 const buscador = () => screen.getByLabelText('Escribe tu duda');
 
@@ -23,6 +27,15 @@ describe('AyudaPanel', () => {
     expect(screen.getByText('¿Si anulo una venta fiada, se borra la deuda del cliente?')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Preguntar a la IA' })).toBeNull();
     expect(screen.getByRole('link', { name: /soporte/ })).toHaveAttribute('href', expect.stringContaining('anular%20venta%20fiada'));
+  });
+
+  it('«tengo clientes que me han fiado?» se contesta con los datos, sin IA', async () => {
+    perfil.mockResolvedValue({});
+    render(<AyudaPanel tema="ventas" preguntas={[]} onClose={jest.fn()} />);
+    fireEvent.change(buscador(), { target: { value: 'tengo clientes que me han fiado?' } });
+    expect(await screen.findByText(/2 clientes te deben.*25\.000/)).toBeInTheDocument();
+    expect(screen.getByText('Luis')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Ver Deudores' })).toHaveAttribute('href', '/dashboard/debtors');
   });
 
   it('con clave de Gemini deja preguntar y muestra la respuesta sin HTML', async () => {

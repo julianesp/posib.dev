@@ -188,6 +188,19 @@ export function buscarAyuda(guias: GuiaAyuda[], pregunta: string, tema?: string,
     .map(({ d }) => ({ ...d.p, tema: d.g.tema, guia: d.g.titulo }));
 }
 
+/**
+ * ¿Pregunta quién le debe, y no cómo se hace? ("tengo clientes que me han fiado?",
+ * "cuánto me deben"). Se contesta con los datos de la tienda, sin IA.
+ */
+export function preguntaPorDeudores(pregunta: string): boolean {
+  const t = normalizar(pregunta);
+  return (
+    /\b(quien|quienes|cuant[oa]s?|cual|cuales|tengo|hay|clientes?)\b/.test(t) &&
+    /\b(fiad[oa]s?|fiaron|fie|deben?|debiendo|deudor(es)?|deudas?)\b/.test(t) &&
+    !/\b(como|puedo|debo|proveedor(es)?|si|anul\w*|borr\w*|elimin\w*|por que|porque)\b/.test(t)
+  );
+}
+
 /** Primero las preguntas del punto, luego las demás de su guía. */
 export function preguntasDe(guias: GuiaAyuda[], tema: string, primero: readonly string[] = []): Resultado[] {
   const g = guias.find((x) => x.tema === tema);
