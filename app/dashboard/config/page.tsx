@@ -43,6 +43,7 @@ import { FacturacionElectronicaConfig } from "@/components/config/facturacion-el
 import { GoogleDriveBackupConfig } from "@/components/config/google-drive-backup-config";
 import { AccentConfig } from "@/components/config/accent-config";
 import { MenuGroupsConfig } from "@/components/config/menu-groups-config";
+import { SaleSoundsConfig } from "@/components/config/sale-sounds-config";
 import { WelcomeTourConfig } from "@/components/dashboard/welcome-tour";
 import PosReviewCard from "@/components/dashboard/PosReviewCard";
 import { landingConfig } from "@/lib/landing-config";
@@ -260,6 +261,11 @@ export default function ConfigPage() {
           {/* Menú lateral: mostrar u ocultar «Vende más» y «Mis empleados» */}
           <div id="menu-lateral">
             <MenuGroupsConfig />
+          </div>
+
+          {/* Voz y sonidos del Punto de Venta: encender o apagar cada uno */}
+          <div id="sonidos-al-vender">
+            <SaleSoundsConfig />
           </div>
 
           {/* Presentación de bienvenida: activarla, apagarla o verla de nuevo */}

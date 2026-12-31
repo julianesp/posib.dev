@@ -12,6 +12,7 @@ import { PWAInstallPrompt } from "@/components/dashboard/pwa-install-prompt";
 import { MonthlyReportModal } from "@/components/dashboard/monthly-report-modal";
 import { NewInterfaceAnnouncement } from "@/components/dashboard/new-interface-announcement";
 import { PayablesAnnouncement } from "@/components/dashboard/payables-announcement";
+import { SaleSoundsAnnouncement } from "@/components/dashboard/sale-sounds-announcement";
 import { ReviewRequestModal } from "@/components/dashboard/review-request-modal";
 import { WelcomeTour } from "@/components/dashboard/welcome-tour";
 import { FirstProductsHelp } from "@/components/dashboard/first-products-help";
@@ -614,6 +615,9 @@ function DashboardLayoutInner({
         {!loading && !offlineMode && !isTeamMember && !isSuperAdmin && subscriptionInfo?.canAccess && (
           <PayablesAnnouncement />
         )}
+
+        {/* Novedad: la voz y los sonidos al vender se pueden apagar (dueños y empleados). */}
+        {!loading && !offlineMode && !isSuperAdmin && subscriptionInfo?.canAccess && <SaleSoundsAnnouncement />}
 
         {/* Tras un mes de uso, en la mañana: pedir calificación (va a moderación + aviso por Telegram). */}
         {!loading && !offlineMode && !isTeamMember && !isSuperAdmin && subscriptionInfo?.canAccess && (

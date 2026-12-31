@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { getSaleSounds } from '@/lib/sale-sounds';
 import {
   BrowserMultiFormatReader,
   ChecksumException,
@@ -123,12 +124,15 @@ export function BarcodeScannerZXing({ onDetected, onClose }: BarcodeScannerZXing
     window.setTimeout(() => setLastScanned(''), 2000);
 
     if (navigator.vibrate) navigator.vibrate(200);
-    try {
-      const audio = new Audio(BEEP_SRC);
-      audio.volume = 0.3;
-      audio.play().catch(() => {});
-    } catch {
-      // sin audio: no es grave
+    // El tendero lo puede apagar en Configuración → Voz y sonidos al vender.
+    if (getSaleSounds().cameraBeep) {
+      try {
+        const audio = new Audio(BEEP_SRC);
+        audio.volume = 0.3;
+        audio.play().catch(() => {});
+      } catch {
+        // sin audio: no es grave
+      }
     }
     onDetectedRef.current(code);
   };

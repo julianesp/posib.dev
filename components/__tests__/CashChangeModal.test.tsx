@@ -1,6 +1,7 @@
 /** @jest-environment jsdom */
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { CashChangeModal, VOICE_KEY } from '../pos/cash-change-modal';
+import { CashChangeModal } from '../pos/cash-change-modal';
+import { VOICE_KEY } from '@/lib/sale-sounds';
 import { speak, stopSpeaking } from '@/lib/a11y-audio';
 
 jest.mock('@/lib/a11y-audio', () => ({
@@ -66,6 +67,9 @@ describe('CashChangeModal: ayuda del cambio sin tener que leer', () => {
     act(() => {
       jest.advanceTimersByTime(2000);
     });
+    expect(speakMock).not.toHaveBeenCalled();
+    // Con la voz apagada, tocar una forma de devolver tampoco habla.
+    fireEvent.click(document.querySelector('[data-option="2"]')!);
     expect(speakMock).not.toHaveBeenCalled();
   });
 

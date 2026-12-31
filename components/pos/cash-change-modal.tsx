@@ -10,7 +10,8 @@
 //   $5.000 = dos dibujos), no solo con el número.
 // - Una voz en español dice el billete que se tocó y luego cuánto devolver y
 //   con qué billetes. El parlante del resultado lo repite; el de arriba
-//   apaga o enciende la voz (se recuerda en el equipo).
+//   apaga o enciende la voz (se recuerda en el equipo; también está en
+//   Configuración → Voz y sonidos al vender, lib/sale-sounds.ts).
 // - Abajo, cada forma de devolver se puede tocar: queda marcada y la voz la
 //   dice (ej. "Devuelva dos billetes de 5.000"), por si no tiene el billete
 //   de la forma más fácil.
@@ -32,6 +33,7 @@ import {
   type CashKind,
 } from "@/lib/cash-change";
 import { canSpeak, speak, stopSpeaking } from "@/lib/a11y-audio";
+import { getSaleSounds, setSaleSounds } from "@/lib/sale-sounds";
 import {
   ArrowLeftRight,
   Check,
@@ -68,17 +70,6 @@ export const COIN_METAL: Record<number, { center: string; ring: string }> = {
   200: { center: SILVER, ring: SILVER },
   100: { center: GOLD, ring: GOLD },
 };
-
-export const VOICE_KEY = "posib-cash-voice";
-
-/** Voz encendida salvo que el tendero la haya apagado en este equipo. */
-function voicePref(): boolean {
-  try {
-    return localStorage.getItem(VOICE_KEY) !== "off";
-  } catch {
-    return true;
-  }
-}
 
 /**
  * Billete (rectángulo con su color y un círculo como el retrato) o moneda
@@ -183,7 +174,7 @@ export function CashChangeModal({ isOpen, total, onClose, onCharge }: CashChange
   // Al abrir (siempre es con un toque, así el navegador deja hablar) se dice
   // qué hacer. Al cerrar se calla.
   useEffect(() => {
-    const on = voicePref();
+    const on = getSaleSounds().cashVoice;
     setVoiceOn(on);
     setHasVoice(canSpeak());
     if (on) speak("Toque los billetes y monedas que le dio el cliente.");
@@ -219,22 +210,18 @@ export function CashChangeModal({ isOpen, total, onClose, onCharge }: CashChange
 
   const add = (v: number) => update([...received, v], v);
 
-  /** Marca una forma de devolver y la dice en voz alta. */
+  /** Marca una forma de devolver y, con la voz encendida, la dice. */
   const choose = (i: number) => {
     setChosen(i);
     if (speakTimer.current) clearTimeout(speakTimer.current);
     const opt = options[i];
-    if (hasVoice && opt) speak(optionChosenSpoken(opt));
+    if (hasVoice && voiceOn && opt) speak(optionChosenSpoken(opt));
   };
 
   const toggleVoice = () => {
     const next = !voiceOn;
     setVoiceOn(next);
-    try {
-      localStorage.setItem(VOICE_KEY, next ? "on" : "off");
-    } catch {
-      // Sin almacenamiento: vale solo por ahora.
-    }
+    setSaleSounds({ cashVoice: next });
     if (speakTimer.current) clearTimeout(speakTimer.current);
     if (!next) stopSpeaking();
     else if (paid > 0) sayResult(paid);
@@ -385,7 +372,7 @@ export function CashChangeModal({ isOpen, total, onClose, onCharge }: CashChange
                 )}
                 {options.length > 1 && (
                   <p className="text-center text-xs text-gray-600">
-                    Toque la forma en que va a devolver{hasVoice ? " para escucharla" : ""}.
+                    Toque la forma en que va a devolver{hasVoice && voiceOn ? " para escucharla" : ""}.
                   </p>
                 )}
                 {options.map((opt, i) => (
@@ -410,7 +397,7 @@ export function CashChangeModal({ isOpen, total, onClose, onCharge }: CashChange
                       </span>
                       {i === 0 ? "Forma más fácil" : `Si no tiene ese billete, forma ${i + 1}`}
                     </span>
-                    {hasVoice && (
+                    {hasVoice && voiceOn && (
                       <span
                         aria-hidden="true"
                         className={cn(
