@@ -2,9 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Moon, Sun } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import PosibLogo from "@/components/brand/posib-logo";
-import { setManualTheme } from "@/lib/theme";
+import { ThemeToggle } from "@/components/HourTheme";
 import { AccessibilityMenu } from "@/components/a11y/AccessibilityMenu";
 import { useIsDark } from "@/lib/use-is-dark";
 import { cn } from "@/lib/utils";
@@ -32,7 +32,6 @@ export default function NavbarRueda() {
   const menuRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
-  const toggleTheme = () => setManualTheme(!dark);
   const close = () => setIsMenuOpen(false);
 
   useEffect(() => {
@@ -74,19 +73,12 @@ export default function NavbarRueda() {
             {/* Accesibilidad: letra, contraste, leer en voz alta */}
             <AccessibilityMenu className="p-2 bg-white rounded-full text-gray-700 hover:bg-gray-100 transition-colors duration-200 shadow-md border-2 border-gray-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand" />
 
-            {/* Botón alternar tema */}
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label={dark ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
-              style={{ touchAction: "manipulation" }}
+            {/* Tema: abre un menú con "Según la hora", "Siempre claro" y
+                "Siempre oscuro" (antes solo alternaba, sin dejar elegir). */}
+            <ThemeToggle
+              variant="landing"
               className="p-2 bg-white rounded-full hover:bg-gray-100 transition-colors duration-200 shadow-md border-2 border-gray-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-            >
-              {dark
-                ? <Sun className="h-5 w-5 text-amber-500" />
-                : <Moon className="h-5 w-5 text-gray-700" />
-              }
-            </button>
+            />
 
             {/* Botón hamburguesa */}
             <button

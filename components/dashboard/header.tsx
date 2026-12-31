@@ -163,7 +163,15 @@ export function Header({ onMenuClick, floating = false, pinned = false, hideNoti
   }
 
   return (
-    <header className="app-titlebar sticky top-0 z-10 flex h-16 md:h-20 items-center gap-3 bg-[color-mix(in_srgb,var(--shell-canvas)_88%,transparent)] px-4 md:px-8 backdrop-blur-md">
+    <header className="app-titlebar sticky top-0 z-10 flex h-16 md:h-20 items-center gap-3 px-4 md:px-8">
+      {/* Fondo con desenfoque en una capa aparte, detrás del contenido: con
+          backdrop-filter en el propio header, algunos navegadores de celular
+          no entregaban bien los toques a sus botones y los paneles "fixed" de
+          la bandeja se ubicaban respecto al header y no a la pantalla. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 bg-[color-mix(in_srgb,var(--shell-canvas)_88%,transparent)] backdrop-blur-md"
+      />
       <Button
         variant="ghost"
         size="icon"
