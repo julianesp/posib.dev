@@ -105,6 +105,8 @@ const RULES: Rule[] = [
 
   // ── Ventas ───────────────────────────────────────────────────────────────
   { methods: ['GET'], path: '/api/sales', anyOf: ['view_sales_history', 'access_pos', 'view_reports'] },
+  // Anular una venta (queda en el historial como anulada): mismo permiso que borrarla.
+  { methods: ['POST'], path: '/api/sales/*/anular', anyOf: ['cancel_sales'] },
   { methods: ['POST'], path: '/api/sales', anyOf: ['process_sales'] },
   { methods: ['PUT', 'DELETE'], path: '/api/sales', anyOf: ['cancel_sales'] },
   // Borrar un movimiento de caja (p. ej. una salida de efectivo) descuadra el cierre:

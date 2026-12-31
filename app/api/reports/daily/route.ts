@@ -29,11 +29,14 @@ export async function GET(request: NextRequest) {
       getCustomers(getToken),
     ]);
 
-    // Filtrar ventas del día
-    const startDate = new Date(date + 'T00:00:00');
-    const endDate = new Date(date + 'T23:59:59');
+    // Filtrar ventas del día, en hora de Colombia (UTC-5, sin horario de verano).
+    // Antes se tomaba el día en la hora del servidor (UTC): después de las 7 p. m.
+    // las ventas de la noche quedaban por fuera. Las anuladas no se cuentan.
+    const startDate = new Date(date + 'T00:00:00-05:00');
+    const endDate = new Date(date + 'T23:59:59.999-05:00');
 
     const salesOfDay = allSales.filter((sale) => {
+      if (sale.status === 'cancelada') return false;
       const saleDate = new Date(sale.created_at);
       return saleDate >= startDate && saleDate <= endDate;
     });

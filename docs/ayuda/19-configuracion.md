@@ -76,10 +76,10 @@ En la tarjeta **Recordatorios de fiado por WhatsApp** de Configuración conectas
 
 ## Cómo descargar el reporte de ventas de hoy en Excel
 
-En la tarjeta **Reportes Automáticos de Ventas** de Configuración descargas tus ventas del día.
-1. La primera vez, toca **Activar Reportes Automáticos** (o **Ahora no**).
-2. Toca **Descargar Reporte de Hoy**. Se descarga un archivo de Excel con fecha, producto, cantidad, valores, cliente y teléfono.
-3. Si hoy no hay ventas, sale el aviso **Sin ventas**.
+En la tarjeta **Reporte de ventas en Excel** de Configuración descargas tus ventas del día.
+1. Toca **Descargar Reporte de Hoy**. Se descarga un archivo de Excel con fecha, producto, cantidad, valores, cliente y teléfono. Las ventas anuladas no salen.
+2. Si hoy no hay ventas, sale el aviso **Sin ventas**.
+3. Para recibir cada día un resumen de tus ventas por correo, actívalo en **Email Marketing**, en la tarjeta **Reportes Diarios**. Mira la guía **Email Marketing y Análisis IA**.
 4. Para tener una copia de tus ventas todos los días en Google Drive, mira la guía **Copia de seguridad en Google Drive**.
 
 ## Cómo activar los puntos para mis clientes

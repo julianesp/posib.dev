@@ -419,3 +419,150 @@ describe('DELETE /api/sales/:id', () => {
     expect((await w.call('DELETE', '/api/sales/no-existe')).status).toBe(404);
   });
 });
+
+const saleRow = (w: Worker, id: string) =>
+  w.db.get<{ status: string; amount_pending: number; notes: string | null }>(
+    'SELECT status, amount_pending, notes FROM sales WHERE id = ?',
+    id,
+  )!;
+const customer = (w: Worker, id: string) =>
+  w.db.get<{ current_debt: number; loyalty_points: number }>(
+    'SELECT current_debt, loyalty_points FROM customers WHERE id = ?',
+    id,
+  )!;
+
+describe('POST /api/sales/:id/anular', () => {
+  it('deja la venta en el historial como anulada y devuelve el stock y los puntos', async () => {
+    const { json } = await sell(w, { customer_id: 'cli_rosa', items: [item('prod_gaseosa', 20)] });
+    expect(stockOf(w, 'prod_gaseosa')).toBe(0);
+    expect(customer(w, 'cli_rosa').loyalty_points).toBe(105);
+
+    const res = await w.call('POST', `/api/sales/${json.data.id}/anular`, { reason: 'Se equivocó de producto' });
+
+    expect(res.status).toBe(200);
+    expect(res.json.data.status).toBe('cancelada');
+    expect(saleRow(w, json.data.id).notes).toMatch(/Anulada el .*: Se equivocó de producto/);
+    expect(stockOf(w, 'prod_gaseosa')).toBe(20);
+    expect(customer(w, 'cli_rosa').loyalty_points).toBe(95);
+    // Sigue en el historial, con sus productos
+    const detalle = await w.call('GET', `/api/sales/${json.data.id}`);
+    expect(detalle.status).toBe(200);
+    expect(w.db.get<{ n: number }>('SELECT COUNT(*) AS n FROM sale_items')!.n).toBe(1);
+  });
+
+  it('anular dos veces no devuelve el stock dos veces', async () => {
+    const { json } = await sell(w, { items: [item('prod_pan', 2)] });
+    expect((await w.call('POST', `/api/sales/${json.data.id}/anular`)).status).toBe(200);
+    const again = await w.call('POST', `/api/sales/${json.data.id}/anular`);
+    expect(again.status).toBe(409);
+    expect(stockOf(w, 'prod_pan')).toBe(5);
+  });
+
+  it('una venta fiada anulada sale de la deuda del cliente y ya no recibe abonos', async () => {
+    const { json } = await sell(w, {
+      payment_method: 'credito',
+      customer_id: 'cli_pedro',
+      items: [item('prod_gaseosa', 4)],
+    });
+    expect(customer(w, 'cli_pedro').current_debt).toBe(40000);
+
+    await w.call('POST', `/api/sales/${json.data.id}/anular`);
+
+    expect(customer(w, 'cli_pedro').current_debt).toBe(30000);
+    expect(saleRow(w, json.data.id)).toMatchObject({ status: 'cancelada', amount_pending: 0 });
+    const abono = await w.call('POST', '/api/credit-payments', {
+      sale_id: json.data.id,
+      customer_id: 'cli_pedro',
+      amount: 1000,
+      payment_method: 'efectivo',
+      cashier_id: 'tenant_tienda',
+    });
+    expect(abono.status).toBe(400);
+    expect(abono.json.error).toMatch(/anulada/);
+  });
+
+  it('una venta fiada sin pagar no le quita puntos que nunca recibió', async () => {
+    const { json } = await sell(w, {
+      payment_method: 'credito',
+      customer_id: 'cli_rosa',
+      items: [item('prod_gaseosa', 20)], // $50.000 → 10 puntos, que llegan al pagarla
+    });
+    expect(customer(w, 'cli_rosa').loyalty_points).toBe(95);
+
+    await w.call('POST', `/api/sales/${json.data.id}/anular`);
+
+    expect(customer(w, 'cli_rosa').loyalty_points).toBe(95);
+  });
+
+  it('borrar una venta ya anulada no devuelve el stock otra vez', async () => {
+    const { json } = await sell(w, { items: [item('prod_pan', 3)] });
+    await w.call('POST', `/api/sales/${json.data.id}/anular`);
+    expect(stockOf(w, 'prod_pan')).toBe(5);
+
+    await w.call('DELETE', `/api/sales/${json.data.id}`);
+
+    expect(stockOf(w, 'prod_pan')).toBe(5);
+  });
+
+  it('una venta anulada no se puede volver a activar', async () => {
+    const { json } = await sell(w, { items: [item('prod_pan', 1)] });
+    await w.call('POST', `/api/sales/${json.data.id}/anular`);
+    const res = await w.call('PUT', `/api/sales/${json.data.id}`, { status: 'completada' });
+    expect(res.status).toBe(409);
+    expect(saleRow(w, json.data.id).status).toBe('cancelada');
+  });
+
+  it('responde 404 si la venta es de otra tienda', async () => {
+    const { json } = await sell(w, { items: [item('prod_pan', 1)] });
+    const vecina = createWorker(OTHER_TENANT_ID, w.db);
+    expect((await vecina.call('POST', `/api/sales/${json.data.id}/anular`)).status).toBe(404);
+    expect(saleRow(w, json.data.id).status).toBe('completada');
+  });
+});
+
+describe('pedidos web: el stock solo se devuelve si se había descontado', () => {
+  // Un pedido web descuenta el stock solo cuando el tendero confirma el pago.
+  function webOrder(id: string, status: 'pendiente' | 'completada' | 'cancelada', quantity = 2) {
+    w.db.insert('sales', {
+      id,
+      tenant_id: 'tenant_tienda',
+      sale_number: `WEB-20261231-${id}`,
+      cashier_id: 'tenant_tienda',
+      total: 2500 * quantity,
+      payment_method: 'transferencia',
+      status,
+    });
+    w.db.insert('sale_items', {
+      id: `${id}_item`,
+      tenant_id: 'tenant_tienda',
+      sale_id: id,
+      product_id: 'prod_pan',
+      quantity,
+      unit_price: 2500,
+      subtotal: 2500 * quantity,
+    });
+  }
+
+  it('borrar un pedido web rechazado no repone stock que nunca se descontó', async () => {
+    webOrder('w1', 'pendiente');
+    // Rechazar = pasarlo a cancelada (Pedidos Web)
+    expect((await w.call('PUT', '/api/sales/w1', { status: 'cancelada', payment_status: 'pendiente' })).status).toBe(200);
+    expect(stockOf(w, 'prod_pan')).toBe(5);
+
+    expect((await w.call('DELETE', '/api/sales/w1')).status).toBe(200);
+    expect(stockOf(w, 'prod_pan')).toBe(5);
+  });
+
+  it('borrar un pedido web pendiente no toca el stock', async () => {
+    webOrder('w2', 'pendiente');
+    await w.call('DELETE', '/api/sales/w2');
+    expect(stockOf(w, 'prod_pan')).toBe(5);
+  });
+
+  it('anular un pedido web ya confirmado sí devuelve el stock', async () => {
+    webOrder('w3', 'completada');
+    w.db.sqlite.exec(`UPDATE products SET stock = 3 WHERE id = 'prod_pan'`); // se descontó al confirmarlo
+    await w.call('POST', '/api/sales/w3/anular');
+    expect(stockOf(w, 'prod_pan')).toBe(5);
+  });
+});

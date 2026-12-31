@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useEffect, useMemo, Suspense } from "react";
+import { formatStock, parseStockInput, stockUnitLabel } from "@/lib/stock-format";
+import { isSoldByWeight, roundWeight } from "@/lib/weight";
 import { useAuth } from "@clerk/nextjs";
 import { useSearchParams } from "next/navigation";
 import Image from "next/image";
@@ -88,6 +90,8 @@ function InventoryContent() {
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [newStock, setNewStock] = useState<number>(0);
   const [stockAdjustment, setStockAdjustment] = useState<number>(0);
+  // Lo que se escribe en "Nuevo stock" (texto, para poder escribir "1,5" en productos por peso).
+  const [newStockText, setNewStockText] = useState<string>("");
   const [isUpdating, setIsUpdating] = useState(false);
 
   useEffect(() => {
@@ -187,6 +191,7 @@ function InventoryContent() {
   const handleEditStock = (product: Product) => {
     setEditingProduct(product);
     setNewStock(product.stock);
+    setNewStockText(String(product.stock));
     setStockAdjustment(0);
   };
 
@@ -200,7 +205,7 @@ function InventoryContent() {
       await updateProduct(editingProduct.id, { stock: newStock }, getToken);
 
       toast.success(
-        `Stock actualizado: ${editingProduct.name} ahora tiene ${newStock} unidades`
+        `Stock actualizado: ${editingProduct.name} ahora tiene ${formatStock({ ...editingProduct, stock: newStock })} ${isSoldByWeight(editingProduct) ? "" : "unidades"}`.trim()
       );
 
       // Recargar productos
@@ -219,10 +224,12 @@ function InventoryContent() {
   };
 
   // Función para ajustar el stock con los botones +/-
+  // Con decimales (productos por peso) se redondea para no arrastrar 1,4999999.
   const adjustStock = (amount: number) => {
-    const newValue = Math.max(0, newStock + amount);
+    const newValue = Math.max(0, roundWeight(newStock + amount));
     setNewStock(newValue);
-    setStockAdjustment(stockAdjustment + amount);
+    setNewStockText(String(newValue));
+    setStockAdjustment(editingProduct ? roundWeight(newValue - editingProduct.stock) : 0);
   };
 
   // Clases del badge de vencimiento según severidad
@@ -568,7 +575,7 @@ function InventoryContent() {
                           <div
                             className={`text-base font-semibold ${isLowStock ? "text-orange-700" : ""}`}
                           >
-                            {product.stock}
+                            {isSoldByWeight(product) ? formatStock(product) : product.stock}
                           </div>
                           <div
                             className={`text-xs ${isLowStock ? "text-orange-700 font-medium" : "text-gray-500"}`}
@@ -688,7 +695,9 @@ function InventoryContent() {
               <div className="bg-gray-50 p-4 rounded-lg">
                 <p className="text-sm text-black">Stock actual</p>
                 <p className="text-2xl font-bold">
-                  {editingProduct.stock} unidades
+                  {isSoldByWeight(editingProduct)
+                    ? formatStock(editingProduct)
+                    : `${editingProduct.stock} unidades`}
                 </p>
               </div>
 
@@ -735,18 +744,27 @@ function InventoryContent() {
 
               {/* Input manual */}
               <div className="space-y-2">
-                <label className="text-sm font-medium">Nuevo stock</label>
+                <label className="text-sm font-medium">
+                  Nuevo stock ({stockUnitLabel(editingProduct)})
+                </label>
                 <Input
-                  type="number"
-                  min="0"
-                  value={newStock}
+                  type="text"
+                  inputMode={isSoldByWeight(editingProduct) ? "decimal" : "numeric"}
+                  value={newStockText}
                   onChange={(e) => {
-                    const value = parseInt(e.target.value) || 0;
-                    setNewStock(Math.max(0, value));
-                    setStockAdjustment(value - editingProduct.stock);
+                    // Por peso se aceptan decimales (1,5 kg); antes parseInt los quitaba.
+                    const value = parseStockInput(e.target.value, editingProduct);
+                    setNewStockText(e.target.value);
+                    setNewStock(value);
+                    setStockAdjustment(roundWeight(value - editingProduct.stock));
                   }}
                   className="text-lg font-semibold"
                 />
+                {isSoldByWeight(editingProduct) && (
+                  <p className="text-xs text-gray-500">
+                    Puedes escribir decimales, por ejemplo 1,5
+                  </p>
+                )}
               </div>
 
               {/* Resumen del cambio */}
@@ -764,10 +782,10 @@ function InventoryContent() {
                     }`}
                   >
                     {stockAdjustment > 0 ? "+ " : ""}
-                    {stockAdjustment} unidades
+                    {stockAdjustment} {stockUnitLabel(editingProduct)}
                   </p>
                   <p className="text-xs text-black mt-1">
-                    {editingProduct.stock} → {newStock} unidades
+                    {editingProduct.stock} → {newStock} {stockUnitLabel(editingProduct)}
                   </p>
                 </div>
               )}

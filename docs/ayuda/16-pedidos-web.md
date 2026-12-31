@@ -59,7 +59,7 @@ En Pedidos Web el inventario no se toca cuando el cliente hace el pedido; solo s
 Si un pedido no se pagó o no lo puedes atender, lo rechazas desde Pedidos Web.
 1. En el pedido pendiente toca **Rechazar**.
 2. Confirma con **Sí, rechazar**. El pedido queda cancelado y pasa a **Cancelados**. El inventario no cambia porque nunca se había descontado.
-3. Para borrar un pedido cancelado, ábrelo en **Cancelados** y toca **Eliminar**, luego **Sí, eliminar**. Esto no se puede deshacer.
+3. Para borrar un pedido cancelado, ábrelo en **Cancelados** y toca **Eliminar**, luego **Sí, eliminar**. El inventario tampoco cambia, porque ese pedido nunca descontó nada. Esto no se puede deshacer.
 
 ## Cómo ver todos los datos de un pedido web
 

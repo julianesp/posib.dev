@@ -3,7 +3,7 @@ titulo: Rentabilidad
 modulo: rentabilidad
 ruta: /dashboard/rentabilidad
 menu: "Menú > Rentabilidad"
-quien: "Pensada para el dueño. Hoy el menú también se la muestra a los empleados con el permiso Ver Historial de Ventas (los cajeros lo traen). El Reparto entre socios solo lo ve el dueño."
+quien: "Solo el dueño de la tienda. Los empleados no la ven en el menú ni pueden abrirla, aunque tengan el permiso Ver Historial de Ventas."
 requiere: "Nada. Para que los números salgan bien, cada producto necesita su precio de costo."
 ---
 
@@ -102,7 +102,7 @@ Rentabilidad avisa cuando el precio de venta de un producto es igual o menor que
 "Ventas de hoy vs ayer" compara lo vendido, sin restar costos. La **Ganancia** del período **Hoy** sí resta lo que te costó la mercancía. Por eso la ganancia siempre es menor.
 
 ### ¿Mis cajeros pueden ver mi ganancia?
-Hoy, Rentabilidad aparece en el menú de los empleados que tienen el permiso Ver Historial de Ventas, y los cajeros lo traen. Si no quieres que la vean, quítales ese permiso en Equipo (también dejarán de ver Ventas). El **Reparto entre socios** solo lo ve el dueño.
+No. Rentabilidad y el cuadro **Ganancia de hoy** del Panel de control solo los ve el dueño. Tus empleados no los ven, ni siquiera los que tienen el rol Administrador o el permiso Ver Historial de Ventas. Si un empleado abre la dirección de Rentabilidad, le sale que es solo para el dueño.
 
 ### ¿Por qué no me aparece el Reparto entre socios?
 El cuadro solo sale si en Configuración, en **Negocio con socios**, activaste **Este negocio es de varios socios** con al menos dos socios. Además, solo lo ve el dueño.

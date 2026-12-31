@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import { useAuth } from '@clerk/nextjs';
+import { usePermissions } from '@/hooks/usePermissions';
 import {
   PiggyBank,
   TrendingUp,
@@ -44,6 +45,8 @@ interface ProductProfit {
 
 export default function RentabilidadPage() {
   const { getToken } = useAuth();
+  // Márgenes y ganancias: solo el dueño (los empleados no ven esta página).
+  const { isOwner, loading: permissionsLoading } = usePermissions();
   const [sales, setSales] = useState<SaleWithRelations[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [purchaseOrders, setPurchaseOrders] = useState<PurchaseOrderWithItems[]>([]);
@@ -52,6 +55,7 @@ export default function RentabilidadPage() {
   const [productSearch, setProductSearch] = useState('');
 
   useEffect(() => {
+    if (permissionsLoading || !isOwner) return;
     const fetchData = async () => {
       try {
         setLoading(true);
@@ -74,7 +78,7 @@ export default function RentabilidadPage() {
       }
     };
     fetchData();
-  }, []);
+  }, [permissionsLoading, isOwner]);
 
   const productsById = useMemo(() => {
     const map = new Map<string, Product>();
@@ -206,6 +210,23 @@ export default function RentabilidadPage() {
       return b.profit - a.profit;
     });
   }, [products, productSearch]);
+
+  if (!permissionsLoading && !isOwner) {
+    return (
+      <div className="p-6">
+        <Card>
+          <CardHeader>
+            <CardTitle>Solo el dueño de la tienda</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-sm text-gray-600">
+              Rentabilidad muestra las ganancias y los márgenes de la tienda, y solo la ve el dueño.
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   if (loading) {
     return (

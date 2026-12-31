@@ -83,8 +83,11 @@ async function describe(
   const rowName = row ? (row.name ?? row.sale_number ?? id) : id;
 
   // Casos frecuentes, con texto a la medida
+  if (resource === 'sales' && method === 'POST' && sub === 'anular' && row) {
+    return `Anular la venta ${row.sale_number} de ${fmtMoney(row.total)} (${row.payment_method}). Queda en el historial como anulada y el stock de sus productos vuelve al inventario.`;
+  }
   if (resource === 'sales' && method === 'DELETE' && row) {
-    return `Anular la venta ${row.sale_number} de ${fmtMoney(row.total)} (${row.payment_method}). El stock de sus productos vuelve al inventario.`;
+    return `Eliminar del historial la venta ${row.sale_number} de ${fmtMoney(row.total)} (${row.payment_method}). Si seguía activa, el stock de sus productos vuelve al inventario.`;
   }
   if (resource === 'sales' && method === 'POST' && !id && Array.isArray(body?.items)) {
     const ids = [...new Set(body.items.map((i: any) => String(i.product_id)))];

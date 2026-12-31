@@ -1,5 +1,6 @@
 "use client";
 
+import { usePermissions } from "@/hooks/usePermissions";
 import { useState, useEffect } from "react";
 import { useUser, useAuth } from "@clerk/nextjs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -83,6 +84,7 @@ export default function DashboardPage() {
   });
   const [topProducts, setTopProducts] = useState<TopProduct[]>([]);
   const [dailyProfit, setDailyProfit] = useState<DailyProfit | null>(null);
+  const { isOwner } = usePermissions();
   const [expiringProductsCount, setExpiringProductsCount] = useState(0);
   const [expiringProducts, setExpiringProducts] = useState<Product[]>([]);
   const [debtors, setDebtors] = useState<Customer[]>([]);
@@ -466,7 +468,9 @@ export default function DashboardPage() {
       {/* Ventas del año frente al tope de facturación electrónica de la DIAN */}
       <DianThresholdsCard />
 
-      {/* Ganancia de hoy — cuánto ganó realmente el tendero (venta − costo) */}
+      {/* Ganancia de hoy — cuánto ganó realmente el tendero (venta − costo).
+          Solo el dueño: los márgenes no son para los empleados. */}
+      {isOwner && (
       <Link href="/dashboard/rentabilidad" data-guide="dash-profit" className="block group">
         <Card className="flex flex-col justify-center border-2 border-brand/25 bg-brand-light hover:border-brand/50 hover:shadow-md transition-all">
           <CardContent className="pt-6">
@@ -512,6 +516,7 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
       </Link>
+      )}
       </div>
 
       {/* Métricas principales: cada tarjeta lleva a su detalle */}

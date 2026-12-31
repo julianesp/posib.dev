@@ -285,7 +285,7 @@ export default function ConfigPage() {
           {/* Recordatorios de fiado por WhatsApp desde el número del tendero */}
           <WhatsAppConfig />
 
-          {/* Reportes Automáticos */}
+          {/* Reporte de ventas de hoy en Excel */}
           <AutoReportsConfig />
 
           {/* Copia de seguridad de ventas a Google Drive */}

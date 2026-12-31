@@ -156,6 +156,10 @@ app.post('/', async (c) => {
       );
     }
 
+    if (sale.status === 'cancelada') {
+      return c.json({ success: false, error: 'Esa venta está anulada: ya no se le reciben abonos.' }, 400);
+    }
+
     // Validaciones: un abono negativo aumentaría la deuda, uno mayor que el saldo
     // la dejaría negativa, y el cliente debe ser el de esa venta.
     if (typeof amount !== 'number' || !Number.isFinite(amount) || amount <= 0) {

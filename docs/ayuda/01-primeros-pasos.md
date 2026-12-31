@@ -16,7 +16,7 @@ El Panel de control es la primera pantalla de posib. Te muestra cómo va la tien
 El Panel de control de posib reúne los números del día y los avisos importantes.
 
 1. Arriba están los atajos: **Nueva venta**, **Agregar producto**, **Cobrar fiado** y **Ver ventas**.
-2. **Ganancia de hoy** es lo vendido menos lo que te costó. Tócala para ver el detalle. Si algún producto vendido no tiene precio de costo, sale un aviso de que la ganancia real podría ser menor.
+2. **Ganancia de hoy** es lo vendido menos lo que te costó. Tócala para ver el detalle. Solo la ve el dueño; tus empleados no. Si algún producto vendido no tiene precio de costo, sale un aviso de que la ganancia real podría ser menor.
 3. Luego vienen **Ventas de Hoy**, **Órdenes Hoy**, **Total Productos**, **Cantidad Baja**, **Clientes Activos** y **Crecimiento Mensual**. Cada cuadro abre su detalle.
 4. Si tienes fiados, sale **Te deben** con el total y **Ver todos**.
 5. Si hay productos que vencen en los próximos 30 días, sale **Productos Próximos a Vencer**.

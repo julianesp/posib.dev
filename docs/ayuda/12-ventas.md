@@ -3,7 +3,7 @@ titulo: Ventas (historial de ventas)
 modulo: ventas
 ruta: /dashboard/sales
 menu: "Menú > Ventas"
-quien: "Dueño y empleados con el permiso Ver Historial de Ventas (los cajeros lo traen). Eliminar una venta: el dueño o empleados con el permiso Cancelar Ventas; los demás pueden pedir autorización."
+quien: "Dueño y empleados con el permiso Ver Historial de Ventas (los cajeros lo traen). Anular o eliminar una venta: el dueño o empleados con el permiso Cancelar Ventas; los demás pueden pedir autorización."
 requiere: "Nada. Enviar la factura por WhatsApp necesita internet y WhatsApp en el equipo."
 ---
 
@@ -64,17 +64,26 @@ En Ventas puedes sacar de nuevo la factura de cualquier venta.
 4. Para mandarla por WhatsApp, escribe el número en **Número de celular del cliente** y toca **Enviar**. Si el cliente tiene celular registrado, el número ya aparece. Si lo dejas en blanco, eliges el contacto en WhatsApp.
 5. Toca **Cerrar** para salir.
 
-## Cómo anular o eliminar una venta
+## Cómo anular una venta
 
-En Ventas, si una venta se registró por error, la puedes eliminar. Esto no se puede deshacer.
+En Ventas, si una venta se registró por error o el cliente devolvió lo que llevó, la anulas. La venta no se borra: queda en la lista marcada como **anulada**, así sabes qué pasó.
 
-1. En Ventas, toca el botón rojo de la caneca (**Eliminar venta**). En el celular dice **Eliminar**.
-2. Lee el aviso. Al eliminar:
+1. En Ventas, toca el botón rojo del círculo tachado (**Anular venta**). En el celular dice **Anular**.
+2. Si quieres, escribe el **Motivo (opcional)**, por ejemplo "el cliente devolvió el producto". Queda guardado en la venta.
+3. Lee el aviso. Al anular:
    - los productos vuelven al inventario (solo los que llevan control de inventario);
-   - si la venta dio puntos, se le descuentan al cliente;
-   - si era fiada, la deuda del cliente baja en lo que quedaba pendiente.
-3. Toca **Sí, eliminar** para confirmar o **Cancelar** para salir.
-4. Para eliminar varias, marca la casilla de cada venta y toca **Eliminar seleccionadas**, y luego **Sí, eliminar todas**. Con **Cancelar selección** desmarcas todo.
+   - si la venta le dio puntos al cliente, se le descuentan;
+   - si era fiada, la deuda del cliente baja en lo que quedaba pendiente. Si el cliente ya había abonado, el aviso te lo recuerda para que le devuelvas esa plata si corresponde.
+4. Toca **Sí, anular** para confirmar o **Cancelar** para salir.
+5. La venta anulada sigue en la lista pero ya no cuenta en **Total Ventas**, **Monto Total**, **¿Cómo te pagaron?**, la caja, Rentabilidad ni los informes. Una venta anulada no se puede volver a activar: si fue un error, regístrala de nuevo en el Punto de Venta.
+
+## Cómo eliminar una venta del historial
+
+Eliminar borra la venta de la lista para siempre. Esto no se puede deshacer.
+
+1. Una venta anulada muestra el botón rojo de la caneca (**Eliminar del historial**). En el celular dice **Eliminar**. Tócalo y confirma con **Sí, eliminar**. Como ya estaba anulada, no cambia el inventario ni las deudas.
+2. Para eliminar varias, marca la casilla de cada venta y toca **Eliminar seleccionadas**, y luego **Sí, eliminar todas**. Si alguna seguía activa, sus productos vuelven al inventario, se descuentan los puntos que dio y lo fiado sale de la deuda del cliente. Con **Cancelar selección** desmarcas todo.
+3. Si lo que quieres es deshacer una venta y que quede la constancia, usa **Anular** en vez de eliminar.
 
 ## Cómo descargar tus ventas a Excel
 
@@ -111,11 +120,14 @@ El **Monto Total** suma todo lo vendido, incluido lo fiado. El **Dinero recibido
 ### ¿Los abonos de fiado salen en el cuadro de cómo te pagaron?
 Sí. Los abonos de fiado del período se suman al medio con que te pagaron (efectivo, Nequi, etc.). Si no se pudieron cargar, el cuadro avisa "Los abonos de fiado no se pudieron cargar; solo se cuentan las ventas". Cuando usas el buscador, el cuadro cuenta solo las ventas que coinciden, sin abonos.
 
-### Mi cajero no puede eliminar una venta, ¿qué hago?
-Para eliminar una venta, el empleado necesita el permiso **Cancelar Ventas**, que los cajeros no traen. Si no lo tiene, posib le ofrece **Pedir autorización** escribiendo el motivo. El dueño la aprueba en **Autorizaciones** y la venta se elimina sola.
+### Mi cajero no puede anular una venta, ¿qué hago?
+Para anular o eliminar una venta, el empleado necesita el permiso **Cancelar Ventas**, que los cajeros no traen. Si no lo tiene, posib le ofrece **Pedir autorización** escribiendo el motivo. El dueño la aprueba en **Autorizaciones** y la venta queda anulada sola.
 
-### ¿Si elimino una venta fiada, se borra la deuda del cliente?
-Se le resta al cliente lo que quedaba pendiente de esa venta, y los productos vuelven al inventario. Si la venta había dado puntos, también se le descuentan. Eliminar no se puede deshacer.
+### ¿Si anulo una venta fiada, se borra la deuda del cliente?
+Se le resta al cliente lo que quedaba pendiente de esa venta, y los productos vuelven al inventario. La venta queda anulada en la lista y ya no aparece en Deudores ni se le pueden recibir abonos. Si el cliente ya había abonado algo, esa plata no se devuelve sola: devuélvesela tú si corresponde.
+
+### ¿Cuál es la diferencia entre anular y eliminar?
+**Anular** deshace la venta (inventario, puntos y fiado) y la deja en la lista marcada como anulada, para que quede la constancia. **Eliminar** la borra del historial para siempre. Para corregir una venta, anúlala.
 
 ### ¿Por qué no puedo ver la factura de un pedido web?
 La factura de un pedido de la tienda online solo existe cuando confirmas el pago. Mientras tanto el botón está apagado y dice "Disponible cuando se confirme el pago". Confirma el pago en Pedidos Web.
