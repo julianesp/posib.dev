@@ -82,8 +82,9 @@ En Ventas, si una venta se registró por error o el cliente devolvió lo que lle
 Eliminar borra la venta de la lista para siempre. Esto no se puede deshacer.
 
 1. Una venta anulada muestra el botón rojo de la caneca (**Eliminar del historial**). En el celular dice **Eliminar**. Tócalo y confirma con **Sí, eliminar**. Como ya estaba anulada, no cambia el inventario ni las deudas.
-2. Para eliminar varias, marca la casilla de cada venta y toca **Eliminar seleccionadas**, y luego **Sí, eliminar todas**. Si alguna seguía activa, sus productos vuelven al inventario, se descuentan los puntos que dio y lo fiado sale de la deuda del cliente. Con **Cancelar selección** desmarcas todo.
-3. Si lo que quieres es deshacer una venta y que quede la constancia, usa **Anular** en vez de eliminar.
+2. Para borrar de una vez las anuladas, toca **Anuladas** junto a **Acciones** en la tabla (en el celular, **Ver solo anuladas**) y luego **Eliminar las … anuladas**. Salen las del período elegido arriba (**Hoy**, **Semana**, **Mes** o **Todas**). Para volver, toca **Ver todas las ventas**.
+3. Para eliminar varias, marca la casilla de cada venta y toca **Eliminar seleccionadas**, y luego **Sí, eliminar todas**. Si alguna seguía activa, sus productos vuelven al inventario, se descuentan los puntos que dio y lo fiado sale de la deuda del cliente. Con **Cancelar selección** desmarcas todo.
+4. Si lo que quieres es deshacer una venta y que quede la constancia, usa **Anular** en vez de eliminar.
 
 ## Cómo descargar tus ventas a Excel
 

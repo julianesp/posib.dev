@@ -23,6 +23,7 @@ import {
   X,
   ChevronDown,
   Ban,
+  Filter,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -89,6 +90,8 @@ function SalesContent() {
     return fromUrl && URL_FILTERS.includes(fromUrl) ? fromUrl : "all";
   }); // all, today, week, month
   const [selectedSales, setSelectedSales] = useState<Set<string>>(new Set());
+  // Filtro «solo anuladas» de la lista (no cambia los totales de arriba).
+  const [onlyVoided, setOnlyVoided] = useState(false);
   const [customStartDate, setCustomStartDate] = useState("");
   const [customEndDate, setCustomEndDate] = useState("");
   const [showCustomDateRange, setShowCustomDateRange] = useState(false);
@@ -214,6 +217,14 @@ function SalesContent() {
   const salesThatCount = countedSales(visibleSales);
   const voidedCount = visibleSales.length - salesThatCount.length;
   const totalSales = salesThatCount.reduce((sum, sale) => sum + sale.total, 0);
+  // Si ya no quedan anuladas en este período, la lista vuelve a mostrar todo.
+  const showingVoided = onlyVoided && voidedCount > 0;
+  const listedSales = showingVoided ? visibleSales.filter(isVoidedSale) : visibleSales;
+  const toggleOnlyVoided = () => {
+    // Sin selección escondida: lo marcado debe estar siempre a la vista.
+    setSelectedSales(new Set());
+    setOnlyVoided(!showingVoided);
+  };
 
   // Con búsqueda activa los abonos no se pueden filtrar por cliente igual que
   // las ventas: el reporte cuenta solo las ventas que coinciden.
@@ -456,34 +467,48 @@ function SalesContent() {
   };
 
   const toggleSelectAll = () => {
-    if (selectedSales.size === visibleSales.length) {
+    if (selectedSales.size === listedSales.length) {
       setSelectedSales(new Set());
     } else {
-      setSelectedSales(new Set(visibleSales.map(s => s.id)));
+      setSelectedSales(new Set(listedSales.map(s => s.id)));
     }
   };
 
-  const handleDeleteSelected = async () => {
-    if (selectedSales.size === 0) {
+  const handleDeleteSelected = async (ids: Set<string> = selectedSales) => {
+    if (ids.size === 0) {
       Swal.warning("Sin selección", "No hay ventas seleccionadas para eliminar");
       return;
     }
 
-    const selectedSalesData = sales.filter(s => selectedSales.has(s.id));
+    const selectedSalesData = sales.filter(s => ids.has(s.id));
+    // Solo las que siguen activas devuelven stock, puntos y deuda: una anulada ya
+    // lo devolvió (igual que saleHoldsStock en el Worker).
+    const activeSales = selectedSalesData.filter(saleHoldsStock);
+    const allVoided = selectedSalesData.every(isVoidedSale);
     const totalAmount = selectedSalesData.reduce((sum, s) => sum + s.total, 0);
     const totalItems = selectedSalesData.reduce((sum, s) => sum + (s.items?.length || 0), 0);
-    const totalPoints = selectedSalesData.reduce((sum, s) => sum + (s.points_earned || 0), 0);
-    const creditSales = selectedSalesData.filter(s => s.payment_method === 'credito');
+    const totalPoints = activeSales
+      .filter(s => s.payment_method !== 'credito' || s.payment_status === 'pagado')
+      .reduce((sum, s) => sum + (s.points_earned || 0), 0);
+    const creditSales = activeSales.filter(s => s.payment_method === 'credito');
 
     let warningMessage = `<div class="text-left">
-      <p class="mb-3"><strong>Ventas a eliminar:</strong> ${selectedSales.size}</p>
+      <p class="mb-3"><strong>Ventas a eliminar:</strong> ${ids.size}</p>
       <p class="mb-3"><strong>Monto total:</strong> ${formatCurrency(totalAmount)}</p>
       <p class="mb-3"><strong>Productos totales:</strong> ${totalItems} item(s)</p>
 
       <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 my-4">
         <p class="font-bold text-yellow-800 mb-2">⚠️ IMPORTANTE:</p>
         <ul class="text-sm text-yellow-700 space-y-1">
-          <li>📦 Todos los productos volverán al inventario</li>`;
+          ${
+            allVoided
+              ? "<li>🧾 Se borran del historial. No cambia el inventario ni las deudas: ya se devolvieron al anularlas</li>"
+              : activeSales.length === selectedSalesData.length
+              ? "<li>📦 Todos los productos volverán al inventario</li>"
+              : activeSales.length > 0
+              ? `<li>📦 Volverán al inventario los productos de ${activeSales.length} venta(s) que siguen activas</li>`
+              : "<li>🧾 Se borran del historial. No cambia el inventario ni las deudas</li>"
+          }`;
 
     if (totalPoints > 0) {
       warningMessage += `
@@ -504,7 +529,9 @@ function SalesContent() {
     </div>`;
 
     const result = await SwalOriginal.fire({
-      title: `¿Eliminar ${selectedSales.size} venta(s)?`,
+      title: allVoided
+        ? `¿Eliminar ${ids.size === 1 ? "1 venta anulada" : `${ids.size} ventas anuladas`}?`
+        : `¿Eliminar ${ids.size} venta(s)?`,
       html: warningMessage,
       icon: "warning",
       showCancelButton: true,
@@ -522,7 +549,7 @@ function SalesContent() {
       let successCount = 0;
       let errorCount = 0;
 
-      for (const saleId of selectedSales) {
+      for (const saleId of ids) {
         try {
           await deleteSale(saleId, getToken);
           successCount++;
@@ -534,13 +561,13 @@ function SalesContent() {
 
       if (errorCount === 0) {
         Swal.success(
-          "Ventas eliminadas",
-          `Se eliminaron ${successCount} venta(s) correctamente`
+          `Se eliminaron ${successCount} venta(s) correctamente`,
+          "Ventas eliminadas"
         );
       } else {
         Swal.warning(
-          "Eliminación parcial",
-          `Se eliminaron ${successCount} venta(s). ${errorCount} fallaron.`
+          `Se eliminaron ${successCount} venta(s). ${errorCount} fallaron.`,
+          "Eliminación parcial"
         );
       }
 
@@ -761,6 +788,7 @@ function SalesContent() {
                   variant={filter === f ? "default" : "outline"}
                   onClick={() => {
                     setFilter(f);
+                    setSelectedSales(new Set());
                     setShowCustomDateRange(false);
                   }}
                   className="text-sm md:text-base flex-1 sm:flex-none"
@@ -914,7 +942,7 @@ function SalesContent() {
                     <Button
                       variant="destructive"
                       size="sm"
-                      onClick={handleDeleteSelected}
+                      onClick={() => handleDeleteSelected()}
                     >
                       <Trash2 className="mr-2 h-4 w-4" />
                       Eliminar seleccionadas
@@ -938,6 +966,38 @@ function SalesContent() {
                 </div>
               )} */}
 
+              {/* Filtro de anuladas: en el celular es este botón; en el computador,
+                  el ícono junto a «Acciones» en el encabezado de la tabla. */}
+              {showingVoided ? (
+                <div className="mb-4 flex flex-col gap-3 rounded-lg border border-gray-200 bg-gray-50 p-3 sm:flex-row sm:items-center sm:justify-between">
+                  <p className="text-sm font-medium text-gray-900" role="status">
+                    Viendo solo las anuladas ({listedSales.length})
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    <Button variant="outline" size="sm" onClick={toggleOnlyVoided}>
+                      Ver todas las ventas
+                    </Button>
+                    {selectedSales.size === 0 && (
+                      <Button
+                        variant="destructive"
+                        size="sm"
+                        onClick={() => handleDeleteSelected(new Set(listedSales.map((s) => s.id)))}
+                      >
+                        <Trash2 className="mr-2 h-4 w-4" />
+                        {listedSales.length === 1 ? "Eliminar la anulada" : `Eliminar las ${listedSales.length} anuladas`}
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                voidedCount > 0 && (
+                  <Button variant="outline" onClick={toggleOnlyVoided} className="mb-4 h-11 w-full lg:hidden">
+                    <Ban className="mr-2 h-4 w-4 text-red-600" />
+                    Ver solo anuladas ({voidedCount})
+                  </Button>
+                )
+              )}
+
               {/* Vista de tabla para desktop */}
               {/* overflow-x-clip (no auto): un contenedor con scroll propio anularía
                   el encabezado fijo, que se pega al tope del <main> al bajar */}
@@ -948,7 +1008,7 @@ function SalesContent() {
                       <th className="text-center py-3 px-4 w-12">
                         <input
                           type="checkbox"
-                          checked={selectedSales.size === visibleSales.length && visibleSales.length > 0}
+                          checked={selectedSales.size === listedSales.length && listedSales.length > 0}
                           onChange={toggleSelectAll}
                           className="w-4 h-4 cursor-pointer"
                           title="Seleccionar todas"
@@ -962,11 +1022,32 @@ function SalesContent() {
                       <th className="text-right py-3 px-4">Items</th>
                       <th className="text-right py-3 px-4">Total</th>
                       <th className="text-center py-3 px-4">Estado</th>
-                      <th className="text-center py-3 px-4">Acciones</th>
+                      <th className="text-center py-3 px-4">
+                        <div className="flex items-center justify-center gap-2">
+                          Acciones
+                          {voidedCount > 0 && (
+                            <button
+                              type="button"
+                              onClick={toggleOnlyVoided}
+                              aria-pressed={showingVoided}
+                              aria-label={showingVoided ? "Ver todas las ventas" : `Ver solo anuladas (${voidedCount})`}
+                              title={showingVoided ? "Ver todas las ventas" : `Ver solo anuladas (${voidedCount})`}
+                              className={`inline-flex h-9 cursor-pointer items-center gap-1 rounded-md border px-2 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 ${
+                                showingVoided
+                                  ? "border-brand bg-brand text-white"
+                                  : "border-gray-300 bg-white text-gray-800 hover:border-brand hover:text-brand"
+                              }`}
+                            >
+                              <Filter className="h-4 w-4" aria-hidden="true" />
+                              Anuladas
+                            </button>
+                          )}
+                        </div>
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
-                    {visibleSales.map((sale) => (
+                    {listedSales.map((sale) => (
                       <tr key={sale.id} className="border-b hover:bg-gray-50">
                         <td className="py-3 px-4 text-center">
                           <input
@@ -1125,7 +1206,7 @@ function SalesContent() {
 
               {/* Vista de cards para móvil y tablet */}
               <div className="lg:hidden space-y-3">
-                {visibleSales.map((sale) => (
+                {listedSales.map((sale) => (
                   <Card key={sale.id}>
                     <CardContent className="p-4">
                       <div className="flex justify-between items-start mb-3">
