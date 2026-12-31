@@ -5,6 +5,11 @@
 // cubeta de 30), cada unidad vendida descuenta 1/30 de paquete, así que el
 // stock queda con decimales (ej. -3.8333 cubetas = -115 huevos). Para mostrarlo
 // se pasa a unidades enteras.
+//
+// Los productos por peso (sold_by_weight) guardan el stock en kilos o libras,
+// con decimales (1,5 kg): se muestran tal cual, nunca redondeados.
+
+import { formatDecimal, isSoldByWeight, parseDecimalInput, roundWeight, weightUnitLabel, weightUnitOf } from './weight';
 
 export interface StockProduct {
   stock: number;
@@ -12,6 +17,8 @@ export interface StockProduct {
   units_per_package?: number | null;
   unit_name?: string | null;
   package_name?: string | null;
+  sold_by_weight?: boolean | number | null;
+  weight_unit?: string | null;
 }
 
 function sellsByUnit(p: StockProduct): boolean {
@@ -40,6 +47,7 @@ export function stockInUnits(p: StockProduct): number {
  * negativo: "-115 huevos (-3 cubetas - 25 huevos)". Si no, el número de paquetes.
  */
 export function formatStock(p: StockProduct): string {
+  if (isSoldByWeight(p)) return `${formatDecimal(p.stock)} ${weightUnitLabel(weightUnitOf(p))}`;
   if (!sellsByUnit(p)) return String(Math.round(p.stock));
 
   const perPackage = p.units_per_package as number;
@@ -75,4 +83,23 @@ export function stockQuantityOf(item: {
   const perPackage = item.product.units_per_package || 1;
   const qty = item.isUnitSale ? item.quantity / perPackage : item.quantity;
   return Math.round(qty * 1e9) / 1e9;
+}
+
+/**
+ * Lo que el tendero escribe en "Nuevo stock" (Inventario > Ajustar Stock).
+ * Por peso acepta decimales con coma o punto (1,5 kg); los demás, enteros.
+ * Vacío o inválido → 0; nunca negativo.
+ */
+export function parseStockInput(text: string, p: { sold_by_weight?: boolean | number | null }): number {
+  if (isSoldByWeight(p)) {
+    const value = parseDecimalInput(text);
+    return Number.isFinite(value) ? Math.max(0, roundWeight(value)) : 0;
+  }
+  const value = parseInt(text, 10);
+  return Number.isFinite(value) ? Math.max(0, value) : 0;
+}
+
+/** Unidad con la que se cuenta el stock: "kg", "lb" o "unidades". */
+export function stockUnitLabel(p: { sold_by_weight?: boolean | number | null; weight_unit?: string | null }): string {
+  return isSoldByWeight(p) ? weightUnitLabel(weightUnitOf(p)) : 'unidades';
 }

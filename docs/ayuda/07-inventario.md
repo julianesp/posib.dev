@@ -40,7 +40,7 @@ Al final de la página hay una ayuda que explica estas palabras.
 En Inventario, **Ajustar** sirve para cambiar la cantidad sin hacer una venta: llegó mercancía, contaste y no cuadra, o algo se dañó.
 1. Busca el producto y toca **Ajustar**.
 2. En la ventana **Ajustar Stock** ves el **Stock actual**.
-3. Usa los botones de **Ajuste rápido** (−10, −1, +1, +10) o escribe la cantidad en **Nuevo stock**.
+3. Usa los botones de **Ajuste rápido** (−10, −1, +1, +10) o escribe la cantidad en **Nuevo stock**. Si el producto se vende por peso, la cantidad va en kilos o libras y puedes escribir decimales, por ejemplo 1,5.
 4. posib te muestra cuántas unidades sumas o restas y cómo queda. Si queda en el mínimo o menos, avisa "Stock por debajo del mínimo".
 5. Toca **Actualizar Stock**. Para salir sin cambiar, toca **Cancelar**.
 El botón **Actualizar Stock** solo se activa si la cantidad nueva es distinta a la actual.
@@ -63,7 +63,7 @@ Los productos que vencen en 30 días o menos y los que ya vencieron. Si un produ
 No. El **Valor Total** es lo que te costó la mercancía que tienes: unidades por precio de compra. Si un producto no tiene precio de compra, no suma. Para saber lo que ganas por unidad mira "Ganas $... c/u" en la tabla.
 
 ### ¿Puedo ajustar con decimales un producto que vendo por peso?
-En la ventana **Ajustar Stock** solo se escriben números enteros. Para poner kilos o libras con decimales, toca el lápiz, abre el producto y cambia la cantidad en el formulario.
+Sí. En la ventana **Ajustar Stock**, un producto por peso muestra **Nuevo stock (kg)** o **Nuevo stock (lb)** y acepta decimales con coma o punto, por ejemplo 1,5 o 2.75. Los demás productos se ajustan en unidades enteras.
 
 ### ¿Cuál es la diferencia entre Ajustar y registrar merma?
 **Ajustar** solo cambia la cantidad. La merma, que se registra en Productos, **Precios y merma**, botón **Se dañó**, también descuenta la cantidad pero guarda el motivo y cuánto perdiste a precio de compra. Usa la merma cuando algo se dañó y quieres saber cuánto te costó.

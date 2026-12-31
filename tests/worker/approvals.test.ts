@@ -35,16 +35,21 @@ async function pedir(method: string, path: string, body?: unknown, reason = 'El 
   return asCajera().call('POST', '/api/approvals', { method, path, body, reason });
 }
 
-it('anular una venta: la cajera la pide, el dueño la ve y al aprobar se anula y vuelve el stock', async () => {
+it('anular una venta: la cajera la pide, el dueño la ve y al aprobar queda anulada y vuelve el stock', async () => {
   const { json: venta } = await asOwner().call('POST', '/api/sales', {
     total: 7500, payment_method: 'efectivo', items: [item('prod_pan', 3)],
   });
   expect(stock('prod_pan')).toBe(2);
 
-  const pedido = await pedir('DELETE', `/api/sales/${venta.data.id}`);
+  // La cajera no tiene Cancelar Ventas: anular le pide autorización
+  const directo = await asCajera().call('POST', `/api/sales/${venta.data.id}/anular`);
+  expect(directo.status).toBe(403);
+  expect(directo.json.can_request_approval).toBe(true);
+
+  const pedido = await pedir('POST', `/api/sales/${venta.data.id}/anular`);
   expect(pedido.status).toBe(201);
-  expect(pedido.json.data.summary).toMatch(/Anular la venta VTA-.* de \$7\.500/);
-  expect(count('sales')).toBe(1); // nada cambia todavía
+  expect(pedido.json.data.summary).toMatch(/Anular la venta VTA-.* de \$7\.500 .*Queda en el historial como anulada/);
+  expect(stock('prod_pan')).toBe(2); // nada cambia todavía
 
   const lista = await asOwner().call('GET', '/api/approvals?status=pending');
   expect(lista.json.data).toHaveLength(1);
@@ -55,11 +60,21 @@ it('anular una venta: la cajera la pide, el dueño la ve y al aprobar se anula y
 
   const ok = await asOwner().call('POST', `/api/approvals/${pedido.json.data.id}/approve`);
   expect(ok.status).toBe(200);
-  expect(count('sales')).toBe(0);
+  expect(count('sales')).toBe(1); // sigue en el historial…
+  expect(db.get<{ status: string }>('SELECT status FROM sales')!.status).toBe('cancelada'); // …como anulada
   expect(stock('prod_pan')).toBe(5);
 
   // Dos clics no la ejecutan dos veces
   expect((await asOwner().call('POST', `/api/approvals/${pedido.json.data.id}/approve`)).status).toBe(409);
+  expect(stock('prod_pan')).toBe(5);
+});
+
+it('eliminar una venta del historial se describe como eliminar, no como anular', async () => {
+  const { json: venta } = await asOwner().call('POST', '/api/sales', {
+    total: 2500, payment_method: 'efectivo', items: [item('prod_pan', 1)],
+  });
+  const pedido = await pedir('DELETE', `/api/sales/${venta.data.id}`);
+  expect(pedido.json.data.summary).toMatch(/^Eliminar del historial la venta VTA-/);
 });
 
 it('cambiar un precio: el dueño ve antes → después y, si rechaza, no cambia nada', async () => {

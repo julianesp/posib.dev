@@ -34,6 +34,8 @@ interface Sale {
   total: number;
   payment_method: string;
   status: string;
+  payment_status?: string | null;
+  notes?: string | null;
   payment_reference?: string | null;
   points_earned?: number;
   created_at: string;
@@ -50,6 +52,88 @@ interface SaleItem {
   discount: number;
   subtotal: number;
   created_at: string;
+}
+
+/**
+ * ¿La venta tiene descontado su stock (y, si es de contado, dados sus puntos)?
+ * - Venta del local: sí, desde que se registra (también la fiada, que queda 'pendiente').
+ * - Pedido web: solo cuando el tendero confirma el pago (PUT pendiente → completada).
+ * - Venta anulada: no, porque al anularla ya se devolvió todo.
+ */
+export function saleHoldsStock(sale: { sale_number: string; status: string }): boolean {
+  if (sale.status === 'cancelada') return false;
+  if (sale.sale_number.startsWith('WEB-')) return sale.status === 'completada';
+  return true;
+}
+
+/**
+ * Deshace lo que la venta movió: devuelve el stock, quita los puntos que se le
+ * dieron al cliente y le baja de la deuda lo que quedaba fiado. Solo toca lo que
+ * la venta todavía tiene aplicado (ver saleHoldsStock), así que no repone stock
+ * de un pedido web que nunca se descontó.
+ */
+async function reverseSaleEffects(
+  env: Env,
+  tenantId: string,
+  sale: Sale,
+  items: SaleItem[],
+): Promise<void> {
+  if (!saleHoldsStock(sale)) return;
+  const now = new Date().toISOString();
+
+  // Stock de forma ATÓMICA (stock = stock + N). Se devuelve lo que la venta
+  // descontó (stock_quantity: paquetes en ventas por unidad); ventas viejas → quantity.
+  for (const item of items) {
+    await env.DB.prepare(
+      `UPDATE products SET stock = stock + ?, updated_at = ?
+       WHERE tenant_id = ? AND id = ? AND COALESCE(track_inventory, 1) != 0`
+    ).bind((item as any).stock_quantity ?? item.quantity, now, tenantId, item.product_id).run();
+  }
+
+  if (!sale.customer_id) return;
+
+  // Puntos: solo los que de verdad recibió. En una venta fiada llegan cuando se
+  // termina de pagar (routes/credit-payments.ts).
+  const pointsGiven = (sale.points_earned || 0) > 0 &&
+    (sale.payment_method !== 'credito' || sale.payment_status === 'pagado');
+  if (pointsGiven) {
+    await env.DB.prepare(
+      `UPDATE customers SET loyalty_points = MAX(0, COALESCE(loyalty_points, 0) - ?), updated_at = ?
+       WHERE tenant_id = ? AND id = ?`
+    ).bind(sale.points_earned, now, tenantId, sale.customer_id).run();
+  }
+
+  // Fiado: lo que quedaba por pagar sale de la deuda del cliente.
+  if (sale.payment_method === 'credito' && (sale.amount_pending || 0) > 0) {
+    await env.DB.prepare(
+      `UPDATE customers SET current_debt = MAX(0, COALESCE(current_debt, 0) - ?), updated_at = ?
+       WHERE tenant_id = ? AND id = ?`
+    ).bind(sale.amount_pending, now, tenantId, sale.customer_id).run();
+  }
+}
+
+/**
+ * Anula la venta: la deja en el historial con estado 'cancelada' y deshace lo que
+ * movió (stock, puntos, deuda). Lo que se le debía queda en 0 para que no salga en
+ * Deudores ni se le puedan recibir abonos. Devuelve false si ya estaba anulada.
+ */
+async function voidSale(env: Env, tenantId: string, sale: Sale, reason?: string | null): Promise<boolean> {
+  if (sale.status === 'cancelada') return false;
+  const items = await new TenantDB(env.DB, tenantId).query<SaleItem>('sale_items', 'sale_id = ?', [sale.id]);
+  // Primero se marca (solo si sigue sin anular): si dos personas anulan a la vez,
+  // solo una devuelve el stock.
+  const now = new Date();
+  const when = now.toLocaleString('es-CO', { timeZone: 'America/Bogota', dateStyle: 'short', timeStyle: 'short' });
+  const note = `Anulada el ${when}${reason ? `: ${String(reason).trim().slice(0, 200)}` : ''}`;
+  const res = await env.DB.prepare(
+    `UPDATE sales SET status = 'cancelada', amount_pending = 0,
+       notes = CASE WHEN notes IS NULL OR notes = '' THEN ? ELSE notes || char(10) || ? END,
+       updated_at = ?
+     WHERE tenant_id = ? AND id = ? AND status != 'cancelada'`
+  ).bind(note, note, now.toISOString(), tenantId, sale.id).run();
+  if (!res.meta || res.meta.changes === 0) return false;
+  await reverseSaleEffects(env, tenantId, sale, items);
+  return true;
 }
 
 // GET /api/sales - Get all sales with items and product names
@@ -863,6 +947,42 @@ async function sendWebOrderInvoice(env: Env, tenantId: string, sale: Sale, items
   }
 }
 
+// POST /api/sales/:id/anular - Anular una venta sin borrarla.
+// Queda en el historial como 'cancelada' (no cuenta en reportes ni en la caja) y
+// se devuelve lo que movió: stock, puntos del cliente y lo que quedaba fiado.
+app.post('/:id/anular', async (c) => {
+  const tenant: Tenant = c.get('tenant');
+  const saleId = c.req.param('id');
+
+  try {
+    const body = await c.req.json().catch(() => ({}));
+    const tenantDB = new TenantDB(c.env.DB, tenant.id);
+    const sale = await tenantDB.getById<Sale>('sales', saleId);
+    if (!sale) {
+      return c.json<APIResponse>({ success: false, error: 'Sale not found' }, 404);
+    }
+    if (sale.status === 'cancelada') {
+      return c.json<APIResponse>({ success: false, error: 'Esta venta ya estaba anulada.', code: 'ALREADY_VOIDED' } as APIResponse, 409);
+    }
+
+    const voided = await voidSale(c.env, tenant.id, sale, body?.reason);
+    if (!voided) {
+      return c.json<APIResponse>({ success: false, error: 'Esta venta ya estaba anulada.', code: 'ALREADY_VOIDED' } as APIResponse, 409);
+    }
+
+    const updated = await tenantDB.getById<Sale>('sales', saleId);
+    const items = await tenantDB.query<SaleItem>('sale_items', 'sale_id = ?', [saleId]);
+    return c.json<APIResponse<Sale & { items: SaleItem[] }>>({
+      success: true,
+      data: { ...updated!, items },
+      message: 'Venta anulada',
+    });
+  } catch (error: any) {
+    console.error('Error voiding sale:', error);
+    return c.json<APIResponse>({ success: false, error: error.message || 'No se pudo anular la venta' }, 500);
+  }
+});
+
 // PUT /api/sales/:id - Update sale (mainly for confirming web orders)
 app.put('/:id', async (c) => {
   const tenant: Tenant = c.get('tenant');
@@ -879,6 +999,22 @@ app.put('/:id', async (c) => {
         success: false,
         error: 'Sale not found',
       }, 404);
+    }
+
+    // Una venta anulada no vuelve a quedar activa: su stock ya se devolvió.
+    if (existingSale.status === 'cancelada' && body.status !== undefined && body.status !== 'cancelada') {
+      return c.json<APIResponse>({
+        success: false,
+        error: 'Esta venta está anulada y no se puede volver a activar. Regístrala de nuevo.',
+      }, 409);
+    }
+
+    // Pasar una venta a 'cancelada' (p. ej. rechazar un pedido web) es anularla:
+    // se devuelve lo que la venta movió, como en POST /:id/anular.
+    if (body.status === 'cancelada' && existingSale.status !== 'cancelada') {
+      await voidSale(c.env, tenant.id, existingSale, body.cancel_reason);
+      delete body.status;
+      delete body.amount_pending;
     }
 
     // Verificar si es un pedido web que se está confirmando
@@ -962,7 +1098,9 @@ app.put('/:id', async (c) => {
     }
 
     try {
-      await tenantDB.update('sales', saleId, updateData);
+      if (Object.keys(updateData).length > 0) {
+        await tenantDB.update('sales', saleId, updateData);
+      }
     } catch (error) {
       if (isUniqueViolation(error)) {
         return c.json<APIResponse>({
@@ -1015,41 +1153,11 @@ app.delete('/:id', async (c) => {
       }, 404);
     }
 
-    // Obtener los items de la venta para restaurar el inventario
+    // Devolver lo que la venta todavía tiene aplicado. Un pedido web sin confirmar
+    // (o rechazado) nunca descontó stock, y una venta anulada ya lo devolvió:
+    // en esos casos no se repone nada.
     const saleItems = await tenantDB.query<SaleItem>('sale_items', 'sale_id = ?', [saleId]);
-
-    // Restaurar el stock de forma ATÓMICA (stock = stock + N). Se devuelve lo que la
-    // venta descontó (stock_quantity: paquetes en ventas por unidad); ventas viejas → quantity.
-    for (const item of saleItems) {
-      await c.env.DB.prepare(
-        `UPDATE products SET stock = stock + ?, updated_at = ?
-         WHERE tenant_id = ? AND id = ? AND COALESCE(track_inventory, 1) != 0`
-      ).bind((item as any).stock_quantity ?? item.quantity, new Date().toISOString(), tenant.id, item.product_id).run();
-    }
-
-    // Si la venta tenía puntos ganados y un cliente, restar esos puntos
-    if (sale.customer_id && sale.points_earned && sale.points_earned > 0) {
-      const customer = await tenantDB.getById<any>('customers', sale.customer_id);
-      if (customer) {
-        const updatedPoints = Math.max(0, (customer.loyalty_points || 0) - sale.points_earned);
-        await tenantDB.update('customers', sale.customer_id, {
-          loyalty_points: updatedPoints
-        });
-        console.log(`🎯 Puntos descontados del cliente: ${customer.loyalty_points} → ${updatedPoints}`);
-      }
-    }
-
-    // Si era una venta a crédito, actualizar la deuda del cliente
-    if (sale.customer_id && sale.payment_method === 'credito' && sale.amount_pending && sale.amount_pending > 0) {
-      const customer = await tenantDB.getById<any>('customers', sale.customer_id);
-      if (customer && customer.current_debt) {
-        const updatedDebt = Math.max(0, customer.current_debt - sale.amount_pending);
-        await tenantDB.update('customers', sale.customer_id, {
-          current_debt: updatedDebt
-        });
-        console.log(`💰 Deuda actualizada del cliente: ${customer.current_debt} → ${updatedDebt}`);
-      }
-    }
+    await reverseSaleEffects(c.env, tenant.id, sale, saleItems);
 
     // Eliminar los items de la venta
     await c.env.DB

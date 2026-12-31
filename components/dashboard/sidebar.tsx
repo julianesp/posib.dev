@@ -49,6 +49,7 @@ import {
 } from "@/lib/cloudflare-subscription-helpers";
 import { UserProfile, Permission } from "@/lib/types";
 import { usePermissions } from "@/hooks/usePermissions";
+import { canSeeMenuItem, type MenuAccessItem } from "@/lib/menu-access";
 import { useHiddenMenuGroups } from "@/lib/menu-groups";
 import { toast } from "sonner";
 import {
@@ -208,9 +209,10 @@ const defaultStoreMenuItems = [
     title: "Rentabilidad",
     href: "/dashboard/rentabilidad",
     icon: PiggyBank,
-    // Datos de margen/ganancia: solo para el dueño (admin), no cajeros
+    // Datos de margen/ganancia: solo el dueño. Antes pedía Ver Historial de
+    // Ventas y los cajeros (que lo traen) la veían; el menú no mira `roles`.
     roles: ["admin"],
-    permissions: ["view_sales_history"] as const,
+    ownerOnly: true,
   },
   // {
   //   id: "offers",
@@ -630,29 +632,12 @@ export function Sidebar({ isMobile = false, onLinkClick }: SidebarProps) {
           return false;
         }
 
-      // Si es solo para owners y el usuario no es owner, ocultar
-      if ((item as { ownerOnly?: boolean }).ownerOnly && !isOwner) {
-        return false;
-      }
-
-      // Si requiere un permiso específico, verificarlo
-      if (item.permissions && item.permissions.length > 0) {
-        // El owner siempre tiene acceso
-        if (isOwner) {
-          // IMPORTANTE: NO ocultar los addons, solo mostrarlos con candado
-          // Los usuarios deben poder VER los addons para saber que existen y comprarlos
-          // El candado se muestra automáticamente en las líneas 621-654
-          return true;
-        }
-        // Para team members, verificar permisos
-        const hasPermission = item.permissions.some((permission) => can(permission as Permission));
-        return hasPermission;
-      }
-
-      // Si no tiene permisos definidos, SOLO mostrar a owners
-      // Esto evita que team members vean items sin restricciones de permisos
-      const showToOwner = isOwner;
-      return showToOwner;
+      // Solo dueño, permisos del empleado, o solo dueño si no hay permisos.
+      // Los addons se muestran al dueño con candado (no se ocultan).
+      return canSeeMenuItem(item as MenuAccessItem, {
+        isOwner,
+        can: (permission) => can(permission as Permission),
+      });
     });
 
     return filtered;

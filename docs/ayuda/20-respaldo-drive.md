@@ -89,4 +89,4 @@ No. El permiso que le das a posib solo le deja manejar los archivos de copia que
 Toca **Desconectar Google Drive** y luego **Conectar Google Drive** con la otra cuenta. Las copias nuevas se guardan en el Drive de la cuenta que conectes.
 
 ### ¿Esta copia reemplaza el reporte de Excel de Configuración?
-No. En **Reportes Automáticos de Ventas** puedes descargar cuando quieras el Excel de las ventas de hoy. La copia en Google Drive es automática y queda guardada en tu Drive.
+No. En **Reporte de ventas en Excel**, en Configuración, puedes descargar cuando quieras el Excel de las ventas de hoy. La copia en Google Drive es automática y queda guardada en tu Drive.

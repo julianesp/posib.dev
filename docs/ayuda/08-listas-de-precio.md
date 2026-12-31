@@ -4,7 +4,7 @@ modulo: listas-de-precio
 ruta: /dashboard/config#listas-precios
 menu: "Menú > Configuración > Listas de precios"
 quien: "El dueño configura el aumento de la Lista 2. Quien vende en el Punto de Venta elige con cuál lista cobra."
-requiere: "Que tu tienda tenga listas de precios activas. La tienda online necesita el complemento Tienda Online."
+requiere: "Nada para la Lista 1 y la Lista 2 en el local. La tienda online necesita el complemento Tienda Online."
 ---
 
 # Listas de precios (Lista 1 y Lista 2)
@@ -45,7 +45,7 @@ Al abrir el Punto de Venta, la caja empieza en Lista 1. Revisa cuál está marca
 ## Preguntas frecuentes
 
 ### No veo la tarjeta Listas de precios en Configuración. ¿Por qué?
-La tarjeta **Listas de precios** solo aparece cuando tu tienda tiene esta función activa. Si no aparece, tampoco verás los botones de Lista 1 y Lista 2 en el Punto de Venta ni la sección de Lista 2 en los productos. También puede no cargar si no hay internet.
+Las listas de precios vienen activas para todas las tiendas; no hay nada que prender. Si la tarjeta **Listas de precios** no aparece, casi siempre es porque la página no terminó de cargar tus datos, por ejemplo sin internet: recarga la página. Si sigue sin salir, al servidor de posib le falta una actualización que ya no depende de ti. Sin la tarjeta tampoco verás los botones de Lista 1 y Lista 2 en el Punto de Venta ni la sección de Lista 2 en los productos.
 
 ### ¿Cuál es el aumento máximo de la Lista 2?
 El aumento máximo es 100%. Si escribes más, posib avisa y guarda 100%.

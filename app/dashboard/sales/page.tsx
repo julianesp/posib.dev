@@ -21,6 +21,7 @@ import {
   Search,
   X,
   ChevronDown,
+  Ban,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -40,6 +41,9 @@ import {
   getAllUserProfiles,
   getUserProfile,
   deleteSale,
+  voidSale,
+  ApprovalRequestedError,
+  ApiError,
   getCreditPaymentsInRange,
   type CreditPaymentData,
 } from "@/lib/cloudflare-api";
@@ -54,6 +58,7 @@ import {
   SaleItemWithProduct,
 } from "@/lib/types";
 import { formatCurrency, toJsDate } from "@/lib/utils";
+import { countedSales, isVoidedSale, saleHoldsStock, saleStatusLabel } from "@/lib/sale-status";
 import { toast } from "sonner";
 
 import {
@@ -204,7 +209,10 @@ function SalesContent() {
       })
     : sales;
 
-  const totalSales = visibleSales.reduce((sum, sale) => sum + sale.total, 0);
+  // Las anuladas siguen en la lista pero no cuentan en los totales.
+  const salesThatCount = countedSales(visibleSales);
+  const voidedCount = visibleSales.length - salesThatCount.length;
+  const totalSales = salesThatCount.reduce((sum, sale) => sum + sale.total, 0);
 
   // Con búsqueda activa los abonos no se pueden filtrar por cliente igual que
   // las ventas: el reporte cuenta solo las ventas que coinciden.
@@ -307,6 +315,74 @@ function SalesContent() {
     setShowInvoiceModal(true);
   };
 
+  // Lo que pasa al anular o eliminar una venta que sigue activa.
+  const saleEffectsList = (sale: SaleWithRelations) => {
+    let list = `<li>📦 Los productos volverán al inventario</li>`;
+    const pointsGiven =
+      !!sale.points_earned && sale.points_earned > 0 &&
+      (sale.payment_method !== "credito" || sale.payment_status === "pagado");
+    if (sale.customer_id && pointsGiven) {
+      list += `<li>🎯 Se descontarán ${sale.points_earned} puntos del cliente</li>`;
+    }
+    if (sale.payment_method === "credito" && sale.amount_pending && sale.amount_pending > 0) {
+      list += `<li>💰 La deuda del cliente se reducirá en ${formatCurrency(sale.amount_pending)}</li>`;
+    }
+    if (sale.payment_method === "credito" && sale.amount_paid && sale.amount_paid > 0) {
+      list += `<li>💵 El cliente ya abonó ${formatCurrency(sale.amount_paid)}: devuélveselo si corresponde</li>`;
+    }
+    return list;
+  };
+
+  const handleVoidSale = async (sale: SaleWithRelations) => {
+    const itemsCount = sale.items?.length || 0;
+    const result = await SwalOriginal.fire({
+      title: "¿Anular esta venta?",
+      html: `<div class="text-left">
+        <p class="mb-3"><strong>Venta:</strong> ${sale.sale_number}</p>
+        <p class="mb-3"><strong>Total:</strong> ${formatCurrency(sale.total)}</p>
+        <p class="mb-3"><strong>Productos:</strong> ${itemsCount} item(s)</p>
+        <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 my-4">
+          <p class="font-bold text-yellow-800 mb-2">Al anularla:</p>
+          <ul class="text-sm text-yellow-700 space-y-1">
+            ${saleHoldsStock(sale) ? saleEffectsList(sale) : ""}
+            <li>🧾 Queda en el historial marcada como anulada y no cuenta en los totales ni en la caja</li>
+          </ul>
+        </div>
+      </div>`,
+      input: "text",
+      inputLabel: "Motivo (opcional)",
+      inputPlaceholder: "Ej.: el cliente devolvió el producto",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: "Sí, anular",
+      cancelButtonText: "Cancelar",
+      confirmButtonColor: "#dc2626",
+      cancelButtonColor: "#64748b",
+      reverseButtons: true,
+      focusCancel: true,
+    });
+
+    if (!result.isConfirmed) return;
+
+    try {
+      const reason = typeof result.value === "string" ? result.value.trim() : "";
+      await voidSale(sale.id, getToken, reason || undefined);
+      Swal.success("Quedó en el historial como anulada y lo que movió se devolvió.", "Venta anulada");
+      await fetchSales();
+    } catch (error) {
+      // El empleado ya pidió autorización: el aviso lo mostró fetchAPI.
+      if (error instanceof ApprovalRequestedError) return;
+      console.error("Error anulando venta:", error);
+      const message =
+        error instanceof ApiError && error.status === 404 && !/sale not found/i.test(error.message)
+          ? "Anular todavía no está activo en el servidor. Intenta más tarde."
+          : error instanceof Error
+          ? error.message
+          : "No se pudo anular la venta";
+      Swal.error(message, "Error al anular");
+    }
+  };
+
   const handleDeleteSale = async (sale: SaleWithRelations) => {
     // Construir mensaje detallado
     const itemsCount = sale.items?.length || 0;
@@ -318,17 +394,13 @@ function SalesContent() {
       <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 my-4">
         <p class="font-bold text-yellow-800 mb-2">⚠️ IMPORTANTE:</p>
         <ul class="text-sm text-yellow-700 space-y-1">
-          <li>📦 Los productos volverán al inventario</li>`;
-
-    if (sale.points_earned && sale.points_earned > 0) {
-      warningMessage += `
-          <li>🎯 Se descontarán ${sale.points_earned} puntos del cliente</li>`;
-    }
-
-    if (sale.payment_method === 'credito' && sale.amount_pending && sale.amount_pending > 0) {
-      warningMessage += `
-          <li>💰 La deuda del cliente se reducirá en ${formatCurrency(sale.amount_pending)}</li>`;
-    }
+          ${
+            saleHoldsStock(sale)
+              ? saleEffectsList(sale)
+              : `<li>🧾 Se borra del historial. No cambia el inventario ni las deudas${
+                  isVoidedSale(sale) ? " (ya se devolvieron al anularla)" : ""
+                }</li>`
+          }`;
 
     warningMessage += `
         </ul>
@@ -355,14 +427,12 @@ function SalesContent() {
     try {
       await deleteSale(sale.id, getToken);
 
-      Swal.success(
-        "Venta eliminada",
-        "La venta ha sido eliminada y el inventario restaurado correctamente"
-      );
+      Swal.success("La venta se borró del historial.", "Venta eliminada");
 
       // Recargar la lista de ventas
       await fetchSales();
     } catch (error) {
+      if (error instanceof ApprovalRequestedError) return;
       console.error("Error eliminando venta:", error);
       Swal.error(
         "Error al eliminar",
@@ -762,8 +832,13 @@ function SalesContent() {
       <div data-guide="sales-summary" className="grid grid-cols-1 sm:grid-cols-3 gap-3 md:gap-4">
         <Card>
           <CardContent className="pt-4 md:pt-6">
-            <div className="text-xl md:text-2xl font-bold">{visibleSales.length}</div>
+            <div className="text-xl md:text-2xl font-bold">{salesThatCount.length}</div>
             <p className="text-xs text-gray-500">Total Ventas</p>
+            {voidedCount > 0 && (
+              <p className="text-xs text-gray-500 mt-1">
+                {voidedCount === 1 ? "1 anulada no se cuenta" : `${voidedCount} anuladas no se cuentan`}
+              </p>
+            )}
           </CardContent>
         </Card>
         <Card>
@@ -777,8 +852,8 @@ function SalesContent() {
         <Card>
           <CardContent className="pt-4 md:pt-6">
             <div className="text-xl md:text-2xl font-bold">
-              {visibleSales.length > 0
-                ? formatCurrency(totalSales / visibleSales.length)
+              {salesThatCount.length > 0
+                ? formatCurrency(totalSales / salesThatCount.length)
                 : "$0"}
             </div>
             <p className="text-xs text-gray-500">Promedio por Venta</p>
@@ -963,7 +1038,7 @@ function SalesContent() {
                           {formatCurrency(sale.total)}
                         </td>
                         <td className="py-3 px-4 text-center">
-                          {sale.payment_method === "credito" ? (
+                          {sale.payment_method === "credito" && !isVoidedSale(sale) ? (
                             <span
                               className={`inline-block px-2 py-1 rounded text-xs ${
                                 sale.payment_status === "pagado"
@@ -985,7 +1060,7 @@ function SalesContent() {
                                   : "bg-yellow-100 text-yellow-800"
                               }`}
                             >
-                              {sale.status}
+                              {saleStatusLabel(sale.status)}
                             </span>
                           )}
                         </td>
@@ -1015,15 +1090,27 @@ function SalesContent() {
                             >
                               <FileText className="h-4 w-4" />
                             </Button>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => handleDeleteSale(sale)}
-                              title="Eliminar venta"
-                              className="text-red-600 hover:text-red-700 hover:bg-red-50"
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
+                            {isVoidedSale(sale) ? (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => handleDeleteSale(sale)}
+                                title="Eliminar del historial"
+                                className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            ) : (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => handleVoidSale(sale)}
+                                title="Anular venta"
+                                className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                              >
+                                <Ban className="h-4 w-4" />
+                              </Button>
+                            )}
                           </div>
                         </td>
                       </tr>
@@ -1058,7 +1145,7 @@ function SalesContent() {
                           </p>
                           </div>
                         </div>
-                        {sale.payment_method === "credito" ? (
+                        {sale.payment_method === "credito" && !isVoidedSale(sale) ? (
                           <span
                             className={`inline-block px-2 py-1 rounded text-xs ${
                               sale.payment_status === "pagado"
@@ -1080,7 +1167,7 @@ function SalesContent() {
                                 : "bg-yellow-100 text-yellow-800"
                             }`}
                           >
-                            {sale.status}
+                            {saleStatusLabel(sale.status)}
                           </span>
                         )}
                       </div>
@@ -1168,15 +1255,27 @@ function SalesContent() {
                           <FileText className="h-4 w-4 mr-1" />
                           Ver Factura
                         </Button>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => handleDeleteSale(sale)}
-                          className="text-red-600 hover:text-red-700 hover:bg-red-50"
-                        >
-                          <Trash2 className="h-4 w-4 mr-1" />
-                          Eliminar
-                        </Button>
+                        {isVoidedSale(sale) ? (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => handleDeleteSale(sale)}
+                            className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                          >
+                            <Trash2 className="h-4 w-4 mr-1" />
+                            Eliminar
+                          </Button>
+                        ) : (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => handleVoidSale(sale)}
+                            className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                          >
+                            <Ban className="h-4 w-4 mr-1" />
+                            Anular
+                          </Button>
+                        )}
                       </div>
                     </CardContent>
                   </Card>

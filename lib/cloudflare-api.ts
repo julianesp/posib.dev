@@ -977,6 +977,22 @@ export async function updateSale(id: string, data: Partial<Sale>, getToken: GetT
   return result;
 }
 
+/**
+ * Anula una venta sin borrarla: queda en el historial como anulada, el stock
+ * vuelve al inventario, se le quitan al cliente los puntos que ganó y lo que
+ * quedaba fiado sale de su deuda (lo hace el Worker).
+ */
+export async function voidSale(id: string, getToken: GetTokenFn, reason?: string): Promise<Sale> {
+  const result = await fetchAPI<Sale>(`/api/sales/${id}/anular`, getToken, {
+    method: 'POST',
+    body: JSON.stringify(reason ? { reason } : {}),
+  });
+  invalidateSalesCache();
+  invalidateProductsCache();
+  invalidateCustomersCache();
+  return result;
+}
+
 export async function deleteSale(id: string, getToken: GetTokenFn): Promise<void> {
   await fetchAPI<void>(`/api/sales/${id}`, getToken, {
     method: 'DELETE',

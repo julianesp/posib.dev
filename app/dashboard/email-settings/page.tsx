@@ -9,7 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from 'sonner';
-import { Loader2, Mail, Clock, FileText, Lock, Settings, BarChart3, Eye, Sparkles, Bell } from 'lucide-react';
+import { Loader2, Mail, Clock, FileText, Lock, BarChart3, Eye, Sparkles, Bell } from 'lucide-react';
 import { EmailPreferences, UserProfile } from '@/lib/types';
 import { getUserProfile } from '@/lib/cloudflare-api';
 import { hasEmailMarketingAccess } from '@/lib/cloudflare-subscription-helpers';
@@ -17,9 +17,7 @@ import { useRouter } from 'next/navigation';
 import { EmailStats } from '@/components/email/email-stats';
 import { EmailHistory } from '@/components/email/email-history';
 import { TemplatePreview } from '@/components/email/template-preview';
-import { AdvancedSettings } from '@/components/email/advanced-settings';
 import { EmailCampaigns } from '@/components/email/email-campaigns';
-import { EventNotifications } from '@/components/email/event-notifications';
 
 export default function EmailSettingsPage() {
   const { getToken } = useAuth();
@@ -27,7 +25,6 @@ export default function EmailSettingsPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [preferences, setPreferences] = useState<EmailPreferences | null>(null);
-  const [advancedSettings, setAdvancedSettings] = useState<Record<string, unknown>>({});
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [hasAccess, setHasAccess] = useState(false);
 
@@ -64,8 +61,6 @@ export default function EmailSettingsPage() {
       if (response.ok) {
         const data = await response.json();
         setPreferences(data.data);
-        // Cargar configuración avanzada si existe
-        setAdvancedSettings(data.data.advanced_settings || {});
       }
     } catch (error) {
       toast.error('No se pudieron cargar las preferencias');
@@ -88,10 +83,7 @@ export default function EmailSettingsPage() {
             'Authorization': `Bearer ${token}`,
             'Content-Type': 'application/json',
           },
-          body: JSON.stringify({
-            ...preferences,
-            advanced_settings: advancedSettings,
-          }),
+          body: JSON.stringify(preferences),
         }
       );
 
@@ -224,10 +216,10 @@ export default function EmailSettingsPage() {
               <Sparkles className="h-4 w-4 lg:mr-2" />
               <span className="hidden lg:inline">Campañas</span>
             </TabsTrigger>
-            <TabsTrigger value="advanced" className="shrink-0">
-              <Settings className="h-4 w-4 lg:mr-2" />
-              <span className="hidden lg:inline">Avanzado</span>
-            </TabsTrigger>
+            {/* Pestaña "Avanzado" oculta: sus opciones (días de envío, umbral de
+                stock, copias CC/CCO y notificaciones de eventos) no se guardaban en
+                ningún lado ni las usa el servidor. Los componentes siguen en
+                components/email/ por si se implementan. */}
           </TabsList>
         </div>
 
@@ -405,36 +397,6 @@ export default function EmailSettingsPage() {
           <EmailCampaigns />
         </TabsContent>
 
-        {/* Tab: Avanzado */}
-        <TabsContent value="advanced" className="space-y-6">
-          <AdvancedSettings
-            settings={advancedSettings}
-            onUpdate={setAdvancedSettings}
-          />
-
-          <EventNotifications
-            settings={advancedSettings}
-            onUpdate={setAdvancedSettings}
-          />
-
-          <div className="flex justify-end">
-            <Button
-              onClick={handleSave}
-              disabled={saving}
-              size="lg"
-              className="w-full sm:w-auto"
-            >
-              {saving ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Guardando...
-                </>
-              ) : (
-                'Guardar Configuración Avanzada'
-              )}
-            </Button>
-          </div>
-        </TabsContent>
       </Tabs>
     </div>
   );
