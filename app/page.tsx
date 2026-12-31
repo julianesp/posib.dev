@@ -68,10 +68,6 @@ export default function Home() {
         <div
           aria-hidden
           className="lp-hero-glow pointer-events-none absolute inset-0"
-          style={{
-            background:
-              "radial-gradient(ellipse 120% 85% at 50% -10%, var(--landing-glow) 0%, transparent 75%)",
-          }}
         />
         <div className="container relative mx-auto flex flex-1 flex-col px-4 pt-28 md:pt-36 pb-28 text-center [@media(max-height:700px)]:pt-18 [@media(max-height:700px)]:pb-22">
           <div className="my-auto">
