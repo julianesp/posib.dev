@@ -1238,3 +1238,30 @@ html[data-fast-entry] .dashboard-loader {
   from { opacity: 0; transform: translateY(40px); }
   to   { opacity: 1; transform: translateY(0); }
 }
+
+/* Resplandor de la portada: brillo del color de marca bajo la barra superior,
+   bien visible, que late (crece y se aviva) cada 2,4 s. Quieto con
+   prefers-reduced-motion. */
+.landing-root .lp-hero-glow {
+  --lp-glow-color: color-mix(in srgb, var(--brand) 32%, transparent);
+  background: radial-gradient(
+    ellipse 110% 70% at 50% 10%,
+    var(--lp-glow-color) 0%,
+    var(--lp-glow-mid, color-mix(in srgb, var(--brand) 10%, transparent)) 45%,
+    transparent 75%
+  );
+  transform-origin: 50% 10%;
+}
+html[data-theme="dark"] .landing-root .lp-hero-glow {
+  --lp-glow-color: color-mix(in srgb, var(--brand) 75%, transparent);
+  --lp-glow-mid: color-mix(in srgb, var(--brand) 20%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .landing-root .lp-hero-glow {
+    animation: lp-glow-pulse 2.4s ease-in-out infinite;
+  }
+}
+@keyframes lp-glow-pulse {
+  0%, 100% { opacity: 0.35; transform: scale(0.9); }
+  50%      { opacity: 1;    transform: scale(1.2); }
+}

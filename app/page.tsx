@@ -63,14 +63,11 @@ export default function Home() {
           queda centrado y los tres textos del precio van abajo, en columna,
           justo encima de la flecha que invita a bajar. */}
       <section className="lp-hero relative flex flex-col overflow-hidden">
-        {/* Glow de fondo centrado */}
+        {/* Resplandor de fondo arriba al centro: grande y con un pulso suave
+            (quieto con prefers-reduced-motion; ver .lp-hero-glow). */}
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              "radial-gradient(ellipse 80% 60% at 50% -10%, var(--landing-glow) 0%, transparent 70%)",
-          }}
+          className="lp-hero-glow pointer-events-none absolute inset-0"
         />
         <div className="container relative mx-auto flex flex-1 flex-col px-4 pt-28 md:pt-36 pb-28 text-center [@media(max-height:700px)]:pt-18 [@media(max-height:700px)]:pb-22">
           <div className="my-auto">
