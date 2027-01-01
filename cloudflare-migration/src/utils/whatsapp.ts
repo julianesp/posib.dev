@@ -285,33 +285,52 @@ export function getPhoneNumberInfo(phoneNumberId: string, token: string) {
   );
 }
 
-/** Estado de la plantilla en la cuenta del tendero (null si no existe). */
-export async function getReminderTemplateStatus(wabaId: string, token: string): Promise<string | null> {
+/** Una plantilla de mensaje de posib (la crea en la cuenta de cada tendero). */
+export interface TemplateDef {
+  name: string;
+  language: string;
+  category: 'UTILITY' | 'MARKETING';
+  body: string;
+  example: string[];
+}
+
+export const REMINDER_TEMPLATE: TemplateDef = {
+  name: REMINDER_TEMPLATE_NAME,
+  language: REMINDER_TEMPLATE_LANGUAGE,
+  category: 'UTILITY',
+  body: REMINDER_TEMPLATE_BODY,
+  example: REMINDER_TEMPLATE_EXAMPLE,
+};
+
+/** Estado de una plantilla en la cuenta del tendero (null si no existe). */
+export async function getTemplateStatus(
+  wabaId: string,
+  token: string,
+  def: Pick<TemplateDef, 'name' | 'language'>
+): Promise<string | null> {
   const data = await graph<{ data?: Array<{ name: string; language: string; status: string }> }>(
-    `${wabaId}/message_templates?name=${REMINDER_TEMPLATE_NAME}&fields=name,language,status`,
+    `${wabaId}/message_templates?name=${encodeURIComponent(def.name)}&fields=name,language,status`,
     token
   );
-  const found = (data.data || []).find(
-    (t) => t.name === REMINDER_TEMPLATE_NAME && t.language === REMINDER_TEMPLATE_LANGUAGE
-  );
+  const found = (data.data || []).find((t) => t.name === def.name && t.language === def.language);
   return found?.status ?? null;
 }
 
 /** Crea la plantilla en la cuenta del tendero si no existe y devuelve su estado. */
-export async function ensureReminderTemplate(wabaId: string, token: string): Promise<string> {
-  const existing = await getReminderTemplateStatus(wabaId, token);
+export async function ensureTemplate(wabaId: string, token: string, def: TemplateDef): Promise<string> {
+  const existing = await getTemplateStatus(wabaId, token, def);
   if (existing) return existing;
   const created = await graph<{ status?: string }>(`${wabaId}/message_templates`, token, {
     method: 'POST',
     body: {
-      name: REMINDER_TEMPLATE_NAME,
-      language: REMINDER_TEMPLATE_LANGUAGE,
-      category: 'UTILITY',
+      name: def.name,
+      language: def.language,
+      category: def.category,
       components: [
         {
           type: 'BODY',
-          text: REMINDER_TEMPLATE_BODY,
-          example: { body_text: [REMINDER_TEMPLATE_EXAMPLE] },
+          text: def.body,
+          example: { body_text: [def.example] },
         },
       ],
     },
@@ -319,11 +338,12 @@ export async function ensureReminderTemplate(wabaId: string, token: string): Pro
   return created.status || 'PENDING';
 }
 
-/** Envía el recordatorio. Devuelve el id del mensaje de WhatsApp. */
-export async function sendReminderTemplate(
+/** Envía una plantilla con sus valores. Devuelve el id del mensaje de WhatsApp. */
+export async function sendTemplate(
   phoneNumberId: string,
   token: string,
   to: string,
+  def: Pick<TemplateDef, 'name' | 'language'>,
   params: string[]
 ): Promise<string | null> {
   const data = await graph<{ messages?: Array<{ id: string }> }>(`${phoneNumberId}/messages`, token, {
@@ -333,8 +353,8 @@ export async function sendReminderTemplate(
       to,
       type: 'template',
       template: {
-        name: REMINDER_TEMPLATE_NAME,
-        language: { code: REMINDER_TEMPLATE_LANGUAGE },
+        name: def.name,
+        language: { code: def.language },
         components: [
           { type: 'body', parameters: params.map((text) => ({ type: 'text', text })) },
         ],
@@ -342,4 +362,24 @@ export async function sendReminderTemplate(
     },
   });
   return data.messages?.[0]?.id ?? null;
+}
+
+/** Estado de la plantilla del recordatorio de fiado (null si no existe). */
+export function getReminderTemplateStatus(wabaId: string, token: string): Promise<string | null> {
+  return getTemplateStatus(wabaId, token, REMINDER_TEMPLATE);
+}
+
+/** Crea la plantilla del recordatorio de fiado si no existe y devuelve su estado. */
+export function ensureReminderTemplate(wabaId: string, token: string): Promise<string> {
+  return ensureTemplate(wabaId, token, REMINDER_TEMPLATE);
+}
+
+/** Envía el recordatorio. Devuelve el id del mensaje de WhatsApp. */
+export function sendReminderTemplate(
+  phoneNumberId: string,
+  token: string,
+  to: string,
+  params: string[]
+): Promise<string | null> {
+  return sendTemplate(phoneNumberId, token, to, REMINDER_TEMPLATE, params);
 }

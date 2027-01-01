@@ -14,6 +14,7 @@ import {
   CardTitle,
 } from "@/components/config/collapsible-card";
 import { Switch } from "@/components/ui/switch";
+import { WhatsAppComebackSettings } from "@/components/config/whatsapp-comeback-settings";
 import {
   connectWhatsApp,
   connectWhatsAppTest,
@@ -95,7 +96,7 @@ export function WhatsAppConfig() {
   const [loading, setLoading] = useState(true);
   const [connecting, setConnecting] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [testCustomers, setTestCustomers] = useState<Customer[]>([]);
+  const [allCustomers, setAllCustomers] = useState<Customer[]>([]);
   const [testCustomerId, setTestCustomerId] = useState("");
   const [sendingTest, setSendingTest] = useState(false);
   const sessionRef = useRef<SessionInfo | null>(null);
@@ -229,13 +230,12 @@ export function WhatsAppConfig() {
   useEffect(() => {
     if (!testMode || !hasConnection) return;
     getCustomers(getToken)
-      .then((list) =>
-        setTestCustomers(
-          list.filter((c) => c.whatsapp_opt_in === 1 && Number(c.current_debt) > 0 && c.phone)
-        )
-      )
+      .then(setAllCustomers)
       .catch((error) => console.error("Error cargando clientes:", error));
   }, [testMode, hasConnection, getToken]);
+  const testCustomers = allCustomers.filter(
+    (c) => c.whatsapp_opt_in === 1 && Number(c.current_debt) > 0 && c.phone
+  );
 
   const handleConnectTest = async () => {
     setConnecting(true);
@@ -292,11 +292,11 @@ export function WhatsAppConfig() {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <MessageCircle className="h-5 w-5 text-brand" />
-          Recordatorios de fiado por WhatsApp
+          WhatsApp de la tienda
         </CardTitle>
         <CardDescription>
-          Conecta el WhatsApp de tu tienda y le recordamos a tus clientes, desde tu
-          número, que se acerquen a pagar lo que fiaron.
+          Conecta el WhatsApp de tu tienda y, desde tu número, le recordamos a tus
+          clientes lo que fiaron y saludamos a los que dejaron de venir.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -359,6 +359,19 @@ export function WhatsAppConfig() {
               WhatsApp cobra cada recordatorio enviado a la tarjeta que registraste en
               Meta al conectar.
             </p>
+
+            {connection.comeback && (
+              <WhatsAppComebackSettings
+                comeback={connection.comeback}
+                onChange={(comeback) =>
+                  setStatus((prev) =>
+                    prev?.connection ? { ...prev, connection: { ...prev.connection, comeback } } : prev
+                  )
+                }
+                testMode={testMode}
+                customers={allCustomers}
+              />
+            )}
 
             {testMode && (
               <div className="space-y-2 rounded-lg border border-dashed p-4">
@@ -437,8 +450,9 @@ export function WhatsAppConfig() {
           <div className="rounded-lg border border-dashed p-4 text-sm text-gray-600">
             <p className="font-medium text-gray-800">Muy pronto</p>
             <p>
-              Estamos terminando la aprobación con WhatsApp. Mientras tanto, ve marcando
-              en la ficha de cada cliente si acepta recibir recordatorios por WhatsApp.
+              Estamos terminando la aprobación con WhatsApp. Mientras tanto, pídele el
+              celular a cada cliente y marca en su ficha si acepta recordatorios de fiado
+              y saludos de la tienda por WhatsApp.
             </p>
           </div>
         )}

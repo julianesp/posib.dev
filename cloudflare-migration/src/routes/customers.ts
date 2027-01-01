@@ -6,6 +6,7 @@
 import { Hono } from 'hono';
 import type { Env, Tenant, APIResponse, AppEnv } from '../types';
 import { TenantDB, generateId } from '../utils/db-helpers';
+import { hasColumn } from '../utils/table-columns';
 
 const app = new Hono<AppEnv>();
 
@@ -135,6 +136,10 @@ app.post('/', async (c) => {
       loyalty_points: body.loyalty_points || 0,
       // Permiso para recordatorios de fiado por WhatsApp (migración 037).
       ...(whatsappOptInFields(body.whatsapp_opt_in) ?? {}),
+      // Permiso para saludos y ofertas por WhatsApp (migración 051).
+      ...((await hasColumn(c.env.DB, 'customers', 'whatsapp_promo_opt_in'))
+        ? promoOptInFields(body.whatsapp_promo_opt_in) ?? {}
+        : {}),
     };
 
     await tenantDB.insert('customers', customerData);
@@ -170,6 +175,26 @@ function whatsappOptInFields(
   return { whatsapp_opt_in: 1, whatsapp_opt_in_at: new Date().toISOString() };
 }
 
+/**
+ * Permiso para saludos y ofertas por WhatsApp (p. ej. "te extrañamos"), o null
+ * si no viene en el body. Fechas del servidor: cuándo dijo que sí y, si lo
+ * quita, cuándo pidió la baja (constancia para la ley de datos personales).
+ */
+function promoOptInFields(
+  value: unknown,
+  existing?: { whatsapp_promo_opt_in?: number | null }
+): Record<string, number | string | null> | null {
+  if (value === undefined || value === null) return null;
+  const on = value === true || value === 1 || value === '1';
+  const now = new Date().toISOString();
+  if (!on) {
+    if (existing?.whatsapp_promo_opt_in === 1) return { whatsapp_promo_opt_in: 0, whatsapp_promo_opt_out_at: now };
+    return { whatsapp_promo_opt_in: 0 };
+  }
+  if (existing?.whatsapp_promo_opt_in === 1) return { whatsapp_promo_opt_in: 1 };
+  return { whatsapp_promo_opt_in: 1, whatsapp_promo_opt_in_at: now, whatsapp_promo_opt_out_at: null };
+}
+
 // PUT /api/customers/:id - Update customer
 app.put('/:id', async (c) => {
   const tenant: Tenant = c.get('tenant');
@@ -187,8 +212,22 @@ app.put('/:id', async (c) => {
       }, 404);
     }
 
-    const { whatsapp_opt_in, whatsapp_opt_in_at: _ignored, ...rest } = body ?? {};
-    const update = { ...rest, ...(whatsappOptInFields(whatsapp_opt_in, existing as any) ?? {}) };
+    const {
+      whatsapp_opt_in,
+      whatsapp_opt_in_at: _ignored,
+      whatsapp_promo_opt_in,
+      whatsapp_promo_opt_in_at: _ignoredPromoAt,
+      whatsapp_promo_opt_out_at: _ignoredPromoOut,
+      ...rest
+    } = body ?? {};
+    const promo = (await hasColumn(c.env.DB, 'customers', 'whatsapp_promo_opt_in'))
+      ? promoOptInFields(whatsapp_promo_opt_in, existing as any)
+      : null;
+    const update = {
+      ...rest,
+      ...(whatsappOptInFields(whatsapp_opt_in, existing as any) ?? {}),
+      ...(promo ?? {}),
+    };
     await tenantDB.update('customers', customerId, update);
     const customer = await tenantDB.getById<Customer>('customers', customerId);
 

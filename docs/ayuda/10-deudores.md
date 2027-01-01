@@ -84,7 +84,7 @@ posib puede mandar solo los recordatorios por correo a tus clientes. Se configur
 A ti siempre te llega un aviso por correo, y por Telegram si lo tienes conectado, con los clientes a los que se les vence el fiado en 3 días o ese mismo día.
 
 ## Cómo activar los recordatorios automáticos por WhatsApp
-posib puede mandar los recordatorios desde el número de WhatsApp de tu tienda. Se configura en Configuración, en **Recordatorios de fiado por WhatsApp**.
+posib puede mandar los recordatorios desde el número de WhatsApp de tu tienda. Se configura en Configuración, en **WhatsApp de la tienda**.
 1. Si esa tarjeta dice **Muy pronto**, todavía no está disponible para tu tienda. Mientras tanto, ve marcando en la ficha de cada cliente si acepta recibir recordatorios por WhatsApp.
 2. Si está disponible, toca **Ya uso WhatsApp Business** o **Usar un número nuevo**. Se abre una ventana de Facebook donde entras con tu cuenta, eliges tu número y escribes el código que te llega.
 3. Cuando quede conectado, prende **Enviar recordatorios automáticos**.

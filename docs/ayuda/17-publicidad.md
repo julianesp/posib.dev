@@ -55,6 +55,8 @@ En la pestaña **Clientes que no han vuelto** de Publicidad ves a tus clientes h
 3. Los primeros de la lista son los que más te han comprado.
 4. Toca **Escribir por WhatsApp**. Se abre WhatsApp con un saludo listo para ese cliente.
 5. Si el cliente no tiene celular guardado, sale **Sin celular: agregarlo**, que te lleva a su ficha de cliente.
+6. Si tienes encendido el saludo automático, al cliente que ya lo recibió le sale **posib le envió el saludo automático** con la fecha.
+Para que el saludo salga solo, sin tocar nada, mira **Cómo saludar automáticamente a los clientes que dejaron de venir** en la guía **Configuración**.
 
 ## Cómo cambiar el mensaje para los clientes que no han vuelto
 

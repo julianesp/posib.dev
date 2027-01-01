@@ -5,9 +5,12 @@
  *   GET    /status    -> conexión actual (sin el token) + estado de la plantilla
  *   POST   /connect   -> { code, waba_id, phone_number_id, coexistence? } del Embedded Signup
  *   PATCH  /settings  -> { enabled } enciende/apaga los recordatorios automáticos
+ *   PATCH  /comeback  -> { enabled?, days?, note? } saludo "te extrañamos" (migración 051)
+ *   GET    /comeback/recent -> saludos enviados en los últimos 60 días
  *   DELETE /          -> desconecta (borra el token guardado)
  *
- * El envío lo hace el cron de recordatorios de fiado (routes/email.ts).
+ * El envío lo hace el cron de recordatorios de fiado (routes/email.ts) y el
+ * de "te extrañamos" (utils/whatsapp-comeback.ts).
  */
 
 import { Hono } from 'hono';
@@ -27,7 +30,23 @@ import {
   storeLongLivedTestToken,
   sendReminderTemplate,
   buildReminderParams,
+  ensureTemplate,
+  getTemplateStatus,
+  sendTemplate,
 } from '../utils/whatsapp';
+import {
+  COMEBACK_TEMPLATE,
+  DEFAULT_COMEBACK_DAYS,
+  DEFAULT_COMEBACK_NOTE,
+  MAX_COMEBACK_NOTE,
+  MIN_COMEBACK_DAYS,
+  MAX_COMEBACK_DAYS,
+  buildComebackParams,
+  cleanComebackDays,
+  cleanComebackNote,
+  renderComebackMessage,
+} from '../utils/whatsapp-comeback';
+import { colombiaDate } from '../utils/debt-reminders';
 
 const app = new Hono<AppEnv>();
 
@@ -63,6 +82,15 @@ async function isStoreOwner(db: D1Database, tenantId: string, clerkUserId: strin
   return !!owner && (owner.clerk_user_id === clerkUserId || owner.clerk_user_id_test === clerkUserId);
 }
 
+/** Nombre de la tienda (SELECT *: la columna no está en el esquema base de pruebas). */
+async function storeNameOf(db: D1Database, tenantId: string): Promise<string | null> {
+  const profile = await db
+    .prepare('SELECT * FROM user_profiles WHERE id = ?')
+    .bind(tenantId)
+    .first<{ store_name?: string | null }>();
+  return profile?.store_name ?? null;
+}
+
 function publicConnection(row: any) {
   if (!row) return null;
   return {
@@ -74,6 +102,25 @@ function publicConnection(row: any) {
     enabled: row.enabled === 1,
     last_error: row.last_error,
     connected_at: row.connected_at,
+    comeback: publicComeback(row),
+  };
+}
+
+/** Ajustes del saludo "te extrañamos" (null si falta la migración 051). */
+function publicComeback(row: any) {
+  if (row.comeback_enabled === undefined) return null;
+  return {
+    enabled: row.comeback_enabled === 1,
+    days: cleanComebackDays(row.comeback_days) ?? DEFAULT_COMEBACK_DAYS,
+    note: row.comeback_note ?? null,
+    template_status: row.comeback_template_status ?? null,
+    preview: renderComebackMessage(
+      buildComebackParams({ customerName: 'María', storeName: row.store_name || row.verified_name || 'tu tienda', note: row.comeback_note })
+    ),
+    default_note: DEFAULT_COMEBACK_NOTE,
+    max_note: MAX_COMEBACK_NOTE,
+    min_days: MIN_COMEBACK_DAYS,
+    max_days: MAX_COMEBACK_DAYS,
   };
 }
 
@@ -95,9 +142,12 @@ app.use('*', async (c, next) => {
 app.get('/status', async (c) => {
   const tenantId = c.get('tenant').id;
   const row: any = await c.env.DB
-    .prepare('SELECT * FROM whatsapp_connections WHERE user_profile_id = ?')
+    .prepare(
+      'SELECT * FROM whatsapp_connections WHERE user_profile_id = ?'
+    )
     .bind(tenantId)
     .first();
+  if (row) row.store_name = await storeNameOf(c.env.DB, tenantId);
 
   // Si la plantilla seguía en revisión, se consulta otra vez a Meta.
   if (row && row.template_status !== 'APPROVED') {
@@ -116,12 +166,45 @@ app.get('/status', async (c) => {
     }
   }
 
+  // Igual con la plantilla del saludo, si el tendero ya lo encendió.
+  if (row && row.comeback_enabled === 1 && row.comeback_template_status !== 'APPROVED') {
+    try {
+      const token = await connectionToken(c.env, row);
+      const status = await getTemplateStatus(row.waba_id, token, COMEBACK_TEMPLATE);
+      if (status && status !== row.comeback_template_status) {
+        await c.env.DB
+          .prepare(`UPDATE whatsapp_connections SET comeback_template_status = ?, updated_at = datetime('now') WHERE user_profile_id = ?`)
+          .bind(status, tenantId)
+          .run();
+        row.comeback_template_status = status;
+      }
+    } catch (err) {
+      console.error('WhatsApp: no se pudo refrescar la plantilla del saludo', err);
+    }
+  }
+
+  const connection = publicConnection(row);
+  if (connection?.comeback) {
+    try {
+      const sent = await c.env.DB
+        .prepare(
+          `SELECT COUNT(*) AS n FROM whatsapp_comeback_log
+           WHERE tenant_id = ? AND status = 'sent' AND created_at >= datetime('now', '-30 days')`
+        )
+        .bind(tenantId)
+        .first<{ n: number }>();
+      (connection.comeback as any).sent_last_30_days = Number(sent?.n) || 0;
+    } catch {
+      /* sin la tabla del registro */
+    }
+  }
+
   return c.json({
     success: true,
     data: {
       available: whatsappEnabledFor(c),
       test_mode: isWhatsAppTester(c),
-      connection: publicConnection(row),
+      connection,
     },
   });
 });
@@ -421,6 +504,149 @@ app.patch('/settings', async (c) => {
     .run();
   if (!res.meta?.changes) return c.json({ success: false, error: 'No hay WhatsApp conectado' }, 404);
   return c.json({ success: true });
+});
+
+/**
+ * Saludo "te extrañamos" a los clientes que dejaron de venir. Al encenderlo se
+ * crea la plantilla en la cuenta del tendero (Meta la revisa; mientras tanto no
+ * se envía nada).
+ */
+app.patch('/comeback', async (c) => {
+  const tenantId = c.get('tenant').id;
+  const body = await c.req.json<{ enabled?: unknown; days?: unknown; note?: unknown }>().catch(() => ({} as any));
+
+  const conn: any = await c.env.DB
+    .prepare('SELECT * FROM whatsapp_connections WHERE user_profile_id = ?')
+    .bind(tenantId)
+    .first();
+  if (!conn) return c.json({ success: false, error: 'No hay WhatsApp conectado' }, 404);
+  if (conn.comeback_enabled === undefined) {
+    return c.json({ success: false, error: 'Falta actualizar la base de datos (migración 051)' }, 503);
+  }
+
+  const sets: string[] = [];
+  const values: unknown[] = [];
+
+  if (body.days !== undefined) {
+    const days = cleanComebackDays(body.days);
+    if (days === null) {
+      return c.json({ success: false, error: `Los días deben estar entre ${MIN_COMEBACK_DAYS} y ${MAX_COMEBACK_DAYS}` }, 400);
+    }
+    sets.push('comeback_days = ?');
+    values.push(days);
+  }
+  if (body.note !== undefined) {
+    const note = cleanComebackNote(body.note);
+    if (note === undefined) {
+      return c.json({ success: false, error: `La frase puede tener hasta ${MAX_COMEBACK_NOTE} letras` }, 400);
+    }
+    sets.push('comeback_note = ?');
+    values.push(note);
+  }
+  if (body.enabled !== undefined) {
+    if (typeof body.enabled !== 'boolean') return c.json({ success: false, error: '"enabled" debe ser sí o no' }, 400);
+    sets.push('comeback_enabled = ?');
+    values.push(body.enabled ? 1 : 0);
+
+    if (body.enabled && conn.comeback_template_status !== 'APPROVED') {
+      try {
+        const token = await connectionToken(c.env, conn);
+        const status = await ensureTemplate(conn.waba_id, token, COMEBACK_TEMPLATE);
+        sets.push('comeback_template_status = ?');
+        values.push(status);
+      } catch (err) {
+        return c.json({ success: false, error: `WhatsApp no recibió el mensaje para revisarlo: ${errorMessage(err)}` }, 502);
+      }
+    }
+  }
+  if (sets.length === 0) return c.json({ success: false, error: 'No hay cambios' }, 400);
+
+  await c.env.DB
+    .prepare(`UPDATE whatsapp_connections SET ${sets.join(', ')}, updated_at = datetime('now') WHERE user_profile_id = ?`)
+    .bind(...values, tenantId)
+    .run();
+  const row = await c.env.DB
+    .prepare(
+      'SELECT * FROM whatsapp_connections WHERE user_profile_id = ?'
+    )
+    .bind(tenantId)
+    .first<any>();
+  if (row) row.store_name = await storeNameOf(c.env.DB, tenantId);
+  return c.json({ success: true, data: publicComeback(row) });
+});
+
+/** Saludos de los últimos 60 días (para marcar en la lista de clientes que dejaron de venir). */
+app.get('/comeback/recent', async (c) => {
+  const tenantId = c.get('tenant').id;
+  try {
+    const { results } = await c.env.DB
+      .prepare(
+        `SELECT customer_id, sent_on, status FROM whatsapp_comeback_log
+         WHERE tenant_id = ? AND sent_on >= ?
+         ORDER BY sent_on DESC`
+      )
+      .bind(tenantId, colombiaDate(new Date(Date.now() - 60 * 24 * 60 * 60 * 1000)))
+      .all();
+    return c.json({ success: true, data: results || [] });
+  } catch {
+    return c.json({ success: true, data: [] });
+  }
+});
+
+/**
+ * Envía YA el saludo a un cliente (solo superadmin y tiendas de prueba), para
+ * probarlo sin esperar al cron. Exige el permiso del cliente igual que el envío normal.
+ */
+app.post('/comeback/send-test', async (c) => {
+  const tenant = c.get('tenant');
+  if (!isWhatsAppTester(c)) return c.json({ success: false, error: 'No autorizado' }, 403);
+  const body = await c.req.json<{ customer_id?: string }>().catch(() => ({} as any));
+  const customerId = String(body.customer_id || '').trim();
+  if (!customerId) return c.json({ success: false, error: 'Falta customer_id' }, 400);
+
+  const conn: any = await c.env.DB
+    .prepare('SELECT * FROM whatsapp_connections WHERE user_profile_id = ?')
+    .bind(tenant.id)
+    .first();
+  if (!conn) return c.json({ success: false, error: 'No hay WhatsApp conectado' }, 404);
+
+  let token: string;
+  try {
+    token = await connectionToken(c.env, conn);
+    if (conn.comeback_template_status !== 'APPROVED') {
+      const fresh = await getTemplateStatus(conn.waba_id, token, COMEBACK_TEMPLATE);
+      if (fresh !== 'APPROVED') {
+        return c.json({ success: false, error: `El saludo aún no está aprobado (${fresh || 'sin crear: enciéndelo primero'})` }, 409);
+      }
+    }
+  } catch (err) {
+    return c.json({ success: false, error: `No se pudo consultar la plantilla en Meta: ${errorMessage(err)}` }, 502);
+  }
+
+  const customer: any = await c.env.DB
+    .prepare('SELECT * FROM customers WHERE id = ? AND tenant_id = ?')
+    .bind(customerId, tenant.id)
+    .first();
+  if (!customer) return c.json({ success: false, error: 'Cliente no encontrado' }, 404);
+  if (customer.whatsapp_promo_opt_in !== 1) {
+    return c.json({ success: false, error: 'El cliente no ha aceptado recibir saludos por WhatsApp' }, 400);
+  }
+  const to = normalizeWhatsAppPhone(customer.phone);
+  if (!to) return c.json({ success: false, error: 'El cliente no tiene un celular válido' }, 400);
+  const storeName = (await storeNameOf(c.env.DB, tenant.id)) || '';
+
+  try {
+    const messageId = await sendTemplate(
+      conn.phone_number_id,
+      token,
+      to,
+      COMEBACK_TEMPLATE,
+      buildComebackParams({ customerName: customer.name, storeName, note: conn.comeback_note })
+    );
+    return c.json({ success: true, data: { message_id: messageId, to } });
+  } catch (err) {
+    return c.json({ success: false, error: `Meta rechazó el envío: ${errorMessage(err)}` }, 502);
+  }
 });
 
 app.delete('/', async (c) => {

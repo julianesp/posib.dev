@@ -519,6 +519,10 @@ export interface Customer {
   /** 1 = aceptó recordatorios de fiado por WhatsApp (el Worker pone la fecha). */
   whatsapp_opt_in?: number;
   whatsapp_opt_in_at?: string | null;
+  /** 1 = aceptó saludos y ofertas por WhatsApp, p. ej. "te extrañamos" (migración 051). */
+  whatsapp_promo_opt_in?: number;
+  whatsapp_promo_opt_in_at?: string | null;
+  whatsapp_promo_opt_out_at?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -1850,6 +1854,52 @@ export interface WhatsAppConnection {
   enabled: boolean;
   last_error: string | null;
   connected_at: string;
+  /** Saludo "te extrañamos" (null si la base aún no tiene la migración 051). */
+  comeback: WhatsAppComeback | null;
+}
+
+export interface WhatsAppComeback {
+  enabled: boolean;
+  /** Días sin comprar para escribirle (15 por defecto). */
+  days: number;
+  /** Frase propia del tendero dentro del mensaje (null = la de siempre). */
+  note: string | null;
+  template_status: string | null;
+  /** El mensaje tal como le llega al cliente. */
+  preview: string;
+  default_note: string;
+  max_note: number;
+  min_days: number;
+  max_days: number;
+  sent_last_30_days?: number;
+}
+
+export function setWhatsAppComeback(
+  input: { enabled?: boolean; days?: number; note?: string | null },
+  getToken: GetTokenFn
+): Promise<WhatsAppComeback> {
+  return fetchAPI<WhatsAppComeback>('/api/whatsapp/comeback', getToken, {
+    method: 'PATCH',
+    body: JSON.stringify(input),
+  });
+}
+
+/** Saludos "te extrañamos" de los últimos 60 días (solo el dueño). */
+export function getWhatsAppComebackRecent(
+  getToken: GetTokenFn
+): Promise<Array<{ customer_id: string; sent_on: string; status: string }>> {
+  return fetchAPI('/api/whatsapp/comeback/recent', getToken);
+}
+
+/** Envía ya el saludo a un cliente (solo superadmin / tiendas de prueba). */
+export function sendWhatsAppComebackTest(
+  customerId: string,
+  getToken: GetTokenFn
+): Promise<{ message_id: string | null; to: string }> {
+  return fetchAPI('/api/whatsapp/comeback/send-test', getToken, {
+    method: 'POST',
+    body: JSON.stringify({ customer_id: customerId }),
+  });
 }
 
 export interface WhatsAppStatus {

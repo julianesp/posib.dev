@@ -94,6 +94,7 @@ import {
   queueSale,
 } from "@/lib/offline-store";
 import { OfflineReadyButton } from "@/components/pos/offline-ready-button";
+import { CustomerCaptureHint } from "@/components/pos/customer-capture-hint";
 import { newOfflineSaleId } from "@/lib/offline-sync";
 import { formatStock, plural as pluralName, stockQuantityOf } from "@/lib/stock-format";
 import {
@@ -235,6 +236,7 @@ export default function POSPage() {
     phone: "",
     email: "",
     whatsappOptIn: false,
+    whatsappPromoOptIn: false,
   });
   const [scanSuccess, setScanSuccess] = useState(false);
   const [showCameraScanner, setShowCameraScanner] = useState(false);
@@ -689,6 +691,7 @@ export default function POSPage() {
         email: newCustomerData.email.trim() || undefined,
         loyalty_points: 0,
         whatsapp_opt_in: newCustomerData.whatsappOptIn ? 1 : 0,
+        whatsapp_promo_opt_in: newCustomerData.whatsappPromoOptIn ? 1 : 0,
       };
 
       const newCustomer = await createCustomer(customerData, getToken);
@@ -702,7 +705,7 @@ export default function POSPage() {
       setSelectedCustomer(newCustomer);
 
       // Limpiar el formulario y cerrarlo
-      setNewCustomerData({ name: "", phone: "", email: "", whatsappOptIn: false });
+      setNewCustomerData({ name: "", phone: "", email: "", whatsappOptIn: false, whatsappPromoOptIn: false });
       setShowNewCustomerForm(false);
       setShowCustomerSearch(false);
 
@@ -3345,6 +3348,7 @@ export default function POSPage() {
                                     phone: "",
                                     email: "",
                                     whatsappOptIn: false,
+                                    whatsappPromoOptIn: false,
                                   });
                                 }}
                                 className="h-6 w-6 p-0"
@@ -3364,7 +3368,7 @@ export default function POSPage() {
                               className="text-xs h-8"
                             />
                             <Input
-                              placeholder="Teléfono (opcional)"
+                              placeholder="Celular para WhatsApp (opcional)"
                               type="tel"
                               inputMode="numeric"
                               value={newCustomerData.phone}
@@ -3402,6 +3406,21 @@ export default function POSPage() {
                                 }
                               />
                               <span>Acepta recordatorios de fiado por WhatsApp</span>
+                            </label>
+                            {/* Permiso para saludos como "te extrañamos" (otro uso, otro permiso) */}
+                            <label className="flex cursor-pointer items-start gap-2 text-xs">
+                              <input
+                                type="checkbox"
+                                className="mt-0.5 h-4 w-4 accent-[#25D366]"
+                                checked={newCustomerData.whatsappPromoOptIn}
+                                onChange={(e) =>
+                                  setNewCustomerData({
+                                    ...newCustomerData,
+                                    whatsappPromoOptIn: e.target.checked,
+                                  })
+                                }
+                              />
+                              <span>Acepta saludos de la tienda por WhatsApp</span>
                             </label>
                             <Button
                               size="sm"
@@ -3455,6 +3474,12 @@ export default function POSPage() {
                             ))}
                         </div>
                       </div>
+                    )}
+
+                    {/* Aviso: guardar la venta con su cliente para poder
+                        retenerlo (saber si deja de venir y escribirle). */}
+                    {cart.length > 0 && !showCustomerSearch && (
+                      <CustomerCaptureHint onPick={() => setShowCustomerSearch(true)} />
                     )}
                   </div>
                 )}

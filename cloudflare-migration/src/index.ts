@@ -29,6 +29,7 @@ import storeHealthRoutes from './routes/store-health';
 import dianThresholdsRoutes, { runDianThresholdAlerts } from './routes/dian-thresholds';
 import { runMonthEndSummary } from './utils/month-end-summary';
 import { runInactiveAccountCleanup } from './utils/inactive-accounts';
+import { runWhatsAppComeback } from './utils/whatsapp-comeback';
 import accountNoticeRoutes from './routes/account-notice';
 import feConfigRoutes, { feInternal } from './routes/fe-config';
 import partnershipRoutes from './routes/partnership';
@@ -513,6 +514,17 @@ async function scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionContext)
       console.log('Inactive account cleanup result:', cleanup);
     } catch (error) {
       console.error('Error in inactive account cleanup:', error);
+    }
+  }
+
+  // 15h UTC = 10 AM Colombia - "Te extrañamos": WhatsApp a los clientes que
+  // aceptaron saludos y llevan los días que eligió el tendero sin comprar.
+  if (hour === 15) {
+    try {
+      const comeback = await runWhatsAppComeback(env);
+      console.log('WhatsApp comeback result:', comeback);
+    } catch (error) {
+      console.error('Error in WhatsApp comeback:', error);
     }
   }
 

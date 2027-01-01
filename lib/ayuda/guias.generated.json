@@ -143,7 +143,7 @@
    {
     "titulo": "Cómo elegir o crear el cliente",
     "faq": false,
-    "texto": "El cliente es opcional en el Punto de Venta de posib, salvo para fiar.\n\n1. Toca **Cliente (opcional)** y busca por nombre, teléfono o correo.\n2. Si no existe, toca **Crear Nuevo Cliente**, escribe el **Nombre** (teléfono y correo son opcionales), marca si **Acepta recordatorios de fiado por WhatsApp** y toca **Crear Cliente**.\n3. La X quita el cliente de la venta.\n\nSi el cliente tiene 100 puntos o más, sale **Canjear 100 puntos por 10% de descuento**."
+    "texto": "El cliente es opcional en el Punto de Venta de posib, salvo para fiar.\n\n1. Toca **Cliente (opcional)** y busca por nombre, teléfono o correo.\n2. Si no existe, toca **Crear Nuevo Cliente**, escribe el **Nombre** (celular y correo son opcionales), marca si **Acepta recordatorios de fiado por WhatsApp** y si **Acepta saludos de la tienda por WhatsApp**, y toca **Crear Cliente**.\n3. La X quita el cliente de la venta.\n\nSi agregas productos sin elegir cliente, sale el aviso **¿Estás guardando las ventas con cada cliente?**. Toca **Elegir cliente** para ponerle cliente a la venta, o la X para no verlo más por hoy. Guardar cada venta con su cliente es lo que te deja saber quién dejó de venir y escribirle por WhatsApp.\n\nSi el cliente tiene 100 puntos o más, sale **Canjear 100 puntos por 10% de descuento**."
    },
    {
     "titulo": "Cómo cobrar en efectivo y calcular el cambio",
@@ -736,17 +736,22 @@
    {
     "titulo": "Cómo registrar un cliente nuevo",
     "faq": false,
-    "texto": "En el módulo Clientes puedes crear un cliente desde su propia pantalla.\n1. Entra a **Clientes** en el menú.\n2. Toca **Nuevo Cliente**.\n3. Escribe el **Nombre Completo \\***. Es el único dato obligatorio.\n4. Si los tienes, llena **Documento de Identidad**, **Email (opcional)**, **Teléfono (opcional)**, **Dirección** y **Ciudad**.\n5. Marca **Acepta recordatorios de fiado por WhatsApp** solo si el cliente te dijo que sí.\n6. Toca **Crear Cliente**. Si te arrepientes, toca **Cancelar**."
+    "texto": "En el módulo Clientes puedes crear un cliente desde su propia pantalla.\n1. Entra a **Clientes** en el menú.\n2. Toca **Nuevo Cliente**.\n3. Escribe el **Nombre Completo \\***. Es el único dato obligatorio.\n4. Si los tienes, llena **Documento de Identidad**, **Email (opcional)**, **Teléfono (opcional)**, **Dirección** y **Ciudad**.\n5. Marca **Acepta recordatorios de fiado por WhatsApp** y **Acepta saludos de la tienda por WhatsApp** solo si el cliente te dijo que sí.\n6. Toca **Crear Cliente**. Si te arrepientes, toca **Cancelar**."
    },
    {
     "titulo": "Cómo registrar un cliente mientras vendes",
     "faq": false,
-    "texto": "Desde el Punto de Venta también puedes crear un cliente sin salir de la venta.\n1. En el carrito, toca **Cliente (opcional)** y luego **Elegir**.\n2. Toca **Crear Nuevo Cliente**.\n3. Escribe el nombre. El teléfono y el correo son opcionales.\n4. Marca **Acepta recordatorios de fiado por WhatsApp** si el cliente aceptó.\n5. Toca **Crear Cliente**. Queda guardado en tu lista de Clientes."
+    "texto": "Desde el Punto de Venta también puedes crear un cliente sin salir de la venta.\n1. En el carrito, toca **Cliente (opcional)** y luego **Elegir**.\n2. Toca **Crear Nuevo Cliente**.\n3. Escribe el nombre. El celular y el correo son opcionales, pero con el celular puedes escribirle por WhatsApp si deja de venir.\n4. Marca **Acepta recordatorios de fiado por WhatsApp** y **Acepta saludos de la tienda por WhatsApp** si el cliente aceptó.\n5. Toca **Crear Cliente**. Queda guardado en tu lista de Clientes."
    },
    {
     "titulo": "Cómo marcar que un cliente acepta recordatorios por WhatsApp",
     "faq": false,
     "texto": "La casilla **Acepta recordatorios de fiado por WhatsApp** está en la ficha de cada cliente, al crearlo o al editarlo.\n1. Pregúntale al cliente si quiere que le lleguen recordatorios de lo que te debe por WhatsApp.\n2. Si dice que sí, marca la casilla. Si dice que no, déjala sin marcar.\n3. Guarda el cliente.\nEsta casilla solo sirve para los recordatorios automáticos que salen desde el WhatsApp de tu tienda. La ley y WhatsApp piden que el cliente lo acepte, por eso solo la marcas si él te dijo que sí."
+   },
+   {
+    "titulo": "Cómo marcar que un cliente acepta saludos por WhatsApp",
+    "faq": false,
+    "texto": "La casilla **Acepta saludos de la tienda por WhatsApp** está en la ficha de cada cliente, al crearlo o al editarlo, y también al crearlo desde el Punto de Venta.\n1. Pregúntale al cliente si quiere que le escribas por WhatsApp, por ejemplo si pasa un tiempo sin venir.\n2. Si dice que sí, marca la casilla y guarda el cliente.\n3. Si después te pide que no le escribas más (por ejemplo, responde NO al saludo), quita la marca y guarda. posib deja constancia de la fecha.\nEs un permiso distinto al de los recordatorios de fiado: la ley pide un permiso por cada uso. Con esta casilla, posib puede enviarle el saludo automático **Te extrañamos** (mira la guía **Configuración**)."
    },
    {
     "titulo": "Cómo ver las compras y los puntos de un cliente",
@@ -890,7 +895,7 @@
    {
     "titulo": "Cómo activar los recordatorios automáticos por WhatsApp",
     "faq": false,
-    "texto": "posib puede mandar los recordatorios desde el número de WhatsApp de tu tienda. Se configura en Configuración, en **Recordatorios de fiado por WhatsApp**.\n1. Si esa tarjeta dice **Muy pronto**, todavía no está disponible para tu tienda. Mientras tanto, ve marcando en la ficha de cada cliente si acepta recibir recordatorios por WhatsApp.\n2. Si está disponible, toca **Ya uso WhatsApp Business** o **Usar un número nuevo**. Se abre una ventana de Facebook donde entras con tu cuenta, eliges tu número y escribes el código que te llega.\n3. Cuando quede conectado, prende **Enviar recordatorios automáticos**.\n4. Salen 3 días antes del plazo, el día que vence y, si no han pagado, uno por semana. Nunca los domingos.\n5. Solo les llegan a los clientes que tienen marcada la casilla **Acepta recordatorios de fiado por WhatsApp**.\nWhatsApp cobra cada recordatorio enviado a la tarjeta que registraste en Meta al conectar. Para dejar de usarlo toca **Desconectar WhatsApp**."
+    "texto": "posib puede mandar los recordatorios desde el número de WhatsApp de tu tienda. Se configura en Configuración, en **WhatsApp de la tienda**.\n1. Si esa tarjeta dice **Muy pronto**, todavía no está disponible para tu tienda. Mientras tanto, ve marcando en la ficha de cada cliente si acepta recibir recordatorios por WhatsApp.\n2. Si está disponible, toca **Ya uso WhatsApp Business** o **Usar un número nuevo**. Se abre una ventana de Facebook donde entras con tu cuenta, eliges tu número y escribes el código que te llega.\n3. Cuando quede conectado, prende **Enviar recordatorios automáticos**.\n4. Salen 3 días antes del plazo, el día que vence y, si no han pagado, uno por semana. Nunca los domingos.\n5. Solo les llegan a los clientes que tienen marcada la casilla **Acepta recordatorios de fiado por WhatsApp**.\nWhatsApp cobra cada recordatorio enviado a la tarjeta que registraste en Meta al conectar. Para dejar de usarlo toca **Desconectar WhatsApp**."
    },
    {
     "titulo": "Cómo descargar la lista de deudores",
@@ -1543,7 +1548,7 @@
    {
     "titulo": "Cómo encontrar a los clientes que dejaron de venir",
     "faq": false,
-    "texto": "En la pestaña **Clientes que no han vuelto** de Publicidad ves a tus clientes habituales que llevan un tiempo sin comprar.\n1. Abre **Publicidad** y toca **Clientes que no han vuelto**.\n2. Cada cliente muestra hace cuántos días no viene, cada cuánto venía, cuántas visitas tiene y cuánto ha gastado. Si se sabe, dice qué \"Suele llevar\".\n3. Los primeros de la lista son los que más te han comprado.\n4. Toca **Escribir por WhatsApp**. Se abre WhatsApp con un saludo listo para ese cliente.\n5. Si el cliente no tiene celular guardado, sale **Sin celular: agregarlo**, que te lleva a su ficha de cliente."
+    "texto": "En la pestaña **Clientes que no han vuelto** de Publicidad ves a tus clientes habituales que llevan un tiempo sin comprar.\n1. Abre **Publicidad** y toca **Clientes que no han vuelto**.\n2. Cada cliente muestra hace cuántos días no viene, cada cuánto venía, cuántas visitas tiene y cuánto ha gastado. Si se sabe, dice qué \"Suele llevar\".\n3. Los primeros de la lista son los que más te han comprado.\n4. Toca **Escribir por WhatsApp**. Se abre WhatsApp con un saludo listo para ese cliente.\n5. Si el cliente no tiene celular guardado, sale **Sin celular: agregarlo**, que te lleva a su ficha de cliente.\n6. Si tienes encendido el saludo automático, al cliente que ya lo recibió le sale **posib le envió el saludo automático** con la fecha.\nPara que el saludo salga solo, sin tocar nada, mira **Cómo saludar automáticamente a los clientes que dejaron de venir** en la guía **Configuración**."
    },
    {
     "titulo": "Cómo cambiar el mensaje para los clientes que no han vuelto",
@@ -1736,7 +1741,12 @@
    {
     "titulo": "Cómo enviar recordatorios de fiado por WhatsApp desde mi número",
     "faq": false,
-    "texto": "En la tarjeta **Recordatorios de fiado por WhatsApp** de Configuración conectas el WhatsApp de tu tienda.\n1. Si la tarjeta dice **Muy pronto**, todavía no está disponible. Mientras tanto, marca en la ficha de cada cliente si acepta recibir recordatorios por WhatsApp.\n2. Si está disponible, toca **Ya uso WhatsApp Business** o **Usar un número nuevo**. Se abre una ventana de Facebook: entras con tu cuenta, eliges tu número y escribes el código que te llega. Toma unos 3 minutos.\n3. Cuando se conecte, enciende **Enviar recordatorios automáticos**. Se envían 3 días antes del plazo, el día que vence y, si no han pagado, uno por semana; nunca los domingos.\n4. Solo les llega a los clientes que aceptaron recibirlos (casilla en su ficha).\n5. WhatsApp cobra cada recordatorio a la tarjeta que registraste en Meta al conectar.\n6. Para dejar de usarlo, toca **Desconectar WhatsApp**. Tu WhatsApp sigue funcionando normal."
+    "texto": "En la tarjeta **WhatsApp de la tienda** de Configuración conectas el WhatsApp de tu tienda.\n1. Si la tarjeta dice **Muy pronto**, todavía no está disponible. Mientras tanto, pídele el celular a cada cliente y marca en su ficha si acepta recordatorios de fiado y saludos por WhatsApp.\n2. Si está disponible, toca **Ya uso WhatsApp Business** o **Usar un número nuevo**. Se abre una ventana de Facebook: entras con tu cuenta, eliges tu número y escribes el código que te llega. Toma unos 3 minutos.\n3. Cuando se conecte, enciende **Enviar recordatorios automáticos**. Se envían 3 días antes del plazo, el día que vence y, si no han pagado, uno por semana; nunca los domingos.\n4. Solo les llega a los clientes que aceptaron recibirlos (casilla en su ficha).\n5. WhatsApp cobra cada recordatorio a la tarjeta que registraste en Meta al conectar.\n6. Para dejar de usarlo, toca **Desconectar WhatsApp**. Tu WhatsApp sigue funcionando normal."
+   },
+   {
+    "titulo": "Cómo saludar automáticamente a los clientes que dejaron de venir",
+    "faq": false,
+    "texto": "Con el WhatsApp de la tienda conectado, en la tarjeta **WhatsApp de la tienda** de Configuración está **Saludar a los clientes que dejaron de venir**.\n1. Enciende el interruptor. La primera vez, WhatsApp revisa el mensaje; mientras dice que lo está revisando, no se envía nada.\n2. En **Días sin venir** eliges cuántos días sin comprar esperar (15 si no lo cambias, entre 7 y 60).\n3. En **Tu frase (opcional)** escribes una frase corta tuya, por ejemplo \"Ya llegó el pan de la tarde\". En **Así le llega** ves el mensaje completo. Toca **Guardar cambios**.\n4. Cada mañana a las 10 a. m. (menos los domingos), posib le escribe desde tu número a quien lleva esos días sin comprar. Solo una vez, hasta que vuelva a comprar. A quien lleva más del triple de días sin venir no se le escribe.\n5. Solo les llega a los clientes que tienen marcada **Acepta saludos de la tienda por WhatsApp** y tienen celular.\n6. El mensaje le dice al cliente que responda NO si no quiere más mensajes. Si alguien responde NO, quítale la marca en su ficha.\n7. WhatsApp cobra cada saludo a la tarjeta que registraste en Meta, y cuesta un poco más que un recordatorio de fiado.\nPara que funcione, elige al cliente en el Punto de Venta cada vez que le vendes."
    },
    {
     "titulo": "Cómo descargar el reporte de ventas de hoy en Excel",

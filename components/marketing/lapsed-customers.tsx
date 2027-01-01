@@ -1,9 +1,10 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ChevronDown, MessageCircle, Pencil, UserRoundCheck } from 'lucide-react';
-import type { Customer, Product, Sale } from '@/lib/cloudflare-api';
+import { useAuth } from '@clerk/nextjs';
+import { BellRing, ChevronDown, MessageCircle, Pencil, UserRoundCheck } from 'lucide-react';
+import { getWhatsAppComebackRecent, type Customer, type Product, type Sale } from '@/lib/cloudflare-api';
 import { buildWhatsAppLink } from '@/lib/whatsapp';
 import {
   buildComebackMessage,
@@ -23,6 +24,13 @@ interface Props {
   sales: Sale[];
   products: Product[];
   storeName: string;
+}
+
+const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+/** 'YYYY-MM-DD' → '5 dic'. */
+function formatDay(day: string): string {
+  const [, m, d] = day.split('-').map(Number);
+  return m && d ? `${d} ${MONTHS[m - 1]}` : day;
 }
 
 function readContacted(): Record<string, number> {
@@ -46,6 +54,24 @@ export function LapsedCustomers({ customers, sales, products, storeName }: Props
   const [editing, setEditing] = useState(false);
   const [contacted, setContacted] = useState<Record<string, number>>(readContacted);
   const [now] = useState(() => Date.now());
+  const { getToken } = useAuth();
+  // Saludos automáticos que posib ya envió desde el WhatsApp de la tienda
+  // (solo el dueño los puede leer; a un empleado simplemente no le salen).
+  const [autoSent, setAutoSent] = useState<Map<string, string>>(new Map());
+  useEffect(() => {
+    let alive = true;
+    getWhatsAppComebackRecent(getToken)
+      .then((rows) => {
+        if (!alive) return;
+        const map = new Map<string, string>();
+        for (const r of rows) if (r.status === 'sent' && !map.has(r.customer_id)) map.set(r.customer_id, r.sent_on);
+        setAutoSent(map);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [getToken]);
 
   const saveTemplate = (value: string) => {
     setTemplate(value);
@@ -103,6 +129,11 @@ export function LapsedCustomers({ customers, sales, products, storeName }: Props
               Le escribiste {days === 0 ? 'hoy' : days === 1 ? 'ayer' : `hace ${days} días`}
             </p>
           )}
+          {autoSent.has(c.id) && (
+            <p className="flex items-center gap-1 text-xs text-brand">
+              <BellRing className="h-3 w-3" /> posib le envió el saludo automático el {formatDay(autoSent.get(c.id)!)}
+            </p>
+          )}
         </div>
         {href ? (
           <a
@@ -132,6 +163,13 @@ export function LapsedCustomers({ customers, sales, products, storeName }: Props
       <p className="text-sm text-gray-600">
         Clientes que compraban seguido y dejaron de venir. Un saludo a tiempo los trae de vuelta: es la venta más
         barata que hay. Solo aparecen los clientes registrados en las ventas.
+      </p>
+      <p className="text-sm text-gray-600">
+        ¿Quieres que el saludo salga solo? Enciéndelo en{' '}
+        <Link href="/dashboard/config" className="font-medium text-brand underline">
+          Configuración, WhatsApp de la tienda
+        </Link>
+        .
       </p>
 
       <div className="rounded-lg border border-gray-200">
