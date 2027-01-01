@@ -2,27 +2,43 @@
 
 import { MessageCircle } from 'lucide-react';
 
+const TEXTS = {
+  fiado: {
+    title: 'Acepta recordatorios de fiado por WhatsApp',
+    help: 'Márcalo solo si el cliente te dijo que sí. Le llegará un mensaje desde tu WhatsApp cuando se acerque o pase la fecha de pago.',
+  },
+  promo: {
+    title: 'Acepta saludos de la tienda por WhatsApp',
+    help: 'Márcalo solo si el cliente te dijo que sí. Si deja de venir, le llega un saludo desde tu WhatsApp. Si después pide que no le escriban, quita la marca.',
+  },
+} as const;
+
 /**
- * Permiso del cliente para recibir recordatorios de fiado por WhatsApp.
- * Meta y la ley de datos personales exigen que el cliente lo acepte: el
- * tendero solo debe marcarlo si el cliente le dijo que sí.
+ * Permiso del cliente para recibir mensajes por WhatsApp. Meta y la ley de
+ * datos personales exigen que el cliente lo acepte, y un permiso por cada uso:
+ * `fiado` (recordatorios de pago) y `promo` (saludos como "te extrañamos").
+ * El tendero solo debe marcarlo si el cliente le dijo que sí.
  */
 export function WhatsAppOptInField({
   checked,
   onChange,
-  id = 'whatsapp_opt_in',
+  id,
+  kind = 'fiado',
 }: {
   checked: boolean;
   onChange: (checked: boolean) => void;
   id?: string;
+  kind?: keyof typeof TEXTS;
 }) {
+  const fieldId = id ?? (kind === 'promo' ? 'whatsapp_promo_opt_in' : 'whatsapp_opt_in');
+  const text = TEXTS[kind];
   return (
     <label
-      htmlFor={id}
+      htmlFor={fieldId}
       className="flex cursor-pointer items-start gap-3 rounded-lg border p-3 hover:bg-gray-50"
     >
       <input
-        id={id}
+        id={fieldId}
         type="checkbox"
         className="mt-1 h-5 w-5 shrink-0 accent-[#25D366]"
         checked={checked}
@@ -31,12 +47,9 @@ export function WhatsAppOptInField({
       <span className="space-y-0.5">
         <span className="flex items-center gap-1.5 font-medium">
           <MessageCircle className="h-4 w-4 text-[#25D366]" />
-          Acepta recordatorios de fiado por WhatsApp
+          {text.title}
         </span>
-        <span className="block text-sm text-gray-500">
-          Márcalo solo si el cliente te dijo que sí. Le llegará un mensaje desde tu
-          WhatsApp cuando se acerque o pase la fecha de pago.
-        </span>
+        <span className="block text-sm text-gray-500">{text.help}</span>
       </span>
     </label>
   );

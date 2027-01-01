@@ -36,6 +36,7 @@ export default function NewCustomerPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [whatsappOptIn, setWhatsappOptIn] = useState(false);
+  const [whatsappPromoOptIn, setWhatsappPromoOptIn] = useState(false);
 
   const {
     register,
@@ -54,6 +55,7 @@ export default function NewCustomerPage() {
         phone: data.phone || undefined,
         loyalty_points: 0,
         whatsapp_opt_in: whatsappOptIn ? 1 : 0,
+        whatsapp_promo_opt_in: whatsappPromoOptIn ? 1 : 0,
       }, getToken);
       toast.success('Cliente creado correctamente');
       router.push('/dashboard/customers');
@@ -132,6 +134,7 @@ export default function NewCustomerPage() {
             </div>
 
             <WhatsAppOptInField checked={whatsappOptIn} onChange={setWhatsappOptIn} />
+            <WhatsAppOptInField kind="promo" checked={whatsappPromoOptIn} onChange={setWhatsappPromoOptIn} />
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">

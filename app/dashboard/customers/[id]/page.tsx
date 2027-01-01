@@ -44,6 +44,7 @@ export default function CustomerDetailPage() {
     city: '',
     id_number: '',
     whatsapp_opt_in: false,
+    whatsapp_promo_opt_in: false,
   });
   const [saving, setSaving] = useState(false);
 
@@ -82,6 +83,7 @@ export default function CustomerDetailPage() {
       city: customer.city || '',
       id_number: customer.id_number || '',
       whatsapp_opt_in: customer.whatsapp_opt_in === 1,
+      whatsapp_promo_opt_in: customer.whatsapp_promo_opt_in === 1,
     });
     setEditModalOpen(true);
   };
@@ -103,6 +105,7 @@ export default function CustomerDetailPage() {
           city: editForm.city || undefined,
           id_number: editForm.id_number || undefined,
           whatsapp_opt_in: editForm.whatsapp_opt_in ? 1 : 0,
+          whatsapp_promo_opt_in: editForm.whatsapp_promo_opt_in ? 1 : 0,
         },
         getToken
       );
@@ -425,6 +428,12 @@ export default function CustomerDetailPage() {
               id="edit_whatsapp_opt_in"
               checked={editForm.whatsapp_opt_in}
               onChange={(checked) => setEditForm({ ...editForm, whatsapp_opt_in: checked })}
+            />
+            <WhatsAppOptInField
+              kind="promo"
+              id="edit_whatsapp_promo_opt_in"
+              checked={editForm.whatsapp_promo_opt_in}
+              onChange={(checked) => setEditForm({ ...editForm, whatsapp_promo_opt_in: checked })}
             />
             <div className="grid gap-2">
               <Label htmlFor="id_number">Número de Identificación</Label>

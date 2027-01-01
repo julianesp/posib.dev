@@ -74,8 +74,10 @@ Si el producto tiene **Permitir venta por unidades sueltas** en Productos, el Pu
 El cliente es opcional en el Punto de Venta de posib, salvo para fiar.
 
 1. Toca **Cliente (opcional)** y busca por nombre, teléfono o correo.
-2. Si no existe, toca **Crear Nuevo Cliente**, escribe el **Nombre** (teléfono y correo son opcionales), marca si **Acepta recordatorios de fiado por WhatsApp** y toca **Crear Cliente**.
+2. Si no existe, toca **Crear Nuevo Cliente**, escribe el **Nombre** (celular y correo son opcionales), marca si **Acepta recordatorios de fiado por WhatsApp** y si **Acepta saludos de la tienda por WhatsApp**, y toca **Crear Cliente**.
 3. La X quita el cliente de la venta.
+
+Si agregas productos sin elegir cliente, sale el aviso **¿Estás guardando las ventas con cada cliente?**. Toca **Elegir cliente** para ponerle cliente a la venta, o la X para no verlo más por hoy. Guardar cada venta con su cliente es lo que te deja saber quién dejó de venir y escribirle por WhatsApp.
 
 Si el cliente tiene 100 puntos o más, sale **Canjear 100 puntos por 10% de descuento**.
 
