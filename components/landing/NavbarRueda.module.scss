@@ -46,3 +46,144 @@
   justify-content: center;
   cursor: pointer;
 }
+
+/* ── Menú del celular ───────────────────────────────────────────────────────
+   Panel que entra desde la derecha con fondo desenfocado (backdrop-blur). Los
+   enlaces aparecen uno tras otro (--i es su posición). Va en un portal a
+   <body>, por encima de la barra. Cerrado queda oculto (visibility) después
+   de que termina la animación de salida. */
+$drawer-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+.drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  visibility: hidden;
+  pointer-events: none;
+  transition: visibility 0s linear 320ms;
+
+  &[data-state="open"] {
+    visibility: visible;
+    pointer-events: auto;
+    transition-delay: 0s;
+  }
+}
+
+/* Lo de atrás se ve oscurecido y un poco borroso. */
+.drawerOverlay {
+  position: absolute;
+  inset: 0;
+  background-color: rgba(15, 23, 42, 0.28);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  opacity: 0;
+  transition: opacity 240ms ease-in;
+
+  .drawer[data-state="open"] & {
+    opacity: 1;
+    transition: opacity 320ms ease-out;
+  }
+}
+
+.drawerPanel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  width: min(20rem, 86vw);
+  height: 100dvh;
+  padding-top: env(safe-area-inset-top);
+  border-top-left-radius: 24px;
+  border-bottom-left-radius: 24px;
+  box-shadow: -12px 0 40px rgba(0, 0, 0, 0.22);
+  transform: translateX(105%);
+  transition: transform 260ms ease-in;
+
+  .drawer[data-state="open"] & {
+    transform: none;
+    transition: transform 420ms $drawer-ease;
+  }
+}
+
+/* Capa de vidrio detrás del contenido del panel. */
+.drawerGlass {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background-color: rgba(255, 255, 255, 0.7);
+  border-left: 1px solid rgba(255, 255, 255, 0.6);
+  -webkit-backdrop-filter: saturate(160%) blur(18px);
+  backdrop-filter: saturate(160%) blur(18px);
+
+  .drawer[data-theme-tone="dark"] & {
+    background-color: rgba(15, 23, 42, 0.68);
+    border-left-color: rgba(255, 255, 255, 0.1);
+  }
+}
+
+/* Cada enlace entra desde la derecha, uno detrás del otro. Al cerrar se
+   apagan todos juntos y rápido. */
+.drawerItem {
+  opacity: 0;
+  transform: translateX(28px);
+  transition:
+    opacity 140ms ease-in,
+    transform 140ms ease-in;
+
+  .drawer[data-state="open"] & {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 360ms ease-out,
+      transform 460ms $drawer-ease;
+    transition-delay: calc(150ms + var(--i, 0) * 60ms);
+  }
+}
+
+/* Sin backdrop-filter: fondos sólidos para que el texto se lea. */
+@supports not ((-webkit-backdrop-filter: none) or (backdrop-filter: none)) {
+  .drawerOverlay {
+    background-color: rgba(15, 23, 42, 0.45);
+  }
+  .drawerGlass {
+    background-color: rgba(255, 255, 255, 0.97);
+  }
+  .drawer[data-theme-tone="dark"] .drawerGlass {
+    background-color: rgba(15, 23, 42, 0.97);
+  }
+}
+
+/* Movimiento reducido (sistema o menú de Accesibilidad): sin deslizamientos,
+   solo un fundido corto, todo a la vez. */
+@mixin drawer-reduced-motion {
+  .drawerPanel,
+  .drawer[data-state="open"] .drawerPanel {
+    transform: none;
+    opacity: 0;
+    transition: opacity 120ms linear;
+  }
+  .drawer[data-state="open"] .drawerPanel {
+    opacity: 1;
+  }
+  .drawerItem,
+  .drawer[data-state="open"] .drawerItem {
+    transform: none;
+    transition: opacity 120ms linear;
+    transition-delay: 0s;
+  }
+  .drawer:not([data-state="open"]) {
+    transition-delay: 120ms;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @include drawer-reduced-motion;
+}
+
+:global(html.a11y-reduce-motion) {
+  @include drawer-reduced-motion;
+}
