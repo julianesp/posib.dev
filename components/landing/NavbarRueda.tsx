@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import PosibLogo from "@/components/brand/posib-logo";
@@ -21,18 +22,54 @@ const sectionLinks = [
   { href: "/#faq", label: "Preguntas frecuentes" },
 ];
 
+// Celular: por debajo de md (768 px) el menú es un panel que entra desde la
+// derecha; en tableta y computador sigue siendo la lista bajo el botón.
+const MOBILE_QUERY = "(max-width: 767px)";
+
+function subscribeMobile(onChange: () => void) {
+  const mq = window.matchMedia?.(MOBILE_QUERY);
+  mq?.addEventListener("change", onChange);
+  return () => mq?.removeEventListener("change", onChange);
+}
+
+function useIsMobile() {
+  return useSyncExternalStore(
+    subscribeMobile,
+    () => window.matchMedia?.(MOBILE_QUERY).matches ?? false,
+    () => false,
+  );
+}
+
+const noopSubscribe = () => () => {};
+/** true solo en el navegador (el panel del celular va en un portal a <body>). */
+function useIsClient() {
+  return useSyncExternalStore(noopSubscribe, () => true, () => false);
+}
+
+const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
 /**
- * Barra superior de la landing. El menú es una hamburguesa que despliega las
- * opciones en una lista debajo del botón (antes era una "rueda" que había que
- * girar; poco práctica). Se cierra al elegir una opción, con Esc o tocando fuera.
+ * Barra superior de la landing. El menú es una hamburguesa: en computador
+ * despliega las opciones en una lista debajo del botón; en celular abre un
+ * panel con fondo desenfocado que entra desde la derecha, y los enlaces
+ * aparecen uno tras otro. Se cierra al elegir una opción, con Esc o tocando
+ * fuera.
  */
 export default function NavbarRueda() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const dark = useIsDark();
+  const isMobile = useIsMobile();
+  const isClient = useIsClient();
   const menuRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const mobileMenu = isClient && isMobile;
 
   const close = () => setIsMenuOpen(false);
+  const closeAndFocusButton = () => {
+    setIsMenuOpen(false);
+    buttonRef.current?.focus();
+  };
 
   useEffect(() => {
     if (!isMenuOpen) return;
@@ -45,6 +82,22 @@ export default function NavbarRueda() {
       if (e.key === "Escape") {
         setIsMenuOpen(false);
         buttonRef.current?.focus();
+        return;
+      }
+      // En el panel del celular el foco no sale del menú mientras está abierto.
+      if (e.key === "Tab" && mobileMenu && menuRef.current) {
+        const items = Array.from(menuRef.current.querySelectorAll<HTMLElement>(FOCUSABLE));
+        if (items.length === 0) return;
+        const first = items[0];
+        const last = items[items.length - 1];
+        const active = document.activeElement;
+        if (e.shiftKey && (active === first || !menuRef.current.contains(active))) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && (active === last || !menuRef.current.contains(active))) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
     document.addEventListener("pointerdown", onPointer);
@@ -53,7 +106,25 @@ export default function NavbarRueda() {
       document.removeEventListener("pointerdown", onPointer);
       document.removeEventListener("keydown", onKey);
     };
-  }, [isMenuOpen]);
+  }, [isMenuOpen, mobileMenu]);
+
+  // Celular: al abrir, el foco pasa al botón de cerrar y la página de atrás no
+  // se desplaza mientras el panel está abierto.
+  useEffect(() => {
+    if (!isMenuOpen || !mobileMenu) return;
+    closeButtonRef.current?.focus({ preventScroll: true });
+    const { overflow } = document.body.style;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = overflow;
+    };
+  }, [isMenuOpen, mobileMenu]);
+
+  // Si se pasa de celular a computador con el menú abierto, se cierra.
+  useEffect(() => {
+    if (!mobileMenu) return;
+    return () => setIsMenuOpen(false);
+  }, [mobileMenu]);
 
   return (
     <nav className={`top-0 z-50 ${styles.navbar}`}>
@@ -109,7 +180,8 @@ export default function NavbarRueda() {
               </svg>
             </button>
 
-            {/* Lista desplegable debajo de la hamburguesa */}
+            {/* Computador y tableta: lista desplegable debajo de la hamburguesa */}
+            {!mobileMenu && (
             <div
               ref={menuRef}
               id="menu-principal"
@@ -156,9 +228,101 @@ export default function NavbarRueda() {
                 </Link>
               </div>
             </div>
+            )}
           </div>
         </div>
       </div>
+
+      {/* Celular: panel desde la derecha. Siempre montado para que también se
+          vea la animación al cerrar; cerrado queda inerte y oculto. */}
+      {mobileMenu &&
+        createPortal(
+          <div
+            className={styles.drawer}
+            data-state={isMenuOpen ? "open" : "closed"}
+            data-theme-tone={dark ? "dark" : "light"}
+            aria-hidden={!isMenuOpen}
+            inert={!isMenuOpen}
+          >
+            <div className={styles.drawerOverlay} onClick={close} />
+            <div
+              ref={menuRef}
+              id="menu-principal"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Menú principal"
+              className={cn(styles.drawerPanel, dark ? "text-white" : "text-gray-900")}
+            >
+              {/* El desenfoque va en una capa detrás del contenido (igual que en
+                  la barra): con backdrop-filter en el propio panel algunos
+                  celulares dejan de recibir los toques en los enlaces. */}
+              <div className={styles.drawerGlass} aria-hidden="true" />
+
+              <div className="flex h-16 items-center justify-between pl-6 pr-4">
+                <span className={cn("text-xs font-semibold uppercase tracking-widest", dark ? "text-white/60" : "text-gray-500")}>
+                  Menú
+                </span>
+                <button
+                  ref={closeButtonRef}
+                  type="button"
+                  onClick={closeAndFocusButton}
+                  aria-label="Cerrar menú"
+                  className={cn(
+                    "flex h-11 w-11 items-center justify-center rounded-full border-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand",
+                    dark ? "border-white/20 bg-white/10 hover:bg-white/20" : "border-gray-300 bg-white/80 hover:bg-white"
+                  )}
+                >
+                  <svg className="h-6 w-6" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                    <path d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+
+              <ul className="flex-1 overflow-y-auto px-3 pt-2">
+                {sectionLinks.map((link, i) => (
+                  <li key={link.href} className={styles.drawerItem} style={{ "--i": i } as CSSProperties}>
+                    <Link
+                      href={link.href}
+                      onClick={close}
+                      className={cn(
+                        "flex h-12 items-center rounded-xl px-3 text-base font-medium transition-colors",
+                        dark ? "hover:bg-white/10 active:bg-white/15" : "hover:bg-black/5 active:bg-black/10"
+                      )}
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+
+              <div className={cn("grid gap-2 border-t px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4", dark ? "border-white/10" : "border-black/10")}>
+                <div className={styles.drawerItem} style={{ "--i": sectionLinks.length } as CSSProperties}>
+                  <Link
+                    href="/sign-up"
+                    onClick={close}
+                    className="flex h-12 items-center justify-center gap-1.5 rounded-xl bg-brand text-base font-semibold text-white hover:bg-brand-hover"
+                  >
+                    Crear cuenta gratis
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                </div>
+                <div className={styles.drawerItem} style={{ "--i": sectionLinks.length + 1 } as CSSProperties}>
+                  <Link
+                    href="/sign-in"
+                    onClick={close}
+                    className={cn(
+                      "flex h-12 items-center justify-center rounded-xl border text-base font-medium transition-colors",
+                      dark ? "border-white/20 hover:bg-white/10" : "border-gray-300 bg-white/50 hover:bg-white/80"
+                    )}
+                  >
+                    Entrar
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
     </nav>
   );
 }
