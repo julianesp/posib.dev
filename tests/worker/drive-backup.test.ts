@@ -223,6 +223,35 @@ describe('rutas del respaldo', () => {
     const { json } = await t.call('GET', '/api/backup-internal/pending-yesterday?date=2026-12-20');
     expect(json.data.map((r: { user_profile_id: string }) => r.user_profile_id)).toEqual(['vieja']);
   });
+  it('reconectar no borra la fecha de conexión: los días de antes se siguen reintentando', async () => {
+    const t = setup();
+    t.store('tienda_a');
+    t.connect('tienda_a', { alert_code: 'reconnect' });
+    await t.call('POST', '/api/backup-internal/credentials', {
+      user_profile_id: 'tienda_a',
+      google_email: 'tendero@gmail.com',
+      google_refresh_token: 'rt2',
+      drive_folder_id: 'carpeta',
+    });
+    expect(t.settingsOf('tienda_a').connected_at).toBe('2026-11-01T12:00:00.000Z');
+    const { json } = await t.call('GET', '/api/backup-internal/pending-yesterday?date=2026-12-10');
+    expect(json.data.map((r: { user_profile_id: string }) => r.user_profile_id)).toEqual(['tienda_a']);
+  });
+
+  it('una tienda con copias guardadas antes de reconectar entra al reintento de esos días', async () => {
+    const t = setup();
+    t.store('tienda_a');
+    // Fecha de conexión ya pisada por una reconexión (como quedó en producción).
+    t.connect('tienda_a', { connected_at: '2026-12-28T01:45:00.000Z' });
+    t.db.insert('drive_backups', {
+      id: 'b1', user_profile_id: 'tienda_a', backup_date: '2026-12-04', status: 'uploaded', attempts: 1,
+    });
+    const dia = await t.call('GET', '/api/backup-internal/pending-yesterday?date=2026-12-10');
+    expect(dia.json.data.map((r: { user_profile_id: string }) => r.user_profile_id)).toEqual(['tienda_a']);
+    // Antes de su primera copia no se inventan días.
+    const antes = await t.call('GET', '/api/backup-internal/pending-yesterday?date=2026-12-01');
+    expect(antes.json.data).toEqual([]);
+  });
 });
 
 describe('cron del respaldo', () => {

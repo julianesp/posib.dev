@@ -195,7 +195,10 @@ backupPublic.post('/credentials', async (c) => {
          google_email = excluded.google_email,
          google_refresh_token = excluded.google_refresh_token,
          drive_folder_id = excluded.drive_folder_id,
-         connected_at = excluded.connected_at,
+         -- "Volver a conectar" sobre una conexión que ya existía no cambia la
+         -- fecha: si no, los días que faltaban antes de reconectar no se
+         -- volverían a subir (el reintento solo mira días desde connected_at).
+         connected_at = COALESCE(drive_backup_settings.connected_at, excluded.connected_at),
          alert_code = NULL,
          alert_at = NULL,
          alert_notified_at = NULL,
@@ -297,7 +300,17 @@ backupPublic.get('/pending-yesterday', async (c) => {
        WHERE s.enabled = 1
          AND s.google_refresh_token IS NOT NULL
          AND COALESCE(s.alert_code, '') != 'reconnect'
-         AND (s.connected_at IS NULL OR s.connected_at < ?)
+         AND (
+           s.connected_at IS NULL
+           OR s.connected_at < ?
+           -- Ya tenía copias guardadas desde antes de esa fecha (reconectó después).
+           OR EXISTS (
+             SELECT 1 FROM drive_backups b0
+             WHERE b0.user_profile_id = s.user_profile_id
+               AND b0.status = 'uploaded'
+               AND b0.backup_date <= ?
+           )
+         )
          AND NOT EXISTS (
            SELECT 1 FROM drive_backups b
            WHERE b.user_profile_id = s.user_profile_id
@@ -305,7 +318,7 @@ backupPublic.get('/pending-yesterday', async (c) => {
              AND b.status = 'uploaded'
          )`
     )
-    .bind(dayEndUtc, date)
+    .bind(dayEndUtc, date, date)
     .all();
 
   return c.json({ success: true, data: rows.results || [] });
