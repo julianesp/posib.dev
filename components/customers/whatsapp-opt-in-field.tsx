@@ -35,7 +35,7 @@ export function WhatsAppOptInField({
   return (
     <label
       htmlFor={fieldId}
-      className="flex cursor-pointer items-start gap-3 rounded-lg border p-3 hover:bg-gray-50"
+      className="flex cursor-pointer items-start gap-3 rounded-lg border border-gray-200 p-3 hover:bg-gray-50"
     >
       <input
         id={fieldId}
@@ -45,8 +45,8 @@ export function WhatsAppOptInField({
         onChange={(e) => onChange(e.target.checked)}
       />
       <span className="space-y-0.5">
-        <span className="flex items-center gap-1.5 font-medium">
-          <MessageCircle className="h-4 w-4 text-[#25D366]" />
+        <span className="flex items-start gap-1.5 font-medium">
+          <MessageCircle className="mt-1 h-4 w-4 shrink-0 text-[#25D366]" />
           {text.title}
         </span>
         <span className="block text-sm text-gray-500">{text.help}</span>

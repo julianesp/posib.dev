@@ -84,7 +84,7 @@ export function WhatsAppComebackSettings({
   };
 
   return (
-    <div className="space-y-3 rounded-lg border p-4">
+    <div className="space-y-3 rounded-lg border border-gray-200 p-4">
       <div className="flex items-start justify-between gap-4">
         <div>
           <p className="font-medium">Saludar a los clientes que dejaron de venir</p>
@@ -138,7 +138,7 @@ export function WhatsAppComebackSettings({
             max={comeback.max_days}
             value={days}
             onChange={(e) => setDays(e.target.value)}
-            className="h-9 w-full rounded-md border bg-transparent px-2"
+            className="h-9 w-full rounded-md border border-gray-300 bg-transparent px-2"
           />
         </label>
         <label className="space-y-1 text-sm">
@@ -149,7 +149,7 @@ export function WhatsAppComebackSettings({
             value={note}
             placeholder={comeback.default_note}
             onChange={(e) => setNote(e.target.value)}
-            className="h-9 w-full rounded-md border bg-transparent px-2"
+            className="h-9 w-full rounded-md border border-gray-300 bg-transparent px-2"
           />
         </label>
       </div>
@@ -182,14 +182,14 @@ export function WhatsAppComebackSettings({
       )}
 
       {testMode && (
-        <div className="space-y-2 rounded-lg border border-dashed p-3">
+        <div className="space-y-2 rounded-lg border border-dashed border-gray-300 p-3">
           <p className="text-sm font-medium">Enviar saludo ahora (prueba)</p>
           {promoCustomers.length === 0 ? (
             <p className="text-sm text-gray-500">No hay clientes con celular que aceptaron saludos.</p>
           ) : (
             <div className="flex flex-col gap-2 sm:flex-row">
               <select
-                className="h-9 flex-1 rounded-md border bg-transparent px-2 text-sm"
+                className="h-9 flex-1 rounded-md border border-gray-300 bg-transparent px-2 text-sm"
                 value={testCustomerId}
                 onChange={(e) => setTestCustomerId(e.target.value)}
                 aria-label="Cliente para el saludo de prueba"
