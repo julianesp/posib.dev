@@ -17,6 +17,7 @@ import { Hono } from 'hono';
 import type { AppEnv, Tenant, TeamMemberContext } from '../types';
 import { generateId } from '../utils/db-helpers';
 import { sendTelegramMessage } from '../utils/telegram';
+import { notifyOwnerByWhatsApp } from '../utils/owner-whatsapp-alerts';
 import { isApprovable, toTeamMemberContext } from '../middleware/team-permissions';
 import salesRoutes from './sales';
 import productsRoutes from './products';
@@ -53,23 +54,37 @@ const FIELD_LABELS: Record<string, string> = {
   sale_price: 'precio', cost_price: 'costo', stock: 'stock', min_stock: 'stock mínimo',
   name: 'nombre', barcode: 'código', current_debt: 'deuda', credit_limit: 'cupo de fiado',
   loyalty_points: 'puntos', phone: 'teléfono', email: 'correo', is_active: 'activo', images: 'fotos',
+  description: 'descripción', expiration_date: 'vencimiento', sale_price_2: 'precio de la lista 2',
+  online_price: 'precio en la tienda online', price_per_unit: 'precio por unidad suelta',
+  sell_by_unit: 'se vende por unidad', units_per_package: 'unidades por paquete',
+  unit_name: 'nombre de la unidad', package_name: 'nombre del paquete',
+  sold_by_weight: 'se vende por peso', weight_unit: 'unidad de peso', tax_rate: 'impuesto %',
+  tax_label: 'nombre del impuesto', factory_reference: 'referencia de fábrica',
+  track_inventory: 'controla inventario', address: 'dirección', contact_name: 'contacto',
+  start_date: 'desde', end_date: 'hasta', quantity: 'cantidad', reason: 'motivo', amount: 'valor',
+  payment_method: 'método de pago', due_date: 'fecha de pago',
   discount_percentage: 'descuento %', notes: 'notas', status: 'estado',
 };
-const MONEY_FIELDS = new Set(['sale_price', 'cost_price', 'current_debt', 'credit_limit', 'total', 'amount']);
+// Ids y enlaces: se dice QUÉ cambió, sin mostrar códigos que nadie entiende.
+const OPAQUE_FIELDS: Record<string, string> = {
+  category_id: 'la categoría', supplier_id: 'el proveedor', customer_id: 'el cliente',
+  product_id: 'el producto', images: 'las fotos', image_url: 'las fotos', main_image_index: 'las fotos',
+};
+const MONEY_FIELDS = new Set(['sale_price_2', 'online_price', 'price_per_unit', 'sale_price', 'cost_price', 'current_debt', 'credit_limit', 'total', 'amount']);
 
 function show(field: string, value: unknown): string {
   if (value === null || value === undefined || value === '') return '(vacío)';
   if (MONEY_FIELDS.has(field)) return fmtMoney(value);
   if (typeof value === 'boolean') return value ? 'sí' : 'no';
-  if (field === 'images') return 'otras fotos';
   if (typeof value === 'object') return JSON.stringify(value).slice(0, 80);
   return String(value).slice(0, 80);
 }
 
-/** Igual a como lo guarda D1 (false = 0, listas en JSON), para no mostrar cambios que no lo son. */
+/** Igual a como lo guarda D1 (sí = 1, listas en JSON), para no mostrar cambios que no lo son. */
 function comparable(value: unknown): string {
-  if (value === null || value === undefined) return '';
-  if (typeof value === 'boolean') return value ? '1' : '0';
+  // Vacío, cero y «no» son lo mismo: un campo sin llenar no es un cambio.
+  if (!value || value === '0') return '';
+  if (value === true) return '1';
   return typeof value === 'object' ? JSON.stringify(value) : String(value);
 }
 
@@ -131,13 +146,19 @@ async function describe(
       : `Borrar ${label} «${rowName}»`;
   }
   if ((method === 'PUT' || method === 'PATCH') && row && body && typeof body === 'object') {
-    const changes = Object.keys(body)
-      .filter((k) => k !== 'updated_at' && comparable(row[k]) !== comparable(body[k]))
-      .map((k) => `${FIELD_LABELS[k] ?? k}: ${show(k, typeof body[k] === 'boolean' ? !!row[k] : row[k])} → ${show(k, body[k])}`);
+    const changed = Object.keys(body)
+      .filter((k) => k !== 'updated_at' && comparable(row[k]) !== comparable(body[k]));
+    const changes = [...new Set(changed.map((k) => {
+      if (OPAQUE_FIELDS[k]) return `cambia ${OPAQUE_FIELDS[k]}`;
+      if (!FIELD_LABELS[k]) return 'otros datos';
+      return `${FIELD_LABELS[k]}: ${show(k, typeof body[k] === 'boolean' ? !!row[k] : row[k])} → ${show(k, body[k])}`;
+    }))];
     return `Cambiar ${label} «${rowName}»: ${changes.length ? changes.join('; ') : 'sin cambios visibles'}`;
   }
   const fields = body && typeof body === 'object'
-    ? Object.entries(body).slice(0, 12).map(([k, v]) => `${FIELD_LABELS[k] ?? k}: ${show(k, v)}`).join('; ')
+    ? Object.entries(body)
+        .filter(([k, v]) => FIELD_LABELS[k] && comparable(v) !== '')
+        .slice(0, 12).map(([k, v]) => `${FIELD_LABELS[k]}: ${show(k, v)}`).join('; ')
     : '';
   return `${method === 'POST' ? 'Crear/registrar en' : method} ${label}${id ? ` «${rowName}»` : ''}${sub ? ` (${sub})` : ''}${fields ? ` — ${fields}` : ''}`;
 }
@@ -240,6 +261,8 @@ app.post('/', async (c) => {
   await notifyOwner(c, tenant.id,
     `🔐 <b>${escapeHtml(requesterName)}</b> pide tu autorización:\n${escapeHtml(summary)}\n\n` +
     `<b>Motivo:</b> ${escapeHtml(reason)}\n\nApruébala o recházala en ${appUrl}/dashboard/autorizaciones`);
+
+  await notifyOwnerByWhatsApp(c.env, tenant.id, { requester: requesterName, summary, reason });
 
   return c.json({ success: true, data: { id, summary, status: 'pending' } }, 201);
 });

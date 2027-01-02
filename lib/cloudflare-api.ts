@@ -1910,6 +1910,28 @@ export interface WhatsAppStatus {
   connection: WhatsAppConnection | null;
 }
 
+/** Aviso al dueño por WhatsApp cuando un empleado pide autorización. */
+export interface OwnerWhatsAppAlerts {
+  available: boolean;
+  phone: string | null;
+  enabled: boolean;
+  last_error: string | null;
+}
+
+export function getOwnerWhatsAppAlerts(getToken: GetTokenFn): Promise<OwnerWhatsAppAlerts> {
+  return fetchAPI<OwnerWhatsAppAlerts>('/api/whatsapp/owner-alerts', getToken);
+}
+
+export function saveOwnerWhatsAppAlerts(
+  input: { phone: string; enabled: boolean },
+  getToken: GetTokenFn
+): Promise<OwnerWhatsAppAlerts> {
+  return fetchAPI<OwnerWhatsAppAlerts>('/api/whatsapp/owner-alerts', getToken, {
+    method: 'PUT',
+    body: JSON.stringify(input),
+  });
+}
+
 export function getWhatsAppStatus(getToken: GetTokenFn): Promise<WhatsAppStatus> {
   return fetchAPI<WhatsAppStatus>('/api/whatsapp/status', getToken);
 }

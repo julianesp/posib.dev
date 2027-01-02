@@ -336,7 +336,7 @@ export function NotificationPanel({ showApprovals = false }: NotificationPanelPr
                             </span>
                           )}
                         </div>
-                        <p className="text-sm text-gray-600 mt-1">
+                        <p className="text-sm text-gray-600 mt-1 break-words">
                           {notification.message}
                         </p>
                         {notification.link && (

@@ -12,6 +12,7 @@ import { Check, Loader2, ShieldCheck, X } from "lucide-react";
 import { toast } from "sonner";
 import Swal from "sweetalert2";
 import { Button } from "@/components/ui/button";
+import { OwnerWhatsAppAlerts } from "@/components/dashboard/owner-whatsapp-alerts";
 import { usePermissions } from "@/hooks/usePermissions";
 import {
   approveRequest,
@@ -119,6 +120,8 @@ export default function AutorizacionesPage() {
             : "Lo que le pediste al dueño. Cuando lo apruebe, el cambio se hace solo."}
         </p>
       </div>
+
+      {isOwner && <OwnerWhatsAppAlerts />}
 
       <section className="rounded-xl border bg-white">
         <h2 className="border-b px-4 py-3 text-sm font-semibold text-gray-900">

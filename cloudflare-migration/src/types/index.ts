@@ -55,6 +55,10 @@ export interface Env {
   // Número de prueba de Meta para /api/whatsapp/connect-test.
   WHATSAPP_TEST_WABA_ID?: string;
   WHATSAPP_TEST_PHONE_ID?: string;
+  // Número de posib que avisa a los dueños (utils/owner-whatsapp-alerts.ts).
+  // WHATSAPP_ALERTS_TOKEN va con `wrangler secret put`. Sin ambos, queda apagado.
+  WHATSAPP_ALERTS_PHONE_ID?: string;
+  WHATSAPP_ALERTS_TOKEN?: string;
 
   // D1 shared database
   DB: D1Database;

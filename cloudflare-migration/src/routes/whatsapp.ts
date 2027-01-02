@@ -7,6 +7,7 @@
  *   PATCH  /settings  -> { enabled } enciende/apaga los recordatorios automáticos
  *   PATCH  /comeback  -> { enabled?, days?, note? } saludo "te extrañamos" (migración 051)
  *   GET    /comeback/recent -> saludos enviados en los últimos 60 días
+ *   GET/PUT /owner-alerts -> celular del dueño para avisos de autorizaciones (migración 052)
  *   DELETE /          -> desconecta (borra el token guardado)
  *
  * El envío lo hace el cron de recordatorios de fiado (routes/email.ts) y el
@@ -46,6 +47,7 @@ import {
   cleanComebackNote,
   renderComebackMessage,
 } from '../utils/whatsapp-comeback';
+import { ownerAlertsAvailable } from '../utils/owner-whatsapp-alerts';
 import { colombiaDate } from '../utils/debt-reminders';
 
 const app = new Hono<AppEnv>();
@@ -647,6 +649,46 @@ app.post('/comeback/send-test', async (c) => {
   } catch (err) {
     return c.json({ success: false, error: `Meta rechazó el envío: ${errorMessage(err)}` }, 502);
   }
+});
+
+async function ownerAlerts(c: any) {
+  const row = await c.env.DB
+    .prepare('SELECT phone, enabled, last_error FROM owner_whatsapp_alerts WHERE user_profile_id = ?')
+    .bind(c.get('tenant').id)
+    .first();
+  return {
+    available: ownerAlertsAvailable(c.env),
+    phone: row?.phone ?? null,
+    enabled: row?.enabled === 1,
+    last_error: row?.last_error ?? null,
+  };
+}
+
+app.get('/owner-alerts', async (c) => c.json({ success: true, data: await ownerAlerts(c) }));
+
+app.put('/owner-alerts', async (c) => {
+  const body = await c.req.json<{ phone?: unknown; enabled?: unknown }>().catch(() => ({} as any));
+  const enabled = body.enabled === true;
+  const phone = normalizeWhatsAppPhone(String(body.phone ?? ''));
+  if (enabled && !phone) {
+    return c.json({ success: false, error: 'Escribe un celular válido, por ejemplo 3001234567' }, 400);
+  }
+  if (enabled) {
+    await c.env.DB
+      .prepare(
+        `INSERT INTO owner_whatsapp_alerts (user_profile_id, phone, enabled) VALUES (?, ?, 1)
+         ON CONFLICT(user_profile_id) DO UPDATE SET
+           phone = excluded.phone, enabled = 1, last_error = NULL, updated_at = datetime('now')`
+      )
+      .bind(c.get('tenant').id, phone)
+      .run();
+  } else {
+    await c.env.DB
+      .prepare(`UPDATE owner_whatsapp_alerts SET enabled = 0, updated_at = datetime('now') WHERE user_profile_id = ?`)
+      .bind(c.get('tenant').id)
+      .run();
+  }
+  return c.json({ success: true, data: await ownerAlerts(c) });
 });
 
 app.delete('/', async (c) => {

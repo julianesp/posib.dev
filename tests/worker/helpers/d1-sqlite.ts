@@ -43,6 +43,7 @@ const MIGRATIONS = [
   'migrations/049_online_prices.sql',
   'migrations/050_sales_price_list.sql',
   'migrations/051_whatsapp_comeback.sql',
+  'migrations/052_owner_whatsapp_alerts.sql',
 ];
 
 function toSqlValue(value: unknown): SQLInputValue {

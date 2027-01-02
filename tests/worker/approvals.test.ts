@@ -96,6 +96,16 @@ it('el resumen solo muestra lo que cambió, aunque el formulario mande el produc
   expect(pedido.json.data.summary).toBe('Cambiar el producto «Pan tajado»: precio: $2.500 → $2.000');
 });
 
+it('el resumen no muestra enlaces, ids ni nombres técnicos', async () => {
+  const pedido = await pedir('PUT', '/api/products/prod_pan', {
+    cost_price: 1001, category_id: 'cat_x1', images: ['https://res.cloudinary.com/x.jpg'], main_image_index: 1,
+    sold_by_weight: true, tax_rate: 0, campo_nuevo: 'zzz',
+  });
+  expect(pedido.json.data.summary).toBe(
+    'Cambiar el producto «Pan tajado»: costo: $1.000 → $1.001; cambia la categoría; cambia las fotos; se vende por peso: no → sí; otros datos'
+  );
+});
+
 it('vender por debajo del precio: al aprobar se registra la venta a nombre de la cajera', async () => {
   const body = { total: 1000, payment_method: 'efectivo', items: [item('prod_pan', 1, 1000)] };
   expect((await asCajera().call('POST', '/api/sales', body)).status).toBe(403);
