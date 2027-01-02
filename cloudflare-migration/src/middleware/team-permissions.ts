@@ -102,6 +102,8 @@ const RULES: Rule[] = [
   },
 
   { methods: 'ANY', path: '/api/approvals', anyOf: ['*'] },
+  // Conteo de páginas y herramientas que se abren (routes/feature-usage.ts).
+  { methods: ['POST'], path: '/api/uso', anyOf: ['*'] },
 
   // ── Ventas ───────────────────────────────────────────────────────────────
   { methods: ['GET'], path: '/api/sales', anyOf: ['view_sales_history', 'access_pos', 'view_reports'] },

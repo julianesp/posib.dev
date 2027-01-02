@@ -21,6 +21,7 @@ const MIGRATIONS = [
   'migrations/fix-payment-method-nequi.sql',
   'migrations/025_web_order_payment_reference.sql',
   'migrations/027_product_siigo_fields.sql',
+  'migrations/028_monthly_report_downloads.sql',
   'migrations/031_dian_e_invoicing.sql',
   'migrations/032_partnership.sql',
   'migrations/033_storefront_accounts.sql',
@@ -44,6 +45,7 @@ const MIGRATIONS = [
   'migrations/050_sales_price_list.sql',
   'migrations/051_whatsapp_comeback.sql',
   'migrations/052_owner_whatsapp_alerts.sql',
+  'migrations/053_feature_usage.sql',
 ];
 
 function toSqlValue(value: unknown): SQLInputValue {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { recordTool } from "@/lib/usage";
 import { Calculator, Delete, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
@@ -139,7 +140,10 @@ export function PosCalculator({
       <button
         ref={triggerRef}
         type="button"
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => {
+          if (!open) recordTool("calculadora");
+          setOpen(!open);
+        }}
         aria-expanded={open}
         aria-controls="pos-calculator"
         aria-label="Calculadora"

@@ -84,6 +84,7 @@ import { NequiQrNotice } from "@/components/pos/nequi-qr-notice";
 import { isSoldByWeight, weightUnitOf, formatWeight, lineAmount } from "@/lib/weight";
 import { CashRegisterControl } from "@/components/pos/cash-register-control";
 import { PosCalculator } from "@/components/pos/pos-calculator";
+import { recordTool } from "@/lib/usage";
 import { posProductImageUrl, posProductImageUrls } from "@/lib/product-image";
 import { AccessibilityMenu } from "@/components/a11y/AccessibilityMenu";
 import Link from "next/link";
@@ -387,6 +388,7 @@ export default function POSPage() {
       });
       if (!result.isConfirmed) return;
     }
+    if (next) recordTool("practica");
     setPracticeMode(next);
     try {
       if (next) sessionStorage.setItem(PRACTICE_MODE_KEY, "1");
@@ -2703,7 +2705,10 @@ export default function POSPage() {
                       <Button
                         type="button"
                         size="sm"
-                        onClick={() => setShowCameraScanner(true)}
+                        onClick={() => {
+                          recordTool("camara");
+                          setShowCameraScanner(true);
+                        }}
                         className="h-9 gap-1.5 bg-brand hover:bg-brand-hover transition-colors cursor-pointer"
                         title="Escanear con cámara"
                         aria-label="Escanear con cámara"
@@ -3153,7 +3158,10 @@ export default function POSPage() {
               {paymentMethod === "efectivo" && (
                 <button
                   type="button"
-                  onClick={() => setShowCashChange(true)}
+                  onClick={() => {
+                    recordTool("con-cuanto-paga");
+                    setShowCashChange(true);
+                  }}
                   aria-label="¿Con cuánto paga? Calcular el cambio"
                   title="¿Con cuánto paga? Calcular el cambio"
                   className={cn(

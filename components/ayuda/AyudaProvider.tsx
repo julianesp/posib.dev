@@ -12,6 +12,7 @@ import {
 import { usePathname } from "next/navigation";
 import { HelpCircle } from "lucide-react";
 import { PUNTOS, temaDeRuta, type PuntoAyuda } from "@/lib/ayuda/ayuda";
+import { recordTool } from "@/lib/usage";
 import { cn } from "@/lib/utils";
 
 const AyudaPanel = dynamic(() => import("./AyudaPanel").then((m) => m.AyudaPanel), { ssr: false });
@@ -36,8 +37,10 @@ export function AyudaProvider({ children }: { children: ReactNode }) {
   const [abierta, setAbierta] = useState<AyudaAbierta | null>(null);
 
   const open = useCallback(
-    (punto?: PuntoAyuda) =>
-      setAbierta(punto ? PUNTOS[punto] : { tema: temaDeRuta(pathname), preguntas: [] }),
+    (punto?: PuntoAyuda) => {
+      recordTool("ayuda");
+      setAbierta(punto ? PUNTOS[punto] : { tema: temaDeRuta(pathname), preguntas: [] });
+    },
     [pathname],
   );
 

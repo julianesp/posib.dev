@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { BookOpen, Download, Loader2, Share2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { recordTool } from '@/lib/usage';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import {
@@ -75,6 +76,7 @@ export function CatalogShareCard({ storeSlug, storeName }: CatalogShareCardProps
     if (products.length === 0) {
       throw new Error('Esta categoría no tiene productos con existencias.');
     }
+    recordTool('catalogo-pdf');
     const { generateCatalogPdf } = await import('@/lib/catalog-pdf');
     const result = await generateCatalogPdf({
       config: { ...config, store_name: config.store_name || storeName },

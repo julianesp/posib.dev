@@ -29,7 +29,7 @@ import {
   getUserProfileByClerkId,
 } from "@/lib/cloudflare-subscription-helpers";
 import { SubscriptionStatus } from "@/lib/types";
-import { usePageTracking } from "@/lib/hooks/use-analytics";
+import { UsageTracker } from "@/components/dashboard/usage-tracker";
 import { setSelectedTenantId } from "@/lib/cloudflare-api";
 import {
   hasRealInternet,
@@ -101,9 +101,6 @@ function DashboardLayoutInner({
     daysLeft: number;
     expiresAt: string;
   }>>([]);
-
-  // Rastrear automáticamente todas las visitas a páginas
-  usePageTracking();
 
   // ── Modo sin internet (corte de luz) ────────────────────────────────────
   // Si el equipo arranca sin internet, Clerk no carga y checkAccess nunca
@@ -603,6 +600,9 @@ function DashboardLayoutInner({
 
         {/* Empleados: aviso en pantalla cuando el dueño aprueba o rechaza lo que pidieron. */}
         {!loading && !offlineMode && isTeamMember && <ApprovalResultNotifier />}
+
+        {/* Conteo de páginas y herramientas abiertas (panel del superadmin). */}
+        {!loading && !offlineMode && !isSuperAdmin && <UsageTracker />}
 
         {/* Invitación a instalar la PWA + bienvenida tras instalar. */}
         {!isSuperAdmin && <PWAInstallPrompt />}

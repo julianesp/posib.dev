@@ -1071,6 +1071,34 @@ export async function getAllUserProfiles(getToken: GetTokenFn): Promise<UserProf
   return fetchAPI<UserProfile[]>('/api/user-profiles/all', getToken, {}, true);
 }
 
+export interface UsageFeature {
+  key: string;
+  label: string;
+  tool: boolean;
+  stores: number;
+  days: number;
+  owner_opens: number;
+  team_opens: number;
+}
+
+export interface UsageStats {
+  days: number;
+  started_on: string | null;
+  features: UsageFeature[];
+  records: Array<{ label: string; stores: number; count: number }>;
+  stores: Array<{ id: string; name: string; active_days: number; top: string[] }>;
+}
+
+/** Avisa que se abrió una página (ruta) o herramienta ("tool:…"). */
+export async function sendUsage(key: string, getToken: GetTokenFn): Promise<void> {
+  await fetchAPI<unknown>('/api/uso', getToken, { method: 'POST', body: JSON.stringify({ key }) });
+}
+
+export async function getUsageStats(days: number, store: string, getToken: GetTokenFn): Promise<UsageStats> {
+  const query = new URLSearchParams({ days: String(days), ...(store && { store }) });
+  return fetchAPI<UsageStats>(`/api/admin/uso?${query}`, getToken, {}, true);
+}
+
 export interface SiteVisitGroup {
   label: string;
   devices: number;

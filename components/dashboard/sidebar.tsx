@@ -25,7 +25,7 @@ import {
   Lock,
   Store,
   Mail,
-  TrendingUp,
+  MousePointerClick,
   PiggyBank,
   GripVertical,
   UserCog,
@@ -103,9 +103,9 @@ const superAdminMenuItems = [
     icon: Receipt,
   },
   {
-    title: "Analytics del Sistema",
-    href: "/dashboard/admin/analytics",
-    icon: TrendingUp,
+    title: "Lo que más usan",
+    href: "/dashboard/admin/uso",
+    icon: MousePointerClick,
   },
   {
     title: "Salud de las tiendas",
