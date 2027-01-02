@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { WHATSAPP_AUTO } from '@/lib/whatsapp-auto';
 import { useAuth } from '@clerk/nextjs';
 import { BellRing, ChevronDown, MessageCircle, Pencil, UserRoundCheck } from 'lucide-react';
 import { getWhatsAppComebackRecent, type Customer, type Product, type Sale } from '@/lib/cloudflare-api';
@@ -164,13 +165,15 @@ export function LapsedCustomers({ customers, sales, products, storeName }: Props
         Clientes que compraban seguido y dejaron de venir. Un saludo a tiempo los trae de vuelta: es la venta más
         barata que hay. Solo aparecen los clientes registrados en las ventas.
       </p>
-      <p className="text-sm text-gray-600">
-        ¿Quieres que el saludo salga solo? Enciéndelo en{' '}
-        <Link href="/dashboard/config" className="font-medium text-brand underline">
-          Configuración, WhatsApp de la tienda
-        </Link>
-        .
-      </p>
+      {WHATSAPP_AUTO && (
+        <p className="text-sm text-gray-600">
+          ¿Quieres que el saludo salga solo? Enciéndelo en{' '}
+          <Link href="/dashboard/config" className="font-medium text-brand underline">
+            Configuración, WhatsApp de la tienda
+          </Link>
+          .
+        </p>
+      )}
 
       <div className="rounded-lg border border-gray-200">
         <button

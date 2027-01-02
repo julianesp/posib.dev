@@ -66,7 +66,7 @@ Los productos marcados **Por peso** en Productos abren una ventana de peso en el
 
 Si el producto tiene **Permitir venta por unidades sueltas** en Productos, el Punto de Venta de posib pregunta «¿Cómo deseas vender ...?».
 
-1. Elige el paquete completo o la unidad suelta; cada uno muestra su precio.
+1. Elige el paquete completo o la unidad suelta; cada uno muestra su precio. Si no alcanza para un paquete completo, esa opción se apaga y un aviso dice cuántas unidades faltan (por ejemplo, «Faltan 12 huevos para poder vender por cubeta»).
 2. Escribe la cantidad y toca **Agregar al carrito**.
 
 ## Cómo elegir o crear el cliente
@@ -74,7 +74,7 @@ Si el producto tiene **Permitir venta por unidades sueltas** en Productos, el Pu
 El cliente es opcional en el Punto de Venta de posib, salvo para fiar.
 
 1. Toca **Cliente (opcional)** y busca por nombre, teléfono o correo.
-2. Si no existe, toca **Crear Nuevo Cliente**, escribe el **Nombre** (celular y correo son opcionales), marca si **Acepta recordatorios de fiado por WhatsApp** y si **Acepta saludos de la tienda por WhatsApp**, y toca **Crear Cliente**.
+2. Si no existe, toca **Crear Nuevo Cliente**, escribe el **Nombre** (celular y correo son opcionales) y toca **Crear Cliente**.
 3. La X quita el cliente de la venta.
 
 Si agregas productos sin elegir cliente, sale el aviso **¿Estás guardando las ventas con cada cliente?**. Toca **Elegir cliente** para ponerle cliente a la venta, o la X para no verlo más por hoy. Guardar cada venta con su cliente es lo que te deja saber quién dejó de venir y escribirle por WhatsApp.

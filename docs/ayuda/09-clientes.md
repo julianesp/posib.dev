@@ -17,30 +17,14 @@ En el módulo Clientes puedes crear un cliente desde su propia pantalla.
 2. Toca **Nuevo Cliente**.
 3. Escribe el **Nombre Completo \***. Es el único dato obligatorio.
 4. Si los tienes, llena **Documento de Identidad**, **Email (opcional)**, **Teléfono (opcional)**, **Dirección** y **Ciudad**.
-5. Marca **Acepta recordatorios de fiado por WhatsApp** y **Acepta saludos de la tienda por WhatsApp** solo si el cliente te dijo que sí.
-6. Toca **Crear Cliente**. Si te arrepientes, toca **Cancelar**.
+5. Toca **Crear Cliente**. Si te arrepientes, toca **Cancelar**.
 
 ## Cómo registrar un cliente mientras vendes
 Desde el Punto de Venta también puedes crear un cliente sin salir de la venta.
 1. En el carrito, toca **Cliente (opcional)** y luego **Elegir**.
 2. Toca **Crear Nuevo Cliente**.
 3. Escribe el nombre. El celular y el correo son opcionales, pero con el celular puedes escribirle por WhatsApp si deja de venir.
-4. Marca **Acepta recordatorios de fiado por WhatsApp** y **Acepta saludos de la tienda por WhatsApp** si el cliente aceptó.
-5. Toca **Crear Cliente**. Queda guardado en tu lista de Clientes.
-
-## Cómo marcar que un cliente acepta recordatorios por WhatsApp
-La casilla **Acepta recordatorios de fiado por WhatsApp** está en la ficha de cada cliente, al crearlo o al editarlo.
-1. Pregúntale al cliente si quiere que le lleguen recordatorios de lo que te debe por WhatsApp.
-2. Si dice que sí, marca la casilla. Si dice que no, déjala sin marcar.
-3. Guarda el cliente.
-Esta casilla solo sirve para los recordatorios automáticos que salen desde el WhatsApp de tu tienda. La ley y WhatsApp piden que el cliente lo acepte, por eso solo la marcas si él te dijo que sí.
-
-## Cómo marcar que un cliente acepta saludos por WhatsApp
-La casilla **Acepta saludos de la tienda por WhatsApp** está en la ficha de cada cliente, al crearlo o al editarlo, y también al crearlo desde el Punto de Venta.
-1. Pregúntale al cliente si quiere que le escribas por WhatsApp, por ejemplo si pasa un tiempo sin venir.
-2. Si dice que sí, marca la casilla y guarda el cliente.
-3. Si después te pide que no le escribas más (por ejemplo, responde NO al saludo), quita la marca y guarda. posib deja constancia de la fecha.
-Es un permiso distinto al de los recordatorios de fiado: la ley pide un permiso por cada uso. Con esta casilla, posib puede enviarle el saludo automático **Te extrañamos** (mira la guía **Configuración**).
+4. Toca **Crear Cliente**. Queda guardado en tu lista de Clientes.
 
 ## Cómo ver las compras y los puntos de un cliente
 En la lista de Clientes cada persona tiene un botón para abrir su detalle.
@@ -54,7 +38,7 @@ En la lista de Clientes cada persona tiene un botón para abrir su detalle.
 En el detalle del cliente puedes corregir sus datos.
 1. Abre el cliente desde **Clientes**.
 2. Toca **Editar**.
-3. Cambia lo que necesites: **Nombre \***, **Email**, **Teléfono**, la casilla de WhatsApp, **Número de Identificación**, **Dirección** o **Ciudad**.
+3. Cambia lo que necesites: **Nombre \***, **Email**, **Teléfono**, **Número de Identificación**, **Dirección** o **Ciudad**.
 4. Toca **Guardar Cambios**. El botón no deja guardar si el nombre está vacío.
 
 ## Cómo eliminar un cliente o unir uno repetido

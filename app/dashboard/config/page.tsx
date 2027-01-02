@@ -37,6 +37,7 @@ import { PriceListsConfig } from "@/components/config/price-lists-config";
 import { LandingListingConfig } from "@/components/config/landing-listing-config";
 import { TelegramConfig } from "@/components/config/telegram-config";
 import { DebtRemindersConfig } from "@/components/config/debt-reminders-config";
+import { WHATSAPP_AUTO } from "@/lib/whatsapp-auto";
 import { WhatsAppConfig } from "@/components/config/whatsapp-config";
 import { PartnershipConfig } from "@/components/config/partnership-config";
 import { FacturacionElectronicaConfig } from "@/components/config/facturacion-electronica-config";
@@ -289,7 +290,7 @@ export default function ConfigPage() {
           <DebtRemindersConfig />
 
           {/* Recordatorios de fiado por WhatsApp desde el número del tendero */}
-          <WhatsAppConfig />
+          {WHATSAPP_AUTO && <WhatsAppConfig />}
 
           {/* Reporte de ventas de hoy en Excel */}
           <AutoReportsConfig />

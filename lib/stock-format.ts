@@ -43,6 +43,17 @@ export function stockInUnits(p: StockProduct): number {
 }
 
 /**
+ * Cuánto se puede vender: paquetes completos y unidades sueltas. Se cuenta desde
+ * las unidades enteras: 29/30 de cubeta × 30 da 28,9999… y perdería un huevo.
+ */
+export function sellableStock(p: StockProduct): { packages: number; units: number } {
+  const perPackage = p.units_per_package || 1;
+  if (!sellsByUnit(p)) return { packages: Math.floor(p.stock), units: Math.floor(p.stock * perPackage) };
+  const units = stockInUnits(p);
+  return { packages: Math.floor(units / perPackage), units };
+}
+
+/**
  * Texto del stock. Venta por unidad: "115 huevos (3 cubetas + 25 huevos)";
  * negativo: "-115 huevos (-3 cubetas - 25 huevos)". Si no, el número de paquetes.
  */

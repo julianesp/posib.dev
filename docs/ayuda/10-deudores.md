@@ -4,7 +4,7 @@ modulo: deudores
 ruta: /dashboard/debtors
 menu: "Menú > Deudores"
 quien: "Dueño y empleados con permiso para ver deudores (registrar abonos pide el permiso de recibir pagos de crédito)"
-requiere: "Internet. Los recordatorios automáticos por WhatsApp necesitan conectar el WhatsApp de la tienda"
+requiere: "Internet"
 ---
 
 # Deudores y fiados
@@ -82,15 +82,6 @@ posib puede mandar solo los recordatorios por correo a tus clientes. Se configur
 4. Solo les llega a los clientes que tienen correo registrado, y que tengan un fiado con fecha de vencimiento (la que pone el **Plazo de Pago** al fiar).
 5. Los recordatorios automáticos solo salen mientras tu plan esté activo o en periodo de prueba.
 A ti siempre te llega un aviso por correo, y por Telegram si lo tienes conectado, con los clientes a los que se les vence el fiado en 3 días o ese mismo día.
-
-## Cómo activar los recordatorios automáticos por WhatsApp
-posib puede mandar los recordatorios desde el número de WhatsApp de tu tienda. Se configura en Configuración, en **WhatsApp de la tienda**.
-1. Si esa tarjeta dice **Muy pronto**, todavía no está disponible para tu tienda. Mientras tanto, ve marcando en la ficha de cada cliente si acepta recibir recordatorios por WhatsApp.
-2. Si está disponible, toca **Ya uso WhatsApp Business** o **Usar un número nuevo**. Se abre una ventana de Facebook donde entras con tu cuenta, eliges tu número y escribes el código que te llega.
-3. Cuando quede conectado, prende **Enviar recordatorios automáticos**.
-4. Salen 3 días antes del plazo, el día que vence y, si no han pagado, uno por semana. Nunca los domingos.
-5. Solo les llegan a los clientes que tienen marcada la casilla **Acepta recordatorios de fiado por WhatsApp**.
-WhatsApp cobra cada recordatorio enviado a la tarjeta que registraste en Meta al conectar. Para dejar de usarlo toca **Desconectar WhatsApp**.
 
 ## Cómo descargar la lista de deudores
 En Deudores puedes sacar todo a Excel.

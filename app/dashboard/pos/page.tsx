@@ -85,6 +85,7 @@ import { isSoldByWeight, weightUnitOf, formatWeight, lineAmount } from "@/lib/we
 import { CashRegisterControl } from "@/components/pos/cash-register-control";
 import { PosCalculator } from "@/components/pos/pos-calculator";
 import { recordTool } from "@/lib/usage";
+import { WHATSAPP_AUTO } from "@/lib/whatsapp-auto";
 import { posProductImageUrl, posProductImageUrls } from "@/lib/product-image";
 import { AccessibilityMenu } from "@/components/a11y/AccessibilityMenu";
 import Link from "next/link";
@@ -97,7 +98,7 @@ import {
 import { OfflineReadyButton } from "@/components/pos/offline-ready-button";
 import { CustomerCaptureHint } from "@/components/pos/customer-capture-hint";
 import { newOfflineSaleId } from "@/lib/offline-sync";
-import { formatStock, plural as pluralName, stockQuantityOf } from "@/lib/stock-format";
+import { formatStock, plural as pluralName, sellableStock, stockQuantityOf } from "@/lib/stock-format";
 import {
   cachePosPageForOffline,
   cacheProductImagesForOffline,
@@ -1226,10 +1227,10 @@ export default function POSPage() {
       const availableStock = !tracksInventory(product)
         ? Infinity // Sin control de inventario: se vende aunque no haya stock
         : finalIsUnitSale
-          ? Math.floor(product.stock * unitsPerPackage) // Unidades disponibles
+          ? sellableStock(product).units // Unidades disponibles
           : isSoldByWeight(product)
             ? product.stock // Kilos/libras disponibles (con decimales)
-            : Math.floor(product.stock); // Paquetes completos disponibles
+            : sellableStock(product).packages; // Paquetes completos disponibles
 
       if (existing) {
         const newQuantity = existing.quantity + quantity;
@@ -1495,14 +1496,13 @@ export default function POSPage() {
           if (newQuantity <= 0) return item;
 
           // Calcular stock disponible según el tipo de venta
-          const unitsPerPackage = item.product.units_per_package || 1;
           const availableStock = !tracksInventory(item.product)
             ? Infinity
             : item.isUnitSale
-              ? Math.floor(item.product.stock * unitsPerPackage)
+              ? sellableStock(item.product).units
               : isSoldByWeight(item.product)
                 ? item.product.stock
-                : Math.floor(item.product.stock);
+                : sellableStock(item.product).packages;
 
           if (newQuantity > availableStock) {
             const unitLabel = pluralName(
@@ -1538,14 +1538,13 @@ export default function POSPage() {
           }
 
           // Calcular stock disponible según el tipo de venta
-          const unitsPerPackage = item.product.units_per_package || 1;
           const availableStock = !tracksInventory(item.product)
             ? Infinity
             : item.isUnitSale
-              ? Math.floor(item.product.stock * unitsPerPackage)
+              ? sellableStock(item.product).units
               : isSoldByWeight(item.product)
                 ? item.product.stock
-                : Math.floor(item.product.stock);
+                : sellableStock(item.product).packages;
 
           if (quantity > availableStock && isSoldByWeight(item.product)) {
             Swal.warning(
@@ -3400,6 +3399,7 @@ export default function POSPage() {
                               }
                               className="text-xs h-8"
                             />
+                            {WHATSAPP_AUTO && (<>
                             {/* Permiso para recordatorios de fiado por WhatsApp (Meta y la ley lo exigen) */}
                             <label className="flex cursor-pointer items-start gap-2 text-xs">
                               <input
@@ -3430,6 +3430,7 @@ export default function POSPage() {
                               />
                               <span>Acepta saludos de la tienda por WhatsApp</span>
                             </label>
+                            </>)}
                             <Button
                               size="sm"
                               className="w-full text-xs h-8"
@@ -3961,6 +3962,9 @@ export default function POSPage() {
       {selectedProductForUnits && (
         <UnitSelectorModal
           product={selectedProductForUnits}
+          cartUnits={cart
+            .filter((i) => i.product.id === selectedProductForUnits.id)
+            .reduce((n, i) => n + (i.isUnitSale ? i.quantity : i.quantity * (i.product.units_per_package || 1)), 0)}
           isOpen={showUnitSelector}
           onClose={() => {
             setShowUnitSelector(false);

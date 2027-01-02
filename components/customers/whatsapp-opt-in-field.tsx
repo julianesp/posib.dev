@@ -1,6 +1,7 @@
 'use client';
 
 import { MessageCircle } from 'lucide-react';
+import { WHATSAPP_AUTO } from '@/lib/whatsapp-auto';
 
 const TEXTS = {
   fiado: {
@@ -30,6 +31,7 @@ export function WhatsAppOptInField({
   id?: string;
   kind?: keyof typeof TEXTS;
 }) {
+  if (!WHATSAPP_AUTO) return null;
   const fieldId = id ?? (kind === 'promo' ? 'whatsapp_promo_opt_in' : 'whatsapp_opt_in');
   const text = TEXTS[kind];
   return (

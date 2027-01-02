@@ -64,28 +64,6 @@ En la tarjeta **Recordatorios de fiado** de Configuración decides si posib les 
 3. A ti siempre te avisamos por correo y por Telegram (si lo conectaste) qué clientes tienen el fiado por vencer, aunque el cliente no tenga correo.
 4. La revisión se hace cada mañana a las 8 a. m. Los plazos y abonos se manejan en **Deudores**.
 
-## Cómo enviar recordatorios de fiado por WhatsApp desde mi número
-
-En la tarjeta **WhatsApp de la tienda** de Configuración conectas el WhatsApp de tu tienda.
-1. Si la tarjeta dice **Muy pronto**, todavía no está disponible. Mientras tanto, pídele el celular a cada cliente y marca en su ficha si acepta recordatorios de fiado y saludos por WhatsApp.
-2. Si está disponible, toca **Ya uso WhatsApp Business** o **Usar un número nuevo**. Se abre una ventana de Facebook: entras con tu cuenta, eliges tu número y escribes el código que te llega. Toma unos 3 minutos.
-3. Cuando se conecte, enciende **Enviar recordatorios automáticos**. Se envían 3 días antes del plazo, el día que vence y, si no han pagado, uno por semana; nunca los domingos.
-4. Solo les llega a los clientes que aceptaron recibirlos (casilla en su ficha).
-5. WhatsApp cobra cada recordatorio a la tarjeta que registraste en Meta al conectar.
-6. Para dejar de usarlo, toca **Desconectar WhatsApp**. Tu WhatsApp sigue funcionando normal.
-
-## Cómo saludar automáticamente a los clientes que dejaron de venir
-
-Con el WhatsApp de la tienda conectado, en la tarjeta **WhatsApp de la tienda** de Configuración está **Saludar a los clientes que dejaron de venir**.
-1. Enciende el interruptor. La primera vez, WhatsApp revisa el mensaje; mientras dice que lo está revisando, no se envía nada.
-2. En **Días sin venir** eliges cuántos días sin comprar esperar (15 si no lo cambias, entre 7 y 60).
-3. En **Tu frase (opcional)** escribes una frase corta tuya, por ejemplo "Ya llegó el pan de la tarde". En **Así le llega** ves el mensaje completo. Toca **Guardar cambios**.
-4. Cada mañana a las 10 a. m. (menos los domingos), posib le escribe desde tu número a quien lleva esos días sin comprar. Solo una vez, hasta que vuelva a comprar. A quien lleva más del triple de días sin venir no se le escribe.
-5. Solo les llega a los clientes que tienen marcada **Acepta saludos de la tienda por WhatsApp** y tienen celular.
-6. El mensaje le dice al cliente que responda NO si no quiere más mensajes. Si alguien responde NO, quítale la marca en su ficha.
-7. WhatsApp cobra cada saludo a la tarjeta que registraste en Meta, y cuesta un poco más que un recordatorio de fiado.
-Para que funcione, elige al cliente en el Punto de Venta cada vez que le vendes.
-
 ## Cómo descargar el reporte de ventas de hoy en Excel
 
 En la tarjeta **Reporte de ventas en Excel** de Configuración descargas tus ventas del día.

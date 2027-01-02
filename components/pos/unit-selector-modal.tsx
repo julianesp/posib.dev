@@ -11,13 +11,16 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Product } from "@/lib/types";
-import { formatCurrency } from "@/lib/utils";
-import { Package, Layers } from "lucide-react";
+import { Product, tracksInventory } from "@/lib/types";
+import { cn, formatCurrency } from "@/lib/utils";
+import { formatStock, plural, sellableStock } from "@/lib/stock-format";
+import { AlertTriangle, Package, Layers } from "lucide-react";
 
 interface UnitSelectorModalProps {
   product: Product;
   isOpen: boolean;
+  /** Unidades de este producto que ya están en el carrito (sueltas y en paquetes). */
+  cartUnits?: number;
   onClose: () => void;
   onConfirm: (quantity: number, isUnitSale: boolean) => void;
 }
@@ -25,26 +28,45 @@ interface UnitSelectorModalProps {
 export function UnitSelectorModal({
   product,
   isOpen,
+  cartUnits = 0,
   onClose,
   onConfirm,
 }: UnitSelectorModalProps) {
-  const [quantity, setQuantity] = useState(1);
-  const [saleType, setSaleType] = useState<"package" | "unit">("package");
-  const [inputValue, setInputValue] = useState("1");
-
   const unitsPerPackage = product.units_per_package || 1;
   const pricePerUnit =
     product.price_per_unit || product.sale_price / unitsPerPackage;
-  const packageName = product.package_name || "paquete";
-  const unitName = product.unit_name || "unidad";
+  const packageName = product.package_name?.trim() || "paquete";
+  const unitName = product.unit_name?.trim() || "unidad";
 
-  const calculateTotal = () => {
-    if (saleType === "package") {
-      return product.sale_price * quantity;
-    } else {
-      return pricePerUnit * quantity;
+  // El stock está en PAQUETES para todos los productos. Sin control de
+  // inventario se vende aunque no haya existencias.
+  const tracked = tracksInventory(product);
+  const unitsLeft = tracked
+    ? Math.max(0, sellableStock(product).units - cartUnits)
+    : Infinity;
+  const packagesLeft = Math.floor(unitsLeft / unitsPerPackage);
+  const canSellPackage = packagesLeft >= 1;
+  const canSellUnit = unitsLeft >= 1;
+  const missing = unitsPerPackage - unitsLeft;
+
+  const [quantity, setQuantity] = useState(1);
+  const [chosenType, setSaleType] = useState<"package" | "unit">("package");
+  const [inputValue, setInputValue] = useState("1");
+  // Si no alcanza para un paquete completo, queda elegida la venta suelta.
+  const saleType = canSellPackage ? chosenType : "unit";
+  const availableStock = saleType === "package" ? packagesLeft : unitsLeft;
+
+  const chooseType = (type: "package" | "unit") => {
+    setSaleType(type);
+    const max = type === "package" ? packagesLeft : unitsLeft;
+    if (quantity > max) {
+      setQuantity(max);
+      setInputValue(String(max));
     }
   };
+
+  const calculateTotal = () =>
+    (saleType === "package" ? product.sale_price : pricePerUnit) * quantity;
 
   const handleConfirm = () => {
     onConfirm(quantity, saleType === "unit");
@@ -60,20 +82,20 @@ export function UnitSelectorModal({
     onClose();
   };
 
-  // IMPORTANTE: El stock está en PAQUETES para TODOS los productos
-  // Calcular stock disponible según tipo de venta
-  const availableStock =
-    saleType === "package"
-      ? Math.floor(product.stock) // Paquetes disponibles
-      : Math.floor(product.stock * unitsPerPackage); // Unidades disponibles
+  // Elegido: letra blanca sobre el color del sistema. Sin elegir: letra negra.
+  const optionClass = (selected: boolean) =>
+    cn(
+      "h-auto flex flex-col items-center gap-2 p-4",
+      selected ? "text-white" : "text-black",
+    );
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && handleCancel()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>¿Cómo deseas vender {product.name}?</DialogTitle>
+          <DialogTitle>¿Cómo deseas vender {product.name.trim()}?</DialogTitle>
           <DialogDescription>
-            Puedes vender {packageName}s completos o {unitName}es sueltos
+            Puedes vender por {packageName.toLowerCase()} o por {unitName.toLowerCase()}
           </DialogDescription>
         </DialogHeader>
 
@@ -83,17 +105,18 @@ export function UnitSelectorModal({
             <Button
               type="button"
               variant={saleType === "package" ? "default" : "outline"}
-              className="h-auto flex flex-col items-center gap-2 p-4 text-black"
-              onClick={() => setSaleType("package")}
+              className={optionClass(saleType === "package")}
+              aria-pressed={saleType === "package"}
+              aria-describedby={canSellPackage ? undefined : "falta-paquete"}
+              disabled={!canSellPackage}
+              onClick={() => chooseType("package")}
             >
               <Package className="h-6 w-6" />
               <div className="text-center">
                 <div className="font-semibold">{packageName}</div>
-                <div className="text-xs opacity-80">
-                  {formatCurrency(product.sale_price)}
-                </div>
-                <div className="text-xs opacity-60">
-                  ({unitsPerPackage} {unitName}es)
+                <div className="text-xs">{formatCurrency(product.sale_price)}</div>
+                <div className="text-xs">
+                  ({unitsPerPackage} {plural(unitName, unitsPerPackage)})
                 </div>
               </div>
             </Button>
@@ -101,25 +124,51 @@ export function UnitSelectorModal({
             <Button
               type="button"
               variant={saleType === "unit" ? "default" : "outline"}
-              className="h-auto flex flex-col items-center gap-2 p-4 text-black"
-              onClick={() => setSaleType("unit")}
+              className={optionClass(saleType === "unit")}
+              aria-pressed={saleType === "unit"}
+              disabled={!canSellUnit}
+              onClick={() => chooseType("unit")}
             >
               <Layers className="h-6 w-6" />
               <div className="text-center">
                 <div className="font-semibold">{unitName} suelto</div>
-                <div className="text-xs opacity-80">
-                  {formatCurrency(pricePerUnit)}
-                </div>
-                <div className="text-xs opacity-60">por {unitName}</div>
+                <div className="text-xs">{formatCurrency(pricePerUnit)}</div>
+                <div className="text-xs">por {unitName}</div>
               </div>
             </Button>
           </div>
+
+          {!canSellPackage && (
+            <div
+              id="falta-paquete"
+              role="status"
+              className="flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900"
+            >
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+              <p>
+                {canSellUnit ? (
+                  <>
+                    <strong>
+                      {missing === 1 ? "Falta" : "Faltan"} {missing}{" "}
+                      {plural(unitName, missing).toLowerCase()} para poder vender por{" "}
+                      {packageName.toLowerCase()}.
+                    </strong>{" "}
+                    {unitsLeft === 1 ? "Queda" : "Quedan"} {unitsLeft} para vender por{" "}
+                    {unitName.toLowerCase()}.
+                  </>
+                ) : (
+                  <strong>No quedan {plural(unitName, 0).toLowerCase()} para vender.</strong>
+                )}
+                {cartUnits > 0 && ` Ya hay ${cartUnits} en el carrito.`}
+              </p>
+            </div>
+          )}
 
           {/* Input de cantidad */}
           <div className="space-y-2 text-black">
             <Label htmlFor="quantity">
               Cantidad de{" "}
-              {saleType === "package" ? packageName + "s" : unitName + "es"}
+              {plural(saleType === "package" ? packageName : unitName, 2)}
             </Label>
             <div className="flex items-center gap-2 cursor-pointer">
               <Button
@@ -184,23 +233,14 @@ export function UnitSelectorModal({
                 +
               </Button>
             </div>
-            <p className="text-xs text-black">
-              Disponible: {(() => {
-                if (saleType === "unit") {
-                  // IMPORTANTE: El stock está en PAQUETES para TODOS los productos
-                  const fullPackages = Math.floor(product.stock);
-                  const totalUnits = Math.floor(product.stock * unitsPerPackage);
-                  const remainingUnits = totalUnits - (fullPackages * unitsPerPackage);
-                  const packageNameDisplay = fullPackages === 1 ? packageName : `${packageName}s`;
-                  const unitNameDisplay = remainingUnits === 1 ? unitName : `${unitName}es`;
-
-                  return `${totalUnits} ${unitName}${totalUnits === 1 ? '' : 'es'} (${fullPackages} ${packageNameDisplay}${remainingUnits > 0 ? ` + ${remainingUnits} ${unitNameDisplay}` : ''})`;
-                } else {
-                  const packageNameDisplay = availableStock === 1 ? packageName : `${packageName}s`;
-                  return `${availableStock} ${packageNameDisplay}`;
-                }
-              })()}
-            </p>
+            {tracked && (
+              <p className="text-xs text-black">
+                Disponible:{" "}
+                {saleType === "package"
+                  ? `${packagesLeft} ${plural(packageName, packagesLeft)}`
+                  : formatStock({ ...product, stock: unitsLeft / unitsPerPackage })}
+              </p>
+            )}
           </div>
 
           {/* Resumen */}
@@ -212,8 +252,8 @@ export function UnitSelectorModal({
               </span>
             </div>
             <p className="text-xs text-gray-600">
-              {quantity} {saleType === "package" ? packageName : unitName}
-              {quantity > 1 ? "es" : ""} ×{" "}
+              {quantity}{" "}
+              {plural(saleType === "package" ? packageName : unitName, quantity)} ×{" "}
               {formatCurrency(
                 saleType === "package" ? product.sale_price : pricePerUnit,
               )}
@@ -231,7 +271,12 @@ export function UnitSelectorModal({
           >
             Cancelar
           </Button>
-          <Button type="button" className="flex-1 cursor-pointer" onClick={handleConfirm}>
+          <Button
+            type="button"
+            className="flex-1 cursor-pointer"
+            disabled={!canSellUnit}
+            onClick={handleConfirm}
+          >
             Agregar al carrito
           </Button>
         </div>
