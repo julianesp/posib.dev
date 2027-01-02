@@ -14,6 +14,7 @@
  * de "te extrañamos" (utils/whatsapp-comeback.ts).
  */
 
+import { whatsappInterest } from './whatsapp-interest';
 import { Hono } from 'hono';
 import type { AppEnv } from '../types';
 import {
@@ -141,6 +142,8 @@ app.use('*', async (c, next) => {
   }
   await next();
 });
+
+app.route('/interest', whatsappInterest);
 
 app.get('/status', async (c) => {
   const tenantId = c.get('tenant').id;

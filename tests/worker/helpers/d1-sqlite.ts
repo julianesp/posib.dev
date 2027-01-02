@@ -46,6 +46,7 @@ const MIGRATIONS = [
   'migrations/051_whatsapp_comeback.sql',
   'migrations/052_owner_whatsapp_alerts.sql',
   'migrations/053_feature_usage.sql',
+  'migrations/054_whatsapp_interest.sql',
 ];
 
 function toSqlValue(value: unknown): SQLInputValue {

@@ -57,6 +57,7 @@ import businessTypePricesRoutes from './routes/business-type-prices';
 import { backupAuth, backupPublic } from './routes/backup';
 import { runDriveBackups as runDriveBackupsJob, type InternalCall } from './utils/drive-backups';
 import { featureUsage, featureUsageAdmin } from './routes/feature-usage';
+import { whatsappInterestAdmin } from './routes/whatsapp-interest';
 import { siteVisitsPublic, siteVisitsAdmin } from './routes/site-visits';
 
 const app = new Hono<AppEnv>();
@@ -361,6 +362,7 @@ app.route('/api/payment-transactions', paymentTransactionsRoutes);
 app.route('/api/shipping-zones', shippingZonesRoutes);
 app.route('/api/uso', featureUsage);
 app.route('/api/admin/uso', featureUsageAdmin);
+app.route('/api/admin/whatsapp-interest', whatsappInterestAdmin);
 app.route('/api/admin/visits', siteVisitsAdmin);
 app.route('/api/admin/health', storeHealthRoutes);
 app.route('/api/admin', adminStatsRoutes);

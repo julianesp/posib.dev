@@ -6,6 +6,7 @@ import { useAuth } from "@clerk/nextjs";
 import { Loader2, MousePointerClick, ShieldAlert } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { WhatsAppInterestCard } from "@/components/dashboard/whatsapp-interest-card";
 import { ApiError, getUsageStats, type UsageFeature, type UsageStats } from "@/lib/cloudflare-api";
 
 const PERIODS = [7, 30, 90] as const;
@@ -206,6 +207,8 @@ export default function UsoPage() {
               <CardContent className="text-sm text-gray-600">{unused.map((f) => f.label).join(" · ")}</CardContent>
             </Card>
           )}
+
+          {!store && <WhatsAppInterestCard />}
 
           {!store && (
             <Card>

@@ -30,6 +30,7 @@ import {
 } from "@/lib/cloudflare-subscription-helpers";
 import { SubscriptionStatus } from "@/lib/types";
 import { EmployeeRouteGuard } from "@/components/dashboard/employee-route-guard";
+import { WhatsAppInterestModal } from "@/components/dashboard/whatsapp-interest-modal";
 import { UsageTracker } from "@/components/dashboard/usage-tracker";
 import { setSelectedTenantId } from "@/lib/cloudflare-api";
 import {
@@ -623,6 +624,11 @@ function DashboardLayoutInner({
 
         {/* Novedad: la voz y los sonidos al vender se pueden apagar (dueños y empleados). */}
         {!loading && !offlineMode && !isSuperAdmin && subscriptionInfo?.canAccess && <SaleSoundsAnnouncement />}
+
+        {/* ¿Quieren recordatorios de fiado por WhatsApp, pagándole a Meta? Solo dueños, una vez por tienda. */}
+        {!loading && !offlineMode && !isTeamMember && !isSuperAdmin && subscriptionInfo?.canAccess && (
+          <WhatsAppInterestModal />
+        )}
 
         {/* Tras un mes de uso, en la mañana: pedir calificación (va a moderación + aviso por Telegram). */}
         {!loading && !offlineMode && !isTeamMember && !isSuperAdmin && subscriptionInfo?.canAccess && (

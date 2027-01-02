@@ -1099,6 +1099,28 @@ export async function getUsageStats(days: number, store: string, getToken: GetTo
   return fetchAPI<UsageStats>(`/api/admin/uso?${query}`, getToken, {}, true);
 }
 
+/** Respuesta a la pregunta de los recordatorios por WhatsApp (closed = cerró el aviso). */
+export type WhatsAppInterest = 'yes' | 'no' | 'closed';
+
+export interface WhatsAppInterestRow {
+  id: string;
+  name: string;
+  answer: WhatsAppInterest | null;
+  answered_at: string | null;
+}
+
+export async function getWhatsAppInterest(getToken: GetTokenFn): Promise<{ answer: WhatsAppInterest | null }> {
+  return fetchAPI<{ answer: WhatsAppInterest | null }>('/api/whatsapp/interest', getToken);
+}
+
+export async function saveWhatsAppInterest(answer: WhatsAppInterest, getToken: GetTokenFn): Promise<void> {
+  await fetchAPI<unknown>('/api/whatsapp/interest', getToken, { method: 'PUT', body: JSON.stringify({ answer }) });
+}
+
+export async function getWhatsAppInterestList(getToken: GetTokenFn): Promise<WhatsAppInterestRow[]> {
+  return fetchAPI<WhatsAppInterestRow[]>('/api/admin/whatsapp-interest', getToken, {}, true);
+}
+
 export interface SiteVisitGroup {
   label: string;
   devices: number;
