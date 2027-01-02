@@ -1,4 +1,4 @@
-import { hasValidNequiNumber, idleShippingZones, productVisibility, storeReadiness, type StoreReadinessInput } from '../store-readiness';
+import { hasValidNequiNumber, productVisibility, storeReadiness, type StoreReadinessInput } from '../store-readiness';
 
 const base: StoreReadinessInput = {
   storeEnabled: false,
@@ -82,17 +82,5 @@ describe('Nequi obligatorio para activar la tienda', () => {
     [undefined, false],
   ])('%j → %s', (value, expected) => {
     expect(hasValidNequiNumber(value)).toBe(expected);
-  });
-});
-
-describe('zonas de envío con el domicilio apagado', () => {
-  it('cuenta las zonas activas que el cliente no puede usar', () => {
-    expect(idleShippingZones([{ is_active: 1 }, { is_active: 0 }, { is_active: true }], false)).toBe(2);
-  });
-
-  it('no avisa si el domicilio está encendido o no hay zonas', () => {
-    expect(idleShippingZones([{ is_active: 1 }], true)).toBe(0);
-    expect(idleShippingZones([], false)).toBe(0);
-    expect(idleShippingZones(null, false)).toBe(0);
   });
 });

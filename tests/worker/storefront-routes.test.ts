@@ -296,26 +296,42 @@ describe('tienda online pública', () => {
       expect(res.status).toBe(400);
     });
 
-    it('cobra el envío de la zona guardada, no el que manda el cliente', async () => {
+    it('envío por mototaxista: no cobra envío aunque la tienda tenga zonas viejas', async () => {
       db.insert('shipping_zones', { id: 'z_centro', tenant_id: 't_barrio', zone_name: 'Centro', shipping_cost: 3000 });
       const res = await order([{ product_id: 'Arroz', quantity: 1 }], {
-        delivery_method: 'delivery', shipping_zone_id: 'z_centro', shipping_cost: 0, delivery_address: 'Cra 5 # 10-20',
+        delivery_method: 'delivery', shipping_zone_id: 'z_centro', shipping_cost: 5000, delivery_address: 'Cra 5 # 10-20\nBarrio Centro',
       });
-      expect(res.json.data).toMatchObject({ subtotal: 4500, shipping_cost: 3000, total: 7500 });
+      expect(res.status).toBe(201);
+      expect(res.json.data).toMatchObject({ subtotal: 4500, shipping_cost: 0, total: 4500 });
+
+      // La dirección queda en una sola línea con el teléfono, para el tendero.
+      const sale = db.sqlite.prepare(`SELECT notes, shipping_cost FROM sales WHERE sale_number = ?`).get(res.json.data.order_number) as { notes: string; shipping_cost: number };
+      expect(sale.shipping_cost).toBe(0);
+      expect(sale.notes).toContain('Teléfono: 3109876543');
+      expect(sale.notes).toContain('Entrega: Envío por mototaxista');
+      expect(sale.notes).toContain('Dirección: Cra 5 # 10-20 Barrio Centro\n');
+      expect(sale.notes).not.toContain('Zona de envío');
     });
 
-    it('exige elegir una zona válida cuando la tienda tiene zonas', async () => {
-      db.insert('shipping_zones', { id: 'z_centro', tenant_id: 't_barrio', zone_name: 'Centro', shipping_cost: 3000 });
-      db.insert('shipping_zones', { id: 'z_otra', tenant_id: 't_otra', zone_name: 'Otra', shipping_cost: 0 });
-      expect((await order([{ product_id: 'Arroz', quantity: 1 }], { delivery_method: 'delivery' })).status).toBe(400);
-      expect((await order([{ product_id: 'Arroz', quantity: 1 }], { delivery_method: 'delivery', shipping_zone_id: 'z_otra' })).status).toBe(400);
+    it('el envío exige dirección y un teléfono al que se pueda llamar', async () => {
+      const sinDireccion = await order([{ product_id: 'Arroz', quantity: 1 }], { delivery_method: 'delivery', delivery_address: '   ' });
+      expect(sinDireccion.status).toBe(400);
+      expect(sinDireccion.json.error).toContain('dirección');
+
+      const telefonoCorto = await order([{ product_id: 'Arroz', quantity: 1 }], {
+        delivery_method: 'delivery', delivery_address: 'Cra 5 # 10-20', customer_phone: '123',
+      });
+      expect(telefonoCorto.status).toBe(400);
+      expect(telefonoCorto.json.error).toContain('teléfono');
+
+      // Recoger en la tienda no pide dirección.
+      expect((await order([{ product_id: 'Arroz', quantity: 1 }])).status).toBe(201);
     });
 
     it('respeta el pedido mínimo de la tienda (sobre el subtotal con ofertas, sin el envío)', async () => {
       db.sqlite.exec(`UPDATE user_profiles SET store_min_order = 9000 WHERE id = 't_barrio'`);
-      db.insert('shipping_zones', { id: 'z_centro', tenant_id: 't_barrio', zone_name: 'Centro', shipping_cost: 5000 });
-      // $4.500 + $5.000 de envío no completa el mínimo de $9.000
-      const low = await order([{ product_id: 'Arroz', quantity: 1 }], { delivery_method: 'delivery', shipping_zone_id: 'z_centro' });
+      // $4.500 con envío no completa el mínimo de $9.000
+      const low = await order([{ product_id: 'Arroz', quantity: 1 }], { delivery_method: 'delivery', delivery_address: 'Cra 5 # 10-20' });
       expect(low.status).toBe(400);
       expect(low.json.error).toContain('pedido mínimo');
       expect((await order([{ product_id: 'Arroz', quantity: 2 }])).status).toBe(201);
@@ -336,7 +352,7 @@ describe('tienda online pública', () => {
     it('no acepta recogida si la tienda solo hace domicilios', async () => {
       db.sqlite.exec(`UPDATE user_profiles SET store_pickup_enabled = 0 WHERE id = 't_barrio'`);
       expect((await order([{ product_id: 'Arroz', quantity: 1 }])).status).toBe(400);
-      expect((await order([{ product_id: 'Arroz', quantity: 1 }], { delivery_method: 'delivery' })).status).toBe(201);
+      expect((await order([{ product_id: 'Arroz', quantity: 1 }], { delivery_method: 'delivery', delivery_address: 'Cra 5 # 10-20' })).status).toBe(201);
     });
 
     it('si la tienda apagó las dos formas de entrega, igual deja recoger', async () => {

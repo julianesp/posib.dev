@@ -1375,12 +1375,12 @@
    {
     "titulo": "Cómo configurar domicilios y recogida en la tienda",
     "faq": false,
-    "texto": "En la tarjeta **Opciones de Entrega** de Tienda Online decides cómo le llega el pedido al cliente.\n1. Enciende **Envío a Domicilio** si haces domicilios.\n2. Enciende **Recogida en Tienda** si el cliente puede pasar a recoger. Para que la tienda pueda vender, deja encendida al menos una de las dos.\n3. Toca **Guardar**."
+    "texto": "En la tarjeta **Opciones de Entrega** de Tienda Online decides cómo le llega el pedido al cliente.\n1. Enciende **Envío por mototaxista** si haces domicilios.\n2. Enciende **Recogida en Tienda** si el cliente puede pasar a recoger. Para que la tienda pueda vender, deja encendida al menos una de las dos.\n3. Toca **Guardar**."
    },
    {
-    "titulo": "Cómo crear zonas de envío con su precio",
+    "titulo": "Cómo funciona el envío por mototaxista",
     "faq": false,
-    "texto": "Al final de la pantalla Tienda Online está la tarjeta **Zonas de Envío**, donde pones cuánto cobras por barrio o sector.\n1. Toca **Nueva Zona**.\n2. En **Nombre de la Zona / Lugar** escribe, por ejemplo, Centro o Barrio Popular.\n3. En **Costo de Envío** escribe el valor fijo que cobras para esa zona.\n4. Deja encendido **Zona activa**. Las zonas inactivas no salen cuando el cliente paga.\n5. Toca **Guardar**. Con el lápiz editas una zona y con la papelera la eliminas.\n6. Si creaste zonas pero **Envío a Domicilio** está apagado, sale el aviso **Tus clientes no pueden pedir domicilio.** Toca **Activar domicilio**, enciéndelo y guarda."
+    "texto": "No tienes que poner precios de envío: cada mototaxista cobra distinto.\n1. El cliente que elige **Envío por mototaxista** escribe su dirección y su teléfono. Los dos son obligatorios.\n2. El pedido te llega a **Pedidos Web** con el teléfono y la dirección. El total no incluye el envío.\n3. Toca el teléfono para llamar al cliente y acordar el valor del envío.\n4. Toca **Copiar para el mototaxista** y pégalo en el chat del mototaxista: lleva el nombre, la dirección y el teléfono del cliente, por si no encuentra la casa."
    },
    {
     "titulo": "Cómo compartir mi catálogo en PDF por WhatsApp",

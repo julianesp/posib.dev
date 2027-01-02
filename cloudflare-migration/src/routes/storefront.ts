@@ -70,6 +70,35 @@ export function allowedDeliveryMethods(store: {
 }
 
 /**
+ * Envío por mototaxista: el tendero ya no crea zonas con precio (cada
+ * mototaxista cobra distinto). El cliente deja su dirección y un teléfono para
+ * que la tienda y el mototaxista lo llamen. El checkout usa la misma regla
+ * (lib/storefront-delivery.ts).
+ */
+export const MAX_DELIVERY_ADDRESS_LENGTH = 300;
+
+/** Dirección en una sola línea: los saltos de línea rompían las notas del pedido. */
+export function cleanDeliveryAddress(address: unknown): string {
+  return String(address ?? '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, MAX_DELIVERY_ADDRESS_LENGTH);
+}
+
+/** Un teléfono al que se pueda llamar: entre 7 y 15 dígitos. */
+export function isCallablePhone(phone: unknown): boolean {
+  const digits = String(phone ?? '').replace(/\D/g, '');
+  return digits.length >= 7 && digits.length <= 15;
+}
+
+/** Qué le falta a un pedido con envío para poder entregarlo (null = nada). */
+export function shippingContactProblem(data: { address?: unknown; phone?: unknown }): string | null {
+  if (!cleanDeliveryAddress(data.address)) return 'Escribe la dirección de entrega.';
+  if (!isCallablePhone(data.phone)) return 'Escribe un número de teléfono válido para que te llamen al entregar.';
+  return null;
+}
+
+/**
  * Precio online de la tienda (migración 049): aumento en % del tendero y precio
  * online propio de cada producto. Si la migración todavía no está aplicada (las
  * columnas no existen), se cobra el precio del local como siempre, sin fallar.
@@ -489,6 +518,15 @@ app.post('/orders/:slug', async (c) => {
       }, 400);
     }
 
+    // Envío por mototaxista: dirección y teléfono obligatorios para entregar.
+    const deliveryAddress = isShipping ? cleanDeliveryAddress(body.delivery_address) : '';
+    if (isShipping) {
+      const problem = shippingContactProblem({ address: body.delivery_address, phone: body.customer_phone });
+      if (problem) {
+        return c.json<APIResponse>({ success: false, error: problem }, 400);
+      }
+    }
+
     // Número de pedido: siguiente del día después del MAYOR ya usado (no
     // "ventas + 1": al borrar una venta ese conteo baja y repetía números).
     const now = new Date();
@@ -593,25 +631,10 @@ app.post('/orders/:slug', async (c) => {
       }, 400);
     }
 
-    // Envío: el costo sale de la zona elegida, nunca del cliente.
-    let shippingCost = 0;
-    let shippingZoneName: string | null = null;
-    if (isShipping) {
-      const { results: zones } = await c.env.DB.prepare(
-        `SELECT id, zone_name, shipping_cost FROM shipping_zones WHERE tenant_id = ? AND is_active = 1`
-      )
-        .bind(store.id)
-        .all<{ id: string; zone_name: string; shipping_cost: number }>();
-
-      if (zones.length > 0) {
-        const zone = zones.find((z) => z.id === body.shipping_zone_id);
-        if (!zone) {
-          return c.json<APIResponse>({ success: false, error: 'Selecciona una zona de envío válida' }, 400);
-        }
-        shippingCost = Number(zone.shipping_cost) || 0;
-        shippingZoneName = zone.zone_name;
-      }
-    }
+    // Envío por mototaxista: cada mototaxista cobra distinto, así que el
+    // pedido no lleva costo de envío. La tienda acuerda ese valor con el
+    // cliente al llamarlo. Las zonas viejas (shipping_zones) ya no se usan.
+    const shippingCost = 0;
 
     // Las ofertas ya van descontadas en cada línea (subtotal = neto), así que
     // el descuento a nivel de venta queda en 0 para no descontar dos veces.
@@ -636,7 +659,7 @@ app.post('/orders/:slug', async (c) => {
       payment_method: 'transferencia', // Pago por transferencia (Nequi, etc.)
       status: 'pendiente', // Estado inicial del pedido
       points_earned: 0,
-      notes: `Pedido web - Cliente: ${body.customer_name}\nTeléfono: ${body.customer_phone}\n${body.customer_email ? `Email: ${body.customer_email}\n` : ''}Entrega: ${isShipping ? 'Envío a domicilio' : 'Recogida en tienda'}\n${body.delivery_address ? `Dirección: ${body.delivery_address}\n` : ''}${shippingCost > 0 ? `Costo de envío: $${shippingCost.toFixed(0)}\n` : ''}${shippingZoneName ? `Zona de envío: ${shippingZoneName}\n` : ''}${body.notes ? `Notas: ${body.notes}` : ''}`,
+      notes: `Pedido web - Cliente: ${body.customer_name}\nTeléfono: ${body.customer_phone}\n${body.customer_email ? `Email: ${body.customer_email}\n` : ''}Entrega: ${isShipping ? 'Envío por mototaxista' : 'Recogida en tienda'}\n${deliveryAddress ? `Dirección: ${deliveryAddress}\n` : ''}${body.notes ? `Notas: ${body.notes}` : ''}`,
       payment_status: 'pendiente',
       amount_paid: 0,
       amount_pending: total,
@@ -660,7 +683,7 @@ app.post('/orders/:slug', async (c) => {
     // ciego de no enterarse de que entró un pedido.
     if (store.telegram_enabled && c.env.TELEGRAM_BOT_TOKEN) {
       const deliveryText = isShipping
-        ? `🛵 Envío a domicilio${body.delivery_address ? `\n📍 ${escapeTelegramHtml(String(body.delivery_address))}` : ''}`
+        ? `🛵 Envío por mototaxista${deliveryAddress ? `\n📍 ${escapeTelegramHtml(deliveryAddress)}` : ''}\n📞 Llama al cliente para acordar el envío y pásale su número al mototaxista.`
         : '🏪 Recogida en tienda';
 
       const msg =

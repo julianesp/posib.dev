@@ -30,7 +30,6 @@ import {
 } from "lucide-react";
 
 import dynamic from "next/dynamic";
-import { ShippingZonesManager } from "@/components/store-config/shipping-zones-manager";
 import { ImageUploadField } from "@/components/store-config/image-upload-field";
 import {
   hasStorefrontAccess,
@@ -865,9 +864,10 @@ export default function StoreConfigPage() {
         <CardContent className="space-y-4">
           <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
             <div>
-              <h4 className="font-medium">Envío a Domicilio</h4>
+              <h4 className="font-medium">Envío por mototaxista</h4>
               <p className="text-sm text-gray-600">
-                Permite que los clientes soliciten envío
+                El cliente deja su dirección y su teléfono. Tú lo llamas para
+                acordar el valor del envío y le pasas el número al mototaxista.
               </p>
             </div>
             <Switch
@@ -928,9 +928,6 @@ export default function StoreConfigPage() {
           />
         </CardContent>
       </Card>
-
-      {/* Zonas de Envío */}
-      <ShippingZonesManager />
     </div>
     </div>
   );

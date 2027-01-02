@@ -215,7 +215,6 @@ export interface CreateOrderData {
   customer_email?: string;
   delivery_method: 'pickup' | 'shipping';
   delivery_address?: string;
-  shipping_zone_id?: string;
   notes?: string;
   // El servidor recalcula precios, ofertas y envío: solo importan producto y cantidad.
   items: Array<{
@@ -301,19 +300,6 @@ export async function createOrder(
   }
 
   return data.data as OrderResponse;
-}
-
-/**
- * Get active shipping zones for a store
- */
-export interface ShippingZonePublic {
-  id: string;
-  zone_name: string;
-  shipping_cost: number;
-}
-
-export async function getStoreShippingZones(slug: string): Promise<ShippingZonePublic[]> {
-  return fetchStorefrontAPI<ShippingZonePublic[]>(`/api/storefront/shipping-zones/${slug}`);
 }
 
 
