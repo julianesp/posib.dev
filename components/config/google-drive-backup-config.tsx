@@ -14,6 +14,7 @@ import { Switch } from "@/components/ui/switch";
 import { HardDriveUpload, ExternalLink, CheckCircle2, AlertCircle, HardDrive, RefreshCw } from "lucide-react";
 import { driveErrorMessage, type DriveErrorCode } from "@/lib/drive-backup-errors";
 import { freeMegabytes } from "@/lib/drive-backup-banner";
+import { driveConnectUrl, tenantHeaders } from "@/lib/cloudflare-api";
 import { toast } from "sonner";
 
 const WORKER_URL =
@@ -60,24 +61,32 @@ export function GoogleDriveBackupConfig() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [settings, setSettings] = useState<DriveSettings | null>(null);
+  // Si no se pudo leer el estado no se muestra "Sin conectar": sería falso.
+  const [loadError, setLoadError] = useState<"owner_only" | "failed" | null>(null);
   const [time, setTime] = useState("22:00");
 
   const load = useCallback(async () => {
     try {
       const token = await getToken();
-      if (!token) return;
+      if (!token) {
+        setLoadError("failed");
+        return;
+      }
       const res = await fetch(`${WORKER_URL}/api/backup/settings`, {
-        headers: { Authorization: `Bearer ${token}` },
+        headers: { ...tenantHeaders(), Authorization: `Bearer ${token}` },
       });
       if (res.ok) {
         const data = await res.json();
         const s: DriveSettings = data.data;
         setSettings(s);
+        setLoadError(null);
         // Solo la hora cuenta (el cron ignora los minutos): normalizamos a HH:00.
         setTime(`${(s.backup_time || "22:00").slice(0, 2)}:00`);
+      } else {
+        setLoadError(res.status === 403 ? "owner_only" : "failed");
       }
     } catch {
-      // silencioso; se muestra el estado por defecto
+      setLoadError("failed");
     } finally {
       setLoading(false);
     }
@@ -106,13 +115,16 @@ export function GoogleDriveBackupConfig() {
 
   const connect = () => {
     // Redirección al flujo OAuth (Next.js arma el consentimiento de Google).
-    window.location.href = "/api/backup/google/connect";
+    window.location.href = driveConnectUrl();
   };
 
   const disconnect = async () => {
     setBusy(true);
     try {
-      const res = await fetch("/api/backup/google/disconnect", { method: "POST" });
+      const res = await fetch("/api/backup/google/disconnect", {
+        method: "POST",
+        headers: tenantHeaders(),
+      });
       if (!res.ok) throw new Error();
       toast.success("Google Drive desconectado.");
       await load();
@@ -130,6 +142,7 @@ export function GoogleDriveBackupConfig() {
       const res = await fetch(`${WORKER_URL}/api/backup/settings`, {
         method: "PATCH",
         headers: {
+          ...tenantHeaders(),
           Authorization: `Bearer ${token}`,
           "Content-Type": "application/json",
         },
@@ -147,7 +160,11 @@ export function GoogleDriveBackupConfig() {
   const connected = settings?.connected ?? false;
 
   // Estado en la fila de la tarjeta cerrada.
-  const summary = loading ? null : !connected ? (
+  const summary = loading ? null : loadError === "owner_only" ? (
+    "Solo el dueño"
+  ) : loadError ? (
+    "No se pudo revisar"
+  ) : !connected ? (
     "Sin conectar"
   ) : settings?.alert?.code === "storage_full" ? (
     <span className="font-medium text-red-600">Drive lleno</span>
@@ -175,6 +192,20 @@ export function GoogleDriveBackupConfig() {
       <CardContent className="space-y-4">
         {loading ? (
           <p className="text-sm text-muted-foreground">Cargando…</p>
+        ) : loadError === "owner_only" ? (
+          <p className="text-sm text-muted-foreground">
+            Solo el dueño de la tienda puede conectar y ver la copia en Google Drive.
+          </p>
+        ) : loadError ? (
+          <div className="space-y-3">
+            <p className="text-sm text-muted-foreground">
+              No se pudo revisar si tu Google Drive está conectado.
+            </p>
+            <Button variant="outline" onClick={load}>
+              <RefreshCw className="mr-2 h-4 w-4" />
+              Intentar de nuevo
+            </Button>
+          </div>
         ) : !connected ? (
           <div className="space-y-3">
             <p className="text-sm text-muted-foreground">

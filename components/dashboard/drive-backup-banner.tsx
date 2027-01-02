@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useAuth } from "@clerk/nextjs";
 import { usePathname } from "next/navigation";
 import { AlertTriangle, CloudUpload, HardDrive, RefreshCw, X } from "lucide-react";
-import { getDriveBackupStatus, getSelectedTenantId } from "@/lib/cloudflare-api";
+import { driveConnectUrl, getDriveBackupStatus, getSelectedTenantId } from "@/lib/cloudflare-api";
 import {
   DISMISS_MS,
   freeMegabytes,
@@ -16,7 +16,6 @@ import { cn } from "@/lib/utils";
 
 /** Página de Google que muestra qué ocupa espacio en el Drive. */
 const DRIVE_STORAGE_URL = "https://drive.google.com/drive/quota";
-const CONNECT_URL = "/api/backup/google/connect";
 
 const dismissKey = (tenant: string) => `posib:respaldo-drive:cerrado:${tenant}`;
 
@@ -74,6 +73,7 @@ export function DriveBackupBanner() {
     setKind(null);
   };
 
+  const connectUrl = driveConnectUrl();
   const free = freeMegabytes(status?.storage ?? null);
 
   const content: Record<
@@ -92,7 +92,7 @@ export function DriveBackupBanner() {
       icon: <CloudUpload className="h-5 w-5" />,
       title: "Guarda una copia de tus ventas en tu Google Drive",
       text: "Lo conectas una sola vez y cada día se guarda sola. Si pierdes el teléfono, tus ventas no se pierden.",
-      action: { label: "Conectar Google Drive", href: CONNECT_URL },
+      action: { label: "Conectar Google Drive", href: connectUrl },
       dismissLabel: "Ahora no",
     },
     storage_full: {
@@ -108,7 +108,7 @@ export function DriveBackupBanner() {
       icon: <RefreshCw className="h-5 w-5" />,
       title: "Vuelve a conectar Google Drive",
       text: "Google dejó de darle permiso a posib, así que la copia de tus ventas no se está guardando.",
-      action: { label: "Volver a conectar", href: CONNECT_URL },
+      action: { label: "Volver a conectar", href: connectUrl },
       dismissLabel: "Cerrar",
     },
     storage_low: {

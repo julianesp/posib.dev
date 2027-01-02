@@ -2142,6 +2142,12 @@ export function cancelRequest(id: string, getToken: GetTokenFn) {
 // RESPALDO EN GOOGLE DRIVE
 // ============================================
 
+/** Enlace para conectar Google Drive a la tienda activa (no a otra donde la cuenta sea empleada). */
+export function driveConnectUrl(): string {
+  const tenantId = getSelectedTenantId();
+  return `/api/backup/google/connect${tenantId ? `?tenant=${encodeURIComponent(tenantId)}` : ''}`;
+}
+
 /** Estado del respaldo diario en Google Drive de la tienda activa. */
 export async function getDriveBackupStatus(
   getToken: GetTokenFn
