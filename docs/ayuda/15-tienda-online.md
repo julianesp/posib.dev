@@ -67,19 +67,17 @@ En la tarjeta **Redes Sociales y Contacto** de Tienda Online pones a dónde te e
 ## Cómo configurar domicilios y recogida en la tienda
 
 En la tarjeta **Opciones de Entrega** de Tienda Online decides cómo le llega el pedido al cliente.
-1. Enciende **Envío a Domicilio** si haces domicilios.
+1. Enciende **Envío por mototaxista** si haces domicilios.
 2. Enciende **Recogida en Tienda** si el cliente puede pasar a recoger. Para que la tienda pueda vender, deja encendida al menos una de las dos.
 3. Toca **Guardar**.
 
-## Cómo crear zonas de envío con su precio
+## Cómo funciona el envío por mototaxista
 
-Al final de la pantalla Tienda Online está la tarjeta **Zonas de Envío**, donde pones cuánto cobras por barrio o sector.
-1. Toca **Nueva Zona**.
-2. En **Nombre de la Zona / Lugar** escribe, por ejemplo, Centro o Barrio Popular.
-3. En **Costo de Envío** escribe el valor fijo que cobras para esa zona.
-4. Deja encendido **Zona activa**. Las zonas inactivas no salen cuando el cliente paga.
-5. Toca **Guardar**. Con el lápiz editas una zona y con la papelera la eliminas.
-6. Si creaste zonas pero **Envío a Domicilio** está apagado, sale el aviso **Tus clientes no pueden pedir domicilio.** Toca **Activar domicilio**, enciéndelo y guarda.
+No tienes que poner precios de envío: cada mototaxista cobra distinto.
+1. El cliente que elige **Envío por mototaxista** escribe su dirección y su teléfono. Los dos son obligatorios.
+2. El pedido te llega a **Pedidos Web** con el teléfono y la dirección. El total no incluye el envío.
+3. Toca el teléfono para llamar al cliente y acordar el valor del envío.
+4. Toca **Copiar para el mototaxista** y pégalo en el chat del mototaxista: lleva el nombre, la dirección y el teléfono del cliente, por si no encuentra la casa.
 
 ## Cómo compartir mi catálogo en PDF por WhatsApp
 

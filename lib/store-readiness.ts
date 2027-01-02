@@ -149,15 +149,3 @@ export function storeReadiness(input: StoreReadinessInput): {
     canSell: steps.every((s) => s.done || !s.required),
   };
 }
-
-/**
- * Zonas de envío creadas pero el domicilio apagado: el cliente no puede elegir
- * domicilio en el checkout. Devuelve cuántas zonas activas quedan sin uso.
- */
-export function idleShippingZones(
-  zones: { is_active?: boolean | number | null }[] | null,
-  shippingEnabled: boolean
-): number {
-  if (shippingEnabled || !zones) return 0;
-  return zones.filter((z) => Number(z.is_active ?? 1) === 1).length;
-}

@@ -494,7 +494,7 @@ export const GUIDES: Guide[] = [
       },
       {
         title: "Entregas",
-        text: "Define si haces domicilios, si el cliente recoge y cuánto cobras de envío.",
+        text: "Enciende el envío por mototaxista si haces domicilios, o la recogida en tienda.",
         target: "store-delivery",
       },
       {

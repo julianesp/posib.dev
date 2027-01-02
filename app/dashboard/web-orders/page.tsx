@@ -30,6 +30,7 @@ import {
   Trash2,
   Truck,
   Receipt,
+  Copy,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import {
@@ -424,6 +425,28 @@ export default function WebOrdersPage() {
     }
   };
 
+  // Texto para pegarle al mototaxista por WhatsApp: a quién, dónde y a qué
+  // número llamar si no encuentra la dirección.
+  const copyForDriver = async (
+    saleNumber: string,
+    info: { name?: string; phone?: string; address?: string }
+  ) => {
+    const text = [
+      `Pedido ${saleNumber}`,
+      info.name ? `Cliente: ${info.name}` : null,
+      info.address ? `Dirección: ${info.address}` : null,
+      info.phone ? `Teléfono: ${info.phone}` : null,
+    ]
+      .filter(Boolean)
+      .join('\n');
+    try {
+      await navigator.clipboard.writeText(text);
+      toast.success('Copiado. Pégalo en el chat del mototaxista.');
+    } catch {
+      toast.error('No se pudo copiar. Mantén presionada la dirección para copiarla.');
+    }
+  };
+
   const extractCustomerInfo = (notes: string) => {
     const info: {
       name?: string;
@@ -523,7 +546,12 @@ export default function WebOrdersPage() {
                       {customerInfo.phone && (
                         <div className="flex items-center gap-2 text-sm">
                           <Phone className="h-4 w-4 text-gray-400" />
-                          <span>{customerInfo.phone}</span>
+                          <a
+                            href={`tel:${customerInfo.phone.replace(/[^\d+]/g, '')}`}
+                            className="font-medium text-brand underline-offset-2 hover:underline"
+                          >
+                            {customerInfo.phone}
+                          </a>
                         </div>
                       )}
                     </div>
@@ -535,13 +563,32 @@ export default function WebOrdersPage() {
                         </div>
                       )}
                       {customerInfo.address && (
-                        <div className="flex items-center gap-2 text-sm">
-                          <MapPin className="h-4 w-4 text-gray-400" />
-                          <span className="line-clamp-1">{customerInfo.address}</span>
+                        <div className="flex items-start gap-2 text-sm">
+                          <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-gray-400" />
+                          <span className="break-words">{customerInfo.address}</span>
                         </div>
                       )}
                     </div>
                   </div>
+
+                  {/* Envío por mototaxista: datos listos para pasarle al mototaxista */}
+                  {customerInfo.address && order.status !== 'cancelada' && (
+                    <div className="mb-4 flex flex-col gap-2 rounded-lg border border-brand/30 bg-brand-light/50 p-3 text-sm sm:flex-row sm:items-center">
+                      <p className="flex-1 text-gray-800">
+                        Llama al cliente para acordar el envío y pásale su número al mototaxista.
+                      </p>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="shrink-0 cursor-pointer bg-white"
+                        onClick={() => copyForDriver(order.sale_number, customerInfo)}
+                      >
+                        <Copy className="mr-2 h-4 w-4" />
+                        Copiar para el mototaxista
+                      </Button>
+                    </div>
+                  )}
 
                   {order.items && order.items.length > 0 && (
                     <div className="mb-4 rounded-lg border bg-gray-50 p-3 text-sm">

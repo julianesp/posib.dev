@@ -31,7 +31,7 @@ const funciones = [
   {
     icon: Bike,
     title: "Domicilio o recoger en tienda",
-    text: "Define zonas de envío con su costo y un pedido mínimo, o deja que el cliente pase a recoger.",
+    text: "Activa el envío por mototaxista: el cliente deja su dirección y su teléfono. O deja que pase a recoger."
   },
   {
     icon: Tag,

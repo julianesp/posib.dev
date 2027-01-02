@@ -10,11 +10,14 @@ import {
   CreateOrderData,
   calculateDiscountedPrice,
   calculateLineTotals,
-  getStoreShippingZones,
-  ShippingZonePublic,
   submitPaymentReference,
 } from "@/lib/storefront-api";
-import { allowedDeliveryMethods } from "@/lib/storefront-delivery";
+import {
+  allowedDeliveryMethods,
+  isCallablePhone,
+  MAX_DELIVERY_ADDRESS_LENGTH,
+  shippingContactProblem,
+} from "@/lib/storefront-delivery";
 import { hasValidNequiNumber } from "@/lib/store-readiness";
 import { useStorefrontUser } from "@/lib/storefront-user-context";
 import { detectNequiPlatform, nequiAppLink } from "@/lib/nequi-app-link";
@@ -71,7 +74,6 @@ export default function CheckoutPage() {
 
   const [config, setConfig] = useState<StoreConfig | null>(null);
   const [cart, setCart] = useState<CartItem[]>([]);
-  const [shippingZones, setShippingZones] = useState<ShippingZonePublic[]>([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [orderCompleted, setOrderCompleted] = useState(false);
@@ -93,7 +95,6 @@ export default function CheckoutPage() {
     "pickup"
   );
   const [deliveryAddress, setDeliveryAddress] = useState("");
-  const [selectedZoneId, setSelectedZoneId] = useState("");
   const [notes, setNotes] = useState("");
 
   // Datos del pedido completado
@@ -145,12 +146,8 @@ export default function CheckoutPage() {
   const loadConfigAndCart = async () => {
     try {
       setLoading(true);
-      const [configData, zonesData] = await Promise.all([
-        getStoreConfig(slug),
-        getStoreShippingZones(slug),
-      ]);
+      const configData = await getStoreConfig(slug);
       setConfig(configData);
-      setShippingZones(zonesData);
 
       // Método de entrega por defecto: el único que ofrezca la tienda.
       const delivery = allowedDeliveryMethods(configData);
@@ -269,12 +266,9 @@ export default function CheckoutPage() {
   // Subtotal con descuentos aplicados
   const subtotal = subtotalOriginal - totalDiscount;
 
-  const selectedZone = shippingZones.find((z) => z.id === selectedZoneId);
-  const shippingAmount =
-    deliveryMethod === "shipping" && selectedZone
-      ? selectedZone.shipping_cost
-      : 0;
-  const total = subtotal + shippingAmount;
+  // Envío por mototaxista: no suma al total. Cada mototaxista cobra distinto y
+  // la tienda acuerda ese valor con el cliente al llamarlo.
+  const total = subtotal;
 
   // ¿Están todos los datos obligatorios listos para confirmar el pedido?
   // Mientras esto sea false, el botón "Confirmar Pedido" queda deshabilitado
@@ -286,9 +280,11 @@ export default function CheckoutPage() {
     config.store_min_order > 0 &&
     subtotal < config.store_min_order
   );
-  const shippingDataReady =
-    deliveryMethod === "pickup" ||
-    (deliveryAddress.trim().length > 0 && Boolean(selectedZoneId));
+  const shippingProblem =
+    deliveryMethod === "shipping"
+      ? shippingContactProblem({ address: deliveryAddress, phone: customerPhone })
+      : null;
+  const shippingDataReady = shippingProblem === null;
   const isFormValid =
     customerName.trim().length > 0 &&
     customerPhone.trim().length > 0 &&
@@ -314,15 +310,9 @@ export default function CheckoutPage() {
       return;
     }
 
-    if (deliveryMethod === "shipping") {
-      if (!deliveryAddress.trim()) {
-        toast.error("Por favor ingresa la dirección de entrega");
-        return;
-      }
-      if (!selectedZoneId) {
-        toast.error("Por favor selecciona una zona de envío");
-        return;
-      }
+    if (shippingProblem) {
+      toast.error(shippingProblem);
+      return;
     }
 
     // Validar pedido mínimo solo si está configurado (sobre el subtotal de
@@ -345,8 +335,6 @@ export default function CheckoutPage() {
         delivery_method: deliveryMethod,
         delivery_address:
           deliveryMethod === "shipping" ? deliveryAddress.trim() : undefined,
-        shipping_zone_id:
-          deliveryMethod === "shipping" ? selectedZoneId : undefined,
         notes: notes.trim() || undefined,
         items: cart.map((item) => ({
           product_id: item.id,
@@ -824,6 +812,16 @@ export default function CheckoutPage() {
                         onChange={(e) => setCustomerPhone(e.target.value)}
                         required
                       />
+                      {deliveryMethod === "shipping" &&
+                        (customerPhone.trim() && !isCallablePhone(customerPhone) ? (
+                          <p className="mt-1 text-xs text-red-700">
+                            Revisa el número: debe tener al menos 7 dígitos.
+                          </p>
+                        ) : (
+                          <p className="mt-1 text-xs text-gray-600">
+                            La tienda y el mototaxista te llamarán a este número.
+                          </p>
+                        ))}
                     </div>
 
                     <div>
@@ -892,9 +890,9 @@ export default function CheckoutPage() {
                         <div className="flex items-center gap-2">
                           <Truck className="h-5 w-5" />
                           <div>
-                            <p className="font-semibold">Envío a domicilio</p>
+                            <p className="font-semibold">Envío por mototaxista</p>
                             <p className="text-sm text-black">
-                              Te lo enviamos a tu dirección (costo adicional)
+                              Te lo llevan a tu dirección. El valor del envío lo acuerdas con la tienda.
                             </p>
                           </div>
                         </div>
@@ -913,47 +911,18 @@ export default function CheckoutPage() {
                           value={deliveryAddress}
                           onChange={(e) => setDeliveryAddress(e.target.value)}
                           required={deliveryMethod === "shipping"}
+                          maxLength={MAX_DELIVERY_ADDRESS_LENGTH}
                           rows={3}
                         />
                         <p className="text-xs text-black mt-1">
-                          Incluye todos los detalles necesarios para la entrega
+                          Barrio, calle y número, y una seña para encontrarte (ej: casa azul, al lado de la iglesia)
                         </p>
                       </div>
 
-                      <div>
-                        <Label htmlFor="shipping-zone">Zona de envío *</Label>
-                        {shippingZones.length > 0 ? (
-                          <Select
-                            value={selectedZoneId}
-                            onValueChange={setSelectedZoneId}
-                          >
-                            <SelectTrigger className="bg-white text-black">
-                              <SelectValue placeholder="Selecciona tu zona" />
-                            </SelectTrigger>
-                            <SelectContent className="bg-white text-black">
-                              {shippingZones.map((zone) => (
-                                <SelectItem
-                                  key={zone.id}
-                                  value={zone.id}
-                                  className="bg-white cursor-pointer text-black"
-                                >
-                                  {zone.zone_name} -{" "}
-                                  {formatCurrency(zone.shipping_cost)}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                        ) : (
-                          <div className="p-4 bg-gray-50 border rounded-lg">
-                            <p className="text-sm text-gray-800">
-                              No hay zonas de envío configuradas. Contacta a la
-                              tienda por WhatsApp.
-                            </p>
-                          </div>
-                        )}
-                        <p className="text-xs text-black mt-1">
-                          El costo de envío se agregará al total de tu pedido
-                        </p>
+                      <div className="rounded-lg border border-brand/30 bg-brand-light/50 p-3 text-sm text-gray-900">
+                        La tienda te llama para acordar el valor del envío y le
+                        da tu número al mototaxista por si no encuentra tu
+                        dirección. El envío no está incluido en el total.
                       </div>
                     </div>
                   )}
@@ -1064,10 +1033,10 @@ export default function CheckoutPage() {
                       </div>
                     )}
 
-                    {shippingAmount > 0 && (
-                      <div className="flex justify-between text-black">
+                    {deliveryMethod === "shipping" && (
+                      <div className="flex justify-between gap-3 text-black">
                         <span>Envío:</span>
-                        <span>{formatCurrency(shippingAmount)}</span>
+                        <span className="text-right text-sm">Lo acuerdas con la tienda</span>
                       </div>
                     )}
 
