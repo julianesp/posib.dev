@@ -22,6 +22,7 @@ import {
   exchangeCodeForToken,
   subscribeAppToWaba,
   registerPhoneNumber,
+  findPhoneNumberId,
   getPhoneNumberInfo,
   ensureReminderTemplate,
   getReminderTemplateStatus,
@@ -222,9 +223,11 @@ app.post('/connect', async (c) => {
 
   const code = String(body.code || '').trim();
   const wabaId = String(body.waba_id || '').trim();
-  const phoneNumberId = String(body.phone_number_id || '').trim();
+  let phoneNumberId = String(body.phone_number_id || '').trim();
   const coexistence = body.coexistence === true;
-  if (!code || !ID_RE.test(wabaId) || !ID_RE.test(phoneNumberId)) {
+  // Con WhatsApp Business ya en uso, Meta puede mandar solo la cuenta: el número se busca abajo.
+  const phoneMissing = coexistence && !phoneNumberId;
+  if (!code || !ID_RE.test(wabaId) || (!phoneMissing && !ID_RE.test(phoneNumberId))) {
     return c.json({ success: false, error: 'Faltan datos de la conexión con WhatsApp. Intenta de nuevo.' }, 400);
   }
 
@@ -234,6 +237,17 @@ app.post('/connect', async (c) => {
   } catch (err) {
     console.error('WhatsApp: fallo el intercambio del code', err);
     return c.json({ success: false, error: `Meta no aceptó la conexión: ${errorMessage(err)}` }, 502);
+  }
+
+  if (phoneMissing) {
+    const found = await findPhoneNumberId(wabaId, token).catch((err) => {
+      console.error('WhatsApp: no se pudo buscar el número de la cuenta', err);
+      return null;
+    });
+    if (!found) {
+      return c.json({ success: false, error: 'No pudimos identificar tu número de WhatsApp. Intenta conectar de nuevo.' }, 502);
+    }
+    phoneNumberId = found;
   }
 
   const warnings: string[] = [];

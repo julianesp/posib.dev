@@ -1965,7 +1965,7 @@ export function getWhatsAppStatus(getToken: GetTokenFn): Promise<WhatsAppStatus>
 }
 
 export function connectWhatsApp(
-  input: { code: string; waba_id: string; phone_number_id: string; coexistence: boolean },
+  input: { code: string; waba_id: string; phone_number_id?: string; coexistence: boolean },
   getToken: GetTokenFn
 ): Promise<WhatsAppConnection> {
   return fetchAPI<WhatsAppConnection>('/api/whatsapp/connect', getToken, {

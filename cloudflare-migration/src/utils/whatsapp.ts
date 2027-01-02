@@ -285,6 +285,20 @@ export function getPhoneNumberInfo(phoneNumberId: string, token: string) {
   );
 }
 
+/**
+ * Número de la cuenta cuando Meta no lo manda al terminar la conexión (pasa con
+ * quien ya usa WhatsApp Business). Si hay varios y no se sabe cuál, null.
+ */
+export async function findPhoneNumberId(wabaId: string, token: string): Promise<string | null> {
+  const { data = [] } = await graph<{ data?: Array<{ id: string; is_on_biz_app?: boolean }> }>(
+    `${wabaId}/phone_numbers?fields=id,is_on_biz_app`,
+    token
+  );
+  const onApp = data.filter((p) => p.is_on_biz_app);
+  const options = onApp.length > 0 ? onApp : data;
+  return options.length === 1 ? options[0].id : null;
+}
+
 /** Una plantilla de mensaje de posib (la crea en la cuenta de cada tendero). */
 export interface TemplateDef {
   name: string;

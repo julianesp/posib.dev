@@ -151,7 +151,8 @@ export function WhatsAppConfig() {
       await new Promise((r) => setTimeout(r, 250));
     }
     const session = sessionRef.current;
-    if (!session?.waba_id || !session.phone_number_id) {
+    // Quien ya usa WhatsApp Business puede llegar sin el número: lo busca el Worker.
+    if (!session?.waba_id || (!session.phone_number_id && !session.coexistence)) {
       throw new Error("No recibimos el número elegido. Intenta conectar de nuevo.");
     }
     await connectWhatsApp(
