@@ -3,7 +3,7 @@ titulo: Primeros pasos: el panel de control y el menú
 modulo: panel-de-control
 ruta: /dashboard
 menu: "Menú > Panel de control"
-quien: Dueño y empleados con permiso para ver el panel
+quien: Dueño y empleados con rol Administrador
 requiere: Nada
 ---
 
@@ -44,7 +44,7 @@ El menú de posib tiene todas las secciones de la tienda.
 3. En el computador puedes arrastrar las secciones principales para cambiarlas de orden, y arrastrar el borde para cambiar el ancho.
 4. **Suscripción** y **Configuración** están al final.
 
-El dueño ve todo. Un empleado solo ve las secciones para las que tiene permiso, y **Equipo** solo lo ve el dueño. El nombre de **Productos** y la sección **Deudores** pueden cambiar o no salir según el tipo de negocio.
+El dueño ve todo. Un cajero o ayudante no ve el **Panel de control** ni **Mis empleados**, porque es información privada de la tienda: entra directo al **Punto de Venta**. Un empleado solo ve las secciones para las que tiene permiso, y **Equipo** solo lo ve el dueño. El nombre de **Productos** y la sección **Deudores** pueden cambiar o no salir según el tipo de negocio.
 
 ## Cómo funcionan los grupos «Vende más» y «Mis empleados»
 
@@ -52,8 +52,9 @@ El menú de posib tiene dos grupos que se abren y se cierran.
 
 1. **Vende más** guarda **Tienda Online**, **Pedidos Web** y **Publicidad**. **Mis empleados** guarda **Autorizaciones** y **Equipo**.
 2. Toca el título del grupo para abrirlo o cerrarlo.
-3. Si eres el dueño, la tuerca junto al título ofrece **Ocultar «Vende más»** (o **Ocultar «Mis empleados»**).
-4. Para que vuelva, entra a **Configuración**, tarjeta **Menú lateral**, y prende el interruptor del grupo.
+3. Un cajero no ve estos grupos. Un ayudante solo ve en **Vende más** lo que el dueño le permita.
+4. Si eres el dueño, la tuerca junto al título ofrece **Ocultar «Vende más»** (o **Ocultar «Mis empleados»**).
+5. Para que vuelva, entra a **Configuración**, tarjeta **Menú lateral**, y prende el interruptor del grupo.
 
 Ocultar un grupo solo cambia lo que ves: no quita permisos ni borra nada, y aplica en todos tus dispositivos. En **Menú lateral** también apagas la **Pista para abrir el menú** del celular.
 

@@ -7,9 +7,9 @@ import { Permission, PermissionGroup, RoleDefinition, TeamMember, UserProfile } 
 export const PERMISSION_GROUPS: PermissionGroup[] = [
   {
     id: 'dashboard',
-    name: 'Panel de control y reportes',
-    description: 'Acceso al panel principal y reportes de ventas',
-    permissions: ['view_dashboard', 'view_reports', 'export_reports'],
+    name: 'Reportes',
+    description: 'Reportes de ventas',
+    permissions: ['view_reports', 'export_reports'],
   },
   {
     id: 'pos',
@@ -135,7 +135,6 @@ export const ROLE_DEFINITIONS: RoleDefinition[] = [
     isCustomizable: false,
     permissions: [
       // Dashboard
-      'view_dashboard',
       'view_reports',
       'export_reports',
       // POS
@@ -211,8 +210,7 @@ export const ROLE_DEFINITIONS: RoleDefinition[] = [
     description: 'Acceso operativo para realizar ventas y consultas básicas',
     isCustomizable: true,
     permissions: [
-      // Dashboard (solo vista)
-      'view_dashboard',
+      // Reportes
       'view_reports',
       // POS
       'access_pos',
@@ -386,7 +384,6 @@ export function validateCustomPermissions(permissions: Permission[]): {
  */
 export const PERMISSION_LABELS: Record<Permission, string> = {
   // Dashboard
-  view_dashboard: 'Ver panel de control',
   view_reports: 'Ver Reportes',
   export_reports: 'Exportar Reportes',
   // POS

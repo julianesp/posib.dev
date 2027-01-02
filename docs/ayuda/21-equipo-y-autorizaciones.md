@@ -3,7 +3,7 @@ titulo: Equipo y Autorizaciones
 modulo: equipo-y-autorizaciones
 ruta: /dashboard/team
 menu: "Menú > Mis empleados > Equipo (y Menú > Mis empleados > Autorizaciones)"
-quien: "Equipo: solo el dueño. Autorizaciones: el dueño y los empleados que venden"
+quien: "Equipo: solo el dueño. Autorizaciones: el dueño y los empleados con rol Administrador"
 requiere: "Nada (necesita internet)"
 ---
 
@@ -26,7 +26,7 @@ La invitación de empleados se hace en **Equipo**, dentro del grupo **Mis emplea
 
 En Equipo cada empleado tiene un rol que define lo que puede hacer.
 1. **Administrador**: acceso completo a las funciones de la tienda.
-2. **Cajero**: lo necesario para vender y consultar. Puede ver el panel, usar el punto de venta, hacer ventas, aplicar descuentos y ver el historial de ventas; ver productos, clientes (y crear clientes nuevos), inventario y categorías; ver deudores y recibir abonos de fiado.
+2. **Cajero**: lo necesario para vender y consultar. Puede usar el punto de venta, hacer ventas, aplicar descuentos y ver el historial de ventas; ver productos, clientes (y crear clientes nuevos), inventario y categorías; ver deudores y recibir abonos de fiado.
 3. **Personalizado**: tú marcas uno por uno los permisos en **Permisos Personalizados**. Cada grupo (Punto de Venta, Productos, Clientes, Inventario, Tienda Online, etc.) tiene un botón **Marcar Todo** o **Desmarcar Todo**.
 4. Con el rol Personalizado tienes que marcar al menos un permiso.
 
@@ -35,8 +35,9 @@ En Equipo cada empleado tiene un rol que define lo que puede hacer.
 Aunque tenga rol de Administrador, un empleado nunca ve estas partes de posib:
 1. **Equipo**: solo el dueño invita, edita o elimina empleados.
 2. **Suscripción** y **Configuración**: el plan, los pagos y los ajustes del sistema son solo del dueño.
-3. La copia de seguridad en Google Drive, la conexión de WhatsApp, los socios y los destinatarios de Telegram.
-4. Lo demás del menú depende de los permisos que le diste: si no tiene el permiso, la opción no le aparece.
+3. La copia de seguridad en Google Drive, los socios y los destinatarios de Telegram.
+4. Un **Cajero** o un **Personalizado** tampoco ve el **Panel de control** ni **Mis empleados**: al entrar va directo al **Punto de Venta**. Los de **Vende más** (Tienda Online, Pedidos Web y Publicidad) solo le salen si le marcas esos permisos.
+5. Lo demás del menú depende de los permisos que le diste: si no tiene el permiso, la opción no le aparece.
 
 ## Cómo cambiar los permisos de un empleado
 
@@ -59,7 +60,7 @@ Cuando un empleado intenta algo que su rol no le permite pero que se puede autor
 2. Escribe el motivo en **¿Por qué lo necesitas?** (por ejemplo, "el cliente devolvió el producto"). Es obligatorio.
 3. Toca **Pedir autorización**. Le sale **Solicitud enviada**.
 4. A ti te avisa la campana de posib (en un minuto, más o menos). Si tienes Telegram conectado en Configuración, también te llega un aviso ahí.
-5. El empleado puede ver cómo va su solicitud en **Autorizaciones** y tocar **Cancelar solicitud** si ya no la necesita.
+5. Cuando respondas, al empleado le sale un aviso en la pantalla con el resultado.
 
 ## Cómo aprobar o rechazar una solicitud
 
@@ -91,7 +92,7 @@ Que aprobaste la solicitud pero posib no pudo hacer el cambio, por ejemplo porqu
 No. Algunas cosas son solo del dueño y no se pueden pedir: el equipo, la suscripción, la configuración, la copia en Google Drive, WhatsApp y los socios. En esos casos el empleado ve "Solo el dueño de la tienda puede hacer esto."
 
 ### ¿Cómo sabe el empleado que ya aprobé su solicitud?
-Cuando el empleado tiene posib abierto, le sale un aviso con el resultado: si se hizo el cambio, si lo rechazaste (con tu nota) o si no se pudo hacer. También lo ve en **Autorizaciones**.
+Cuando el empleado tiene posib abierto, le sale un aviso con el resultado: si se hizo el cambio, si lo rechazaste (con tu nota) o si no se pudo hacer.
 
 ### ¿Puedo ocultar "Mis empleados" del menú si no tengo empleados?
 Sí. En **Configuración**, en la tarjeta **Menú lateral**, apaga **Mis empleados**. No borra nada y lo puedes volver a mostrar cuando quieras.

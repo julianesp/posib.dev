@@ -33,7 +33,7 @@ interface Rule {
 
 // Igual que ROLE_DEFINITIONS 'cajero' en lib/permissions.ts del front.
 const CAJERO_DEFAULT_PERMISSIONS = [
-  'view_dashboard', 'view_reports', 'access_pos', 'process_sales', 'apply_discounts',
+  'view_reports', 'access_pos', 'process_sales', 'apply_discounts',
   'view_sales_history', 'view_products', 'view_customers', 'create_customers',
   'view_customer_history', 'view_inventory', 'view_categories', 'view_debtors',
   'receive_credit_payments',
@@ -118,7 +118,7 @@ const RULES: Rule[] = [
   { methods: ['POST'], path: '/api/facturas', anyOf: ['process_sales'] },
 
   // ── Reportes ─────────────────────────────────────────────────────────────
-  { methods: ['GET'], path: '/api/analytics', anyOf: ['view_reports', 'view_dashboard'] },
+  { methods: ['GET'], path: '/api/analytics', anyOf: ['view_reports'] },
   { methods: ['POST'], path: '/api/analytics/events', anyOf: ['*'] },
   { methods: ['POST'], path: '/api/analytics/insights', anyOf: ['access_ai_analytics', 'generate_insights'] },
   { methods: ['GET'], path: '/api/monthly-reports', anyOf: ['view_reports', 'export_reports'] },

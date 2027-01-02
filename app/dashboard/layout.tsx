@@ -29,6 +29,7 @@ import {
   getUserProfileByClerkId,
 } from "@/lib/cloudflare-subscription-helpers";
 import { SubscriptionStatus } from "@/lib/types";
+import { EmployeeRouteGuard } from "@/components/dashboard/employee-route-guard";
 import { UsageTracker } from "@/components/dashboard/usage-tracker";
 import { setSelectedTenantId } from "@/lib/cloudflare-api";
 import {
@@ -591,7 +592,7 @@ function DashboardLayoutInner({
                 </div>
               )}
 
-            {children}
+            <EmployeeRouteGuard isTeamMember={isTeamMember}>{children}</EmployeeRouteGuard>
           </main>
         </div>
 

@@ -101,7 +101,7 @@ async function offerApprovalRequest(
     await Swal.fire({
       icon: 'success',
       title: 'Solicitud enviada',
-      text: 'El dueño recibió tu solicitud. Cuando la apruebe, el cambio se hace solo. Puedes ver cómo va en «Autorizaciones».',
+      text: 'El dueño recibió tu solicitud. Cuando la apruebe, el cambio se hace solo y te sale un aviso aquí.',
       confirmButtonText: 'Entendido',
     });
     return true;

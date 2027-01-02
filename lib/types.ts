@@ -630,7 +630,6 @@ export interface AbandonedCartData {
 // Permisos granulares disponibles en el sistema
 export type Permission =
   // Dashboard y reportes
-  | 'view_dashboard'
   | 'view_reports'
   | 'export_reports'
 

@@ -131,9 +131,15 @@ export function usePermissions() {
     return hasAnyPermission(currentUser, permissions);
   };
 
+  // Empleado con rol Administrador (el dueño no: para él está isOwner).
+  const isAdmin =
+    !isOwner && !!currentUser && !('subscription_status' in currentUser) &&
+    currentUser.role === 'admin' && currentUser.status === 'active';
+
   return {
     currentUser,
     isOwner,
+    isAdmin,
     loading,
     can,
     canAll,

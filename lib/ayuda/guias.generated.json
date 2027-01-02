@@ -3,7 +3,7 @@
   "tema": "panel-de-control",
   "titulo": "Primeros pasos: el panel de control y el menú",
   "menu": "Menú > Panel de control",
-  "quien": "Dueño y empleados con permiso para ver el panel",
+  "quien": "Dueño y empleados con rol Administrador",
   "requiere": "Nada",
   "pedazos": [
    {
@@ -19,12 +19,12 @@
    {
     "titulo": "Cómo moverme por el menú",
     "faq": false,
-    "texto": "El menú de posib tiene todas las secciones de la tienda.\n\n1. En el computador está a la izquierda. La flecha de arriba (**Colapsar menú**) lo deja solo con íconos; la misma flecha lo abre.\n2. En el celular toca **Abrir menú** (las tres rayas) o desliza el dedo desde el borde izquierdo. Para cerrarlo desliza a la izquierda o toca la X.\n3. En el computador puedes arrastrar las secciones principales para cambiarlas de orden, y arrastrar el borde para cambiar el ancho.\n4. **Suscripción** y **Configuración** están al final.\n\nEl dueño ve todo. Un empleado solo ve las secciones para las que tiene permiso, y **Equipo** solo lo ve el dueño. El nombre de **Productos** y la sección **Deudores** pueden cambiar o no salir según el tipo de negocio."
+    "texto": "El menú de posib tiene todas las secciones de la tienda.\n\n1. En el computador está a la izquierda. La flecha de arriba (**Colapsar menú**) lo deja solo con íconos; la misma flecha lo abre.\n2. En el celular toca **Abrir menú** (las tres rayas) o desliza el dedo desde el borde izquierdo. Para cerrarlo desliza a la izquierda o toca la X.\n3. En el computador puedes arrastrar las secciones principales para cambiarlas de orden, y arrastrar el borde para cambiar el ancho.\n4. **Suscripción** y **Configuración** están al final.\n\nEl dueño ve todo. Un cajero o ayudante no ve el **Panel de control** ni **Mis empleados**, porque es información privada de la tienda: entra directo al **Punto de Venta**. Un empleado solo ve las secciones para las que tiene permiso, y **Equipo** solo lo ve el dueño. El nombre de **Productos** y la sección **Deudores** pueden cambiar o no salir según el tipo de negocio."
    },
    {
     "titulo": "Cómo funcionan los grupos «Vende más» y «Mis empleados»",
     "faq": false,
-    "texto": "El menú de posib tiene dos grupos que se abren y se cierran.\n\n1. **Vende más** guarda **Tienda Online**, **Pedidos Web** y **Publicidad**. **Mis empleados** guarda **Autorizaciones** y **Equipo**.\n2. Toca el título del grupo para abrirlo o cerrarlo.\n3. Si eres el dueño, la tuerca junto al título ofrece **Ocultar «Vende más»** (o **Ocultar «Mis empleados»**).\n4. Para que vuelva, entra a **Configuración**, tarjeta **Menú lateral**, y prende el interruptor del grupo.\n\nOcultar un grupo solo cambia lo que ves: no quita permisos ni borra nada, y aplica en todos tus dispositivos. En **Menú lateral** también apagas la **Pista para abrir el menú** del celular."
+    "texto": "El menú de posib tiene dos grupos que se abren y se cierran.\n\n1. **Vende más** guarda **Tienda Online**, **Pedidos Web** y **Publicidad**. **Mis empleados** guarda **Autorizaciones** y **Equipo**.\n2. Toca el título del grupo para abrirlo o cerrarlo.\n3. Un cajero no ve estos grupos. Un ayudante solo ve en **Vende más** lo que el dueño le permita.\n4. Si eres el dueño, la tuerca junto al título ofrece **Ocultar «Vende más»** (o **Ocultar «Mis empleados»**).\n5. Para que vuelva, entra a **Configuración**, tarjeta **Menú lateral**, y prende el interruptor del grupo.\n\nOcultar un grupo solo cambia lo que ves: no quita permisos ni borra nada, y aplica en todos tus dispositivos. En **Menú lateral** también apagas la **Pista para abrir el menú** del celular."
    },
    {
     "titulo": "Qué significan el candado y la palabra «Gratis» en el menú",
@@ -1878,7 +1878,7 @@
   "tema": "equipo-y-autorizaciones",
   "titulo": "Equipo y Autorizaciones",
   "menu": "Menú > Mis empleados > Equipo (y Menú > Mis empleados > Autorizaciones)",
-  "quien": "Equipo: solo el dueño. Autorizaciones: el dueño y los empleados que venden",
+  "quien": "Equipo: solo el dueño. Autorizaciones: el dueño y los empleados con rol Administrador",
   "requiere": "Nada (necesita internet)",
   "pedazos": [
    {
@@ -1889,12 +1889,12 @@
    {
     "titulo": "Qué puede hacer cada rol",
     "faq": false,
-    "texto": "En Equipo cada empleado tiene un rol que define lo que puede hacer.\n1. **Administrador**: acceso completo a las funciones de la tienda.\n2. **Cajero**: lo necesario para vender y consultar. Puede ver el panel, usar el punto de venta, hacer ventas, aplicar descuentos y ver el historial de ventas; ver productos, clientes (y crear clientes nuevos), inventario y categorías; ver deudores y recibir abonos de fiado.\n3. **Personalizado**: tú marcas uno por uno los permisos en **Permisos Personalizados**. Cada grupo (Punto de Venta, Productos, Clientes, Inventario, Tienda Online, etc.) tiene un botón **Marcar Todo** o **Desmarcar Todo**.\n4. Con el rol Personalizado tienes que marcar al menos un permiso."
+    "texto": "En Equipo cada empleado tiene un rol que define lo que puede hacer.\n1. **Administrador**: acceso completo a las funciones de la tienda.\n2. **Cajero**: lo necesario para vender y consultar. Puede usar el punto de venta, hacer ventas, aplicar descuentos y ver el historial de ventas; ver productos, clientes (y crear clientes nuevos), inventario y categorías; ver deudores y recibir abonos de fiado.\n3. **Personalizado**: tú marcas uno por uno los permisos en **Permisos Personalizados**. Cada grupo (Punto de Venta, Productos, Clientes, Inventario, Tienda Online, etc.) tiene un botón **Marcar Todo** o **Desmarcar Todo**.\n4. Con el rol Personalizado tienes que marcar al menos un permiso."
    },
    {
     "titulo": "Qué no puede ver un empleado",
     "faq": false,
-    "texto": "Aunque tenga rol de Administrador, un empleado nunca ve estas partes de posib:\n1. **Equipo**: solo el dueño invita, edita o elimina empleados.\n2. **Suscripción** y **Configuración**: el plan, los pagos y los ajustes del sistema son solo del dueño.\n3. La copia de seguridad en Google Drive, la conexión de WhatsApp, los socios y los destinatarios de Telegram.\n4. Lo demás del menú depende de los permisos que le diste: si no tiene el permiso, la opción no le aparece."
+    "texto": "Aunque tenga rol de Administrador, un empleado nunca ve estas partes de posib:\n1. **Equipo**: solo el dueño invita, edita o elimina empleados.\n2. **Suscripción** y **Configuración**: el plan, los pagos y los ajustes del sistema son solo del dueño.\n3. La copia de seguridad en Google Drive, los socios y los destinatarios de Telegram.\n4. Un **Cajero** o un **Personalizado** tampoco ve el **Panel de control** ni **Mis empleados**: al entrar va directo al **Punto de Venta**. Los de **Vende más** (Tienda Online, Pedidos Web y Publicidad) solo le salen si le marcas esos permisos.\n5. Lo demás del menú depende de los permisos que le diste: si no tiene el permiso, la opción no le aparece."
    },
    {
     "titulo": "Cómo cambiar los permisos de un empleado",
@@ -1909,7 +1909,7 @@
    {
     "titulo": "Cómo pide autorización un empleado",
     "faq": false,
-    "texto": "Cuando un empleado intenta algo que su rol no le permite pero que se puede autorizar, posib le ofrece pedírtelo.\n1. Le sale el aviso **Necesita autorización del dueño**.\n2. Escribe el motivo en **¿Por qué lo necesitas?** (por ejemplo, \"el cliente devolvió el producto\"). Es obligatorio.\n3. Toca **Pedir autorización**. Le sale **Solicitud enviada**.\n4. A ti te avisa la campana de posib (en un minuto, más o menos). Si tienes Telegram conectado en Configuración, también te llega un aviso ahí.\n5. El empleado puede ver cómo va su solicitud en **Autorizaciones** y tocar **Cancelar solicitud** si ya no la necesita."
+    "texto": "Cuando un empleado intenta algo que su rol no le permite pero que se puede autorizar, posib le ofrece pedírtelo.\n1. Le sale el aviso **Necesita autorización del dueño**.\n2. Escribe el motivo en **¿Por qué lo necesitas?** (por ejemplo, \"el cliente devolvió el producto\"). Es obligatorio.\n3. Toca **Pedir autorización**. Le sale **Solicitud enviada**.\n4. A ti te avisa la campana de posib (en un minuto, más o menos). Si tienes Telegram conectado en Configuración, también te llega un aviso ahí.\n5. Cuando respondas, al empleado le sale un aviso en la pantalla con el resultado."
    },
    {
     "titulo": "Cómo aprobar o rechazar una solicitud",
@@ -1949,7 +1949,7 @@
    {
     "titulo": "¿Cómo sabe el empleado que ya aprobé su solicitud?",
     "faq": true,
-    "texto": "Cuando el empleado tiene posib abierto, le sale un aviso con el resultado: si se hizo el cambio, si lo rechazaste (con tu nota) o si no se pudo hacer. También lo ve en **Autorizaciones**."
+    "texto": "Cuando el empleado tiene posib abierto, le sale un aviso con el resultado: si se hizo el cambio, si lo rechazaste (con tu nota) o si no se pudo hacer."
    },
    {
     "titulo": "¿Puedo ocultar \"Mis empleados\" del menú si no tengo empleados?",

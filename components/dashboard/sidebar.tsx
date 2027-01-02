@@ -49,7 +49,7 @@ import {
 } from "@/lib/cloudflare-subscription-helpers";
 import { UserProfile, Permission } from "@/lib/types";
 import { usePermissions } from "@/hooks/usePermissions";
-import { canSeeMenuItem, type MenuAccessItem } from "@/lib/menu-access";
+import { canSeeMenuItem, type MenuAccessItem, PRIVATE_PAGES } from "@/lib/menu-access";
 import { useHiddenMenuGroups } from "@/lib/menu-groups";
 import { toast } from "sonner";
 import {
@@ -137,7 +137,7 @@ const defaultStoreMenuItems = [
     href: "/dashboard",
     icon: LayoutDashboard,
     roles: ["admin", "cajero"],
-    permissions: ["view_dashboard"] as const,
+    ...PRIVATE_PAGES["/dashboard"],
   },
   {
     id: "pos",
@@ -228,7 +228,7 @@ const defaultStoreMenuItems = [
     href: "/dashboard/store-config",
     icon: Store,
     roles: ["admin"],
-    permissions: ["access_online_store"] as const,
+    ...PRIVATE_PAGES["/dashboard/store-config"],
     requiresAddon: "store" as const,
     group: "online" as const,
   },
@@ -238,7 +238,7 @@ const defaultStoreMenuItems = [
     href: "/dashboard/web-orders",
     icon: ShoppingCart,
     roles: ["admin"],
-    permissions: ["manage_online_orders"] as const,
+    ...PRIVATE_PAGES["/dashboard/web-orders"],
     requiresAddon: "store" as const,
     group: "online" as const,
   },
@@ -248,7 +248,7 @@ const defaultStoreMenuItems = [
     href: "/dashboard/vender-mas",
     icon: Megaphone,
     roles: ["admin"],
-    permissions: ["view_offers", "view_customers"] as const,
+    ...PRIVATE_PAGES["/dashboard/vender-mas"],
     group: "online" as const,
   },
   {
@@ -283,8 +283,8 @@ const defaultStoreMenuItems = [
     href: "/dashboard/autorizaciones",
     icon: ShieldCheck,
     roles: ["admin"],
-    // El dueño siempre la ve; el empleado, para seguir lo que pidió.
-    permissions: ["access_pos", "process_sales", "view_sales_history"] as const,
+    // Al empleado la respuesta le llega en un aviso (ApprovalResultNotifier).
+    adminOnly: true,
     group: "team" as const,
   },
   {
@@ -345,7 +345,7 @@ const PROFILE_CACHE_KEY = "posib-profile-cache";
 export function Sidebar({ isMobile = false, onLinkClick }: SidebarProps) {
   const pathname = usePathname();
   const { user } = useUser();
-  const { isOwner, can, loading: permissionsLoading } = usePermissions();
+  const { isOwner, isAdmin, can, loading: permissionsLoading } = usePermissions();
   const [isSuperAdmin, setIsSuperAdmin] = useState(false);
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [hasAI, setHasAI] = useState(false);
@@ -636,6 +636,7 @@ export function Sidebar({ isMobile = false, onLinkClick }: SidebarProps) {
       // Los addons se muestran al dueño con candado (no se ocultan).
       return canSeeMenuItem(item as MenuAccessItem, {
         isOwner,
+        isAdmin,
         can: (permission) => can(permission as Permission),
       });
     });
