@@ -34,8 +34,16 @@ La Copia de seguridad en Google Drive sube un archivo por día.
 
 En la tarjeta **Copia de seguridad en Google Drive** de Configuración eliges a qué hora se guarda la copia del día.
 1. En **Hora de la copia** elige una hora (hora de Colombia). Solo se eligen horas en punto.
-2. Toca **Guardar**.
+2. La hora se guarda sola al elegirla.
 3. Elige una hora después de cerrar la tienda. La copia lleva las ventas que hay registradas en el momento en que se hace; lo que vendas después de esa hora no queda en el archivo de ese día.
+
+## Cómo guardar una copia ahora mismo
+
+En la tarjeta **Copia de seguridad en Google Drive** de Configuración puedes guardar la copia de hoy sin esperar la hora elegida.
+1. En **Copia manual** toca **Guardar ahora**.
+2. Sale "Copia guardada en tu Drive" con la cantidad de ventas de hoy.
+3. En **Última copia** toca **Ver** para abrir el archivo en tu Drive.
+4. Puedes hacerlo varias veces: el archivo de hoy se actualiza, no se duplica. La copia automática de la noche se hace igual.
 
 ## Cómo pausar o volver a activar la copia diaria
 

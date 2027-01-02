@@ -422,6 +422,8 @@ function DashboardLayoutInner({
     () => window.matchMedia(DESKTOP_QUERY).matches,
     () => false,
   );
+  // La campana avisa las autorizaciones pendientes solo al dueño de la tienda activa.
+  const showApprovals = !loading && !offlineMode && !isSuperAdmin && !isTeamMember;
   const floatingHeader = isDesktop && pathname !== "/dashboard";
 
   // handlers para animación de apertura/cierre del sidebar móvil
@@ -548,7 +550,7 @@ function DashboardLayoutInner({
               dentro del contenido para no dejar una franja vacía. */}
           {!floatingHeader && (
             <Header
-              hideNotifications={isSuperAdmin}
+              hideNotifications={isSuperAdmin} showApprovals={showApprovals}
               onMenuClick={() => {
                 if (sidebarOpen) {
                   closeSidebar();
@@ -566,7 +568,7 @@ function DashboardLayoutInner({
               pinnedHeader && "relative",
             )}
           >
-            {floatingHeader && !pinnedHeader && <Header floating hideNotifications={isSuperAdmin} />}
+            {floatingHeader && !pinnedHeader && <Header floating hideNotifications={isSuperAdmin} showApprovals={showApprovals} />}
 
             {/* Respaldo diario en Google Drive: pedir conectarlo y avisar problemas
                 (Drive lleno, sin permiso). Solo al dueño de la tienda. */}

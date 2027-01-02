@@ -1830,7 +1830,12 @@
    {
     "titulo": "Cómo elegir la hora de la copia",
     "faq": false,
-    "texto": "En la tarjeta **Copia de seguridad en Google Drive** de Configuración eliges a qué hora se guarda la copia del día.\n1. En **Hora de la copia** elige una hora (hora de Colombia). Solo se eligen horas en punto.\n2. Toca **Guardar**.\n3. Elige una hora después de cerrar la tienda. La copia lleva las ventas que hay registradas en el momento en que se hace; lo que vendas después de esa hora no queda en el archivo de ese día."
+    "texto": "En la tarjeta **Copia de seguridad en Google Drive** de Configuración eliges a qué hora se guarda la copia del día.\n1. En **Hora de la copia** elige una hora (hora de Colombia). Solo se eligen horas en punto.\n2. La hora se guarda sola al elegirla.\n3. Elige una hora después de cerrar la tienda. La copia lleva las ventas que hay registradas en el momento en que se hace; lo que vendas después de esa hora no queda en el archivo de ese día."
+   },
+   {
+    "titulo": "Cómo guardar una copia ahora mismo",
+    "faq": false,
+    "texto": "En la tarjeta **Copia de seguridad en Google Drive** de Configuración puedes guardar la copia de hoy sin esperar la hora elegida.\n1. En **Copia manual** toca **Guardar ahora**.\n2. Sale \"Copia guardada en tu Drive\" con la cantidad de ventas de hoy.\n3. En **Última copia** toca **Ver** para abrir el archivo en tu Drive.\n4. Puedes hacerlo varias veces: el archivo de hoy se actualiza, no se duplica. La copia automática de la noche se hace igual."
    },
    {
     "titulo": "Cómo pausar o volver a activar la copia diaria",
@@ -1929,12 +1934,12 @@
    {
     "titulo": "Cómo pide autorización un empleado",
     "faq": false,
-    "texto": "Cuando un empleado intenta algo que su rol no le permite pero que se puede autorizar, posib le ofrece pedírtelo.\n1. Le sale el aviso **Necesita autorización del dueño**.\n2. Escribe el motivo en **¿Por qué lo necesitas?** (por ejemplo, \"el cliente devolvió el producto\"). Es obligatorio.\n3. Toca **Pedir autorización**. Le sale **Solicitud enviada**.\n4. Si tienes Telegram conectado en Configuración, te llega un aviso con la solicitud.\n5. El empleado puede ver cómo va su solicitud en **Autorizaciones** y tocar **Cancelar solicitud** si ya no la necesita."
+    "texto": "Cuando un empleado intenta algo que su rol no le permite pero que se puede autorizar, posib le ofrece pedírtelo.\n1. Le sale el aviso **Necesita autorización del dueño**.\n2. Escribe el motivo en **¿Por qué lo necesitas?** (por ejemplo, \"el cliente devolvió el producto\"). Es obligatorio.\n3. Toca **Pedir autorización**. Le sale **Solicitud enviada**.\n4. A ti te avisa la campana de posib (en un minuto, más o menos). Si tienes Telegram conectado en Configuración, también te llega un aviso ahí.\n5. El empleado puede ver cómo va su solicitud en **Autorizaciones** y tocar **Cancelar solicitud** si ya no la necesita."
    },
    {
     "titulo": "Cómo aprobar o rechazar una solicitud",
     "faq": false,
-    "texto": "Las solicitudes de tus empleados llegan a **Autorizaciones**, en el grupo **Mis empleados** del menú.\n1. En **Pendientes** ves quién la pidió, cuándo, qué quiere hacer y el **Motivo**.\n2. Toca **Aprobar**. El cambio se hace en ese momento, a nombre del empleado. Sale \"Aprobada: el cambio ya se hizo\".\n3. O toca **Rechazar**. Puedes dejarle una nota al empleado (por ejemplo \"hablemos mañana\") y tocar **Rechazar** otra vez. No se hace ningún cambio.\n4. Lo ya resuelto queda en **Historial** con su estado: **Aprobada**, **Rechazada**, **Cancelada** o **Aprobada, pero no se pudo hacer**.\n5. La pantalla Autorizaciones se actualiza sola cada 30 segundos."
+    "texto": "Las solicitudes de tus empleados llegan a **Autorizaciones**, en el grupo **Mis empleados** del menú. También puedes tocar el aviso en la campana.\n1. En **Pendientes** ves quién la pidió, cuándo, qué quiere hacer y el **Motivo**.\n2. Toca **Aprobar**. El cambio se hace en ese momento, a nombre del empleado. Sale \"Aprobada: el cambio ya se hizo\".\n3. O toca **Rechazar**. Puedes dejarle una nota al empleado (por ejemplo \"hablemos mañana\") y tocar **Rechazar** otra vez. No se hace ningún cambio.\n4. Lo ya resuelto queda en **Historial** con su estado: **Aprobada**, **Rechazada**, **Cancelada** o **Aprobada, pero no se pudo hacer**.\n5. La pantalla Autorizaciones se actualiza sola cada 30 segundos."
    },
    {
     "titulo": "¿El empleado recibe la invitación por correo?",

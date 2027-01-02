@@ -52,7 +52,7 @@ const TABLES: Record<string, { table: string; label: string }> = {
 const FIELD_LABELS: Record<string, string> = {
   sale_price: 'precio', cost_price: 'costo', stock: 'stock', min_stock: 'stock mínimo',
   name: 'nombre', barcode: 'código', current_debt: 'deuda', credit_limit: 'cupo de fiado',
-  loyalty_points: 'puntos', phone: 'teléfono', email: 'correo', is_active: 'activo',
+  loyalty_points: 'puntos', phone: 'teléfono', email: 'correo', is_active: 'activo', images: 'fotos',
   discount_percentage: 'descuento %', notes: 'notas', status: 'estado',
 };
 const MONEY_FIELDS = new Set(['sale_price', 'cost_price', 'current_debt', 'credit_limit', 'total', 'amount']);
@@ -60,8 +60,17 @@ const MONEY_FIELDS = new Set(['sale_price', 'cost_price', 'current_debt', 'credi
 function show(field: string, value: unknown): string {
   if (value === null || value === undefined || value === '') return '(vacío)';
   if (MONEY_FIELDS.has(field)) return fmtMoney(value);
+  if (typeof value === 'boolean') return value ? 'sí' : 'no';
+  if (field === 'images') return 'otras fotos';
   if (typeof value === 'object') return JSON.stringify(value).slice(0, 80);
   return String(value).slice(0, 80);
+}
+
+/** Igual a como lo guarda D1 (false = 0, listas en JSON), para no mostrar cambios que no lo son. */
+function comparable(value: unknown): string {
+  if (value === null || value === undefined) return '';
+  if (typeof value === 'boolean') return value ? '1' : '0';
+  return typeof value === 'object' ? JSON.stringify(value) : String(value);
 }
 
 /** Resumen legible de la petición, armado con datos de la base. */
@@ -123,8 +132,8 @@ async function describe(
   }
   if ((method === 'PUT' || method === 'PATCH') && row && body && typeof body === 'object') {
     const changes = Object.keys(body)
-      .filter((k) => k !== 'updated_at' && String(row[k] ?? '') !== String(body[k] ?? ''))
-      .map((k) => `${FIELD_LABELS[k] ?? k}: ${show(k, row[k])} → ${show(k, body[k])}`);
+      .filter((k) => k !== 'updated_at' && comparable(row[k]) !== comparable(body[k]))
+      .map((k) => `${FIELD_LABELS[k] ?? k}: ${show(k, typeof body[k] === 'boolean' ? !!row[k] : row[k])} → ${show(k, body[k])}`);
     return `Cambiar ${label} «${rowName}»: ${changes.length ? changes.join('; ') : 'sin cambios visibles'}`;
   }
   const fields = body && typeof body === 'object'

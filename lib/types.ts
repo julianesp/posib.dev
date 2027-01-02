@@ -450,7 +450,7 @@ export interface CreditPaymentWithRelations extends CreditPayment {
 }
 
 // Tipos para sistema de notificaciones
-export type NotificationType = 'stock' | 'expiration' | 'debt' | 'loyalty' | 'sale' | 'system' | 'subscription';
+export type NotificationType = 'stock' | 'expiration' | 'debt' | 'loyalty' | 'sale' | 'system' | 'subscription' | 'approval';
 
 export interface Notification {
   id: string;

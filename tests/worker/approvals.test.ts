@@ -89,6 +89,13 @@ it('cambiar un precio: el dueño ve antes → después y, si rechaza, no cambia 
   expect(mias.json.data[0]).toMatchObject({ status: 'rejected', result: 'No todavía' });
 });
 
+it('el resumen solo muestra lo que cambió, aunque el formulario mande el producto completo', async () => {
+  const pedido = await pedir('PUT', '/api/products/prod_pan', {
+    name: 'Pan tajado', sale_price: 2000, sell_by_unit: false, is_active: true,
+  }, 'Bajó');
+  expect(pedido.json.data.summary).toBe('Cambiar el producto «Pan tajado»: precio: $2.500 → $2.000');
+});
+
 it('vender por debajo del precio: al aprobar se registra la venta a nombre de la cajera', async () => {
   const body = { total: 1000, payment_method: 'efectivo', items: [item('prod_pan', 1, 1000)] };
   expect((await asCajera().call('POST', '/api/sales', body)).status).toBe(403);

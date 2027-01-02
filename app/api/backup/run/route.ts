@@ -1,24 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import {
-  getDriveCredentials,
-  getSalesForDay,
-  recordBackup,
-  updateDriveFolder,
-} from '@/lib/backup-worker';
-import { buildDailyBackupExcel } from '@/lib/backup-excel';
-import {
-  refreshAccessToken,
-  ensureBackupFolder,
-  isFolderUsable,
-  uploadFileToDrive,
-  getDriveStorage,
-} from '@/lib/google-drive';
-import { DriveBackupError } from '@/lib/drive-backup-errors';
+import { runDriveBackup } from '@/lib/run-drive-backup';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
-
-const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
 /**
  * Ejecuta la copia de un día para un tenant: consulta las ventas, arma el Excel,
@@ -52,78 +36,6 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Parámetros inválidos' }, { status: 400 });
   }
 
-  try {
-    const creds = await getDriveCredentials(userProfileId);
-    if (!creds) {
-      return NextResponse.json({ error: 'Tenant sin Google conectado' }, { status: 404 });
-    }
-
-    const sales = await getSalesForDay(userProfileId, date);
-
-    // Access token fresco a partir del refresh_token guardado.
-    const accessToken = await refreshAccessToken(creds.google_refresh_token);
-
-    // La carpeta guardada puede haberse borrado o estar en la papelera: si no
-    // sirve, se crea (o reutiliza) otra con el mismo nombre y se guarda.
-    const folderName = `Copias POS - ${creds.store_name || 'Mi tienda'}`;
-    let folderId = creds.drive_folder_id;
-    if (!folderId || !(await isFolderUsable(accessToken, folderId))) {
-      folderId = await ensureBackupFolder(accessToken, folderName);
-      await updateDriveFolder(userProfileId, folderId).catch((err) =>
-        console.error('[backup/run] No se pudo guardar la carpeta nueva:', err)
-      );
-    }
-
-    const excel = await buildDailyBackupExcel({
-      storeName: creds.store_name || 'Mi tienda',
-      date,
-      sales,
-    });
-
-    const fileName = `ventas-${date}.xlsx`;
-    const uploaded = await uploadFileToDrive(accessToken, folderId, fileName, excel, XLSX_MIME);
-
-    // Espacio libre: para avisarle al tendero antes de que se llene.
-    const storage = await getDriveStorage(accessToken);
-
-    await recordBackup({
-      user_profile_id: userProfileId,
-      backup_date: date,
-      status: 'uploaded',
-      drive_file_id: uploaded.id,
-      drive_file_link: uploaded.webViewLink,
-      sales_count: sales.length,
-      storage,
-    });
-
-    return NextResponse.json({
-      success: true,
-      recorded: true,
-      sales_count: sales.length,
-      file: uploaded.webViewLink,
-    });
-  } catch (error) {
-    const message = error instanceof Error ? error.message : 'Error desconocido';
-    const code =
-      error instanceof DriveBackupError && error.code !== 'folder_missing' ? error.code : 'system';
-    console.error('[backup/run] Error:', code, message);
-
-    // Registrar el fallo para que la verificación matutina lo reintente y el
-    // tendero vea el aviso (Drive lleno, volver a conectar).
-    let recorded = false;
-    try {
-      await recordBackup({
-        user_profile_id: userProfileId,
-        backup_date: date,
-        status: 'failed',
-        error: message.slice(0, 500),
-        error_code: code,
-      });
-      recorded = true;
-    } catch (recErr) {
-      console.error('[backup/run] No se pudo registrar el fallo:', recErr);
-    }
-
-    return NextResponse.json({ error: message, error_code: code, recorded }, { status: 500 });
-  }
+  const result = await runDriveBackup(userProfileId, date);
+  return NextResponse.json(result.body, { status: result.status });
 }

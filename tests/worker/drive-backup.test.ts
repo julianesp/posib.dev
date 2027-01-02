@@ -225,6 +225,21 @@ describe('rutas del respaldo', () => {
   });
 });
 
+it('copia manual en la tarde y la de la noche falla: queda pendiente para la mañana', async () => {
+  const t = setup();
+  t.store('tienda_a');
+  t.connect('tienda_a');
+  const base = { user_profile_id: 'tienda_a', backup_date: '2026-12-20' };
+  const pending = async () =>
+    (await t.call('GET', '/api/backup-internal/pending-yesterday?date=2026-12-20')).json.data.length;
+  await t.call('POST', '/api/backup-internal/record', { ...base, status: 'uploaded', sales_count: 3 });
+  expect(await pending()).toBe(0);
+  await t.call('POST', '/api/backup-internal/record', { ...base, status: 'failed', error_code: 'system' });
+  expect(await pending()).toBe(1);
+  await t.call('POST', '/api/backup-internal/record', { ...base, status: 'uploaded', sales_count: 8 });
+  expect(await pending()).toBe(0);
+});
+
 describe('cron del respaldo', () => {
   // 2026-12-24 12:00 UTC = 7 AM en Colombia.
   const SEVEN_AM = Date.parse('2026-12-24T12:00:00Z');

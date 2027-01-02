@@ -60,6 +60,7 @@ export function GoogleDriveBackupConfig() {
   const { getToken } = useAuth();
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [savingNow, setSavingNow] = useState(false);
   const [settings, setSettings] = useState<DriveSettings | null>(null);
   // Si no se pudo leer el estado no se muestra "Sin conectar": sería falso.
   const [loadError, setLoadError] = useState<"owner_only" | "failed" | null>(null);
@@ -135,6 +136,35 @@ export function GoogleDriveBackupConfig() {
     }
   };
 
+  const backupNow = async () => {
+    setBusy(true);
+    setSavingNow(true);
+    try {
+      const res = await fetch("/api/backup/now", { method: "POST", headers: tenantHeaders() });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        const n = Number(data.sales_count) || 0;
+        toast.success(
+          n === 0
+            ? "Copia guardada en tu Drive. Hoy todavía no hay ventas."
+            : `Copia guardada en tu Drive: ${n} ${n === 1 ? "venta" : "ventas"} de hoy.`
+        );
+      } else {
+        toast.error(
+          data.error_code && data.error_code !== "system"
+            ? driveErrorMessage(data.error_code)
+            : "No se pudo guardar la copia. Intenta de nuevo en un momento."
+        );
+      }
+      await load();
+    } catch {
+      toast.error("No se pudo guardar la copia. Revisa tu internet e intenta de nuevo.");
+    } finally {
+      setSavingNow(false);
+      setBusy(false);
+    }
+  };
+
   const patchSettings = async (payload: { enabled?: boolean; backup_time?: string }) => {
     setBusy(true);
     try {
@@ -150,8 +180,11 @@ export function GoogleDriveBackupConfig() {
       });
       if (!res.ok) throw new Error();
       await load();
+      return true;
     } catch {
       toast.error("No se pudo guardar el cambio.");
+      if (settings) setTime(`${settings.backup_time.slice(0, 2)}:00`);
+      return false;
     } finally {
       setBusy(false);
     }
@@ -303,11 +336,16 @@ export function GoogleDriveBackupConfig() {
                   Cada día a esta hora (Colombia).
                 </p>
               </div>
-              <div className="flex items-center gap-2">
-                <select
+              <select
                   value={time.slice(0, 2)}
+                  disabled={busy}
+                  aria-label="Hora de la copia"
                   className="flex h-9 w-32 rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-                  onChange={(e) => setTime(`${e.target.value}:00`)}
+                  onChange={async (e) => {
+                    const next = `${e.target.value}:00`;
+                    setTime(next);
+                    if (await patchSettings({ backup_time: next })) toast.success(`La copia se hará a las ${next}.`);
+                  }}
                 >
                   {Array.from({ length: 24 }, (_, h) => {
                     const hh = h.toString().padStart(2, "0");
@@ -318,15 +356,19 @@ export function GoogleDriveBackupConfig() {
                     );
                   })}
                 </select>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={busy || time === settings?.backup_time}
-                  onClick={() => patchSettings({ backup_time: time })}
-                >
-                  Guardar
-                </Button>
+            </div>
+
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <p className="text-sm font-medium">Copia manual</p>
+                <p className="text-xs text-muted-foreground">
+                  Guarda en tu Drive las ventas que llevas hoy.
+                </p>
               </div>
+              <Button size="sm" className="shrink-0" disabled={busy} onClick={backupNow}>
+                <HardDriveUpload className="mr-2 h-4 w-4" />
+                {savingNow ? "Guardando…" : "Guardar ahora"}
+              </Button>
             </div>
 
             {settings?.last_backup && (

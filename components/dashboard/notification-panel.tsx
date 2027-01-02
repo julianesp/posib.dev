@@ -1,12 +1,12 @@
 'use client';
 
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@clerk/nextjs';
-import { Bell, BellOff, Package, Award, TrendingUp, AlertCircle, Calendar, DollarSign, X } from 'lucide-react';
+import { Bell, BellOff, Package, Award, TrendingUp, AlertCircle, Calendar, DollarSign, ShieldCheck, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Notification } from '@/lib/types';
-import { getAllNotifications } from '@/lib/notification-helpers';
+import { getAllNotifications, getApprovalNotifications } from '@/lib/notification-helpers';
 import {
   playBellSound,
   isNotificationSoundEnabled,
@@ -18,9 +18,23 @@ import {
   markNotificationsSeen,
 } from '@/lib/seen-notifications';
 
-export function NotificationPanel() {
+/** Un empleado está esperando la respuesta: se revisa más seguido que el resto. */
+const APPROVALS_POLL_MS = 60 * 1000;
+
+interface NotificationPanelProps {
+  /** Dueño de la tienda activa: ve lo que sus empleados le piden autorizar. */
+  showApprovals?: boolean;
+}
+
+export function NotificationPanel({ showApprovals = false }: NotificationPanelProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const [notifications, setNotifications] = useState<Notification[]>([]);
+  const [general, setGeneral] = useState<Notification[]>([]);
+  const [approvals, setApprovals] = useState<Notification[]>([]);
+  // Las autorizaciones van primero: hay un empleado esperando.
+  const notifications = useMemo(
+    () => (showApprovals ? [...approvals, ...general] : general),
+    [showApprovals, approvals, general]
+  );
   const [loading, setLoading] = useState(false);
   // Ids de notificaciones que el tendero ya abrió (vio individualmente). Se
   // persiste por dispositivo. El campaneo sigue mientras quede alguna sin ver;
@@ -47,7 +61,7 @@ export function NotificationPanel() {
     if (!hasLoadedOnceRef.current) setLoading(true);
     try {
       const notifs = await getAllNotifications(getToken);
-      setNotifications(notifs);
+      setGeneral(notifs);
     } catch (error) {
       console.error('Error loading notifications:', error);
     } finally {
@@ -55,6 +69,29 @@ export function NotificationPanel() {
       setLoading(false);
     }
   }, [getToken]);
+
+  const loadApprovals = useCallback(async () => {
+    if (!showApprovals) return;
+    try {
+      setApprovals(await getApprovalNotifications(getToken));
+    } catch {
+      // Sin conexión: se conserva lo último y se reintenta en el siguiente ciclo.
+    }
+  }, [getToken, showApprovals]);
+
+  useEffect(() => {
+    if (!showApprovals) return;
+    const check = () => {
+      if (document.visibilityState === 'visible') loadApprovals();
+    };
+    check();
+    const interval = setInterval(check, APPROVALS_POLL_MS);
+    document.addEventListener('visibilitychange', check);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', check);
+    };
+  }, [loadApprovals, showApprovals]);
 
   // Cargar notificaciones al montar (para que el badge de conteo aparezca sin
   // necesidad de abrir el panel) y refrescar periódicamente. Cada recarga hace
@@ -75,8 +112,9 @@ export function NotificationPanel() {
     if (isOpen) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       loadNotifications();
+      loadApprovals();
     }
-  }, [isOpen, loadNotifications]);
+  }, [isOpen, loadNotifications, loadApprovals]);
 
   // Al abrir el panel, el tendero está VIENDO las notificaciones: marcamos todas
   // las actuales como vistas para que el campaneo y el sonido paren. Si más tarde
@@ -171,6 +209,8 @@ export function NotificationPanel() {
         return <Award className="h-5 w-5 text-brand" />;
       case 'sale':
         return <TrendingUp className="h-5 w-5 text-brand" />;
+      case 'approval':
+        return <ShieldCheck className="h-5 w-5 text-brand" />;
       case 'system':
         return <AlertCircle className="h-5 w-5 text-brand" />;
       default:
@@ -190,6 +230,7 @@ export function NotificationPanel() {
         return 'bg-brand-light/50 border-brand/40 hover:bg-brand-light';
       case 'sale':
         return 'bg-brand-light/50 border-brand/40 hover:bg-brand-light';
+      case 'approval':
       case 'system':
         return 'bg-brand-light/50 border-brand/40 hover:bg-brand-light';
       default:
@@ -327,7 +368,10 @@ export function NotificationPanel() {
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => loadNotifications()}
+                onClick={() => {
+                  loadNotifications();
+                  loadApprovals();
+                }}
                 className="flex-1 text-sm"
               >
                 Actualizar

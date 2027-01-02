@@ -33,6 +33,8 @@ interface HeaderProps {
   pinned?: boolean;
   /** Cuenta de superadmin (consola del desarrollador): sin campana de avisos de tienda. */
   hideNotifications?: boolean;
+  /** Dueño de la tienda activa: la campana avisa lo que sus empleados piden autorizar. */
+  showApprovals?: boolean;
 }
 
 /** Alto que una página con bandeja fija (`pinned`) debe dejar libre arriba a la derecha. */
@@ -114,7 +116,7 @@ function TypedGreeting({ fecha, saludo }: { fecha: string; saludo: string }) {
   );
 }
 
-export function Header({ onMenuClick, floating = false, pinned = false, hideNotifications = false }: HeaderProps) {
+export function Header({ onMenuClick, floating = false, pinned = false, hideNotifications = false, showApprovals = false }: HeaderProps) {
   const { user, isLoaded } = useUser();
   const greeting = useGreeting();
   const pathname = usePathname();
@@ -129,7 +131,7 @@ export function Header({ onMenuClick, floating = false, pinned = false, hideNoti
       {/* La campana es visible también en móvil: si no, el tendero no puede
           abrir el panel para ver/marcar sus notificaciones (y el aviso seguiría
           activo sin forma de atenderlo). */}
-      {!hideNotifications && <NotificationPanel />}
+      {!hideNotifications && <NotificationPanel showApprovals={showApprovals} />}
 
       {/* Actualizar: en la app instalada no se ve el botón de recargar del navegador. */}
       <RefreshButton />

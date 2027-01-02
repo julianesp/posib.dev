@@ -303,6 +303,9 @@ backupPublic.get('/pending-yesterday', async (c) => {
            WHERE b.user_profile_id = s.user_profile_id
              AND b.backup_date = ?
              AND b.status = 'uploaded'
+             -- Guardada pero con un intento posterior fallido (copia manual de la
+             -- tarde y la de la noche falló): le faltan ventas, se vuelve a subir.
+             AND b.error_code IS NULL
          )`
     )
     .bind(dayEndUtc, date)

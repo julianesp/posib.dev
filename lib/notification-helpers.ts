@@ -1,7 +1,7 @@
 import { Notification } from './types';
 import { formatCurrency } from './utils';
 import type { GetTokenFn } from './cloudflare-api';
-import { getProducts, getCustomers, getSales, getDianThresholds, getSelectedTenantId, getPayables, type DianThresholds } from './cloudflare-api';
+import { getProducts, getCustomers, getSales, getDianThresholds, getSelectedTenantId, getPayables, getApprovalRequests, type DianThresholds } from './cloudflare-api';
 import { getExpiringProductsList } from './dashboard-helpers';
 import { getDebtorCustomers } from './cloudflare-credit-helpers';
 import { REWARD_CONSTANTS } from './loyalty-helpers';
@@ -274,6 +274,23 @@ async function getDianNotifications(getToken: GetTokenFn): Promise<Notification[
   } catch {
     return [];
   }
+}
+
+/**
+ * Lo que un empleado le pidió autorizar al dueño y sigue pendiente. Una por
+ * solicitud (id propio): cada solicitud nueva vuelve a sonar. Va aparte de
+ * getAllNotifications porque se consulta más seguido y solo para el dueño.
+ */
+export async function getApprovalNotifications(getToken: GetTokenFn): Promise<Notification[]> {
+  const pending = (await getApprovalRequests(getToken, 'pending')) ?? [];
+  return pending.map((r) => ({
+    id: `approval-${r.id}`,
+    type: 'approval',
+    title: `${r.requester_name} pide tu autorización`,
+    message: r.summary,
+    link: '/dashboard/autorizaciones',
+    timestamp: new Date(r.created_at),
+  }));
 }
 
 /**

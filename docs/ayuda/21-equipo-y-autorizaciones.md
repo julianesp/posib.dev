@@ -58,12 +58,12 @@ Cuando un empleado intenta algo que su rol no le permite pero que se puede autor
 1. Le sale el aviso **Necesita autorización del dueño**.
 2. Escribe el motivo en **¿Por qué lo necesitas?** (por ejemplo, "el cliente devolvió el producto"). Es obligatorio.
 3. Toca **Pedir autorización**. Le sale **Solicitud enviada**.
-4. Si tienes Telegram conectado en Configuración, te llega un aviso con la solicitud.
+4. A ti te avisa la campana de posib (en un minuto, más o menos). Si tienes Telegram conectado en Configuración, también te llega un aviso ahí.
 5. El empleado puede ver cómo va su solicitud en **Autorizaciones** y tocar **Cancelar solicitud** si ya no la necesita.
 
 ## Cómo aprobar o rechazar una solicitud
 
-Las solicitudes de tus empleados llegan a **Autorizaciones**, en el grupo **Mis empleados** del menú.
+Las solicitudes de tus empleados llegan a **Autorizaciones**, en el grupo **Mis empleados** del menú. También puedes tocar el aviso en la campana.
 1. En **Pendientes** ves quién la pidió, cuándo, qué quiere hacer y el **Motivo**.
 2. Toca **Aprobar**. El cambio se hace en ese momento, a nombre del empleado. Sale "Aprobada: el cambio ya se hizo".
 3. O toca **Rechazar**. Puedes dejarle una nota al empleado (por ejemplo "hablemos mañana") y tocar **Rechazar** otra vez. No se hace ningún cambio.
